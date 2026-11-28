@@ -14,7 +14,7 @@ import { getActor, getRequestContext, type RequestContext } from "@/server/sessi
  * (`eslint.policy.mjs`) fails on any that is not.
  *
  * - `withPolicy(action, resolveResource, handler)` — server actions;
- * - `withPolicyRoute(action, resolveResource, handler)` — route handlers.
+ * - `withPolicyRoute(action, resolveResource, handler)` — route handlers (`publicRoute()` for the public site builder).
  *
  * Both resolve the actor through the session seam (`getActor()`) and the tenant/organization of
  * the request (`getRequestContext()`), then call the **same** `can()` implementation the UI uses
@@ -288,6 +288,18 @@ export function withPolicyRoute<A extends Action, Args extends [Request, ...unkn
 export function publicAction<Args extends unknown[], R>(
   handler: (...args: Args) => Promise<R>,
 ): (...args: Args) => Promise<R> {
+  return async (...args: Args) => handler(...args);
+}
+
+/**
+ * Exemption for the anonymous public site builder's route handlers (the landing page's paste-URL
+ * box): visitors have no policy actions, so the handler carries its own protection (bot check,
+ * attestation, quotas, kill switch, SSRF guard). Cookie-free, no actor. Allowed only under
+ * `app/(platform)/webhely-keszito/` (lint).
+ */
+export function publicRoute<Args extends [Request, ...unknown[]]>(
+  handler: (...args: Args) => Response | Promise<Response>,
+): (...args: Args) => Promise<Response> {
   return async (...args: Args) => handler(...args);
 }
 

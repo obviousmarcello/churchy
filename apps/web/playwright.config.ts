@@ -22,6 +22,10 @@ const demoEnv = (extra: Record<string, string> = {}) => ({
   ...inherited,
   ...blankDemoCredentials(inherited),
   DEMO_MODE: "1",
+  // The public site builder (landing page) runs on its fixture in demo mode: a light proof-of-work
+  // and no per-visitor cap, so the specs can start many builds from one address.
+  SITE_BUILDER_PUBLIC_POW_BITS: "8",
+  SITE_BUILDER_PUBLIC_IP_DAILY_LIMIT: "1000",
   ...extra,
 });
 

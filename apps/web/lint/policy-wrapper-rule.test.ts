@@ -18,7 +18,7 @@ async function messages(code: string, file: string) {
 
 const ACTIONS = "apps/web/app/admin/fixture/actions.ts";
 const ROUTE = "apps/web/app/api/fixture/route.ts";
-const IMPORT = `import { withPolicy, withPolicyRoute, publicAction, demoAction } from "@/server/policy";\n`;
+const IMPORT = `import { withPolicy, withPolicyRoute, publicAction, publicRoute, demoAction } from "@/server/policy";\n`;
 
 const unwrapped: Record<string, [string, string]> = {
   "exported async function": [`"use server";\nexport async function save() {}`, ACTIONS],
@@ -51,6 +51,10 @@ const unwrapped: Record<string, [string, string]> = {
   "demoAction outside demo/dev files": [
     `"use server";\n${IMPORT}export const save = demoAction(async () => {});`,
     ACTIONS,
+  ],
+  "publicRoute outside the public site builder": [
+    `${IMPORT}export const POST = publicRoute(async () => new Response());`,
+    ROUTE,
   ],
   "action wrapper on a route": [
     `${IMPORT}export const POST = withPolicy("news.edit", () => null, async () => new Response());`,
@@ -96,6 +100,13 @@ export const dynamic = "force-dynamic";`;
     const demo = `"use server";\n${IMPORT}export const reset = demoAction(async () => {});`;
     expect(await messages(demo, "apps/web/server/demo-actions.ts")).toEqual([]);
     expect(await messages(demo, "apps/web/app/fejlesztes/kimeno-levelek/actions.ts")).toEqual([]);
+  });
+
+  it("allows publicRoute under the public site builder only", async () => {
+    const code = `${IMPORT}export const POST = publicRoute(async () => new Response());`;
+    expect(await messages(code, "apps/web/app/(platform)/webhely-keszito/epit/route.ts")).toEqual(
+      [],
+    );
   });
 
   it("ignores ordinary modules", async () => {

@@ -1798,5 +1798,23 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
    "GRANT EXECUTE ON FUNCTION app.current_tenant_id() TO churchy_site_media;",
    "DO $$\nBEGIN\n  IF pg_catalog.to_regclass('storage.objects') IS NOT NULL AND pg_catalog.to_regclass('storage.buckets') IS NOT NULL THEN\n    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\n      VALUES ('site-media', 'site-media', false, 10485760, ARRAY['image/webp'])\n      ON CONFLICT (id) DO NOTHING;\n    GRANT USAGE ON SCHEMA storage TO churchy_site_media;\n    GRANT SELECT, INSERT, DELETE ON storage.objects TO churchy_site_media;\n    GRANT SELECT ON storage.buckets TO churchy_site_media;\n    CREATE POLICY site_media_select ON storage.objects AS PERMISSIVE FOR SELECT TO churchy_site_media\n      USING (bucket_id = 'site-media'\n        AND (storage.foldername(name))[1] = 't'\n        AND (storage.foldername(name))[2] = (SELECT app.current_tenant_id())::text\n        AND (storage.foldername(name))[3] = 'media'\n        AND name ~ '^t/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.webp$');\n    CREATE POLICY site_media_insert ON storage.objects AS PERMISSIVE FOR INSERT TO churchy_site_media\n      WITH CHECK (bucket_id = 'site-media'\n        AND (storage.foldername(name))[1] = 't'\n        AND (storage.foldername(name))[2] = (SELECT app.current_tenant_id())::text\n        AND (storage.foldername(name))[3] = 'media'\n        AND name ~ '^t/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.webp$');\n    CREATE POLICY site_media_delete ON storage.objects AS PERMISSIVE FOR DELETE TO churchy_site_media\n      USING (bucket_id = 'site-media'\n        AND (storage.foldername(name))[1] = 't'\n        AND (storage.foldername(name))[2] = (SELECT app.current_tenant_id())::text\n        AND (storage.foldername(name))[3] = 'media'\n        AND name ~ '^t/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.webp$');\n    CREATE POLICY site_media_buckets_read ON storage.buckets AS PERMISSIVE FOR SELECT TO churchy_site_media\n      USING (id = 'site-media');\n  END IF;\nEND\n$$;"
   ]
+ },
+ {
+  "tag": "0029_site_build_public",
+  "statements": [
+   "CREATE TABLE \"site_build_quota\" (\n\t\"scope\" text NOT NULL,\n\t\"day\" date NOT NULL,\n\t\"builds\" integer DEFAULT 0 NOT NULL,\n\t\"spent_usd\" numeric(10, 4) DEFAULT '0' NOT NULL,\n\t\"active_until\" timestamp with time zone,\n\t\"updated_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\tCONSTRAINT \"site_build_quota_scope_day_pk\" PRIMARY KEY(\"scope\",\"day\")\n);",
+   "ALTER TABLE \"site_build_quota\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"site_drafts\" ALTER COLUMN \"created_by\" DROP NOT NULL;",
+   "ALTER TABLE \"site_drafts\" ADD COLUMN \"public_token_hash\" text;",
+   "CREATE INDEX \"site_build_quota_day_idx\" ON \"site_build_quota\" USING btree (\"day\");",
+   "CREATE UNIQUE INDEX \"site_drafts_public_token_hash_key\" ON \"site_drafts\" USING btree (\"public_token_hash\");",
+   "ALTER TABLE \"site_drafts\" ADD CONSTRAINT \"site_drafts_owner_check\" CHECK (\"site_drafts\".\"created_by\" is not null or \"site_drafts\".\"public_token_hash\" is not null);",
+   "-- Public site builder (landing page paste-URL box): anonymous drafts (no operator, an unguessable token whose\n-- sha256 is stored) and the atomic abuse/cost counters. Platform role only; no other role has a grant.\nALTER TABLE \"site_build_quota\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"site_build_quota\" TO churchy_platform;",
+   "CREATE POLICY \"platform_read\" ON \"site_build_quota\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (true);",
+   "CREATE POLICY \"platform_insert\" ON \"site_build_quota\" AS PERMISSIVE FOR INSERT TO churchy_platform\n  WITH CHECK (true);",
+   "CREATE POLICY \"platform_update\" ON \"site_build_quota\" AS PERMISSIVE FOR UPDATE TO churchy_platform\n  USING (true) WITH CHECK (true);",
+   "CREATE POLICY \"platform_delete\" ON \"site_build_quota\" AS PERMISSIVE FOR DELETE TO churchy_platform\n  USING (true);"
+  ]
  }
 ];

@@ -1,4 +1,5 @@
-import { DbDraftStore, platformDbEnabled } from "@/server/platform-db";
+import { DbDraftStore, DbQuotaStore, platformDbEnabled } from "@/server/platform-db";
+import { utcDay } from "@/server/site-builder/public/token";
 
 /**
  * Deletes the site builder drafts that expired without being applied (hourly). Uses the platform
@@ -8,5 +9,8 @@ import { DbDraftStore, platformDbEnabled } from "@/server/platform-db";
  */
 export async function purgeSiteDrafts(now: Date = new Date()): Promise<number> {
   if (!platformDbEnabled()) return 0;
-  return new DbDraftStore("worker").purgeExpired(now);
+  const removed = await new DbDraftStore("worker").purgeExpired(now);
+  // The public builder's daily counters and spent proof-of-work nonces older than two days.
+  await new DbQuotaStore().purgeBefore(utcDay(new Date(now.getTime() - 2 * 86_400_000)));
+  return removed;
 }
