@@ -31,6 +31,15 @@ const nextConfig: NextConfig = {
     // never indexed.
     return [
       {
+        // Anonymous site builder drafts: the token is in the URL, so never cached, indexed or leaked via Referer.
+        source: "/piszkozat/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         source: "/munkater/:path*",
         headers: [
           { key: "Cache-Control", value: "private, no-store" },

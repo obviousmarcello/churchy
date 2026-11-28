@@ -61,6 +61,14 @@ export interface BuildInput {
   /** Must be true: the operator's confirmation, recorded in the draft and the audit log. */
   readonly consent: boolean;
   readonly consentNote?: string | null;
+  /** Overrides the recorded statement (the public attestation). */
+  readonly consentStatement?: string;
+  /** Set only for an anonymous public build; recorded in the draft metadata. */
+  readonly publicMeta?: {
+    readonly attestedAt: string;
+    readonly host: string;
+    readonly ipHash: string;
+  };
   readonly now?: Date;
   readonly ttlHours?: number;
 }
@@ -332,8 +340,13 @@ export async function buildDraft(input: BuildInput, deps: BuildDeps): Promise<Bu
       createdAt: now.toISOString(),
       expiresAt: new Date(now.getTime() + ttl).toISOString(),
       operatorId: input.operatorId,
-      consent: { confirmed: true, statement: CONSENT_STATEMENT, at: now.toISOString() },
+      consent: {
+        confirmed: true,
+        statement: input.consentStatement ?? CONSENT_STATEMENT,
+        at: now.toISOString(),
+      },
       consentNote: input.consentNote?.slice(0, 300) ?? null,
+      ...(input.publicMeta ? { public: input.publicMeta } : {}),
       model: deps.planner.model,
       usage: {
         pages: deps.fetcher.usage.pages,

@@ -2,8 +2,9 @@
 
 Platform operators paste the address of a church's existing public website and get a **draft site** in Churchy's own
 content model (pages, news, announcements, locations, service schedule, images). Nothing is published; the church
-reviews and publishes. **Operators only** for now: there is no public or anonymous access, and the landing page box
-stays a teaser (no network calls from the public landing).
+reviews and publishes. Two entry points: the operator console, and (owner decision, reverses the earlier operators-only
+rule) **the landing page's paste-URL box for anyone**, strictly rate-limited and cookie-free: see
+[Public flow](#public-flow-landing-page).
 
 ## Pipeline
 
@@ -134,3 +135,87 @@ role `churchy_site_media`, the bucket `site-media` and the four storage policies
 `site_media_buckets_read`). Verified live (a DO block that ends in a deliberate exception, so nothing persists): own-tenant
 insert allowed; another tenant's prefix, another bucket, a non-uuid/`.png` name and `public.media` denied. Down:
 `migrations/down/0028_site_media.sql` (the bucket and its objects are kept). A real upload needs the server env above.
+
+## Public flow (landing page)
+
+Owner decision: the landing box starts the REAL crawl/collect/draft process for anonymous visitors. The visitor cannot apply
+the draft (no sign-up yet); they get a read-only preview and a call to action.
+
+```
+landing box: URL + attestation + honeypot + proof-of-work
+  -> GET  /webhely-keszito/kihivas   signed PoW challenge (no cookie)
+  -> POST /webhely-keszito/epit      NDJSON stream: stage events ... then {type:"draft", token} | {type:"failed", code}
+  -> /piszkozat/<token>              read-only preview (noindex, no-store, no-referrer), expires after SITE_BUILDER_DRAFT_TTL_HOURS
+  -> CTA "Hozd letre az egyhazkozseged" -> /uj-egyhaz?piszkozat=<token>   (claim hook: a no-op for now)
+/site-builder-info                   the bot and how to block it
+```
+
+Code: `server/site-builder/public/` (pure: config, url, token, bot-check, quota, run, store, claim), `server/site-builder-public.ts`
+(wiring, mode), `server/platform-db/quota.ts` + `DbPublicDraftStore`, `app/(platform)/webhely-keszito/`, `app/(platform)/piszkozat/[token]`,
+`app/(platform)/site-builder-info`, `components/platform/public-builder/`, `lib/site-builder/pow.ts` (shared PoW).
+
+**Stream, not polling.** A run is <= 120 s and the visitor watches it; a poll would need a status table and a second public endpoint.
+The route allows 300 s (`maxDuration`) and 4 public builds at a time per server. If runs ever outlive a request, move to a job.
+
+### Modes (`publicBuilderMode`)
+
+- **demo** (`DEMO_MODE=1`): the fixture church, the fake planner, in-memory counters and drafts. No network, key or DB. The
+  kill switch does not apply; the typed address is validated, then ignored.
+- **live**: `SITE_BUILDER_PUBLIC_ENABLED=1` **and** `DATABASE_URL_PLATFORM`, `ANTHROPIC_API_KEY`, `SITE_BUILDER_PUBLIC_SECRET` (>= 32 chars)
+  are set. Real fetcher, Anthropic planner, `site_drafts` / `site_build_quota`.
+- **off** (default): no live box; the landing shows only the sign-in. The endpoints answer 503/404.
+
+**Deployment fact:** demo mode refuses to start when `ANTHROPIC_API_KEY` or `DATABASE_URL_PLATFORM` are set (`lib/demo/safety.ts`), so the
+live public crawl cannot run on the demo deployment. It needs a NON-demo deployment (`APP_ENV=staging`, `DEMO_MODE` unset/0).
+The owner must set: `APP_ENV=staging`, `SUPABASE_URL` (+ `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_JWT_SECRET` only if images should
+later be carried over), `DATABASE_URL_PLATFORM` (role `churchy_platform`), `ANTHROPIC_API_KEY`, `SITE_BUILDER_PUBLIC_SECRET`
+(random, >= 32 chars; signs the PoW challenges and derives the daily IP salt), `SITE_BUILDER_PUBLIC_ENABLED=1`; migration 0029 applied.
+Run the worker (`pnpm worker`) so `site-builder-purge` also clears the counters. Put the app behind a proxy that sets a trustworthy
+`x-forwarded-for` (Vercel does): the per-IP limit keys on its first address.
+
+### Limits (all env, safe defaults)
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SITE_BUILDER_PUBLIC_ENABLED` | off | kill switch, on only for exactly `1` |
+| `SITE_BUILDER_PUBLIC_IP_DAILY_LIMIT` | 3 | builds per hashed IP and UTC day (1 running at a time) |
+| `SITE_BUILDER_PUBLIC_DAILY_BUDGET_USD` | 20 | all visitors together per UTC day; each run reserves its cap up front |
+| `SITE_BUILDER_PUBLIC_MAX_PAGES` / `_MAX_IMAGES` | 15 / 20 | pages crawled / images listed (never downloaded) |
+| `SITE_BUILDER_PUBLIC_MAX_COST_USD` / `_MAX_INPUT_TOKENS` | 0.30 / 60000 | per run |
+| `SITE_BUILDER_PUBLIC_MAX_SECONDS` | 120 | wall time per run (abort signal through crawl and model call) |
+| `SITE_BUILDER_PUBLIC_POW_BITS` | 16 | proof-of-work difficulty (about 65k hashes, 1-3 s in a browser) |
+| `SITE_BUILDER_DRAFT_TTL_HOURS` | 24 | draft lifetime |
+
+Quota design: one platform table `site_build_quota (scope, day)` (migration 0029, platform role only): `global` = builds and USD spent,
+`ip:<hash>` = builds and the running slot (`active_until`, which also frees itself after the wall time if a run crashes), `pow:<nonce>` =
+a spent challenge. Every check is a guarded `INSERT ... ON CONFLICT DO UPDATE ... WHERE <cap>` and `reserve` runs the global and
+the per-IP upsert in one transaction, so the caps hold across serverless instances (tested with 12 concurrent requests). A run reserves
+`SITE_BUILDER_PUBLIC_MAX_COST_USD`, then `settle` replaces it by the real cost (0 when the site was unreachable or robots blocked it).
+
+### Guardrails
+
+- URL: http/https, public DNS name, no IP literal, port 80/443 only, no credentials, <= 300 chars; query string and fragment are dropped
+  before anything is crawled, stored or logged. The SSRF-safe fetcher re-checks every hop and the robots.txt rules apply as for operators.
+- **Attestation** ("this is my church's website / I am authorised to use its content") is required; the draft metadata keeps the statement,
+  the time, the host and the hashed IP (`meta.public`), the audit entry `site_builder.public_build` the host, counts, the hashed IP (column
+  `audit_log.ip_hash`) and no actor. No raw IP, URL or text is stored or logged anywhere; IPs are hashed with a salt that rotates every UTC day.
+- **Bot check** behind the `BotCheck` interface (`public/bot-check.ts`): a signed, single-use, 5-minute proof-of-work plus a honeypot field.
+  Open decision: Turnstile or hCaptcha would replace `PowBotCheck` (needs a third-party script and CSP/privacy review).
+- **Cookie-free (C-04):** no endpoint of the flow sets a cookie (tested); the token lives in the URL; the preview is `noindex`,
+  `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`; no `localStorage`. The demo proxy exempts these paths from its demo cookie.
+- **No media:** images stay candidates, shown as a placeholder with a source link (no hotlinking, no storage). Drafts expire; the hourly purge deletes them.
+- **Errors are generic codes** (`invalid_url`, `no_attestation`, `bot_check`, `rate_limited`, `busy`, `unavailable`, `robots_blocked`, `unreachable`, `error`).
+- **Opt-out:** `/site-builder-info` describes the bot (`ChurchySiteBuilder/1.0`) and the `robots.txt` rule that blocks it.
+- `publicRoute()` (`server/policy.ts`) is the lint exemption for these route handlers, allowed only under `app/(platform)/webhely-keszito/`.
+
+### Claim after sign-up
+
+`public/claim.ts`: `DraftClaimer` interface with a no-op implementation (`claimed:false, not_implemented`). The CTA carries the token in
+`/uj-egyhaz?piszkozat=<token>`; `/uj-egyhaz` exists only in demo mode until the Auth slice. TODO: implement the claim once sign-up exists.
+
+### Deploying migration 0029
+
+Forward migration applied to the dev/staging project `churchy` through the Supabase MCP (verbatim SQL minus comments). It makes
+`site_drafts.created_by` nullable, adds `site_drafts.public_token_hash` (unique) with a check that a draft has an operator or a token hash,
+and creates `site_build_quota` with forced RLS and platform-role grants only. Down: `migrations/down/0029_site_build_public.sql`
+(deletes anonymous drafts and the counters).

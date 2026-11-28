@@ -1,41 +1,33 @@
 import type { Metadata } from "next";
-import type { ImportStage } from "@churchy/contracts";
 import {
   ArrowRightIcon,
   BriefcaseIcon,
   BuildingIcon,
-  Button,
   ButtonLink,
   CalendarIcon,
   Card,
   ChurchIcon,
   Disclosure,
   GlobeIcon,
-  Reveal,
   Stagger,
 } from "@churchy/ui";
-import { Builder } from "@/components/setup/builder";
+import {
+  HeroBuilder,
+  LandingBuilderProvider,
+} from "@/components/platform/public-builder/landing-builder";
+import { LandingStart } from "@/components/platform/public-builder/landing-start";
 import { DISPLAY_FONT } from "@/components/platform/display-font";
 import { getT } from "@/i18n/server";
 import { demoModeEnabled } from "@/lib/demo/flag";
 import { demoSiteBase } from "@/lib/site-base";
 import { demoDirectory } from "@/server/data-adapters";
+import { publicBuilderRuntime } from "@/server/site-builder-public";
+import { draftTtlHours } from "@/server/site-builder/pipeline";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("public.landing");
   return { title: { absolute: t("metaTitle") }, description: t("metaDescription") };
 }
-
-/** The finished church of the setup animation: the hero shows what the robots build. */
-const ALL_STAGES: ImportStage[] = [
-  "fetched",
-  "pages",
-  "serviceTimes",
-  "contacts",
-  "theme",
-  "preset",
-  "draft",
-];
 
 const STEP_KEYS = ["paste", "build", "team"] as const;
 const FAQ_KEYS = ["hosting", "gdpr", "sensitive", "import"] as const;
@@ -55,6 +47,9 @@ const SECTION_TITLE =
 export default async function LandingPage() {
   const [t, nav] = await Promise.all([getT("public.landing"), getT("public.landing.nav")]);
   const demo = demoModeEnabled();
+  // The paste-URL box starts a real build for anyone when the public builder is on (live, or the
+  // fixture in demo mode); otherwise the landing only offers the sign-in.
+  const publicBuilder = publicBuilderRuntime();
   const examples = demo
     ? demoDirectory().contexts.flatMap((c) =>
         c.kind === "tenant" && c.slug !== undefined ? [{ name: c.name, slug: c.slug }] : [],
@@ -68,61 +63,38 @@ export default async function LandingPage() {
   return (
     <>
       <section aria-labelledby="landing-title" className="bg-surface-app">
-        <div className="mx-auto grid w-full max-w-(--content-max) items-center gap-10 px-(--gutter) py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14 lg:py-20">
-          <div className="grid gap-6">
-            <h1
-              id="landing-title"
-              className="m-0 text-balance font-medium tracking-[-0.015em] text-primary"
-              style={{
-                fontFamily: DISPLAY_FONT,
-                fontSize: "clamp(2.75rem, 1.6rem + 4.6vw, 4.75rem)",
-                lineHeight: 1.02,
-              }}
-            >
-              {t("hero.title")}
-            </h1>
-            <p className="m-0 max-w-[54ch] text-fs-4 text-muted">{t("hero.lead")}</p>
-            {demo ? (
-              <form
-                id="kezdes"
-                action="/uj-egyhaz"
-                method="get"
-                data-testid="landing-start"
-                className="flex scroll-mt-28 flex-col gap-2 rounded-overlay bg-surface-raised p-2 shadow-raised ring-1 ring-hairline outline-2 outline-offset-2 outline-transparent transition-[outline-color,box-shadow] duration-(--dur-2) focus-within:outline-(--c-focus) sm:flex-row sm:items-center"
+        <LandingBuilderProvider>
+          <div className="mx-auto grid w-full max-w-(--content-max) items-center gap-10 px-(--gutter) py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14 lg:py-20">
+            <div className="grid gap-6">
+              <h1
+                id="landing-title"
+                className="m-0 text-balance font-medium tracking-[-0.015em] text-primary"
+                style={{
+                  fontFamily: DISPLAY_FONT,
+                  fontSize: "clamp(2.75rem, 1.6rem + 4.6vw, 4.75rem)",
+                  lineHeight: 1.02,
+                }}
               >
-                <label htmlFor="landing-url" className="sr-only">
-                  {t("hero.label")}
-                </label>
-                <input
-                  id="landing-url"
-                  name="cim"
-                  type="text"
-                  inputMode="url"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder={t("hero.placeholder")}
-                  className="min-h-14 min-w-0 flex-1 rounded-control border-0 bg-transparent px-4 text-fs-4 text-text outline-none placeholder:text-muted sm:px-5"
+                {t("hero.title")}
+              </h1>
+              <p className="m-0 max-w-[54ch] text-fs-4 text-muted">{t("hero.lead")}</p>
+              {publicBuilder ? (
+                <LandingStart
+                  pages={publicBuilder.config.maxPages}
+                  hours={draftTtlHours()}
+                  demo={demo}
                 />
-                <Button type="submit" size="lg" data-testid="landing-start-button">
-                  {t("hero.start")}
-                  <ArrowRightIcon />
-                </Button>
-              </form>
-            ) : (
-              <p className="m-0">
-                <ButtonLink href="/belepes" size="lg">
-                  {nav("login")}
-                </ButtonLink>
-              </p>
-            )}
-            {demo ? (
-              <p className="m-0 max-w-[54ch] text-fs-2 text-muted">{t("hero.note")}</p>
-            ) : null}
+              ) : (
+                <p className="m-0">
+                  <ButtonLink href="/belepes" size="lg">
+                    {nav("login")}
+                  </ButtonLink>
+                </p>
+              )}
+            </div>
+            <HeroBuilder />
           </div>
-          <Reveal className="overflow-hidden rounded-overlay shadow-raised ring-1 ring-hairline">
-            <Builder completed={ALL_STAGES} running={false} className="block h-auto w-full" />
-          </Reveal>
-        </div>
+        </LandingBuilderProvider>
       </section>
 
       <section id="hogyan" aria-labelledby="how-title" className={`${SECTION} scroll-mt-20`}>

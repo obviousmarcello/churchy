@@ -529,11 +529,7 @@
       },
       "hero": {
         "title": "Az egyházközség új weboldala, pár perc alatt",
-        "lead": "Írja be a jelenlegi weboldal címét. A kis robotjaink kiolvassák belőle az alkalmakat, a helyszíneket és az elérhetőségeket, és elkészítik az új oldal vázlatát. Az eredményt Ön nézi át, mielőtt bármi élesre kerülne.",
-        "label": "Írja be a jelenlegi weboldalának címét",
-        "placeholder": "Írja be a jelenlegi weboldalának címét",
-        "start": "Beállítás indítása",
-        "note": "Csak a nyilvánosan látható tartalmat olvassuk be. A valódi beolvasás egyelőre csak meghívással működik: a bemutatóban egy kitalált mintaoldalt dolgozunk fel, hálózati kérés nélkül."
+        "lead": "Írd be a jelenlegi weboldalad címét. A kis robotjaink kiolvassák belőle az alkalmakat, a helyszíneket és az elérhetőségeket, és elkészítik az új oldal vázlatát. Az eredményt átnézheted, mielőtt bármi élesre kerülne."
       },
       "how": {
         "title": "Hogyan működik",
@@ -656,6 +652,96 @@
           "workspace": "Munkatér",
           "diocese": "Egyházmegyei portál"
         }
+      }
+    },
+    "siteBuilder": {
+      "form": {
+        "urlLabel": "Írd be a jelenlegi weboldalad címét",
+        "urlPlaceholder": "pelda-plebania.hu",
+        "attestation": "Ez az én egyházközségem weboldala, vagy jogosult vagyok a tartalmát felhasználni.",
+        "start": "Vázlat készítése",
+        "checking": "Biztonsági ellenőrzés…",
+        "working": "Készül a vázlat…",
+        "privacyTitle": "Mit csinálunk, és mit nem?",
+        "privacy": {
+          "read": "Csak a megadott weboldal nyilvánosan elérhető oldalait olvassuk be (legfeljebb {pages} oldalt), és betartjuk a robots.txt-et.",
+          "nothing": "Semmit nem teszünk közzé, és a régi oldalon nem módosítunk semmit.",
+          "delete": "A vázlat {hours} óra múlva automatikusan törlődik.",
+          "data": "Személyes adatot nem tárolunk: a magánszemélyek e-mail-címeit, telefonszámait és az érzékeny szövegeket már beolvasáskor kiszűrjük. Csak a cím gazdagépnevét és egy visszafejthetetlen, naponta változó azonosítót őrzünk a visszaélések elleni védelemhez.",
+          "info": "A robot neve ChurchySiteBuilder. Itt olvashatsz róla, és megtudhatod, hogyan tilthatod le:"
+        },
+        "infoLink": "a robotról és a tiltásról",
+        "demoNote": "A bemutatóban egy kitalált mintaoldalt dolgozunk fel, hálózati kérés nélkül."
+      },
+      "errors": {
+        "invalidUrl": "Ez nem tűnik nyilvános weboldal-címnek. Adj meg egy http vagy https címet, IP-cím és egyedi port nélkül.",
+        "noAttestation": "Jelöld be, hogy ez a te egyházközséged weboldala, vagy jogosult vagy a tartalmát használni.",
+        "invalidRequest": "A kérés hibás. Töltsd be újra az oldalt, és próbáld újra.",
+        "botCheck": "A biztonsági ellenőrzés nem sikerült. Töltsd be újra az oldalt, és próbáld újra.",
+        "rateLimited": "Mára elérted a vázlatok számának korlátját. Próbáld újra holnap.",
+        "busy": "Már készül egy vázlatod. Várd meg, amíg elkészül.",
+        "unavailable": "A vázlatkészítés most nem érhető el. Próbáld újra később.",
+        "robotsBlocked": "A weboldal a robots.txt-ben kéri, hogy ne olvassuk be, ezért nem dolgozzuk fel.",
+        "unreachable": "A weboldal nem érhető el, vagy nem nyilvános.",
+        "error": "Nem sikerült elkészíteni a vázlatot. Próbáld újra később."
+      },
+      "preview": {
+        "metaTitle": "Vázlat az új weboldaladhoz",
+        "title": "A vázlat az új weboldaladhoz",
+        "lead": "Ezt olvastuk ki a régi weboldaladból. Ez csak előnézet: semmi nincs közzétéve, és a vázlat nem módosítható.",
+        "expires": "A vázlat {when} után magától törlődik.",
+        "privateNote": "Ez a cím titkos: aki ismeri, megnézheti a vázlatot. Ne oszd meg, ha nem akarod.",
+        "sourceLink": "Az eredeti oldal",
+        "none": "Nem találtuk meg",
+        "sections": {
+          "church": "Az egyház adatai",
+          "serviceTimes": "Alkalmak",
+          "locations": "Helyszínek",
+          "pages": "Oldalak",
+          "posts": "Hírek",
+          "announcements": "Hirdetések",
+          "images": "Képek",
+          "warnings": "Figyelmeztetések"
+        },
+        "facts": {
+          "name": "Név",
+          "denomination": "Felekezet",
+          "tagline": "Jelmondat (általunk írt)",
+          "welcome": "Üdvözlő szöveg (általunk írt)",
+          "email": "Hivatali e-mail-cím",
+          "phone": "Hivatali telefonszám",
+          "address": "Cím"
+        },
+        "blocks": "{count} tartalmi elem",
+        "imageNote": "A képeket nem töltjük le és nem mutatjuk: csak a forráscímüket soroljuk fel, hogy lásd, mit találtunk.",
+        "imagePlaceholder": "Kép",
+        "imagePeople": "Embereket ábrázolhat.",
+        "usage": "Beolvasva: {pages} oldal.",
+        "cta": {
+          "title": "Tetszik? Hozd létre az egyházközséged",
+          "text": "A vázlat alapján itt hozhatod létre az egyházközséged weboldalát. A vázlatot a regisztráció után a saját egyházközségedhez tudjuk rendelni, amíg le nem jár.",
+          "button": "Hozd létre az egyházközséged"
+        },
+        "back": "Új vázlat készítése"
+      },
+      "info": {
+        "metaTitle": "ChurchySiteBuilder – a robotról",
+        "title": "ChurchySiteBuilder: a Churchy weboldal-olvasó robotja",
+        "intro": "A Churchy kezdőlapján bárki megadhatja egy egyházközség weboldalának címét, és vázlatot kérhet az új weboldalhoz. Ilyenkor ez a robot olvassa be az oldalt.",
+        "whatTitle": "Mit csinál a robot?",
+        "what": {
+          "agent": "A User-Agent neve ChurchySiteBuilder/1.0.",
+          "public": "Csak nyilvánosan elérhető oldalakat kér le, bejelentkezés és süti nélkül, legfeljebb 15 oldalt egy futásban.",
+          "slow": "Lassan dolgozik: oldalanként legalább fél másodpercet vár, és betartja a Crawl-delay értéket.",
+          "scope": "Egy futás egyetlen weboldalra korlátozódik. Más gazdagépre csak a képek címének listázásához néz, azokat nem tölti le.",
+          "nothing": "Nem tesz közzé semmit, és a vázlat 24 óra múlva törlődik."
+        },
+        "blockTitle": "Hogyan tilthatod le?",
+        "block": "Add hozzá a weboldalad robots.txt fájljához az alábbi sorokat. A robot minden kérés előtt ellenőrzi a fájlt, és ha tiltást talál, nem olvassa be az oldalt. A noindex és noai jelölésű oldalakat is kihagyja.",
+        "blockNote": "Ha csak egy részt szeretnél kizárni, a Disallow után írd az útvonalat.",
+        "ownershipTitle": "Nem a te weboldalad?",
+        "ownership": "A vázlatkészítés csak annak az egyházközségnek szól, amelynek a weboldaláról van szó, vagy aki jogosult a tartalmát használni. Ezt a kérés előtt külön jelölni kell. Ha mégis valaki a te weboldaladat olvastatta be jogosulatlanul, a robots.txt tiltás azonnal hatályos, a vázlat pedig 24 óra múlva úgyis törlődik.",
+        "back": "Vissza a kezdőlapra"
       }
     }
   },

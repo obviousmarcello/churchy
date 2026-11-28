@@ -16,7 +16,10 @@ export type { CreateTenantInput, CreateTenantOptions, CreateTenantResult } from 
 export { RESERVED_SLUGS, checkSlug } from "./slug";
 export {
   DbDraftStore,
+  DbPublicDraftStore,
   getDraftForTenant,
   listDraftsForTenant,
+  writePublicBuildAudit,
   writeSiteBuilderAudit,
 } from "./site-drafts";
+export { DbQuotaStore } from "./quota";

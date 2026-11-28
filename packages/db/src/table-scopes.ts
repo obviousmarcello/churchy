@@ -30,6 +30,7 @@ export const TABLE_SCOPES = {
   payment_events: "platform",
   audit_log: "platform",
   site_drafts: "platform",
+  site_build_quota: "platform",
   workday_calendar: "platform",
   notification_prefs: "platform",
   domains: "tenant",
@@ -280,6 +281,8 @@ export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAc
   domains: { select: ["tenant_id", "hostname", "is_primary", "verified_at", "tls_status"] },
   // 0027_site_builder: drafts of the site builder (platform table) ...
   site_drafts: { select: true, insert: true, update: true, delete: true },
+  // 0029_site_build_public: abuse and cost counters of the public builder.
+  site_build_quota: { select: true, insert: true, update: true, delete: true },
   // ... and the fresh-tenant seeding of a drafted church (INSERT only, fresh tenant only).
   media: { insert: true },
   locations: { insert: true },

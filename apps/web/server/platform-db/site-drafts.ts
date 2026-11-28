@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { SiteDraftSchema, type SiteDraft } from "@/server/site-builder/draft-schema";
 import type { DraftStatus, DraftStore, StoredDraft } from "@/server/site-builder/draft-store";
+import type { PublicDraftStore } from "@/server/site-builder/public/store";
 import { getPlatformDb, type PlatformDb, type PlatformQueryable } from "./client";
 
 /**
@@ -156,5 +157,48 @@ export async function writeSiteBuilderAudit(
     `insert into audit_log (tenant_id, actor_user_id, action, entity, entity_id, diff)
      values ($1, $2, $3, 'site_draft', $4, $5::jsonb)`,
     [tenantId, actorUserId, action, entityId, JSON.stringify(diff)],
+  );
+}
+
+/** Anonymous drafts of the public builder: no operator, found by the hash of the URL token only. */
+export class DbPublicDraftStore implements PublicDraftStore {
+  constructor(private readonly dbOverride?: Pick<PlatformDb, "query">) {}
+
+  async create(
+    draft: SiteDraft,
+    owner: { tokenHash: string; ipHash: string },
+  ): Promise<{ id: string }> {
+    const parsed = SiteDraftSchema.parse(draft);
+    const db = this.dbOverride ?? (await getPlatformDb());
+    const id = randomUUID();
+    await db.query(
+      `insert into site_drafts (id, created_by, public_token_hash, source_url, draft, expires_at)
+       values ($1, null, $2, $3, $4::jsonb, $5)`,
+      [id, owner.tokenHash, parsed.meta.sourceUrl, JSON.stringify(parsed), parsed.meta.expiresAt],
+    );
+    return { id };
+  }
+
+  async getByTokenHash(tokenHash: string, now: Date = new Date()): Promise<SiteDraft | null> {
+    const db = this.dbOverride ?? (await getPlatformDb());
+    const res = await db.query<{ draft: unknown }>(
+      `select draft from site_drafts
+       where public_token_hash = $1 and status = 'ready' and expires_at > $2`,
+      [tokenHash, now.toISOString()],
+    );
+    return res.rows[0] ? SiteDraftSchema.parse(res.rows[0].draft) : null;
+  }
+}
+
+/** Audit entry of an anonymous build: ids, the host and counts; the hashed IP column, never an address. */
+export async function writePublicBuildAudit(
+  entry: { entityId: string; ipHash: string; diff: Record<string, unknown> },
+  db?: PlatformQueryable,
+): Promise<void> {
+  const source = db ?? (await getPlatformDb());
+  await source.query(
+    `insert into audit_log (tenant_id, actor_user_id, action, entity, entity_id, diff, ip_hash)
+     values (null, null, 'site_builder.public_build', 'site_draft', $1, $2::jsonb, $3)`,
+    [entry.entityId, JSON.stringify(entry.diff), entry.ipHash],
   );
 }

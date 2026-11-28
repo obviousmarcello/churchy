@@ -15,7 +15,11 @@ const ACTION_WRAPPERS = {
 };
 
 /** Route-handler wrappers for mutating methods. */
-const ROUTE_WRAPPERS = { withPolicyRoute: null };
+const ROUTE_WRAPPERS = {
+  withPolicyRoute: null,
+  // The anonymous public site builder (landing page) only.
+  publicRoute: /\/apps\/web\/app\/\(platform\)\/webhely-keszito\//,
+};
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const ROUTE_FILE = /\/apps\/web\/app\/(.*\/)?route\.(ts|tsx|js|mjs)$/;

@@ -210,6 +210,7 @@ describe("migrations", () => {
       "0026_platform_role_narrow",
       "0027_site_builder",
       "0028_site_media",
+      "0029_site_build_public",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -219,6 +220,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
       readDownMigration("0008_music_songs"),
       readDownMigration("0006_music_schema"),
@@ -256,6 +258,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
       readDownMigration("0022_music_notifications"),
       readDownMigration("0019_music_scripture"),
@@ -334,7 +337,7 @@ describe("migrations", () => {
         ),
       ];
       // 0027_site_builder adds the site_drafts table and the fresh-tenant seeding inserts (tested below).
-      const later = ["site_drafts", ...SITE_BUILDER_SEED_TABLES];
+      const later = ["site_drafts", "site_build_quota", ...SITE_BUILDER_SEED_TABLES];
       const declared = Object.entries(PLATFORM_ROLE_ACCESS)
         .filter(([t]) => !later.includes(t))
         .flatMap(([t, a]) => [

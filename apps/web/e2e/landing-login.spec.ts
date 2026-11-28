@@ -15,12 +15,13 @@ test.describe("landing page", () => {
     await expect(page.getByTestId("demo-persona-switcher")).toBeVisible();
   });
 
-  test("the field starts the wizard and the import runs at once", async ({ page }) => {
+  test("the field starts a real (fixture) build and opens the draft preview", async ({ page }) => {
     await page.goto("/");
-    await page.getByLabel("Írja be a jelenlegi weboldalának címét").fill("pelda.example.test");
+    await page.getByLabel("Írd be a jelenlegi weboldalad címét").fill("pelda-plebania.hu");
+    await page.getByLabel(/Ez az én egyházközségem weboldala/).check();
     await page.getByTestId("landing-start-button").click();
-    await expect(page).toHaveURL(/\/uj-egyhaz\?cim=/);
-    await expect(page.getByTestId("open-review")).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/\/piszkozat\/[A-Za-z0-9_-]{22}$/, { timeout: 30_000 });
+    await expect(page.getByTestId("preview-cta")).toBeVisible();
   });
 
   test("example cards open the church sites", async ({ page }) => {

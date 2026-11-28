@@ -153,7 +153,12 @@ function demoSiteOf(pathname: string): { base: string; tenantId: string; rest: s
 
 /** Paths whose clients keep no cookies: iCalendar feeds, the sitemap and robots.txt (D-15, D-17). */
 function isCookieFree(pathname: string): boolean {
-  return /(?:\.ics|^\/sitemap\.xml|^\/robots\.txt)$/.test(pathname);
+  return (
+    /(?:\.ics|^\/sitemap\.xml|^\/robots\.txt)$/.test(pathname) ||
+    // The public site builder keeps the landing flow cookie-free (C-04): token in the URL only.
+    /^\/(?:webhely-keszito|piszkozat)\//.test(pathname) ||
+    pathname === "/site-builder-info"
+  );
 }
 
 export const config = {

@@ -11,6 +11,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   smallint,
@@ -105,9 +106,10 @@ export const siteDrafts = pgTable(
   "site_drafts",
   {
     id: idColumn(),
-    createdBy: uuid()
-      .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+    /** The operator; null for an anonymous public build (then `publicTokenHash` is set). */
+    createdBy: uuid().references(() => profiles.id, { onDelete: "cascade" }),
+    /** sha256 (hex) of the unguessable preview token of an anonymous build; the token is only in the URL. */
+    publicTokenHash: text(),
     sourceUrl: text().notNull(),
     status: text().notNull().default("ready"),
     targetTenantId: uuid().references(() => tenants.id, { onDelete: "cascade" }),
@@ -120,8 +122,33 @@ export const siteDrafts = pgTable(
     index("site_drafts_created_by_idx").on(t.createdBy),
     index("site_drafts_expires_at_idx").on(t.expiresAt),
     index("site_drafts_target_tenant_id_idx").on(t.targetTenantId),
+    uniqueIndex("site_drafts_public_token_hash_key").on(t.publicTokenHash),
     check("site_drafts_status_check", sql`${t.status} in ('ready', 'applied')`),
+    check(
+      "site_drafts_owner_check",
+      sql`${t.createdBy} is not null or ${t.publicTokenHash} is not null`,
+    ),
   ],
+).enableRLS();
+
+/**
+ * Abuse and cost counters of the public site builder (the landing page's paste-URL box): one row
+ * per `(scope, day)`, updated atomically so the caps hold across serverless instances.
+ * `scope` is `global` (the day's builds and USD budget), `ip:<hash>` (a visitor's daily builds and
+ * the one running build: `active_until`) or `pow:<nonce>` (a spent proof-of-work challenge, replay
+ * protection). The IP hash uses a daily-rotating salt; no IP, URL or text is stored. Platform scope.
+ */
+export const siteBuildQuota = pgTable(
+  "site_build_quota",
+  {
+    scope: text().notNull(),
+    day: date({ mode: "string" }).notNull(),
+    builds: integer().notNull().default(0),
+    spentUsd: numeric({ precision: 10, scale: 4 }).notNull().default("0"),
+    activeUntil: timestamptz(),
+    updatedAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.scope, t.day] }), index("site_build_quota_day_idx").on(t.day)],
 ).enableRLS();
 
 export const domains = pgTable(

@@ -145,6 +145,17 @@ export const DraftMetaSchema = z.object({
   }),
   /** Optional free-text note of the operator on who asked (no personal data of the church's people). */
   consentNote: z.string().max(300).nullable(),
+  /**
+   * Only for an anonymous public build (the landing page): when the visitor attested, the host,
+   * and the hash of the visitor's IP (daily-rotating salt). No IP, no query string, no personal data.
+   */
+  public: z
+    .object({
+      attestedAt: z.string(),
+      host: z.string().min(1).max(255),
+      ipHash: z.string().min(8).max(128),
+    })
+    .optional(),
   model: z.string().nullable(),
   usage: z.object({
     pages: z.number().int().nonnegative(),
