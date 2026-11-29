@@ -6,6 +6,8 @@ import {
   siteConfigForTenant,
   type SiteConfig,
 } from "@/lib/site-config";
+import { getDraftSite } from "@/server/draft-site";
+import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { demoStateFrom, getDemoState, type CookieReader, type DemoState } from "@/server/demo";
 import { repositoriesForDemo } from "@/server/repositories";
 import { requestContextFrom, type RequestContext } from "@/server/session";
@@ -43,9 +45,12 @@ function siteConfigForDemo(demo: DemoState | null): Promise<SiteConfig> {
  * The site config of the current request: the church (or diocese) `getRequestContext()` names,
  * from the visitor's own demo data in demo mode. Once per request.
  */
-export const getSiteConfig = cache(async (): Promise<SiteConfig> =>
-  siteConfigForDemo(await getDemoState()),
-);
+export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
+  // A generated demo site renders with its own church's name, theme and terms.
+  const draft = await getDraftSite();
+  if (draft) return resolveSiteConfig(draft.repos, { tenantId: DRAFT_TENANT_ID });
+  return siteConfigForDemo(await getDemoState());
+});
 
 /** `getSiteConfig()` for the proxy, which has the request's cookies but no `next/headers`. */
 export function siteConfigForRequest(

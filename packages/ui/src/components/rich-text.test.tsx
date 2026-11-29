@@ -104,7 +104,7 @@ describe("RichTextContent", () => {
     expect(root.querySelector("em")).toHaveTextContent("dőlt");
     expect(root.querySelector("br")).not.toBeNull();
     const external = root.querySelector('a[href="https://example.org"]')!;
-    expect(external).toHaveAttribute("rel", "noopener noreferrer nofollow");
+    expect(external).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
     const internal = root.querySelector('a[href="/hirek"]')!;
     expect(internal).not.toHaveAttribute("rel");
     expect(internal.querySelector("strong")).toHaveTextContent("belső");

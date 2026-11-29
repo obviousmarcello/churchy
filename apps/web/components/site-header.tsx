@@ -14,7 +14,7 @@ import { getPublicSite } from "@/server/public-seo";
 import { getRequestRepositories } from "@/server/repositories";
 import { SignOutButton } from "@/components/sign-out-button";
 import { getActor, getRequestContext } from "@/server/session";
-import { loginHref } from "@/lib/site-base";
+import { isDraftSiteBase, loginHref } from "@/lib/site-base";
 import { getSiteBase, getSiteHref } from "@/server/site-base";
 
 /**
@@ -135,7 +135,7 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
       }}
       // Staff sign in from the church's own site; a signed-in person has the app areas instead.
       nav={
-        actor.kind === "anonymous"
+        actor.kind === "anonymous" && !isDraftSiteBase(siteBase)
           ? [...items, { label: chrome("login"), href: loginHref(siteBase), current: false }]
           : items
       }

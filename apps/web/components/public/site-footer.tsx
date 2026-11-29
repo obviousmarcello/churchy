@@ -15,7 +15,7 @@ import { toHuAddress } from "@/lib/locations";
 import { CONTACT_PATH } from "@/lib/seo";
 import { termRoutePath } from "@/lib/term-routes";
 import { getPublicSite } from "@/server/public-seo";
-import { loginHref } from "@/lib/site-base";
+import { isDraftSiteBase, loginHref } from "@/lib/site-base";
 import { getSiteBase, getSiteHref } from "@/server/site-base";
 import { SOCIAL_ICONS } from "./social-icons";
 
@@ -110,12 +110,14 @@ export async function SiteFooter() {
             <li>
               <FooterLink href={href(CONTACT_PATH)}>{t("contact")}</FooterLink>
             </li>
-            <li>
-              {/* The platform's sign-in (`/belepes`), not a page of the church's site. */}
-              <FooterLink href={loginHref(siteBase)} data-testid="footer-login">
-                {t("staffLogin")}
-              </FooterLink>
-            </li>
+            {isDraftSiteBase(siteBase) ? null : (
+              <li>
+                {/* The platform's sign-in (`/belepes`), not a page of the church's site. */}
+                <FooterLink href={loginHref(siteBase)} data-testid="footer-login">
+                  {t("staffLogin")}
+                </FooterLink>
+              </li>
+            )}
             {config.footer.dioceseLink ? (
               <li>
                 <FooterLink href={config.footer.dioceseLink.url} rel="noopener noreferrer">

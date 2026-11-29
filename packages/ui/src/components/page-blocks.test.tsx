@@ -102,7 +102,7 @@ describe("PageBlocks", () => {
     renderBlocks([{ type: "cta", label: "Egyházmegye", href: "https://example.org" }]);
     expect(screen.getByRole("link", { name: "Egyházmegye" })).toHaveAttribute(
       "rel",
-      "noopener noreferrer nofollow",
+      "noopener noreferrer nofollow ugc",
     );
   });
 });
@@ -151,5 +151,41 @@ describe("embedSource", () => {
     ["youtube", 42],
   ])("drops %s %s", (provider, url) => {
     expect(embedSource(provider, url)).toBeNull();
+  });
+
+  it("renders a neutral placeholder for listed images instead of loading them", () => {
+    const { container } = render(
+      <PageBlocks
+        blocks={[
+          { type: "image", mediaId: "draft-1", caption: "Képaláírás" },
+          { type: "image", mediaId: "draft-2", caption: null },
+          { type: "image", mediaId: "ismeretlen", caption: null },
+        ]}
+        images={{}}
+        files={{}}
+        placeholders={{ "draft-1": { alt: "A templom" }, "draft-2": { alt: "" } }}
+        labels={{ ...labels, imagePlaceholder: "Kép helye" }}
+      />,
+    );
+    expect(container.querySelectorAll("img")).toHaveLength(0);
+    const blocks = [...container.querySelectorAll("[data-image-placeholder]")];
+    expect(blocks.map((b) => b.textContent)).toEqual(["A templom", "Kép helye"]);
+    expect(screen.getByText("Képaláírás")).toBeInTheDocument();
+    // Without a placeholder entry the block is still dropped.
+    expect(container.querySelectorAll("[data-block='image']")).toHaveLength(2);
+  });
+
+  it("never lets a placeholder override a real, safe image", () => {
+    const { container } = render(
+      <PageBlocks
+        blocks={[{ type: "image", mediaId: "img-1", caption: null }]}
+        images={images}
+        files={{}}
+        placeholders={{ "img-1": { alt: "x" } }}
+        labels={labels}
+      />,
+    );
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+    expect(container.querySelectorAll("[data-image-placeholder]")).toHaveLength(0);
   });
 });

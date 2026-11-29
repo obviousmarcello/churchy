@@ -146,7 +146,7 @@ landing box: URL + attestation + honeypot + proof-of-work
   -> GET  /webhely-keszito/kihivas   signed PoW challenge (no cookie)
   -> POST /webhely-keszito/epit      NDJSON stream: stage events ... then {type:"draft", token} | {type:"failed", code}
   -> /piszkozat/<token>              read-only preview (noindex, no-store, no-referrer), expires after SITE_BUILDER_DRAFT_TTL_HOURS
-  -> CTA "Hozd letre az egyhazkozseged" -> /uj-egyhaz?piszkozat=<token>   (claim hook: a no-op for now)
+  -> button "Weboldal megtekintese" -> /piszkozat/<token>/weboldal/...   the generated demo website (see below)
 /site-builder-info                   the bot and how to block it
 ```
 
@@ -210,8 +210,79 @@ the per-IP upsert in one transaction, so the caps hold across serverless instanc
 
 ### Claim after sign-up
 
-`public/claim.ts`: `DraftClaimer` interface with a no-op implementation (`claimed:false, not_implemented`). The CTA carries the token in
-`/uj-egyhaz?piszkozat=<token>`; `/uj-egyhaz` exists only in demo mode until the Auth slice. TODO: implement the claim once sign-up exists.
+`public/claim.ts`: `DraftClaimer` interface with a no-op implementation (`claimed:false, not_implemented`). Nothing links to it any more
+(the preview used to carry the token to `/uj-egyhaz?piszkozat=<token>`, which was a 404 outside demo mode); the preview only says
+that keeping and editing the site with an account is coming. TODO: implement the claim once sign-up exists.
+
+## Generated demo website (`/piszkozat/<token>/weboldal`)
+
+Owner decision: a visitor with a draft gets a **browsable demo website** built from it, with no sign-in and no database tenant ("it is
+just a demo site"). It is rendered by the SAME public-site routes, components and themes as a real church site (home, service
+schedule, announcements, news, static and rite pages, locations, contact, as far as the draft has them).
+
+### How it is hosted (no duplicated pages)
+
+Public church sites read through the repository interfaces (`getRequestRepositories()`, `getRequestContext()`, `getSiteConfig()`).
+The demo churches are served at `/demo/<slug>` by the proxy (a simulated host resolution) and a base path that every internal link
+goes through (`siteHref()`). The generated site reuses exactly that seam:
+
+```
+GET /piszkozat/<token>/weboldal/hirek
+ -> proxy.ts   rate limit (120/min per hashed IP) -> loadDraftSite(token) (404 if none) -> headers (proxy only, client values dropped):
+               x-churchy-site-base = /piszkozat/<token>/weboldal, x-churchy-site-draft = <token>
+               -> the draft church's term routes (its denomination: /miserend or /istentiszteleti-rend) -> rewrite to /hirek | /site-home | /term/...
+ -> normal public routes; the seam (server/draft-site.ts) sees the draft header:
+      getRequestRepositories() -> mock repositories over a private in-memory store holding only this site (server/data-adapters.ts, draftSiteRepositories)
+      getRequestContext()      -> the virtual church DRAFT_TENANT_ID ("draft-site")
+      getSiteConfig()          -> its name, theme, terminology; getDemoState() -> null (no persona, no clock, no demo cookie); actor -> anonymous
+```
+
+Data flow: `PublicDraftStore.getByTokenHash(sha256(token))` (platform role `churchy_platform`, or the in-memory store in demo mode; no
+new grant, no migration, no write) -> `draftToSiteContent()` (`server/site-builder/draft-site.ts`: pure, defensive) -> cached per token
+hash in memory (`server/draft-site-load.ts`: 60 s, a miss 10 s, at most 200 sites, never beyond the draft's own `expiresAt`) -> a
+`MockStore` built from it once per cached object (always the mock adapter, whatever `DATA_ADAPTER_<MODULE>` says). The token is never a
+cache key, never logged.
+
+What the converter produces (items switched off in the review are left out, like an apply): the tenant (`planKey teljes`, no database
+row) with identity, denomination, theme primary colour and office contact; pages (rite pages only when the key is one of the
+preset's rites; slugs that belong to a route of the site get a suffix); posts; announcements (one per week); locations (a place named
+after the church when only service times exist); one schedule period with the service rules. Modules without content in the draft are
+switched off (news, announcements, schedule, locations, rites); events, staff, groups, gallery, documents, giving, search and the
+liturgical calendar are always off. Everything else comes from the denomination's preset.
+
+### What it deliberately does not do
+
+- **No tenant, no storage, no database writes.** Nothing is persisted; a restart or the TTL discards the converted site.
+- **No forms.** The contact form is not rendered (a notice says so: *Ez egy bemutató weboldal: az űrlapok nem működnek.*); there is
+  no sign-in link; the schedule's day picker is a GET form. The rite request pages find no form definition and show the office contact.
+- **No images.** Third-party images are never loaded or hotlinked: image blocks render a neutral, theme-coloured block with the alt text
+  (`placeholders` of `<PageBlocks>`; the media rows carry the storage key `draft/placeholder`, which no code can turn into a URL).
+  Images inside rich text are dropped. Source hosts are shown as plain text only (banner), never as links to the third party.
+- **No cookies** anywhere in the flow (C-04), in demo mode as well: the proxy sets none, `getDemoState()` is null.
+- **No indexing / caching / Referer:** `next.config.ts` sends `Cache-Control: private, no-store`, `X-Robots-Tag: noindex, nofollow,
+  noarchive` and `Referrer-Policy: no-referrer` for everything under `/piszkozat/`, the pages also carry `<meta name="robots">` and
+  `referrer`. `sitemap.xml` / `robots.txt` do not exist under the base path.
+- **Expiry:** a token without a live draft (expired, deleted, malformed, builder off) is a 404, like the preview page.
+
+### Security notes (third-party content on a public page)
+
+- **Rich text** (Tiptap JSON of pages, posts, announcements) is re-sanitised in `sanitizeRichText()` BEFORE it reaches the allow-list
+  renderer: only paragraph, h2-h4, lists, quote, hard break, rule, and bold / italic / link marks survive; images, embeds, unknown
+  nodes and marks, attributes and raw HTML never do (text stays text, React escapes it); depth, node count and text length are capped.
+- **Links** go through `safeExternalUrl()`: absolute `http(s)`, `mailto`, `tel` only; no relative paths (they would point into Churchy), no
+  `javascript:` / `data:` / `vbscript:` / `file:`, no credentials, no whitespace or control characters, <= 2000 characters. A bad link keeps
+  its text. The renderer then adds `rel="noopener noreferrer nofollow ugc"` to external links (shared `<RichTextContent>`).
+- **Page blocks** the draft can contain are heading, text, quote and image only (no CTA, embed or file blocks), and the renderer drops
+  unknown blocks again.
+- **Cost / abuse:** reads only; 120 requests a minute per hashed address (429 + `Retry-After`), the converter never throws on odd input
+  (invalid items are dropped by the entity schemas). No CSP exists in the app today; nothing in this flow needs a relaxation (no external
+  script, style, image or frame).
+- **Privacy:** no personal data in logs; the proxy and loader log nothing, the token is only hashed.
+
+Tests: `server/site-builder/draft-site.test.ts` (converter, sanitisers, repositories), `server/draft-site-load.test.ts` (token, expiry,
+TTL, bounded cache, limiter), `server/draft-site-seam.test.ts` (seam, no demo session), `server/draft-site-proxy.test.ts` (rewrite, no
+cookie, forged headers, 404, 429), `lib/draft-site-headers.test.ts`, `lib/site-base.test.ts`, `e2e/draft-site.spec.ts` (browse, banner,
+no cookie, noindex, links under the base path, axe on mobile and desktop).
 
 ### Deploying migration 0029
 

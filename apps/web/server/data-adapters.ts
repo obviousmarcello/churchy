@@ -32,9 +32,11 @@ import {
   DEMO_TENANT_IDS,
   createDemoDatasetWithPersonas,
   createMockImportJob,
+  createMockRepositories,
   createMockSessions,
   createMockStore,
   defaultDemoDataset,
+  emptyDataset,
   registerMockAdapter,
 } from "@churchy/data-mock";
 import { registerDbAdapter } from "@churchy/db/register";
@@ -43,6 +45,7 @@ import type { Catalog } from "@churchy/db/local";
 import { demoUuid } from "@churchy/db/seed";
 import { formatPersonName } from "@churchy/hu";
 import type { DemoContextOption, DemoDirectory, DemoPersonaKey } from "@/lib/demo/personas";
+import type { DraftSiteContent } from "@/server/site-builder/draft-site";
 
 const STORE_KEY = Symbol.for("churchy.data-adapters.mockStore");
 const SESSIONS_KEY = Symbol.for("churchy.data-adapters.demoSessions");
@@ -93,7 +96,10 @@ adapterRegistry.assertAvailable();
  * lazily with the adapter selected per module, exactly like `getRepositories()`.
  */
 export function repositoriesFor(sessionId: string | null): Repositories {
-  const store = storeFor(sessionId);
+  return repositoriesForStore(storeFor(sessionId));
+}
+
+function repositoriesForStore(store: MockStore): Repositories {
   const cache = new Map<string, unknown>();
   const repos = {} as Repositories;
   for (const name of DATA_MODULES) {
@@ -110,6 +116,36 @@ export function repositoriesFor(sessionId: string | null): Repositories {
       },
     });
   }
+  return repos;
+}
+
+/** Repositories of generated demo sites, by the (cached) content object they were built from. */
+const draftSiteRepos = new WeakMap<DraftSiteContent, Repositories>();
+
+/**
+ * Repositories over the data of one generated demo site (site builder, SDD ADR-21 note): a private,
+ * in-memory store holding only that site's content, the plan catalogue and
+ * nothing else. No database, no tenant row, nothing persisted. The caller (`server/draft-site.ts`)
+ * keeps the content object in a short-lived cache, so the store lives exactly as long.
+ */
+export function draftSiteRepositories(content: DraftSiteContent): Repositories {
+  const known = draftSiteRepos.get(content);
+  if (known) return known;
+  const store = createMockStore({
+    ...emptyDataset(),
+    plans: defaultStore().data.plans,
+    tenants: [content.tenant],
+    locations: content.locations,
+    schedulePeriods: content.schedulePeriods,
+    serviceRules: content.serviceRules,
+    announcements: content.announcements,
+    posts: content.posts,
+    pages: content.pages,
+    media: content.media,
+  });
+  // Always the mock adapter, whatever DATA_ADAPTER_<MODULE> says: this data exists nowhere else.
+  const repos = createMockRepositories(store);
+  draftSiteRepos.set(content, repos);
   return repos;
 }
 

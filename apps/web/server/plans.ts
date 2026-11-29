@@ -4,6 +4,7 @@ import type { Ctx, ModuleKey } from "@churchy/contracts";
 import { entitlements, includesModule, type Entitlements } from "@/lib/plans/entitlements";
 import { getPublicSite } from "@/server/public-seo";
 import { getEntitlementsRow, platformDbEnabled } from "@/server/platform-db";
+import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { getRequestRepositories } from "@/server/repositories";
 
 /**
@@ -17,7 +18,8 @@ export async function entitlementsFor(ctx: Ctx): Promise<Entitlements> {
   // Plans and subscriptions are platform tables the tenant role cannot read: with a platform
   // database configured they come through the platform role (SDD §4.2); demo and Phase A use the
   // repository (mock billing).
-  if (ctx.tenantId !== undefined && platformDbEnabled()) {
+  // The virtual church of a generated demo site has no row in the platform database.
+  if (ctx.tenantId !== undefined && ctx.tenantId !== DRAFT_TENANT_ID && platformDbEnabled()) {
     const sources = await getEntitlementsRow(ctx.tenantId);
     if (sources !== null) return entitlements(sources);
   }

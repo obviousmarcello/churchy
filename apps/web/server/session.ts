@@ -3,6 +3,8 @@ import { can, orgActor, tenantActor } from "@churchy/policy";
 import type { Membership } from "@churchy/contracts";
 import { contextOf } from "@/lib/demo/personas";
 import { demoDirectory, demoIdentity, type DemoIdentity } from "@/server/data-adapters";
+import { getDraftSite } from "@/server/draft-site";
+import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { getDemoState, type DemoState } from "@/server/demo";
 
 /**
@@ -143,6 +145,8 @@ export type RequestContext =
   | { readonly orgId: string; readonly tenantId?: undefined };
 
 export async function getRequestContext(): Promise<RequestContext> {
+  // A generated demo site is one virtual church (no tenant row).
+  if (await getDraftSite()) return { tenantId: DRAFT_TENANT_ID };
   return requestContextFrom(await getDemoState());
 }
 

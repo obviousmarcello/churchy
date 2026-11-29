@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 import { demoModeEnabled } from "@/lib/demo/flag";
-import { SITE_BASE_HEADER, demoSiteBase, siteHref } from "@/lib/site-base";
+import { SITE_BASE_HEADER, demoSiteBase, isDraftSiteBase, siteHref } from "@/lib/site-base";
 import { demoDirectory } from "@/server/data-adapters";
 import { requestOrigin } from "@/server/public-events";
 
@@ -13,6 +13,17 @@ import { requestOrigin } from "@/server/public-events";
 export const getSiteBase = cache(async (): Promise<string> => {
   return (await headers()).get(SITE_BASE_HEADER) ?? "";
 });
+
+/** Whether the request is under a generated demo website (`/piszkozat/<token>/weboldal`). */
+export async function isDraftSite(): Promise<boolean> {
+  return isDraftSiteBase(await getSiteBase());
+}
+
+/** The draft review page of a generated demo website: its base without `/weboldal`. */
+export async function draftReviewHref(): Promise<string | null> {
+  const base = await getSiteBase();
+  return isDraftSiteBase(base) ? base.replace(/\/weboldal$/, "") : null;
+}
 
 /** `siteHref()` bound to the current request's base: `const href = await getSiteHref()`. */
 export async function getSiteHref(): Promise<(path: string) => string> {

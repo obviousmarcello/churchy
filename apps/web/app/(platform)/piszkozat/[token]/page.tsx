@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { formatAddress, formatPhone } from "@churchy/hu";
 import { ButtonLink, FormattedDate, Alert, Badge } from "@churchy/ui";
 import { getT } from "@/i18n/server";
+import { draftSiteBase } from "@/lib/site-base";
 import { publicBuilderRuntime } from "@/server/site-builder-public";
 import { hashDraftToken, isDraftToken } from "@/server/site-builder/public/token";
 import type { SiteDraft } from "@/server/site-builder/draft-schema";
@@ -67,7 +68,7 @@ function Section({
 /**
  * Read-only preview of an anonymous draft at its secret URL (`/piszkozat/<token>`): facts, pages,
  * news, images as source-linked candidates (never fetched or shown, so there is no hotlinking),
- * warnings, and the call to create the church. Expires with the draft; a wrong or expired token is a 404.
+ * warnings, and the way into the generated demo website. Expires with the draft; a wrong or expired token is a 404.
  */
 export default async function DraftPreviewPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -226,13 +227,16 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
         </h2>
         <p className="m-0 max-w-[60ch] text-fs-3 text-muted">{t("cta.text")}</p>
         <p className="m-0 flex flex-wrap gap-3">
-          {/* The token travels to the wizard / sign-up and is claimed after sign-up (server/site-builder/public/claim.ts). */}
-          <ButtonLink href={`/uj-egyhaz?piszkozat=${encodeURIComponent(token)}`} size="lg">
+          {/* The generated demo website of this draft (no account, no database: SDD ADR-21 note). */}
+          <ButtonLink href={draftSiteBase(token)} size="lg" data-testid="preview-site-link">
             {t("cta.button")}
           </ButtonLink>
           <ButtonLink href="/" variant="secondary" size="lg">
             {t("back")}
           </ButtonLink>
+        </p>
+        <p className="m-0 text-fs-2 text-muted" data-testid="preview-keep-note">
+          {t("cta.keepNote")}
         </p>
       </section>
     </div>

@@ -7,17 +7,22 @@ import {
   newDemoSessionId,
 } from "@/lib/demo/cookies";
 import { demoModeEnabled } from "@/lib/demo/flag";
+import { siteConfigForTenant } from "@/lib/site-config";
 import {
   SITE_BASE_HEADER,
+  SITE_DRAFT_HEADER,
   SITE_HOME_ROUTE,
   SITE_TENANT_HEADER,
   demoSiteBase,
+  draftSiteBase,
   isSitePath,
   siteHref,
   splitDemoSitePath,
+  splitDraftSitePath,
 } from "@/lib/site-base";
 import { TERM_ROUTE_HEADER, isTermRouteCandidate, termRouteTarget } from "@/lib/term-routes";
 import { demoDirectory } from "@/server/data-adapters";
+import { allowDraftSiteRequest, loadDraftSite } from "@/server/draft-site-load";
 import { siteConfigForRequest } from "@/server/site-config";
 import { redirectForRequest } from "@/server/term-redirects";
 
@@ -35,6 +40,11 @@ import { redirectForRequest } from "@/server/term-redirects";
  *   church (headers only the proxy sets) and rewritten to the church-relative route, so the same
  *   public routes serve every church; the church's home is `/site-home`. All links of the pages
  *   go through `siteHref()` with that base.
+ * - Generated demo websites (`/piszkozat/<token>/weboldal/…`, site builder): the draft comes from the
+ *   secret URL, like a demo church from its slug. The request is marked with the base path and the
+ *   token (headers only the proxy sets) and rewritten to the church-relative route; the repository
+ *   seam (`server/draft-site.ts`) then serves the draft's own data. Never a cookie, whatever the
+ *   mode; a limit of requests per visitor; a token without a live draft is a 404.
  * - Demo mode (D-92): gives every visitor a demo session id before the first render, so each
  *   visitor works on their own in-memory copy of the demo data from the first request on. The id
  *   is also put on the forwarded request, so that very request already uses it. Without demo mode
@@ -49,6 +59,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   request.headers.delete(TERM_ROUTE_HEADER);
   request.headers.delete(SITE_BASE_HEADER);
   request.headers.delete(SITE_TENANT_HEADER);
+  request.headers.delete(SITE_DRAFT_HEADER);
+
+  const draftPath = splitDraftSitePath(request.nextUrl.pathname);
+  if (draftPath !== null) return draftSiteResponse(request, draftPath);
 
   const site = demoSiteOf(request.nextUrl.pathname);
   const sitePath = site?.rest ?? request.nextUrl.pathname;
@@ -113,6 +127,37 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     );
   }
   return response;
+}
+
+/**
+ * A request under a generated demo website: rate limit, resolve the draft, term routes of its
+ * church, rewrite. No cookie is set on any path of this function.
+ */
+async function draftSiteResponse(
+  request: NextRequest,
+  { token, rest }: { token: string; rest: string },
+): Promise<NextResponse> {
+  if (!allowDraftSiteRequest(request.headers)) {
+    return new NextResponse(null, { status: 429, headers: { "retry-after": "60" } });
+  }
+  const content = isSitePath(rest) ? await loadDraftSite(token) : null;
+  if (content === null) {
+    // Not a site path, an unknown or an expired token: the preview route answers the standard 404
+    // for a token that is not one (`x`), so there is one 404 for everything.
+    const url = request.nextUrl.clone();
+    url.pathname = "/piszkozat/x";
+    url.search = "";
+    return NextResponse.rewrite(url);
+  }
+  request.headers.set(SITE_BASE_HEADER, draftSiteBase(token));
+  request.headers.set(SITE_DRAFT_HEADER, token);
+
+  const terms = termsForSiteConfig(siteConfigForTenant(content.tenant));
+  const termRoute = isTermRouteCandidate(rest) ? termRouteTarget(rest, terms) : null;
+  if (termRoute) request.headers.set(TERM_ROUTE_HEADER, termRoute.key);
+  const url = request.nextUrl.clone();
+  url.pathname = termRoute ? termRoute.target : rest === "/" ? SITE_HOME_ROUTE : rest;
+  return NextResponse.rewrite(url, { request: { headers: request.headers } });
 }
 
 /**
