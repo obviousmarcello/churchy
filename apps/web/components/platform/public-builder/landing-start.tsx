@@ -81,7 +81,11 @@ export function LandingStart({
         cache: "no-store",
         signal: controller.signal,
       });
-      if (!challengeRes.ok) throw new Error("challenge");
+      if (!challengeRes.ok) {
+        // 404/503: the builder is switched off or misconfigured on this deployment.
+        code = challengeRes.status === 404 || challengeRes.status === 503 ? "unavailable" : "error";
+        throw new Error("challenge");
+      }
       const challenge = (await challengeRes.json()) as PowChallenge;
       const counter = await solvePow(challenge, controller.signal);
       setPhase("running");
@@ -124,7 +128,8 @@ export function LandingStart({
         if (done) break;
       }
     } catch {
-      code = controller.signal.aborted ? null : "error";
+      if (controller.signal.aborted) code = null;
+      // Otherwise keep the specific code set above ("unavailable" for a refused challenge).
     }
     if (code !== null) builder.set(INITIAL_PROGRESS, false);
     setPhase(code === null ? "running" : "idle");
