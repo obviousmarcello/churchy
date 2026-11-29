@@ -34,6 +34,8 @@ export interface BlockFile {
 export interface PageBlocksLabels {
   /** Accessible name of a gallery list. */
   gallery: string;
+  /** Text of an image placeholder without alt text (needed only with `placeholders`). */
+  imagePlaceholder?: string;
   /** Text after a download link, e.g. `PDF, 48 kB`. */
   fileInfo: (file: BlockFile) => string;
   embed: {
@@ -48,6 +50,13 @@ export interface PageBlocksProps {
   /** Page blocks as stored; anything that is not a known, well-formed block is dropped. */
   blocks: readonly unknown[];
   images: Readonly<Record<string, BlockImage>>;
+  /**
+   * Images that are deliberately not shown (a generated demo website never loads images of a
+   * third-party site): an image block whose media id is listed here, and that has no entry in
+   * `images`, renders a neutral, theme-coloured block that names the alt text instead of being
+   * dropped. No image URL is involved.
+   */
+  placeholders?: Readonly<Record<string, { alt: string }>>;
   files: Readonly<Record<string, BlockFile>>;
   labels: PageBlocksLabels;
   className?: string;
@@ -98,8 +107,23 @@ function renderBlock(block: Block, key: number, props: PageBlocksProps): ReactNo
       );
     case "image": {
       const image = typeof block.mediaId === "string" ? images[block.mediaId] : undefined;
-      if (image === undefined || safeImageSrc(image.src) === null) return null;
       const caption = str(block.caption);
+      if (image === undefined || safeImageSrc(image.src) === null) {
+        const placeholder =
+          typeof block.mediaId === "string" ? props.placeholders?.[block.mediaId] : undefined;
+        if (placeholder === undefined) return null;
+        return (
+          <figure key={key} className="flex flex-col gap-2" data-block="image">
+            <div
+              className="grid aspect-[16/9] w-full place-items-center rounded-md border border-dashed border-primary/40 bg-surface-tint p-4 text-center text-fs-3 text-text"
+              data-image-placeholder=""
+            >
+              <span>{str(placeholder.alt) ?? labels.imagePlaceholder ?? ""}</span>
+            </div>
+            {caption ? <figcaption className="text-fs-2 text-muted">{caption}</figcaption> : null}
+          </figure>
+        );
+      }
       return (
         <figure key={key} className="flex flex-col gap-2" data-block="image">
           <Img image={image} />
@@ -169,7 +193,7 @@ function renderBlock(block: Block, key: number, props: PageBlocksProps): ReactNo
           <a
             href={href}
             className={buttonClasses({ size: "lg" })}
-            {...(external ? { rel: "noopener noreferrer nofollow" } : {})}
+            {...(external ? { rel: "noopener noreferrer nofollow ugc" } : {})}
           >
             {label}
           </a>

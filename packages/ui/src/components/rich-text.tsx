@@ -82,7 +82,7 @@ function renderText(node: Node, key: number): ReactNode {
   }
   if (href !== null) {
     out = isExternal(href) ? (
-      <a href={href} rel="noopener noreferrer nofollow" className={LINK_CLASS}>
+      <a href={href} rel="noopener noreferrer nofollow ugc" className={LINK_CLASS}>
         {out}
       </a>
     ) : (

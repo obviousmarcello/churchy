@@ -71,13 +71,18 @@ test.describe("landing: public build", () => {
     await expect(page.locator("main img")).toHaveCount(0);
     expect(await axeSeriousOrCritical(page)).toEqual([]);
 
-    // Not indexed, no referrer, and the call to action carries the token to the wizard.
+    // Not indexed, no referrer, and the call to action opens the generated demo website.
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const token = new URL(page.url()).pathname.split("/").pop()!;
     const cta = page
       .getByTestId("preview-cta")
-      .getByRole("link", { name: "Hozd létre az egyházközséged" });
-    await expect(cta).toHaveAttribute("href", `/uj-egyhaz?piszkozat=${token}`);
+      .getByRole("link", { name: "Weboldal megtekintése" });
+    await expect(cta).toHaveAttribute("href", `/piszkozat/${token}/weboldal`);
+    await expect(page.getByTestId("preview-keep-note")).toContainText(
+      "Ha szeretnéd megtartani és szerkeszteni, hamarosan létrehozhatod fiókkal",
+    );
+    // The dead sign-up link is gone.
+    await expect(page.locator('a[href^="/uj-egyhaz"]')).toHaveCount(0);
 
     // Cookie-free and noindex on the wire (a fresh client: no demo session).
     const res = await request.get(page.url());
@@ -88,7 +93,7 @@ test.describe("landing: public build", () => {
     expect(res.headers()["cache-control"]).toContain("no-store");
 
     await cta.click();
-    await expect(page).toHaveURL(/\/uj-egyhaz\?piszkozat=/);
+    await expect(page).toHaveURL(new RegExp(`/piszkozat/${token}/weboldal$`));
   });
 
   test("the robots animation follows the stage events while the build runs", async ({ page }) => {

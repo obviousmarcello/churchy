@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OpeningHoursSchema, type GeoPoint, type Location } from "@churchy/contracts";
-import { Address, PageShell, Phone, SectionHeading } from "@churchy/ui";
+import { Address, Alert, PageShell, Phone, SectionHeading } from "@churchy/ui";
 import { ContactForm } from "@/components/public/contact-form";
 import { RouteLinks } from "@/components/public/location-access";
 import { LocationList } from "@/components/public/location-list";
@@ -15,7 +15,7 @@ import { getPublicCtx } from "@/server/public-site";
 import { getRequestRepositories } from "@/server/repositories";
 import { sendContactMessage } from "./actions";
 import { PublicPageHeader } from "@/components/public/public-page-header";
-import { getSiteHref } from "@/server/site-base";
+import { getSiteHref, isDraftSite } from "@/server/site-base";
 
 /** Privacy notice (SDD §6 legal pages). */
 const PRIVACY_PATH = "/adatkezeles";
@@ -43,13 +43,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** *Kapcsolat* (FR-008, SDD §7.5, D-12): contact details, office hours, map and contact form. */
 export default async function ContactPage() {
-  const [{ tenant, locations }, t, common, churchJsonLd, siteHref] = await Promise.all([
-    load(),
-    getT("public.contact"),
-    getT("common"),
-    getChurchJsonLd(),
-    getSiteHref(),
-  ]);
+  const [{ tenant, locations }, t, common, churchJsonLd, siteHref, draft, draftT] =
+    await Promise.all([
+      load(),
+      getT("public.contact"),
+      getT("common"),
+      getChurchJsonLd(),
+      getSiteHref(),
+      isDraftSite(),
+      getT("public.siteBuilder.draftSite"),
+    ]);
   const contact = tenant?.siteConfig.contact ?? {};
   const officeHours = OpeningHoursSchema.parse(contact.officeHours ?? {});
   const mapped = locations.find((l): l is Location & { geo: GeoPoint } => l.geo !== null);
@@ -113,7 +116,14 @@ export default async function ContactPage() {
 
         <section aria-labelledby="contact-form-heading" className="grid gap-4">
           <SectionHeading id="contact-form-heading" title={t("form.heading")} />
-          <ContactForm action={sendContactMessage} privacyHref={siteHref(PRIVACY_PATH)} />
+          {draft ? (
+            // A generated demo website takes no submissions: the form is not rendered at all.
+            <Alert tone="info" title={draftT("formsNoticeTitle")} data-testid="draft-forms-notice">
+              {draftT("formsNotice")}
+            </Alert>
+          ) : (
+            <ContactForm action={sendContactMessage} privacyHref={siteHref(PRIVACY_PATH)} />
+          )}
         </section>
 
         {locations.length > 0 ? (

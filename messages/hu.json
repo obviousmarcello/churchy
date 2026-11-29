@@ -429,7 +429,8 @@
       "fileInfo": "PDF, {kilobytes} kB",
       "embedNotice": "A videó külső szolgáltatótól ({provider}) töltődik be. A betöltéskor böngészője kapcsolatba lép a szolgáltató kiszolgálóival.",
       "embedLoad": "Videó betöltése",
-      "embedFrameTitle": "Videó ({provider})"
+      "embedFrameTitle": "Videó ({provider})",
+      "imagePlaceholder": "Kép helye"
     },
     "pages": {
       "metaTitle": "{title} · {church}"
@@ -718,9 +719,10 @@
         "imagePeople": "Embereket ábrázolhat.",
         "usage": "Beolvasva: {pages} oldal.",
         "cta": {
-          "title": "Tetszik? Hozd létre az egyházközséged",
-          "text": "A vázlat alapján itt hozhatod létre az egyházközséged weboldalát. A vázlatot a regisztráció után a saját egyházközségedhez tudjuk rendelni, amíg le nem jár.",
-          "button": "Hozd létre az egyházközséged"
+          "title": "Nézd meg weboldalként",
+          "text": "A vázlatból automatikusan elkészítettük a bemutató weboldalt: ugyanúgy néz ki, mint egy valódi Churchy-oldal. Böngészd át, és nézd meg, mit találtunk.",
+          "button": "Weboldal megtekintése",
+          "keepNote": "Ha szeretnéd megtartani és szerkeszteni, hamarosan létrehozhatod fiókkal"
         },
         "back": "Új vázlat készítése"
       },
@@ -742,6 +744,14 @@
         "ownershipTitle": "Nem a te weboldalad?",
         "ownership": "A vázlatkészítés csak annak az egyházközségnek szól, amelynek a weboldaláról van szó, vagy aki jogosult a tartalmát használni. Ezt a kérés előtt külön jelölni kell. Ha mégis valaki a te weboldaladat olvastatta be jogosulatlanul, a robots.txt tiltás azonnal hatályos, a vázlat pedig 24 óra múlva úgyis törlődik.",
         "back": "Vissza a kezdőlapra"
+      },
+      "draftSite": {
+        "bannerLabel": "Bemutató weboldal",
+        "banner": "Bemutató weboldal, a megadott webhely alapján automatikusan készült vázlat. A tartalom nem hivatalos és 24 órán belül törlődik.",
+        "reviewLink": "Vissza a vázlathoz",
+        "source": "Forrás: {host}",
+        "formsNotice": "Ez egy bemutató weboldal: az űrlapok nem működnek.",
+        "formsNoticeTitle": "Az űrlap itt nem érhető el"
       }
     }
   },
