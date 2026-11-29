@@ -190,12 +190,13 @@ describe("buildDraft", () => {
       ...goodPlan(),
       church: { ...goodPlan().church, denomination: "pastafarian" as never },
     }));
-    expect(
-      await buildDraft(
-        { startUrl: U("/"), operatorId: "op", consent: true },
-        { fetcher: fetcher(), planner: bad },
-      ),
-    ).toEqual({ ok: false, code: "model_failed" });
+    const failure = await buildDraft(
+      { startUrl: U("/"), operatorId: "op", consent: true },
+      { fetcher: fetcher(), planner: bad },
+    );
+    expect(failure).toMatchObject({ ok: false, code: "model_failed" });
+    // A diagnostic reason is attached, and it never carries URLs or page text.
+    expect((failure as { detail?: string }).detail).toBe("planner threw");
   });
 
   it("ignores instructions inside crawled pages (the plan comes only from the schema)", async () => {

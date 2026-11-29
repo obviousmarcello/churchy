@@ -93,7 +93,8 @@ export type BuildFailure =
   | "aborted";
 export type BuildResult =
   | { readonly ok: true; readonly draft: SiteDraft }
-  | { readonly ok: false; readonly code: BuildFailure };
+  /** `detail`: a fixed, non-sensitive reason string for diagnostics (never URLs or page text). */
+  | { readonly ok: false; readonly code: BuildFailure; readonly detail?: string };
 
 /** `SITE_BUILDER_DRAFT_TTL_HOURS`, default 24, kept between 1 hour and 7 days. */
 export function draftTtlHours(env: Record<string, string | undefined> = process.env): number {
@@ -165,6 +166,8 @@ export async function buildDraft(input: BuildInput, deps: BuildDeps): Promise<Bu
       ok: false,
       code:
         error instanceof PlannerError && error.kind === "invalid" ? "invalid_plan" : "model_failed",
+      // PlannerError messages are fixed strings (e.g. "provider 401"): safe to log.
+      detail: error instanceof PlannerError ? `${error.kind}: ${error.message}` : "planner threw",
     };
   }
   const { plan, usage } = planned;

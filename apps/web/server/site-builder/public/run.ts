@@ -140,6 +140,11 @@ export async function runPublicBuild(
         actualUsd = 0;
         return fail(result.code);
       }
+      // Diagnostics only: a fixed code and reason, never URLs, page text or IPs.
+      console.error("site_builder.public_build_failed", {
+        code: result.code,
+        detail: result.detail,
+      });
       return fail("error");
     }
     const draft: SiteDraft = result.draft;
@@ -164,7 +169,13 @@ export async function runPublicBuild(
       })
       .catch(() => undefined);
     emit({ type: "draft", token, expiresAt: draft.meta.expiresAt });
-  } catch {
+  } catch (error) {
+    // Diagnostics only: the error class and a short error code (e.g. a Postgres SQLSTATE), no message.
+    const code = (error as { code?: unknown } | null)?.code;
+    console.error("site_builder.public_build_exception", {
+      name: error instanceof Error ? error.name : typeof error,
+      code: typeof code === "string" && code.length <= 12 ? code : undefined,
+    });
     fail("error");
   } finally {
     await deps.quota
