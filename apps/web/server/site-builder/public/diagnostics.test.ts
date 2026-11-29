@@ -19,3 +19,35 @@ describe("describeFailure", () => {
     expect(describeFailure("boom")).toMatchObject({ name: "string" });
   });
 });
+
+import { describeConnectionString } from "./diagnostics";
+
+describe("describeConnectionString", () => {
+  it("reports only the shape, never host, user or password", () => {
+    const out = describeConnectionString(
+      "postgresql://churchy_platform_login.abcdefgh:s3cretPass@aws-0-eu-west-1.pooler.supabase.com:5432/postgres",
+    );
+    expect(out).toMatchObject({
+      hostKind: "pooler",
+      port: "5432",
+      userIsPlatformLogin: true,
+      userHasProjectSuffix: true,
+      hasPassword: true,
+    });
+    const text = JSON.stringify(out);
+    expect(text).not.toContain("s3cretPass");
+    expect(text).not.toContain("abcdefgh");
+    expect(text).not.toContain("aws-0-eu-west-1");
+  });
+
+  it("flags the direct host, whitespace and unparsable values", () => {
+    expect(
+      describeConnectionString("postgresql://u:p@db.abcdefgh.supabase.co:5432/postgres"),
+    ).toMatchObject({ hostKind: "direct" });
+    expect(describeConnectionString(" postgresql://u:p@h:5432/x\n")).toMatchObject({
+      hasWhitespace: true,
+    });
+    expect(describeConnectionString("not a url")).toMatchObject({ parsed: false });
+    expect(describeConnectionString(undefined)).toEqual({ present: false });
+  });
+});

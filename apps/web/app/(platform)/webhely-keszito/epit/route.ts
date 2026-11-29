@@ -1,6 +1,9 @@
 import { publicRoute } from "@/server/policy";
 import { clientAddress } from "@/server/request-limiter";
-import { describeFailure } from "@/server/site-builder/public/diagnostics";
+import {
+  describeConnectionString,
+  describeFailure,
+} from "@/server/site-builder/public/diagnostics";
 import { publicBuilderRuntime } from "@/server/site-builder-public";
 import { runPublicBuild, type PublicEvent } from "@/server/site-builder/public/run";
 
@@ -56,6 +59,13 @@ export const POST = publicRoute(async (request: Request) => {
       } catch (error) {
         // Diagnostics only: class, short code, failing syscall and top stack frames (no messages).
         console.error("site_builder.public_route_exception", describeFailure(error));
+        if ((error as { syscall?: unknown } | null)?.syscall === "getaddrinfo") {
+          // A failed host lookup: log the SHAPE of the platform connection string (no values).
+          console.error(
+            "site_builder.platform_url_shape",
+            describeConnectionString(process.env.DATABASE_URL_PLATFORM),
+          );
+        }
         controller.enqueue(line({ type: "failed", code: "error" }));
       } finally {
         running--;

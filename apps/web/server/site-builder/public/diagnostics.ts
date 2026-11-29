@@ -23,3 +23,44 @@ export function describeFailure(error: unknown): Record<string, unknown> {
     frames,
   };
 }
+
+/**
+ * The SHAPE of a connection string for diagnostics: categories, lengths and flags only. Never the
+ * host name, user, password or database name.
+ */
+export function describeConnectionString(raw: string | undefined): Record<string, unknown> {
+  if (raw === undefined) return { present: false };
+  const flags = {
+    present: true,
+    length: raw.length,
+    hasWhitespace: /\s/.test(raw),
+    hasQuote: /["'`]/.test(raw),
+    startsWithScheme: /^postgres(ql)?:\/\//.test(raw),
+  };
+  try {
+    const u = new URL(raw);
+    const host = u.hostname;
+    const user = decodeURIComponent(u.username);
+    return {
+      ...flags,
+      scheme: u.protocol,
+      hostKind: host.endsWith(".pooler.supabase.com")
+        ? "pooler"
+        : /^db\.[a-z0-9]+\.supabase\.co$/.test(host)
+          ? "direct"
+          : host === ""
+            ? "empty"
+            : "other",
+      hostLength: host.length,
+      hostHasUppercase: /[A-Z]/.test(host),
+      port: u.port === "" ? "default" : u.port,
+      userIsPlatformLogin:
+        user === "churchy_platform_login" || user.startsWith("churchy_platform_login."),
+      userHasProjectSuffix: user.includes("."),
+      hasPassword: u.password !== "",
+      dbNameLength: u.pathname.replace("/", "").length,
+    };
+  } catch {
+    return { ...flags, parsed: false };
+  }
+}
