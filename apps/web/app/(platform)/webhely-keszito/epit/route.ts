@@ -1,5 +1,6 @@
 import { publicRoute } from "@/server/policy";
 import { clientAddress } from "@/server/request-limiter";
+import { describeFailure } from "@/server/site-builder/public/diagnostics";
 import { publicBuilderRuntime } from "@/server/site-builder-public";
 import { runPublicBuild, type PublicEvent } from "@/server/site-builder/public/run";
 
@@ -53,13 +54,8 @@ export const POST = publicRoute(async (request: Request) => {
           (e) => controller.enqueue(line(e)),
         );
       } catch (error) {
-        // Diagnostics only: the error class and a short error code (e.g. a Postgres SQLSTATE or a
-        // network error code), never the message, which could carry hosts or connection details.
-        const code = (error as { code?: unknown } | null)?.code;
-        console.error("site_builder.public_route_exception", {
-          name: error instanceof Error ? error.name : typeof error,
-          code: typeof code === "string" && code.length <= 24 ? code : undefined,
-        });
+        // Diagnostics only: class, short code, failing syscall and top stack frames (no messages).
+        console.error("site_builder.public_route_exception", describeFailure(error));
         controller.enqueue(line({ type: "failed", code: "error" }));
       } finally {
         running--;

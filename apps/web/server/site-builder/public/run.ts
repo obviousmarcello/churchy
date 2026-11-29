@@ -1,3 +1,4 @@
+import { describeFailure } from "./diagnostics";
 import type { ImportStage } from "@churchy/contracts";
 import { z } from "zod";
 import type { SiteDraft } from "../draft-schema";
@@ -170,12 +171,8 @@ export async function runPublicBuild(
       .catch(() => undefined);
     emit({ type: "draft", token, expiresAt: draft.meta.expiresAt });
   } catch (error) {
-    // Diagnostics only: the error class and a short error code (e.g. a Postgres SQLSTATE), no message.
-    const code = (error as { code?: unknown } | null)?.code;
-    console.error("site_builder.public_build_exception", {
-      name: error instanceof Error ? error.name : typeof error,
-      code: typeof code === "string" && code.length <= 12 ? code : undefined,
-    });
+    // Diagnostics only: class, short code, failing syscall and top stack frames (no messages).
+    console.error("site_builder.public_build_exception", describeFailure(error));
     fail("error");
   } finally {
     await deps.quota
