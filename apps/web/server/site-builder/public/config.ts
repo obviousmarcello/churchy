@@ -35,13 +35,13 @@ export function publicConfigFromEnv(env: Env = process.env): PublicBuildConfig {
     enabled: env.SITE_BUILDER_PUBLIC_ENABLED?.trim() === "1",
     perIpPerDay: Math.floor(num(env.SITE_BUILDER_PUBLIC_IP_DAILY_LIMIT, 3, 1, 100)),
     dailyBudgetUsd: num(env.SITE_BUILDER_PUBLIC_DAILY_BUDGET_USD, 20, 0.5, 10_000),
-    maxPages: Math.floor(num(env.SITE_BUILDER_PUBLIC_MAX_PAGES, 15, 1, 30)),
+    maxPages: Math.floor(num(env.SITE_BUILDER_PUBLIC_MAX_PAGES, 40, 1, 60)),
     maxImages: Math.floor(num(env.SITE_BUILDER_PUBLIC_MAX_IMAGES, 20, 0, 60)),
     maxCostUsd: num(env.SITE_BUILDER_PUBLIC_MAX_COST_USD, 0.3, 0.01, 1),
     maxInputTokens: Math.floor(
       num(env.SITE_BUILDER_PUBLIC_MAX_INPUT_TOKENS, 60_000, 5_000, 120_000),
     ),
-    maxWallMs: Math.floor(num(env.SITE_BUILDER_PUBLIC_MAX_SECONDS, 120, 10, 280)) * 1000,
+    maxWallMs: Math.floor(num(env.SITE_BUILDER_PUBLIC_MAX_SECONDS, 180, 10, 280)) * 1000,
     powBits: Math.floor(num(env.SITE_BUILDER_PUBLIC_POW_BITS, 16, 8, 24)),
     powTtlMs: 5 * 60_000,
   };

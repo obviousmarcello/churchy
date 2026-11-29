@@ -7,11 +7,11 @@ describe("publicConfigFromEnv", () => {
       enabled: false,
       perIpPerDay: 3,
       dailyBudgetUsd: 20,
-      maxPages: 15,
+      maxPages: 40,
       maxImages: 20,
       maxCostUsd: 0.3,
       maxInputTokens: 60_000,
-      maxWallMs: 120_000,
+      maxWallMs: 180_000,
       powBits: 16,
       powTtlMs: 300_000,
     });
@@ -34,9 +34,9 @@ describe("publicConfigFromEnv", () => {
     });
     expect(c.perIpPerDay).toBe(5);
     expect(c.dailyBudgetUsd).toBe(7.5);
-    expect(c.maxPages).toBe(30);
+    expect(c.maxPages).toBe(60);
     expect(c.maxCostUsd).toBe(0.3);
-    expect(c.maxWallMs).toBe(120_000);
+    expect(c.maxWallMs).toBe(180_000);
   });
 
   it("needs a secret of at least 32 characters", () => {

@@ -111,7 +111,7 @@ describe("runPublicBuild", () => {
   it("applies the tight public caps to the fetcher and the run budget", async () => {
     const s = setup();
     await s.run(await s.body());
-    expect(s.limitsSeen[0]).toMatchObject({ maxPages: 15, maxImages: 20 });
+    expect(s.limitsSeen[0]).toMatchObject({ maxPages: 40, maxImages: 20 });
   });
 
   it("requires the attestation (nothing is crawled, no quota spent)", async () => {

@@ -42,13 +42,16 @@ async function draft(now: Date) {
 
 describe("MemoryDraftStore", () => {
   it("expires drafts after the TTL, purges them, and keeps applied ones", async () => {
-    const t0 = new Date("2026-11-28T10:00:00Z");
+    // Relative to the real clock: markApplied/update read it, so a fixed date would expire eventually.
+    const t0 = new Date();
+    const at = (ms: number) => new Date(t0.getTime() + ms);
+    const HOUR = 3_600_000;
     const store = new MemoryDraftStore();
     const a = await store.create(await draft(t0));
     const b = await store.create(await draft(t0));
     expect(await store.markApplied(b.id, "tenant-1")).toBe(true);
-    expect(await store.get(a.id, new Date("2026-11-29T09:59:00Z"))).not.toBeNull();
-    const later = new Date("2026-11-29T10:00:01Z");
+    expect(await store.get(a.id, at(24 * HOUR - 60_000))).not.toBeNull();
+    const later = at(24 * HOUR + 1_000);
     expect(await store.get(a.id, later)).toBeNull();
     expect(await store.purgeExpired(later)).toBe(1);
     expect((await store.get(b.id, later))?.status).toBe("applied");

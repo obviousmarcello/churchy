@@ -154,7 +154,7 @@ Code: `server/site-builder/public/` (pure: config, url, token, bot-check, quota,
 (wiring, mode), `server/platform-db/quota.ts` + `DbPublicDraftStore`, `app/(platform)/webhely-keszito/`, `app/(platform)/piszkozat/[token]`,
 `app/(platform)/site-builder-info`, `components/platform/public-builder/`, `lib/site-builder/pow.ts` (shared PoW).
 
-**Stream, not polling.** A run is <= 120 s and the visitor watches it; a poll would need a status table and a second public endpoint.
+**Stream, not polling.** A run is <= 180 s and the visitor watches it; a poll would need a status table and a second public endpoint.
 The route allows 300 s (`maxDuration`) and 4 public builds at a time per server. If runs ever outlive a request, move to a job.
 
 ### Modes (`publicBuilderMode`)
@@ -180,9 +180,9 @@ Run the worker (`pnpm worker`) so `site-builder-purge` also clears the counters.
 | `SITE_BUILDER_PUBLIC_ENABLED` | off | kill switch, on only for exactly `1` |
 | `SITE_BUILDER_PUBLIC_IP_DAILY_LIMIT` | 3 | builds per hashed IP and UTC day (1 running at a time) |
 | `SITE_BUILDER_PUBLIC_DAILY_BUDGET_USD` | 20 | all visitors together per UTC day; each run reserves its cap up front |
-| `SITE_BUILDER_PUBLIC_MAX_PAGES` / `_MAX_IMAGES` | 15 / 20 | pages crawled / images listed (never downloaded) |
+| `SITE_BUILDER_PUBLIC_MAX_PAGES` / `_MAX_IMAGES` | 40 / 20 | pages crawled / images listed (never downloaded) |
 | `SITE_BUILDER_PUBLIC_MAX_COST_USD` / `_MAX_INPUT_TOKENS` | 0.30 / 60000 | per run |
-| `SITE_BUILDER_PUBLIC_MAX_SECONDS` | 120 | wall time per run (abort signal through crawl and model call) |
+| `SITE_BUILDER_PUBLIC_MAX_SECONDS` | 180 | wall time per run (abort signal through crawl and model call) |
 | `SITE_BUILDER_PUBLIC_POW_BITS` | 16 | proof-of-work difficulty (about 65k hashes, 1-3 s in a browser) |
 | `SITE_BUILDER_DRAFT_TTL_HOURS` | 24 | draft lifetime |
 

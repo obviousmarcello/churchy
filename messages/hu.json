@@ -731,7 +731,7 @@
         "whatTitle": "Mit csinál a robot?",
         "what": {
           "agent": "A User-Agent neve ChurchySiteBuilder/1.0.",
-          "public": "Csak nyilvánosan elérhető oldalakat kér le, bejelentkezés és süti nélkül, legfeljebb 15 oldalt egy futásban.",
+          "public": "Csak nyilvánosan elérhető oldalakat kér le, bejelentkezés és süti nélkül, legfeljebb 40 oldalt egy futásban.",
           "slow": "Lassan dolgozik: oldalanként legalább fél másodpercet vár, és betartja a Crawl-delay értéket.",
           "scope": "Egy futás egyetlen weboldalra korlátozódik. Más gazdagépre csak a képek címének listázásához néz, azokat nem tölti le.",
           "nothing": "Nem tesz közzé semmit, és a vázlat 24 óra múlva törlődik."
