@@ -16,7 +16,7 @@ import {
   type DemoDirectory,
   type DemoSelection,
 } from "@/lib/demo/personas";
-import { SITE_TENANT_HEADER } from "@/lib/site-base";
+import { SITE_DRAFT_HEADER, SITE_TENANT_HEADER } from "@/lib/site-base";
 import { demoDirectory } from "@/server/data-adapters";
 
 /** Demo state of the current request (D-92). */
@@ -37,6 +37,9 @@ export interface DemoState {
 export const getDemoState = cache(async (): Promise<DemoState | null> => {
   if (!demoModeEnabled()) return null;
   const [jar, requestHeaders] = await Promise.all([cookies(), headers()]);
+  // A generated demo site (`/piszkozat/<token>/weboldal`) is no demo session: no persona, no clock,
+  // no cookie is read (the site builder flow is cookie-free).
+  if (requestHeaders.has(SITE_DRAFT_HEADER)) return null;
   // A church's demo site (`/demo/<slug>`): the proxy names its church in a request header.
   return demoStateFrom(
     (name) => jar.get(name)?.value,

@@ -1,5 +1,6 @@
 import type { Repositories } from "@churchy/contracts";
 import { repositoriesFor, setDemoSessionNow } from "@/server/data-adapters";
+import { getDraftSite } from "@/server/draft-site";
 import { getDemoState, type DemoState } from "@/server/demo";
 
 /**
@@ -8,6 +9,9 @@ import { getDemoState, type DemoState } from "@/server/demo";
  * instead of `getRepositories()` so demo visitors never see each other's changes.
  */
 export async function getRequestRepositories(): Promise<Repositories> {
+  // A generated demo site reads its own in-memory data only (`server/draft-site.ts`).
+  const draft = await getDraftSite();
+  if (draft) return draft.repos;
   const demo = await getDemoState();
   // Demo time travel (D-13) applies to the visitor's own session only, never to the shared store.
   if (demo && demo.sessionId !== null) setDemoSessionNow(demo.sessionId, demo.nowOverride);

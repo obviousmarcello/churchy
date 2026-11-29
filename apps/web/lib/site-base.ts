@@ -20,6 +20,12 @@ export const SITE_BASE_HEADER = "x-churchy-site-base";
 /** Request header with the church (tenant id) a prefixed demo site belongs to. Proxy only. */
 export const SITE_TENANT_HEADER = "x-churchy-site-tenant";
 
+/**
+ * Request header with the private token of a generated demo site (`/piszkozat/<token>/weboldal`,
+ * site builder). Proxy only; its presence is what makes the repository seam serve the draft.
+ */
+export const SITE_DRAFT_HEADER = "x-churchy-site-draft";
+
 /** Path prefix of the demo churches' public sites. */
 export const DEMO_SITE_PREFIX = "/demo";
 
@@ -38,6 +44,9 @@ const PLATFORM_ROOTS: ReadonlySet<string> = new Set([
   "site-home",
   "term",
   "api",
+  "piszkozat",
+  "platform",
+  "webhely-keszito",
 ]);
 
 /**
@@ -62,6 +71,25 @@ export function splitDemoSitePath(pathname: string): { slug: string; rest: strin
   const match = DEMO_SITE_PATH.exec(pathname);
   if (!match) return null;
   return { slug: match[1]!, rest: match[2] === undefined || match[2] === "" ? "/" : match[2] };
+}
+
+const DRAFT_SITE_PATH = /^\/piszkozat\/([A-Za-z0-9_-]{22})\/weboldal(\/.*)?$/;
+
+/** The base path of a generated demo site (the draft token is the secret URL). */
+export function draftSiteBase(token: string): string {
+  return `/piszkozat/${token}/weboldal`;
+}
+
+/** Splits `/piszkozat/<token>/weboldal/rest` into the token and the site-relative path. */
+export function splitDraftSitePath(pathname: string): { token: string; rest: string } | null {
+  const match = DRAFT_SITE_PATH.exec(pathname);
+  if (!match) return null;
+  return { token: match[1]!, rest: match[2] === undefined || match[2] === "" ? "/" : match[2] };
+}
+
+/** Whether a site base belongs to a generated demo site (it has no sign-in, no forms). */
+export function isDraftSiteBase(base: string): boolean {
+  return base.startsWith("/piszkozat/");
 }
 
 /** Whether a church-relative path may be served under a church's prefix at all. */
