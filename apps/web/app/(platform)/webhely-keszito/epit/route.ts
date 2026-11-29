@@ -52,7 +52,14 @@ export const POST = publicRoute(async (request: Request) => {
           { ...runtime.runDeps, signal: request.signal },
           (e) => controller.enqueue(line(e)),
         );
-      } catch {
+      } catch (error) {
+        // Diagnostics only: the error class and a short error code (e.g. a Postgres SQLSTATE or a
+        // network error code), never the message, which could carry hosts or connection details.
+        const code = (error as { code?: unknown } | null)?.code;
+        console.error("site_builder.public_route_exception", {
+          name: error instanceof Error ? error.name : typeof error,
+          code: typeof code === "string" && code.length <= 24 ? code : undefined,
+        });
         controller.enqueue(line({ type: "failed", code: "error" }));
       } finally {
         running--;
