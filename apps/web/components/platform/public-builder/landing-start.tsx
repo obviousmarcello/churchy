@@ -94,7 +94,9 @@ export function LandingStart({
         method: "POST",
         headers: { "content-type": "application/json" },
         cache: "no-store",
-        credentials: "omit",
+        // Same-origin only: sends no cookie on the public hosts (they set none), but keeps a host
+        // behind a login wall (e.g. a protected preview) working. The server sets no cookie either way.
+        credentials: "same-origin",
         body: JSON.stringify({
           url,
           attested: true,
@@ -103,6 +105,11 @@ export function LandingStart({
         signal: controller.signal,
       });
       if (res.body === null) throw new Error("no body");
+      if (!(res.headers.get("content-type") ?? "").includes("ndjson")) {
+        // Not our stream (e.g. a login wall or a platform error page): never parse it as events.
+        code = res.status === 401 || res.status === 403 ? "unavailable" : "error";
+        throw new Error("unexpected response");
+      }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       for (;;) {
