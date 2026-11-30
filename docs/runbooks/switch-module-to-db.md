@@ -49,7 +49,7 @@ where possible. Background: SDD §4.2 (isolation), §4.4 (data-access layer), `p
 ## 4. Zero UI changes (D-90 AC4)
 
 - [ ] The PR diff touches no file under `apps/web/app`, `apps/web/components`, `apps/web/lib` or
-      `packages/ui` for the switch itself. Paste `git diff --stat origin/main -- apps/web packages/ui`
+      `packages/ui` for the switch itself. Paste `git diff --stat origin/dev -- apps/web packages/ui`
       into the PR. For _news_ (S2) link that PR in issue #15.
 
 ## 5. Turn it on
