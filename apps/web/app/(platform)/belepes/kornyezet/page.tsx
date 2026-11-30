@@ -66,13 +66,13 @@ export default async function ContextPage() {
                   <span className="text-fs-3 font-semibold">{o.name}</span>
                   <span className="text-fs-2 text-muted">{o.kind}</span>
                 </span>
-                <Button
-                  type="submit"
-                  variant={o.value === current ? "outline" : "primary"}
-                  size="md"
-                >
-                  {o.value === current ? t("switch") : t("choose")}
-                </Button>
+                {o.value === current ? (
+                  <span className="text-fs-2 font-semibold text-muted">{t("current")}</span>
+                ) : (
+                  <Button type="submit" variant="primary" size="md">
+                    {t("choose")}
+                  </Button>
+                )}
               </form>
             </li>
           ))}

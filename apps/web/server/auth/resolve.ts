@@ -19,6 +19,8 @@ export interface AuthenticatedRequest {
   readonly level: AuthLevel;
   /** Whether the account has a verified authenticator app. */
   readonly hasTwoFactor: boolean;
+  /** Its verified TOTP factors (the 2FA prompt verifies against the first). */
+  readonly totpFactorIds: readonly string[];
   /** The church or diocese this request acts in; `null` until the person picks one. */
   readonly context: SessionContext | null;
 }
@@ -42,5 +44,11 @@ export const getAuthenticatedRequest = cache(async (): Promise<AuthenticatedRequ
     null,
     await readContext(),
   );
-  return { user, level, hasTwoFactor: verified.user.totpFactorIds.length > 0, context };
+  return {
+    user,
+    level,
+    hasTwoFactor: verified.user.totpFactorIds.length > 0,
+    totpFactorIds: verified.user.totpFactorIds,
+    context,
+  };
 });

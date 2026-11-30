@@ -3,6 +3,8 @@ import "server-only";
 import { realAuthEnabled } from "./config";
 import type { AuthDeps } from "./service";
 import { createSupabaseAuthApi, type SupabaseAuthApi } from "./supabase";
+import type { TwoFactorStore } from "./two-factor";
+import * as authDb from "@/server/platform-db/auth";
 import { takeAuthAttempt } from "@/server/platform-db/auth";
 
 /**
@@ -30,6 +32,15 @@ export function authRuntime(): { deps: AuthDeps; api: SupabaseAuthApi } | null {
   }
   return cached;
 }
+
+/** The 2FA storage of the platform database (recovery codes, profile mirror). */
+export const twoFactorStore: TwoFactorStore = {
+  replaceRecoveryCodes: (u, h) => authDb.replaceRecoveryCodes(u, h),
+  unusedRecoveryCodes: (u) => authDb.unusedRecoveryCodes(u),
+  useRecoveryCode: (u, id) => authDb.useRecoveryCode(u, id),
+  deleteRecoveryCodes: (u) => authDb.deleteRecoveryCodes(u),
+  setTwoFactorEnabled: (u, e) => authDb.setTwoFactorEnabled(u, e),
+};
 
 export {
   contextNames,

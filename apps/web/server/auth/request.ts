@@ -3,6 +3,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import {
   CONTEXT_COOKIE,
+  idleTooLong,
   SESSION_COOKIE,
   clearedCookieOptions,
   decodeSessionCookie,
@@ -73,4 +74,17 @@ export async function clearSession(): Promise<void> {
   for (const name of [SESSION_COOKIE, CONTEXT_COOKIE]) {
     if (jar.has(name)) jar.set(name, "", clearedCookieOptions(secure));
   }
+}
+
+/** HR screens' idle timeout (SDD §28). */
+export const HR_IDLE_TIMEOUT_S = 30 * 60;
+
+/**
+ * Idle-timeout hook (D-04): whether this request's session was idle longer than `maxIdleS` before
+ * this request (the proxy hands the page the previous activity time). Screens that need it (HR,
+ * D-71 ff.) sign the person out or ask them to sign in again when it is `true`.
+ */
+export async function sessionIdleTooLong(maxIdleS = HR_IDLE_TIMEOUT_S): Promise<boolean> {
+  const tokens = await readSession();
+  return tokens === null || idleTooLong(tokens, Math.floor(Date.now() / 1000), maxIdleS);
 }

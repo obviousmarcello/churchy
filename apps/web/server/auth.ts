@@ -156,7 +156,7 @@ const supabaseAuthProvider: AuthProvider = {
       await readContext(),
     );
     const { actor, block } = actorFromSession(
-      { user, level: result.session.level, hasTwoFactor: false, context },
+      { user, level: result.session.level, hasTwoFactor: false, totpFactorIds: [], context },
       twoFactorRequiredRoles(),
     );
     if (block === "choose_context") return { ok: true, destination: "/belepes/kornyezet" };

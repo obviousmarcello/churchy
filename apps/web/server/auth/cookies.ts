@@ -45,6 +45,8 @@ export interface SessionTokens {
   readonly refreshToken: string;
   /** Unix seconds when the access token expires. */
   readonly expiresAt: number;
+  /** Unix seconds of the last request seen with this session (idle timeout, D-04). */
+  readonly seenAt?: number | undefined;
 }
 
 const TOKEN_RE = /^[A-Za-z0-9._-]{8,4096}$/;
@@ -55,6 +57,7 @@ export function encodeSessionCookie(tokens: SessionTokens): string {
     a: tokens.accessToken,
     r: tokens.refreshToken,
     e: tokens.expiresAt,
+    ...(tokens.seenAt === undefined ? {} : { s: tokens.seenAt }),
   });
   return Buffer.from(json, "utf8").toString("base64url");
 }
@@ -65,10 +68,11 @@ export function decodeSessionCookie(value: string | undefined | null): SessionTo
   try {
     const parsed: unknown = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { a, r, e } = parsed as Record<string, unknown>;
+    const { a, r, e, s } = parsed as Record<string, unknown>;
     if (typeof a !== "string" || typeof r !== "string" || typeof e !== "number") return null;
     if (!TOKEN_RE.test(a) || !TOKEN_RE.test(r) || !Number.isInteger(e) || e <= 0) return null;
-    return { accessToken: a, refreshToken: r, expiresAt: e };
+    const seenAt = typeof s === "number" && Number.isInteger(s) && s > 0 ? s : undefined;
+    return { accessToken: a, refreshToken: r, expiresAt: e, seenAt };
   } catch {
     return null;
   }
@@ -80,4 +84,15 @@ export const REFRESH_MARGIN_S = 120;
 /** Whether the access token is expired or about to expire (`now` in unix seconds). */
 export function needsRefresh(tokens: SessionTokens, now: number): boolean {
   return tokens.expiresAt - now <= REFRESH_MARGIN_S;
+}
+
+/** How often the proxy renews `seenAt` (so most requests send no cookie). */
+export const SEEN_RESOLUTION_S = 60;
+
+/**
+ * Idle-timeout hook (D-04; used by the HR screens, SDD §28: 30 minutes): whether the session has
+ * been idle longer than `maxIdleS`. A session without `seenAt` counts as idle.
+ */
+export function idleTooLong(tokens: SessionTokens, nowS: number, maxIdleS: number): boolean {
+  return tokens.seenAt === undefined || nowS - tokens.seenAt > maxIdleS;
 }

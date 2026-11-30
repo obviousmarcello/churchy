@@ -75,7 +75,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (draftPath !== null) return draftSiteResponse(request, draftPath);
 
   const sessionAction = await sessionRefresh(request);
-  if (sessionAction.kind === "set") request.cookies.set(SESSION_COOKIE, sessionAction.value);
+  if (sessionAction.kind === "set" && sessionAction.forward !== null)
+    request.cookies.set(SESSION_COOKIE, sessionAction.forward);
   if (sessionAction.kind === "clear") request.cookies.delete(SESSION_COOKIE);
 
   const site = demoSiteOf(request.nextUrl.pathname);
@@ -127,7 +128,12 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const url = request.nextUrl.clone();
     url.pathname = site.rest === "/" ? SITE_HOME_ROUTE : site.rest;
     response = NextResponse.rewrite(url, forward);
-  } else if (newSessionId !== null || hadMark || sessionAction.kind !== "none") {
+  } else if (
+    newSessionId !== null ||
+    hadMark ||
+    sessionAction.kind === "clear" ||
+    (sessionAction.kind === "set" && sessionAction.forward !== null)
+  ) {
     response = NextResponse.next(forward);
   } else {
     response = NextResponse.next();

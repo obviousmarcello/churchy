@@ -3,7 +3,7 @@ import { can } from "@churchy/policy";
 import { assertDemoModeSafe, demoSafetyProblems } from "@/lib/demo/safety";
 import { actorFromSession } from "@/server/session";
 import { realAuthEnabled, twoFactorRequiredRoles } from "./config";
-import { decodeSessionCookie, encodeSessionCookie } from "./cookies";
+import { decodeSessionCookie, encodeSessionCookie, idleTooLong } from "./cookies";
 import { refreshSessionCookie, sessionCookieWrite } from "./refresh";
 import type { AuthenticatedRequest } from "./resolve";
 
@@ -29,6 +29,7 @@ function auth(overrides: Partial<AuthenticatedRequest> = {}): AuthenticatedReque
     },
     level: "aal1",
     hasTwoFactor: false,
+    totpFactorIds: [],
     context: { kind: "tenant", tenantId: T1 },
     ...overrides,
   };
@@ -150,15 +151,54 @@ describe("proxy session refresh", () => {
     );
   });
 
-  it("leaves a fresh token alone", async () => {
+  it("leaves a fresh token alone within the activity resolution", async () => {
     const api = { refresh: vi.fn() };
     const action = await refreshSessionCookie(
-      { host: "szent-anna.churchy.hu", cookie: encodeSessionCookie(tokens), nowS: 100 },
+      {
+        host: "szent-anna.churchy.hu",
+        cookie: encodeSessionCookie({ ...tokens, seenAt: 80 }),
+        nowS: 100,
+      },
       api,
       env,
     );
     expect(action).toEqual({ kind: "none" });
     expect(api.refresh).not.toHaveBeenCalled();
+  });
+
+  it("idle-timeout hook: the page sees the previous activity, the browser the new one", async () => {
+    const api = { refresh: vi.fn().mockResolvedValue(fresh) };
+    const idle = { ...tokens, expiresAt: 10_000, seenAt: 100 };
+    const quiet = await refreshSessionCookie(
+      { host: "szent-anna.churchy.hu", cookie: encodeSessionCookie(idle), nowS: 100 + 31 * 60 },
+      api,
+      env,
+    );
+    expect(quiet.kind).toBe("set");
+    const set = quiet as { value: string; forward: string | null };
+    expect(set.forward).toBeNull(); // the page keeps the browser's cookie (seenAt 100)
+    expect(idleTooLong(idle, 100 + 31 * 60, 30 * 60)).toBe(true);
+    expect(decodeSessionCookie(set.value)?.seenAt).toBe(100 + 31 * 60);
+
+    // On a token refresh the page gets new tokens but still the previous activity time.
+    const refreshed = (await refreshSessionCookie(
+      {
+        host: "szent-anna.churchy.hu",
+        cookie: encodeSessionCookie({ ...tokens, seenAt: 100 }),
+        nowS: 990,
+      },
+      api,
+      env,
+    )) as { value: string; forward: string };
+    expect(decodeSessionCookie(refreshed.forward)).toMatchObject({
+      accessToken: "at.new.sig",
+      seenAt: 100,
+    });
+    expect(decodeSessionCookie(refreshed.value)).toMatchObject({
+      accessToken: "at.new.sig",
+      seenAt: 990,
+    });
+    expect(idleTooLong({ ...tokens, seenAt: 970 }, 990, 30 * 60)).toBe(false);
   });
 
   it("drops the cookie when the Auth server refuses the refresh (revoked)", async () => {
@@ -187,7 +227,7 @@ describe("proxy session refresh", () => {
   });
 
   it("writes host-only HttpOnly Secure SameSite=Lax cookies (or clears them)", () => {
-    const set = sessionCookieWrite({ kind: "set", value: "v" }, true)!;
+    const set = sessionCookieWrite({ kind: "set", value: "v", forward: null }, true)!;
     expect(set.options).toEqual({
       httpOnly: true,
       secure: true,

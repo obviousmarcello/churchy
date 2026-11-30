@@ -1,4 +1,5 @@
 import {
+  SEEN_RESOLUTION_S,
   SESSION_COOKIE,
   clearedCookieOptions,
   decodeSessionCookie,
@@ -13,7 +14,16 @@ import type { SupabaseAuthApi } from "./supabase";
 export type SessionCookieAction =
   | { readonly kind: "none" }
   /** New tokens: forward them to the page and send them to the browser (sliding 30 days). */
-  | { readonly kind: "set"; readonly value: string }
+  | {
+      readonly kind: "set";
+      /** The cookie for the browser (activity renewed to now). */
+      readonly value: string;
+      /**
+       * The cookie for this request's page, or `null` to keep the browser's: it carries the
+       * PREVIOUS activity time, so the idle-timeout hook measures the gap before this request.
+       */
+      readonly forward: string | null;
+    }
   /** The session is gone (refresh refused): drop the cookie. */
   | { readonly kind: "clear" };
 
@@ -30,9 +40,24 @@ export async function refreshSessionCookie(
   if (input.cookie === undefined || !sessionHostAllowed(input.host, env)) return { kind: "none" };
   const tokens = decodeSessionCookie(input.cookie);
   if (tokens === null) return { kind: "clear" };
-  if (!needsRefresh(tokens, input.nowS)) return { kind: "none" };
+  if (!needsRefresh(tokens, input.nowS)) {
+    // Renew the activity time at most once a minute; the page keeps the browser's cookie.
+    const stale = tokens.seenAt === undefined || input.nowS - tokens.seenAt >= SEEN_RESOLUTION_S;
+    return stale
+      ? {
+          kind: "set",
+          value: encodeSessionCookie({ ...tokens, seenAt: input.nowS }),
+          forward: null,
+        }
+      : { kind: "none" };
+  }
   const next = await api.refresh(tokens.refreshToken).catch(() => null);
-  return next === null ? { kind: "clear" } : { kind: "set", value: encodeSessionCookie(next) };
+  if (next === null) return { kind: "clear" };
+  return {
+    kind: "set",
+    value: encodeSessionCookie({ ...next, seenAt: input.nowS }),
+    forward: encodeSessionCookie({ ...next, seenAt: tokens.seenAt }),
+  };
 }
 
 export function sessionCookieWrite(action: SessionCookieAction, secure: boolean) {

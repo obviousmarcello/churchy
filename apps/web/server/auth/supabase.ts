@@ -32,6 +32,8 @@ export interface TotpEnrollment {
   /** `otpauth://…` URI (shown as a QR code) and the secret for typing in by hand. */
   readonly uri: string;
   readonly secret: string;
+  /** The QR code of `uri` as an SVG data URI, rendered by Supabase. */
+  readonly qrSvg: string;
 }
 
 /** Which e-mail link was opened: a magic link or a password reset. */
@@ -169,7 +171,12 @@ export function createSupabaseAuthApi(env: SupabaseAuthEnv): SupabaseAuthApi {
         friendlyName: `${issuer} ${new Date().toISOString().slice(0, 10)}`,
       });
       if (error || data.type !== "totp") return null;
-      return { factorId: data.id, uri: data.totp.uri, secret: data.totp.secret };
+      return {
+        factorId: data.id,
+        uri: data.totp.uri,
+        secret: data.totp.secret,
+        qrSvg: data.totp.qr_code,
+      };
     },
 
     async verifyTotp(tokens, factorId, code) {

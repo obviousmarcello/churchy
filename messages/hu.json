@@ -701,8 +701,53 @@
         "church": "Plébánia / gyülekezet",
         "diocese": "Egyházmegye",
         "choose": "Ezt választom",
-        "switch": "Váltás",
-        "none": "Ehhez a fiókhoz még nem tartozik egyház vagy egyházmegye. Kérd meg az egyházad adminisztrátorát, hogy hívjon meg."
+        "none": "Ehhez a fiókhoz még nem tartozik egyház vagy egyházmegye. Kérd meg az egyházad adminisztrátorát, hogy hívjon meg.",
+        "current": "Most itt dolgozol"
+      },
+      "twoFactor": {
+        "metaTitle": "Kétlépcsős belépés",
+        "title": "Kétlépcsős belépés",
+        "setupLead": "A szereped miatt a belépéshez a jelszavad vagy a belépési link mellé egy hitelesítő alkalmazás kódja is kell. Ezt egyszer kell beállítanod.",
+        "start": "Beállítás indítása",
+        "scan": "1. Olvasd be ezt a QR-kódot egy hitelesítő alkalmazással (például Google Authenticator, Microsoft Authenticator vagy Authy).",
+        "qrAlt": "QR-kód a hitelesítő alkalmazáshoz",
+        "manual": "Ha nem tudod beolvasni, írd be ezt a kulcsot kézzel:",
+        "enter": "2. Írd be a 6 jegyű kódot, amit az alkalmazás mutat.",
+        "code": "6 jegyű kód",
+        "confirm": "Kód ellenőrzése",
+        "codesTitle": "Mentsd el a helyreállító kódokat",
+        "codesBody": "Ha elveszíted a telefonodat, ezekkel a kódokkal tudsz újra belépni. Mindegyik egyszer használható. Írd le vagy nyomtasd ki őket, és tartsd biztonságos helyen. Többé nem mutatjuk meg őket.",
+        "codesListLabel": "Helyreállító kódok",
+        "codesDone": "Elmentettem, tovább",
+        "promptLead": "Nyisd meg a hitelesítő alkalmazást, és írd be a 6 jegyű kódot.",
+        "verify": "Belépés",
+        "lost": "Elvesztettem a telefonomat",
+        "recoveryLead": "Írd be az egyik helyreállító kódodat. Utána új hitelesítő alkalmazást kell beállítanod.",
+        "recoveryCode": "Helyreállító kód",
+        "recover": "Kód beváltása",
+        "recoveredTitle": "A régi hitelesítő alkalmazást töröltük",
+        "recoveredBody": "Most állíts be egy újat. A többi eszközödön kijelentkeztettünk.",
+        "continue": "Tovább",
+        "expiredTitle": "Lejárt a belépésed",
+        "expiredBody": "Lépj be újra.",
+        "again": "Vissza a belépéshez",
+        "errors": {
+          "wrong_code": "Ez a kód nem megfelelő. Ellenőrizd, és írd be az alkalmazásban éppen látható kódot.",
+          "rate_limited": "Túl sok próbálkozás. Várj 15 percet, és próbáld újra.",
+          "failed": "Ez most nem sikerült. Próbáld újra egy kicsit később."
+        }
+      },
+      "account": {
+        "metaTitle": "Fiókom",
+        "title": "Fiókom",
+        "lead": "Itt kezelheted a belépésed biztonságát.",
+        "twoFactorOn": "A kétlépcsős belépés be van kapcsolva.",
+        "twoFactorOff": "A kétlépcsős belépés nincs bekapcsolva.",
+        "twoFactorSetup": "Kétlépcsős belépés beállítása",
+        "devicesTitle": "Eszközök",
+        "devicesBody": "Ha elvesztetted egy eszközödet, vagy nyilvános gépen felejtetted bejelentkezve a fiókodat, jelentkezz ki mindenhol. Utána minden eszközön újra be kell lépned.",
+        "signOutEverywhere": "Kijelentkezés minden eszközről",
+        "switchContext": "Váltás egyházmegye és plébánia között"
       }
     },
     "siteBuilder": {

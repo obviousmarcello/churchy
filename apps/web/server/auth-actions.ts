@@ -17,13 +17,20 @@ import {
 } from "@/server/auth/request";
 import { authRuntime } from "@/server/auth/runtime";
 import { allowAttempt, openEmailLink, setNewPassword } from "@/server/auth/service";
+import { twoFactorStore } from "@/server/auth/runtime";
+import {
+  confirmEnrollment,
+  redeemRecoveryCode,
+  startEnrollment,
+  verifySecondFactor,
+} from "@/server/auth/two-factor";
 import { authAction } from "@/server/policy";
 
 /**
  * Sign-in actions (D-04): the login form, e-mail links, new password, sign-out and the
  * church ↔ diocese switch. `authAction()` exemptions of the policy wrapper: they act only on the
  * person's own Auth account and session cookies (rate-limited, generic answers), never on tenant
- * data. Two-factor steps live in `server/two-factor-actions.ts`.
+ * data, including the two-factor steps.
  */
 
 /** What the login form shows after a submit (`/belepes`). */
@@ -173,3 +180,99 @@ export const chooseContext = authAction(async (formData: FormData): Promise<void
   revalidatePath("/", "layout");
   redirect("/belepes/tovabb");
 });
+
+/** The 2FA screens' state (`/belepes/ketlepcsos`). */
+export interface TwoFactorState {
+  readonly status: "idle" | "enrolling" | "codes" | "error" | "expired" | "recovered";
+  /** While enrolling: the new authenticator (QR code, manual key). */
+  readonly enrollment?: {
+    readonly factorId: string;
+    readonly qrSvg: string;
+    readonly secret: string;
+  };
+  /** After confirming: the recovery codes, shown once. */
+  readonly recoveryCodes?: readonly string[];
+  readonly error?: "wrong_code" | "rate_limited" | "failed";
+}
+
+async function signedIn() {
+  const runtime = authRuntime();
+  const tokens = await readSession();
+  const auth = await getAuthenticatedRequest();
+  return runtime && tokens && auth ? { runtime, tokens, auth } : null;
+}
+
+/** *Kétlépcsős belépés bekapcsolása*: starts a new authenticator (QR code + manual key). */
+export const startTwoFactor = authAction(async (): Promise<TwoFactorState> => {
+  const s = await signedIn();
+  if (s === null) return { status: "expired" };
+  const enrollment = await startEnrollment(s.runtime.deps, s.tokens);
+  return enrollment === null
+    ? { status: "error", error: "failed" }
+    : {
+        status: "enrolling",
+        enrollment: {
+          factorId: enrollment.factorId,
+          qrSvg: enrollment.qrSvg,
+          secret: enrollment.secret,
+        },
+      };
+});
+
+/** Confirms the new authenticator with its first code; shows the recovery codes once. */
+export const confirmTwoFactor = authAction(
+  async (previous: TwoFactorState, formData: FormData): Promise<TwoFactorState> => {
+    const s = await signedIn();
+    if (s === null || !previous.enrollment) return { status: "expired" };
+    const result = await confirmEnrollment(s.runtime.deps, twoFactorStore, {
+      tokens: s.tokens,
+      userId: s.auth.user.userId,
+      email: s.auth.user.email,
+      factorId: previous.enrollment.factorId,
+      code: String(formData.get("code") ?? ""),
+      ip: await requestIp(),
+    });
+    if (!result.ok) return { ...previous, status: "enrolling", error: result.reason };
+    await writeSession(result.session);
+    return { status: "codes", recoveryCodes: result.recoveryCodes };
+  },
+);
+
+/** The 2FA step of a sign-in: a code from the authenticator app. */
+export const verifyTwoFactor = authAction(
+  async (_previous: TwoFactorState, formData: FormData): Promise<TwoFactorState> => {
+    const s = await signedIn();
+    const factorId = s?.auth.totpFactorIds[0];
+    if (s === null || factorId === undefined) return { status: "expired" };
+    const result = await verifySecondFactor(s.runtime.deps, {
+      tokens: s.tokens,
+      email: s.auth.user.email,
+      factorId,
+      code: String(formData.get("code") ?? ""),
+      ip: await requestIp(),
+    });
+    if (!result.ok) return { status: "error", error: result.reason };
+    await writeSession(result.session);
+    revalidatePath("/", "layout");
+    redirect("/belepes/tovabb");
+  },
+);
+
+/** *Elvesztettem a telefonomat*: a recovery code removes the lost authenticator. */
+export const recoverTwoFactor = authAction(
+  async (_previous: TwoFactorState, formData: FormData): Promise<TwoFactorState> => {
+    const s = await signedIn();
+    if (s === null) return { status: "expired" };
+    const result = await redeemRecoveryCode(s.runtime.deps, twoFactorStore, {
+      userId: s.auth.user.userId,
+      email: s.auth.user.email,
+      code: String(formData.get("code") ?? ""),
+      ip: await requestIp(),
+    });
+    if (!result.ok) return { status: "error", error: result.reason };
+    // The old authenticator is gone: sign out the other devices that may hold it.
+    await s.runtime.api.signOut(s.tokens.accessToken, "others").catch(() => undefined);
+    revalidatePath("/", "layout");
+    return { status: "recovered" };
+  },
+);
