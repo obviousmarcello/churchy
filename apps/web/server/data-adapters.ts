@@ -222,6 +222,25 @@ export async function localMusicFetch(
 }
 
 /**
+ * Drops a local music session's tenant copies (`localMusicFetch` with that `sessionId`); used by
+ * the music test fixture (`server/music/testing/local-music.ts`). No-op before the first music use.
+ */
+export async function dropLocalMusicSession(sessionId: string): Promise<void> {
+  if (!localMusic) return;
+  const { localDatabase } = await localMusic;
+  await (await localDatabase()).dropSession(sessionId);
+}
+
+/**
+ * A query on the local music database as its owner (no RLS): only for the music test fixture, to
+ * check what a model wrote.
+ */
+export async function queryLocalMusic<T>(sql: string, params: unknown[]): Promise<T[]> {
+  const { localDatabase } = await loadLocalMusic();
+  return (await (await localDatabase()).query(sql, params)).rows as T[];
+}
+
+/**
  * A browser request to the local Storage stand-in (the signed upload and download URLs of local
  * mode, served by `/munkater/enektar/fajl/helyi/…`): answered only with a valid one-time ticket.
  */

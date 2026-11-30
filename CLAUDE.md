@@ -29,6 +29,7 @@ The plan is in `docs/03-DELIVERABLES.md` §3.
    - UI and server components import **repository interfaces** from `packages/contracts` only. Never import an adapter directly (enforced by lint).
    - Any change to a schema or interface must keep **both** adapters passing the contract tests.
    - **Exception (SDD ADR-20):** the music module (merged Music Sheet DB, `docs/music-merge/`) may use its supabase-js server models through `createMusicSupabaseClient()` (`apps/web/server/music/`), isolated by RLS via the tenant JWT claim. It still uses `can()`/`withPolicy`, strings under the `music` namespace and Hungarian slugs under `/munkater` (`/munkater/enektar`, `/kotta`, `/proba`, `/vetites`, …).
+   - **Testing music models:** use `openLocalMusic()` (`apps/web/server/music/testing/local-music.ts`): the model runs unchanged against the in-process database (real migrations, RLS, RPCs, demo seed) as a demo persona. Don't `vi.mock("@/server/music/db")` with hand-built query chains in new tests; see `server/music/models/events.test.ts`.
 2. **Real logic, never mocked.** These packages are pure TypeScript and are used by both adapters:
    - the schedule engine and calendar (`packages/schedule`, `packages/calendar`)
    - Hungarian formatting (`packages/hu`)
@@ -192,3 +193,17 @@ Workspace packages are consumed as TypeScript source (`exports` → `./src/index
 - Both UI and BE parts pass.
 - Security before real data.
 - Contract tests green for both adapters.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown under `.scratch/<feature>/` for the engineering skills' specs and tickets; deliverable part issues stay on GitHub. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Status:` line in each ticket file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `docs/` PRD/SDD/DELIVERABLES (ADRs in SDD §30), plus a root `GLOSSARY.md` and `docs/adr/` once created. See `docs/agents/domain.md`.
