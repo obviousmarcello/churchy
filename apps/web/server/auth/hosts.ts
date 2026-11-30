@@ -11,11 +11,8 @@
  * cookie, so a public site can never start or carry a session.
  */
 
-export interface SessionHostEnv {
-  readonly APP_BASE_DOMAIN?: string | undefined;
-  readonly PUBLIC_BASE_DOMAIN?: string | undefined;
-  readonly AUTH_ALLOWED_HOSTS?: string | undefined;
-}
+/** Reads `APP_BASE_DOMAIN`, `PUBLIC_BASE_DOMAIN` and `AUTH_ALLOWED_HOSTS`. */
+export type SessionHostEnv = Readonly<Record<string, string | undefined>>;
 
 /** Lower-cased host without port or trailing dot; `null` when it is not a plausible host name. */
 function bareHost(host: string | null | undefined): string | null {

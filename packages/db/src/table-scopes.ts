@@ -31,6 +31,8 @@ export const TABLE_SCOPES = {
   audit_log: "platform",
   site_drafts: "platform",
   site_build_quota: "platform",
+  auth_attempts: "platform",
+  auth_recovery_codes: "platform",
   workday_calendar: "platform",
   notification_prefs: "platform",
   domains: "tenant",
@@ -258,10 +260,14 @@ export function tablesWithScope(scope: TableScope): TableName[] {
  * - `select`: `true` = whole table (policy `platform_read`); a column list = column-level grant
  *   (policy `platform_host_lookup`).
  * - `insert`: INSERT only (policy `platform_insert`); tenant-scoped tables admit a FRESH tenant only.
- * - `update` / `delete`: only on the platform table `site_drafts` (0027_site_builder).
+ * - `update` / `delete`: only on the platform tables `site_drafts` (0027_site_builder),
+ *   `site_build_quota` and the sign-in tables (0030_auth); `profiles` UPDATE is limited by its
+ *   policy to the signed-in user's own row (`app.auth_user_id`).
  */
 export interface PlatformAccess {
   readonly select?: true | readonly string[];
+  /** Name of the policy behind a column-list `select` (default `platform_host_lookup`). */
+  readonly selectPolicy?: string;
   readonly insert?: true;
   /** UPDATE / DELETE (policies `platform_update` / `platform_delete`): `site_drafts` only. */
   readonly update?: true;
@@ -274,15 +280,35 @@ export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAc
   org_memberships: { select: true },
   deals: { select: true },
   tenants: { select: true, insert: true },
-  profiles: { select: true, insert: true },
+  // 0030_auth: the sign-in layer mirrors `two_factor_enabled` / `last_login_at` on the signed-in
+  // user's own row only (policy USING id = app.auth_user_id).
+  profiles: { select: true, insert: true, update: true },
   audit_log: { insert: true },
-  memberships: { insert: true },
+  // 0030_auth: session resolution reads the signed-in user's own memberships (policy
+  // `platform_session_lookup`: user_id = app.auth_user_id), only the columns an actor needs.
+  memberships: {
+    insert: true,
+    select: [
+      "active",
+      "group_ids",
+      "role",
+      "room_ids",
+      "team_ids",
+      "tenant_id",
+      "user_id",
+      "ws_roles",
+    ],
+    selectPolicy: "platform_session_lookup",
+  },
   people: { insert: true },
   domains: { select: ["tenant_id", "hostname", "is_primary", "verified_at", "tls_status"] },
   // 0027_site_builder: drafts of the site builder (platform table) ...
   site_drafts: { select: true, insert: true, update: true, delete: true },
   // 0029_site_build_public: abuse and cost counters of the public builder.
   site_build_quota: { select: true, insert: true, update: true, delete: true },
+  // 0030_auth: sign-in rate-limit counters and 2FA recovery codes (platform tables).
+  auth_attempts: { select: true, insert: true, delete: true },
+  auth_recovery_codes: { select: true, insert: true, update: true, delete: true },
   // ... and the fresh-tenant seeding of a drafted church (INSERT only, fresh tenant only).
   media: { insert: true },
   locations: { insert: true },

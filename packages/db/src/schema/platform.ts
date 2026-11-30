@@ -151,6 +151,41 @@ export const siteBuildQuota = pgTable(
   (t) => [primaryKey({ columns: [t.scope, t.day] }), index("site_build_quota_day_idx").on(t.day)],
 ).enableRLS();
 
+// ---------------------------------------------------------------------------------------------
+// Sign-in (D-04, SDD §13): attempt counters of the rate limit and the 2FA recovery codes.
+// Platform tables, used through the role `churchy_platform` only (0030_auth).
+
+/**
+ * One row per counted sign-in attempt (login, magic link, password reset, recovery code). `key`
+ * names the endpoint and hashed account / IP (`auth:login:a=<hash>:i=<hash>`); the address and
+ * the e-mail are never stored. `auth_rate_limit_take()` counts and inserts atomically; rows older
+ * than the window are deleted as it goes.
+ */
+export const authAttempts = pgTable(
+  "auth_attempts",
+  {
+    id: idColumn(),
+    key: text().notNull(),
+    attemptedAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [index("auth_attempts_key_at_idx").on(t.key, t.attemptedAt)],
+).enableRLS();
+
+/** Two-factor recovery codes: salted scrypt hashes only; single use (`used_at`). */
+export const authRecoveryCodes = pgTable(
+  "auth_recovery_codes",
+  {
+    id: idColumn(),
+    userId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    codeHash: text().notNull(),
+    usedAt: timestamptz(),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [index("auth_recovery_codes_user_id_idx").on(t.userId)],
+).enableRLS();
+
 export const domains = pgTable(
   "domains",
   {

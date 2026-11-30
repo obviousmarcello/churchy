@@ -211,6 +211,7 @@ describe("migrations", () => {
       "0027_site_builder",
       "0028_site_media",
       "0029_site_build_public",
+      "0030_auth",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -220,6 +221,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0030_auth"),
       readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
       readDownMigration("0008_music_songs"),
@@ -258,6 +260,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0030_auth"),
       readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
       readDownMigration("0022_music_notifications"),
@@ -337,12 +340,21 @@ describe("migrations", () => {
         ),
       ];
       // 0027_site_builder adds the site_drafts table and the fresh-tenant seeding inserts (tested below).
-      const later = ["site_drafts", "site_build_quota", ...SITE_BUILDER_SEED_TABLES];
+      // 0030_auth adds the sign-in tables and the session lookup on memberships (tested below).
+      const later = [
+        "site_drafts",
+        "site_build_quota",
+        "auth_attempts",
+        "auth_recovery_codes",
+        ...SITE_BUILDER_SEED_TABLES,
+      ];
       const declared = Object.entries(PLATFORM_ROLE_ACCESS)
         .filter(([t]) => !later.includes(t))
         .flatMap(([t, a]) => [
           ...(a.select === true ? [`SELECT ${t}`] : []),
-          ...(Array.isArray(a.select) ? [`SELECT(${a.select.join(",")}) ${t}`] : []),
+          ...(Array.isArray(a.select) && t !== "memberships"
+            ? [`SELECT(${a.select.join(",")}) ${t}`]
+            : []),
           ...(a.insert ? [`INSERT ${t}`] : []),
         ]);
       const actual = grants.map((m) =>
@@ -355,6 +367,50 @@ describe("migrations", () => {
       );
       const remaining = actual.filter((g) => !/ (subscriptions|billing_accounts)$/.test(g));
       expect(remaining.sort()).toEqual(declared.sort());
+    });
+
+    it("0030 gives the platform role the sign-in tables and its own rows only, nothing else", () => {
+      const sql = readFileSync(`${MIGRATIONS_FOLDER}/0030_auth.sql`, "utf8").replace(
+        /--[^\n]*/g,
+        "",
+      );
+      expect(sql).not.toMatch(/SECURITY DEFINER/i);
+      expect(sql).not.toMatch(/GRANT (ALL|TRUNCATE|REFERENCES|TRIGGER)/i);
+      const grants = [
+        ...sql.matchAll(/GRANT ([A-Z, ]+)(?: \(([^)]*)\))? ON TABLE "(\w+)" TO churchy_platform;/g),
+      ].map((m) =>
+        m[2]
+          ? `${m[1]!.replace(/ /g, "")}(${m[2].replace(/[" ]/g, "")}) ${m[3]}`
+          : `${m[1]!.replace(/ /g, "")} ${m[3]}`,
+      );
+      expect(grants.sort()).toEqual(
+        [
+          "SELECT,INSERT,DELETE auth_attempts",
+          "SELECT,INSERT,UPDATE,DELETE auth_recovery_codes",
+          "SELECT(tenant_id,user_id,role,ws_roles,group_ids,team_ids,room_ids,active) memberships",
+          "UPDATE profiles",
+        ].sort(),
+      );
+      // The membership read and the profile update are limited to the signed-in user's own rows.
+      expect(sql).toMatch(
+        /CREATE POLICY "platform_session_lookup" ON "memberships"[^;]*USING \("user_id" = nullif\(current_setting\('app\.auth_user_id', true\), ''\)::uuid\);/,
+      );
+      expect(sql).toMatch(
+        /CREATE POLICY "platform_update" ON "profiles"[^;]*USING \("id" = nullif\(current_setting\('app\.auth_user_id', true\), ''\)::uuid\)/,
+      );
+      expect(sql).toContain(
+        "REVOKE ALL ON FUNCTION public.auth_rate_limit_take(text, integer, integer) FROM PUBLIC;",
+      );
+      expect([...(PLATFORM_ROLE_ACCESS.memberships?.select as string[])].sort()).toEqual([
+        "active",
+        "group_ids",
+        "role",
+        "room_ids",
+        "team_ids",
+        "tenant_id",
+        "user_id",
+        "ws_roles",
+      ]);
     });
 
     it("0027 gives the platform role site_drafts and fresh-tenant INSERTs, nothing else", () => {

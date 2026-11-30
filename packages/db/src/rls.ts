@@ -307,7 +307,7 @@ function platformViolations(
 
   const expected = new Map<string, string>();
   if (wholeSelect) expected.set(PLATFORM_READ_POLICY, "r");
-  if (columns.length > 0) expected.set(PLATFORM_HOST_POLICY, "r");
+  if (columns.length > 0) expected.set(access?.selectPolicy ?? PLATFORM_HOST_POLICY, "r");
   if (access?.insert === true) expected.set(PLATFORM_INSERT_POLICY, "a");
   if (access?.update === true) expected.set(PLATFORM_UPDATE_POLICY, "w");
   if (access?.delete === true) expected.set(PLATFORM_DELETE_POLICY, "d");

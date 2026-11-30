@@ -1816,5 +1816,36 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
    "CREATE POLICY \"platform_update\" ON \"site_build_quota\" AS PERMISSIVE FOR UPDATE TO churchy_platform\n  USING (true) WITH CHECK (true);",
    "CREATE POLICY \"platform_delete\" ON \"site_build_quota\" AS PERMISSIVE FOR DELETE TO churchy_platform\n  USING (true);"
   ]
+ },
+ {
+  "tag": "0030_auth",
+  "statements": [
+   "CREATE TABLE \"auth_attempts\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"key\" text NOT NULL,\n\t\"attempted_at\" timestamp with time zone DEFAULT now() NOT NULL\n);",
+   "ALTER TABLE \"auth_attempts\" ENABLE ROW LEVEL SECURITY;",
+   "CREATE TABLE \"auth_recovery_codes\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"user_id\" uuid NOT NULL,\n\t\"code_hash\" text NOT NULL,\n\t\"used_at\" timestamp with time zone,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL\n);",
+   "ALTER TABLE \"auth_recovery_codes\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"auth_recovery_codes\" ADD CONSTRAINT \"auth_recovery_codes_user_id_profiles_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"profiles\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"auth_attempts_key_at_idx\" ON \"auth_attempts\" USING btree (\"key\",\"attempted_at\");",
+   "CREATE INDEX \"auth_recovery_codes_user_id_idx\" ON \"auth_recovery_codes\" USING btree (\"user_id\");",
+   "-- D-04 sign-in (SDD §13). Platform tables, used through churchy_platform only; RLS forced. The\n-- other roles (churchy_app, churchy_music, Supabase anon/authenticated) get no grant and no policy.\nALTER TABLE \"auth_attempts\" FORCE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"auth_recovery_codes\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, DELETE ON TABLE \"auth_attempts\" TO churchy_platform;",
+   "CREATE POLICY \"platform_read\" ON \"auth_attempts\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (true);",
+   "CREATE POLICY \"platform_insert\" ON \"auth_attempts\" AS PERMISSIVE FOR INSERT TO churchy_platform\n  WITH CHECK (true);",
+   "CREATE POLICY \"platform_delete\" ON \"auth_attempts\" AS PERMISSIVE FOR DELETE TO churchy_platform\n  USING (true);",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"auth_recovery_codes\" TO churchy_platform;",
+   "CREATE POLICY \"platform_read\" ON \"auth_recovery_codes\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (true);",
+   "CREATE POLICY \"platform_insert\" ON \"auth_recovery_codes\" AS PERMISSIVE FOR INSERT TO churchy_platform\n  WITH CHECK (true);",
+   "CREATE POLICY \"platform_update\" ON \"auth_recovery_codes\" AS PERMISSIVE FOR UPDATE TO churchy_platform\n  USING (true) WITH CHECK (true);",
+   "CREATE POLICY \"platform_delete\" ON \"auth_recovery_codes\" AS PERMISSIVE FOR DELETE TO churchy_platform\n  USING (true);",
+   "-- Session resolution happens before any tenant context exists, so the platform role reads the\n-- signed-in user's OWN memberships: only the columns an actor needs, only rows whose user_id is the\n-- `app.auth_user_id` the sign-in layer sets for the transaction (unset: no row at all).\nGRANT SELECT (\"tenant_id\", \"user_id\", \"role\", \"ws_roles\", \"group_ids\", \"team_ids\", \"room_ids\", \"active\") ON TABLE \"memberships\" TO churchy_platform;",
+   "CREATE POLICY \"platform_session_lookup\" ON \"memberships\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (\"user_id\" = nullif(current_setting('app.auth_user_id', true), '')::uuid);",
+   "-- The sign-in layer mirrors the MFA state and last sign-in on the user's own profile row only.\nGRANT UPDATE ON TABLE \"profiles\" TO churchy_platform;",
+   "CREATE POLICY \"platform_update\" ON \"profiles\" AS PERMISSIVE FOR UPDATE TO churchy_platform\n  USING (\"id\" = nullif(current_setting('app.auth_user_id', true), '')::uuid)\n  WITH CHECK (\"id\" = nullif(current_setting('app.auth_user_id', true), '')::uuid);",
+   "-- Rate limit (D-04 AC: the 6th attempt within the window is refused): a sliding window per key,\n-- counted and recorded atomically (transaction-scoped advisory lock per key). Expired rows of the\n-- key are deleted on the way; about 1 call in 100 also sweeps everything older than a day.\n-- SECURITY INVOKER: runs with the caller's (churchy_platform's) grants and policies.\nCREATE FUNCTION public.auth_rate_limit_take(p_key text, p_limit integer, p_window_seconds integer)\n  RETURNS boolean\n  LANGUAGE plpgsql\n  SECURITY INVOKER\n  SET search_path = public, pg_temp\nAS $$\nDECLARE\n  used integer;\nBEGIN\n  IF p_key IS NULL OR length(p_key) = 0 OR length(p_key) > 512 OR p_limit < 1 OR p_window_seconds < 1 THEN\n    RAISE EXCEPTION 'auth_rate_limit_take: invalid arguments';\n  END IF;\n  PERFORM pg_advisory_xact_lock(hashtextextended(p_key, 0));\n  DELETE FROM auth_attempts\n    WHERE key = p_key AND attempted_at <= clock_timestamp() - make_interval(secs => p_window_seconds);\n  IF random() < 0.01 THEN\n    DELETE FROM auth_attempts WHERE attempted_at < clock_timestamp() - interval '1 day';\n  END IF;\n  SELECT count(*) INTO used FROM auth_attempts WHERE key = p_key;\n  IF used >= p_limit THEN\n    RETURN false;\n  END IF;\n  INSERT INTO auth_attempts (key, attempted_at) VALUES (p_key, clock_timestamp());\n  RETURN true;\nEND\n$$;",
+   "REVOKE ALL ON FUNCTION public.auth_rate_limit_take(text, integer, integer) FROM PUBLIC;",
+   "GRANT EXECUTE ON FUNCTION public.auth_rate_limit_take(text, integer, integer) TO churchy_platform;",
+   "-- Supabase also grants EXECUTE to its PostgREST roles through default privileges (see 0024).\nDO $$\nDECLARE r text;\nBEGIN\n  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP\n    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN\n      EXECUTE format('REVOKE ALL ON FUNCTION public.auth_rate_limit_take(text, integer, integer) FROM %I', r);\n    END IF;\n  END LOOP;\nEND $$;"
+  ]
  }
 ];

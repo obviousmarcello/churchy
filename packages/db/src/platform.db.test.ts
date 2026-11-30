@@ -227,6 +227,21 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
           expect(p, table).toEqual({ t: false, c: true });
           continue;
         }
+        if (table === "memberships") {
+          // 0030_auth: column grant for session resolution, but no row without app.auth_user_id
+          // and never the HR scope column.
+          expect(p, table).toEqual({ t: false, c: true });
+          expect(await attempt(platform, "select tenant_id from memberships"), table).toMatchObject(
+            {
+              rowCount: 0,
+            },
+          );
+          expect(
+            await attempt(platform, "select hr_category_ids from memberships limit 1"),
+            table,
+          ).toMatchObject(DENIED);
+          continue;
+        }
         expect(p, table).toEqual({ t: false, c: false });
         expect(await attempt(platform, `select 1 from "${table}" limit 1`), table).toMatchObject(
           DENIED,
@@ -407,7 +422,6 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
       for (const sql of [
         "update tenants set name = 'x'",
         "delete from tenants",
-        "update profiles set name = 'x'",
         "delete from profiles",
         "delete from memberships",
         "update people set active = false",
@@ -419,6 +433,10 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
       ]) {
         expect(await attempt(platform, sql), sql).toMatchObject(DENIED);
       }
+      // 0030_auth: profiles UPDATE exists, but its policy admits no row without app.auth_user_id.
+      expect(await attempt(platform, "update profiles set name = 'x'")).toMatchObject({
+        rowCount: 0,
+      });
     });
 
     it("cannot read church data through the foreign-key joins it can run", async () => {
@@ -438,11 +456,95 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
         await c.query("savepoint s");
         await expect(c.query("select 1 from events limit 1")).rejects.toMatchObject(DENIED);
         await c.query("rollback to savepoint s");
-        await expect(c.query("select 1 from memberships limit 1")).rejects.toMatchObject(DENIED);
+        // A tenant context opens nothing: memberships stay limited to app.auth_user_id (unset).
+        expect((await c.query("select tenant_id from memberships")).rowCount).toBe(0);
       } finally {
         await c.query("rollback");
         c.release();
       }
+    });
+  });
+
+  describe("sign-in (0030_auth)", () => {
+    /** Runs `fn` as the platform role with `app.auth_user_id` set, in a rolled-back transaction. */
+    async function asSignedIn<T>(userId: string, fn: (c: pg.PoolClient) => Promise<T>) {
+      const c = await platform.connect();
+      try {
+        await c.query("begin");
+        await c.query("select set_config('app.auth_user_id', $1, true)", [userId]);
+        return await fn(c);
+      } finally {
+        await c.query("rollback").catch(() => undefined);
+        c.release();
+      }
+    }
+
+    it("reads exactly the signed-in user's own memberships", async () => {
+      const [mine, other] = [await newUser(), await newUser()];
+      const c = await owner.connect();
+      let tenantId = "";
+      try {
+        await c.query("begin");
+        tenantId = await bootstrap(c, `auth-${mine.slice(0, 8)}`, mine);
+        await c.query(`insert into profiles (id, email, name) values ($1, $2, 'Más Mária')`, [
+          other,
+          `${other}@example.test`,
+        ]);
+        await c.query(
+          `insert into memberships (tenant_id, user_id, role) values ($1, $2, 'editor')`,
+          [tenantId, other],
+        );
+        await c.query("commit");
+      } finally {
+        c.release();
+      }
+      created.push(tenantId);
+
+      const rows = await asSignedIn(
+        mine,
+        async (s) => (await s.query("select tenant_id, user_id, role from memberships")).rows,
+      );
+      expect(rows).toEqual([{ tenant_id: tenantId, user_id: mine, role: "owner" }]);
+    });
+
+    it("updates only the signed-in user's own profile", async () => {
+      const [mine, other] = [await newUser(), await newUser()];
+      for (const id of [mine, other]) {
+        await owner.query(`insert into profiles (id, email, name) values ($1, $2, 'Próba')`, [
+          id,
+          `${id}@example.test`,
+        ]);
+      }
+      const counts = await asSignedIn(mine, async (s) => [
+        (await s.query("update profiles set two_factor_enabled = true where id = $1", [mine]))
+          .rowCount,
+        (await s.query("update profiles set two_factor_enabled = true where id = $1", [other]))
+          .rowCount,
+      ]);
+      expect(counts).toEqual([1, 0]);
+    });
+
+    it("refuses the 6th attempt within the window and counts per key", async () => {
+      const key = `auth:test:${randomUUID()}`;
+      const take = async (k: string) =>
+        (
+          await platform.query<{ ok: boolean }>("select auth_rate_limit_take($1, 5, 900) as ok", [
+            k,
+          ])
+        ).rows[0]!.ok;
+      const results: boolean[] = [];
+      for (let i = 0; i < 6; i++) results.push(await take(key));
+      expect(results).toEqual([true, true, true, true, true, false]);
+      expect(await take(`${key}:other`)).toBe(true);
+      await owner.query("delete from auth_attempts where key like $1", [`${key}%`]);
+    });
+
+    it("keeps the sign-in tables away from the app, music and Supabase API roles", async () => {
+      for (const table of ["auth_attempts", "auth_recovery_codes"]) {
+        expect(await attempt(app, `select 1 from "${table}"`), table).toMatchObject(DENIED);
+        expect(await attempt(music, `select 1 from "${table}"`), table).toMatchObject(DENIED);
+      }
+      expect(await attempt(app, "select auth_rate_limit_take('k', 5, 900)")).toMatchObject(DENIED);
     });
   });
 
