@@ -16,6 +16,7 @@
     "allowImportingTsExtensions": false,
     "verbatimModuleSyntax": false,
     "noEmit": true,
+    "incremental": true,
     "types": []
   }
 }

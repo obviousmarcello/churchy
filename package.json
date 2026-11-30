@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "pnpm --filter @churchy/web dev",
     "build": "pnpm --filter @churchy/web build",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content --max-warnings=0",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:coverage": "pnpm -r --if-present test:coverage",
@@ -17,7 +17,8 @@
     "e2e": "pnpm --filter @churchy/web e2e",
     "worker": "pnpm --filter @churchy/web worker",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "node scripts/check-affected.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

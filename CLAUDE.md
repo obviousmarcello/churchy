@@ -128,7 +128,9 @@ pnpm install          # install workspace
 pnpm dev              # run the app on http://localhost:3000 (mock adapters by default in Phase A)
 DEMO_MODE=1 pnpm dev  # demo mode: role/church switcher, banner, reset (apps/web/lib/demo/)
 pnpm build            # production build of apps/web (first copies pdf.js/Tesseract assets and bundles the metronome worklet, apps/web/scripts)
-pnpm lint             # ESLint incl. custom rules: i18n/no-hardcoded-text (D-06), adapter imports (D-90), role checks + policy wrapper (D-05)
+pnpm check            # inner loop: format, lint, typecheck, unit + contract tests for what this branch changed only (scripts/check-affected.mjs)
+pnpm check --base HEAD  # … only for uncommitted changes; `--dry-run` shows the plan, `--only test,lint` picks steps, `--all` runs everything
+pnpm lint             # ESLint (cached in node_modules/.cache/eslint) incl. custom rules: i18n/no-hardcoded-text (D-06), adapter imports (D-90), role checks + policy wrapper (D-05)
 pnpm format           # Prettier write; `pnpm format:check` in CI
 pnpm typecheck        # tsc --noEmit in every package
 pnpm test             # unit tests (Vitest) in every package, TZ=Europe/Budapest
@@ -160,6 +162,11 @@ Workspace packages are consumed as TypeScript source (`exports` → `./src/index
 3. **Copy the acceptance criteria** from the issue into the PR description as a checklist. Tick only what is verified, and say how (test name, screenshot, measurement).
 4. **Keep the PR focused.** Split work bigger than about 2–3 days into several PRs.
 5. **Write tests with the code.** Domain logic needs unit tests (coverage ≥ 80 % overall, ≥ 90 % for `schedule`/`calendar`, ≥ 95 % for `hu`/`policy`). New routes pass axe-core with 0 serious/critical violations.
+   **Run only what your change affects.** CI runs every check on every push, so locally:
+   - After each implementation step: `pnpm check` (or a single file: `pnpm --filter <pkg> test <path>`). Don't run the full `pnpm test` / `pnpm typecheck` / `pnpm lint` after every edit.
+   - Once, before opening the PR: `pnpm test:coverage` for the packages you touched (`pnpm --filter <pkg> test:coverage`), so the thresholds hold.
+   - E2E only when routes or components changed, and only the relevant spec: `pnpm build && pnpm e2e e2e/<spec>.spec.ts --trace off`. Leave the full E2E and visual suites to CI.
+   - In `apps/web`, `*.test.ts` runs in Node and `*.test.tsx` in jsdom; a `.ts` test that needs the DOM starts with `// @vitest-environment jsdom`.
 6. **CI must be green.** An agent never merges its own PR. The QA agent reviews first, and a human approves every merge.
 7. **Flag security-sensitive changes** with the `security-review` label: auth, RLS, encryption, HR, diocesan access, payments. These need a second human reviewer.
 8. **If the docs are ambiguous or wrong**, don't guess silently. Note it in the PR and propose a doc change in the same PR or a follow-up.
