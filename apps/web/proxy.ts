@@ -25,6 +25,13 @@ import { demoDirectory } from "@/server/data-adapters";
 import { allowDraftSiteRequest, loadDraftSite } from "@/server/draft-site-load";
 import { siteConfigForRequest } from "@/server/site-config";
 import { redirectForRequest } from "@/server/term-redirects";
+import { SESSION_COOKIE } from "@/server/auth/cookies";
+import {
+  refreshSessionCookie,
+  sessionCookieWrite,
+  type SessionCookieAction,
+} from "@/server/auth/refresh";
+import { authRuntime } from "@/server/auth/runtime";
 
 /**
  * Runs before every page request:
@@ -45,6 +52,9 @@ import { redirectForRequest } from "@/server/term-redirects";
  *   token (headers only the proxy sets) and rewritten to the church-relative route; the repository
  *   seam (`server/draft-site.ts`) then serves the draft's own data. Never a cookie, whatever the
  *   mode; a limit of requests per visitor; a token without a live draft is a 404.
+ * - Real sign-in (D-04): on app hosts only, a session whose access token is about to expire is
+ *   refreshed before rendering (the page sees the new tokens, the browser gets the renewed
+ *   cookie: 30-day sliding expiry); a session the Auth server refuses to refresh is dropped.
  * - Demo mode (D-92): gives every visitor a demo session id before the first render, so each
  *   visitor works on their own in-memory copy of the demo data from the first request on. The id
  *   is also put on the forwarded request, so that very request already uses it. Without demo mode
@@ -63,6 +73,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   const draftPath = splitDraftSitePath(request.nextUrl.pathname);
   if (draftPath !== null) return draftSiteResponse(request, draftPath);
+
+  const sessionAction = await sessionRefresh(request);
+  if (sessionAction.kind === "set") request.cookies.set(SESSION_COOKIE, sessionAction.value);
+  if (sessionAction.kind === "clear") request.cookies.delete(SESSION_COOKIE);
 
   const site = demoSiteOf(request.nextUrl.pathname);
   const sitePath = site?.rest ?? request.nextUrl.pathname;
@@ -113,7 +127,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const url = request.nextUrl.clone();
     url.pathname = site.rest === "/" ? SITE_HOME_ROUTE : site.rest;
     response = NextResponse.rewrite(url, forward);
-  } else if (newSessionId !== null || hadMark) {
+  } else if (newSessionId !== null || hadMark || sessionAction.kind !== "none") {
     response = NextResponse.next(forward);
   } else {
     response = NextResponse.next();
@@ -126,7 +140,27 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       demoCookieOptions(request.nextUrl.protocol === "https:"),
     );
   }
+  const write = sessionCookieWrite(sessionAction, request.nextUrl.protocol === "https:");
+  if (write !== null) {
+    response.cookies.set(write.name, write.value, write.options);
+    // A response that renews a session must never be cached and served to someone else.
+    response.headers.set("cache-control", "private, no-store");
+  }
   return response;
+}
+
+/** D-04: refresh (or drop) the real session cookie before rendering; nothing in demo mode. */
+async function sessionRefresh(request: NextRequest): Promise<SessionCookieAction> {
+  const runtime = authRuntime();
+  if (runtime === null) return { kind: "none" };
+  return refreshSessionCookie(
+    {
+      host: request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+      cookie: request.cookies.get(SESSION_COOKIE)?.value,
+      nowS: Math.floor(Date.now() / 1000),
+    },
+    runtime.api,
+  );
 }
 
 /**

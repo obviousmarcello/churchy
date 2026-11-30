@@ -4,6 +4,7 @@ import { getT } from "@/i18n/server";
 import { DEMO_ACCOUNTS } from "@/lib/demo/accounts";
 import { demoModeEnabled } from "@/lib/demo/flag";
 import { DISPLAY_FONT } from "@/components/platform/display-font";
+import { getAuthProvider } from "@/server/auth";
 import { demoDirectory } from "@/server/data-adapters";
 import { LoginForm, type LoginAccount } from "./login-form";
 
@@ -18,10 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
- * Sign-in for *szolgálók* and *munkatársak* (`/belepes`): e-mail and password, a magic link and
- * the forgotten-password stub. The identity provider is behind `getAuthProvider()` (the mock until
- * Supabase Auth, `server/auth.ts`). In demo mode a collapsed *Demo fiókok* panel lists the
- * fictitious accounts; outside demo mode the form is replaced by a notice. `?egyhaz=<slug>` (the
+ * Sign-in for *szolgálók* and *munkatársak* (`/belepes`): e-mail and password, a magic link and a
+ * password-reset link. The identity provider is behind `getAuthProvider()` (Supabase Auth when
+ * configured, the demo's mock otherwise; `server/auth.ts`). In demo mode a collapsed *Demo fiókok*
+ * panel lists the fictitious accounts; without any provider the form is replaced by a notice. `?egyhaz=<slug>` (the
  * church site's *Belépés* link) makes the person sign in to that church.
  */
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
@@ -60,9 +61,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
             </header>
             <LoginForm
               accounts={accounts}
-              unavailable={!demo}
+              unavailable={!getAuthProvider().available()}
               churchSlug={churchSlug}
               demoPassword={t("demo.password")}
+              demo={demo}
             />
             <p className="m-0">
               <a

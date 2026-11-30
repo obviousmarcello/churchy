@@ -6,6 +6,8 @@ import { demoDirectory, demoIdentity, type DemoIdentity } from "@/server/data-ad
 import { getDraftSite } from "@/server/draft-site";
 import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { getDemoState, type DemoState } from "@/server/demo";
+import { realAuthEnabled, twoFactorRequiredRoles } from "@/server/auth/config";
+import type { AuthenticatedRequest } from "@/server/auth/resolve";
 
 /**
  * Session / actor access — THE single seam through which the app learns who is acting.
@@ -18,10 +20,13 @@ import { getDemoState, type DemoState } from "@/server/demo";
  *   looked up in the visitor's demo data (membership, teams, managed rooms, HR scopes, direct
  *   reports, diocesan links) and turned into a real `Actor` by `actorFromIdentity()`, so menus,
  *   buttons and routes are decided by the real `can()`.
- * - Otherwise (Phase A): an anonymous visitor.
+ * - Real sign-in (D-04, `AUTH_PROVIDER=supabase`): the Supabase session of the request, verified
+ *   with the Auth server, and the person's membership in the session's church or diocese
+ *   (`actorFromSession()`).
+ * - Otherwise: an anonymous visitor.
  *
- * Phase B replaces `defaultResolver` with the Auth.js session + membership lookup; callers do not
- * change. Tests can still install their own resolver with `setActorResolver()`.
+ * Callers do not change between the modes. Tests can still install their own resolver with
+ * `setActorResolver()`.
  */
 export type ActorResolver = () => Actor | Promise<Actor>;
 
@@ -100,9 +105,102 @@ export function memberMayHandleRequests(
  */
 export const DEMO_OPERATOR: Actor = { kind: "platform", userId: "demo-operator" };
 
+/** Why a signed-in person is not (yet) allowed to act. */
+export type SessionBlock = "two_factor_setup" | "two_factor_prompt" | "choose_context";
+
+/**
+ * The actor of a verified real session (D-04), or why it is blocked:
+ *
+ * - no church/diocese chosen yet (several memberships): blocked until they choose;
+ * - a role in `required` (per-role 2FA flag) without a verified second factor in this session:
+ *   blocked until they enrol (no authenticator yet) or enter a code (`aal1` session).
+ *
+ * Only what the membership row says is used. Scopes that live in other tenant tables (team
+ * leadership, HR categories, direct reports) stay empty until their BE slices load them in
+ * tenant context, so a signed-in person can only ever have fewer permissions than the data
+ * implies, never more.
+ */
+export function actorFromSession(
+  auth: AuthenticatedRequest,
+  required: ReadonlySet<string>,
+): { readonly actor: Actor; readonly block: SessionBlock | null } {
+  const { user, context } = auth;
+  if (context === null) {
+    const any = user.memberships.length + user.orgMemberships.length > 0;
+    return { actor: ANONYMOUS, block: any ? "choose_context" : null };
+  }
+  let actor: Actor = ANONYMOUS;
+  let roles: readonly string[] = [];
+  if (context.kind === "tenant") {
+    const m = user.memberships.find((x) => x.tenantId === context.tenantId);
+    if (!m) return { actor: ANONYMOUS, block: null };
+    roles = [...(m.role === null ? [] : [m.role]), ...m.wsRoles];
+    actor = tenantActor({
+      tenantId: m.tenantId,
+      userId: user.userId,
+      personId: null,
+      websiteRoles: m.role === null ? [] : [m.role],
+      workspaceRoles: m.wsRoles,
+      groupIds: m.groupIds,
+      memberTeamIds: m.teamIds,
+      managedRoomIds: m.roomIds,
+    });
+  } else {
+    const m = user.orgMemberships.find((x) => x.orgId === context.orgId);
+    if (!m) return { actor: ANONYMOUS, block: null };
+    roles = m.roles;
+    actor = orgActor({
+      orgId: m.orgId,
+      userId: user.userId,
+      personId: null,
+      orgRoles: m.roles,
+      categoryScopes: m.categoryScopes ?? "*",
+      parishScopes: m.parishScopes ?? "*",
+      // Diocesan links are tenant data; the org BE slice (S6) loads them. None until then.
+      links: [],
+    });
+  }
+  if (roles.some((r) => required.has(r)) && auth.level !== "aal2") {
+    return {
+      actor: ANONYMOUS,
+      block: auth.hasTwoFactor ? "two_factor_prompt" : "two_factor_setup",
+    };
+  }
+  return { actor, block: null };
+}
+
+/**
+ * The verified real session of this request (D-04), or `null`. Loaded lazily: without real
+ * sign-in (demo mode, tests) the Supabase and platform-database modules are never imported.
+ */
+async function authenticatedRequest(): Promise<AuthenticatedRequest | null> {
+  if (!realAuthEnabled()) return null;
+  const { getAuthenticatedRequest } = await import("@/server/auth/resolve");
+  return getAuthenticatedRequest();
+}
+
+/** The real-session actor of this request, or `null` when there is no real session. */
+async function realSessionActor(): Promise<{ actor: Actor; block: SessionBlock | null } | null> {
+  const auth = await authenticatedRequest();
+  return auth === null ? null : actorFromSession(auth, twoFactorRequiredRoles());
+}
+
+/**
+ * Sign-in state for the auth screens: whether someone is signed in and what (if anything) they
+ * must do before using the app.
+ */
+export async function getSessionStatus(): Promise<{
+  readonly signedIn: boolean;
+  readonly block: SessionBlock | null;
+}> {
+  const real = await realSessionActor();
+  if (real === null) return { signedIn: false, block: null };
+  return { signedIn: true, block: real.block };
+}
+
 const defaultResolver: ActorResolver = async () => {
   const demo = await getDemoState();
-  if (demo === null) return ANONYMOUS;
+  if (demo === null) return (await realSessionActor())?.actor ?? ANONYMOUS;
   const { persona, contextId } = demo.selection;
   if (persona === "uzemelteto") return DEMO_OPERATOR;
   return actorFromIdentity(demoIdentity(demo.sessionId, persona, contextId));
@@ -147,7 +245,15 @@ export type RequestContext =
 export async function getRequestContext(): Promise<RequestContext> {
   // A generated demo site is one virtual church (no tenant row).
   if (await getDraftSite()) return { tenantId: DRAFT_TENANT_ID };
-  return requestContextFrom(await getDemoState());
+  const demo = await getDemoState();
+  if (demo === null) {
+    // Real sign-in (D-04): the session's church or diocese.
+    const context = (await authenticatedRequest())?.context;
+    if (context) {
+      return context.kind === "tenant" ? { tenantId: context.tenantId } : { orgId: context.orgId };
+    }
+  }
+  return requestContextFrom(demo);
 }
 
 /**

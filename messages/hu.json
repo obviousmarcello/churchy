@@ -612,35 +612,37 @@
     "login": {
       "metaTitle": "Belépés",
       "title": "Belépés",
-      "lead": "Szolgálóknak és munkatársaknak. Az egyház nyilvános oldalának megtekintéséhez nem kell belépnie.",
+      "lead": "Szolgálóknak és munkatársaknak. Az egyház nyilvános oldalához nem kell belépned.",
       "email": "E-mail-cím",
-      "emailHelp": "Azzal a címmel lépjen be, amelyre a meghívót kapta.",
+      "emailHelp": "Azzal a címmel lépj be, amelyre a meghívót kaptad.",
       "password": "Jelszó",
       "submit": "Belépés",
       "submitting": "Belépés…",
       "magicLink": "Belépési link küldése",
-      "magicLinkHelp": "Jelszó helyett e-mailben küldünk egy egyszer használható linket.",
-      "forgot": "Elfelejtett jelszó",
-      "forgotNotice": "A jelszó-visszaállítás hamarosan elérhető lesz. Addig kérjen belépési linket a fenti e-mail-címmel.",
+      "magicLinkHelp": "Jelszó helyett e-mailben küldünk egy linket, amellyel 15 percen belül egyszer beléphetsz.",
+      "forgot": "Elfelejtettem a jelszavam",
       "back": "Vissza a kezdőlapra",
       "errors": {
-        "emailRequired": "Adja meg az e-mail-címét.",
-        "emailInvalid": "Ez nem tűnik e-mail-címnek. Adjon meg például nev@example.hu alakú címet.",
-        "passwordRequired": "Adja meg a jelszavát.",
-        "invalid": "Az e-mail-cím vagy a jelszó nem megfelelő. Ellenőrizze az adatokat, vagy kérjen belépési linket.",
-        "generic": "A belépés most nem sikerült. Kérjük, próbálja újra."
+        "emailRequired": "Add meg az e-mail-címedet.",
+        "emailInvalid": "Ez nem tűnik e-mail-címnek. Írj be például nev@example.hu alakú címet.",
+        "passwordRequired": "Add meg a jelszavadat, vagy kérj belépési linket.",
+        "invalid": "Az e-mail-cím vagy a jelszó nem megfelelő. Ellenőrizd az adatokat, vagy kérj belépési linket.",
+        "rateLimited": "Túl sok próbálkozás érkezett ehhez a címhez. Várj 15 percet, és próbáld újra.",
+        "generic": "A belépés most nem sikerült. Próbáld újra egy kicsit később."
       },
       "linkSent": {
-        "title": "Elküldtük a belépési linket",
-        "body": "Ha ez a cím szerepel a rendszerben, a postaládájában megtalálja a linket. Bemutató módban nem megy ki valódi levél."
+        "title": "Nézd meg a postafiókodat",
+        "body": "Ha ez a cím szerepel nálunk, már úton van a belépési link: {email}",
+        "next": "A link 15 percig érvényes, és csak egyszer használható. Ha nem találod, nézd meg a levélszemét mappát is.",
+        "demoNote": "Bemutató módban nem megy ki valódi levél."
       },
       "unavailable": {
         "title": "A belépés ezen a változaton még nem érhető el",
-        "body": "Az éles bejelentkezés még nem indult el. A kipróbálható bemutatóban a „Demo fiókok” panelben talál belépési adatokat."
+        "body": "Az éles bejelentkezés itt még nincs bekapcsolva. A kipróbálható bemutatóban a „Demo fiókok” panelben találsz belépési adatokat."
       },
       "demo": {
         "summary": "Demo fiókok",
-        "lead": "A bemutatóban bármelyik fiókkal beléphet, jelszónak bármilyen nem üres szöveg megfelel. Minden cím kitalált.",
+        "lead": "A bemutatóban bármelyik fiókkal beléphetsz, jelszónak bármilyen nem üres szöveg megfelel. Minden cím kitalált.",
         "fill": "Kitöltés",
         "fillNamed": "{role}: a belépési adatok kitöltése",
         "password": "bemutato",
@@ -653,6 +655,54 @@
           "workspace": "Munkatér",
           "diocese": "Egyházmegyei portál"
         }
+      },
+      "resetSent": {
+        "title": "Elküldtük a jelszó-visszaállító linket",
+        "body": "Ha ez a cím szerepel nálunk, a levélben lévő linkkel új jelszót adhatsz meg: {email}. A link 15 percig érvényes."
+      },
+      "signedOutEverywhere": "Minden eszközön kijelentkeztél.",
+      "link": {
+        "metaTitle": "Belépés linkkel",
+        "title": "Belépés linkkel",
+        "lead": "A gombra kattintva belépsz. A link egyszer használható.",
+        "submit": "Belépés",
+        "resetLead": "A gombra kattintva új jelszót adhatsz meg. A link egyszer használható.",
+        "resetSubmit": "Tovább az új jelszóhoz",
+        "invalidTitle": "Ez a link már nem érvényes",
+        "invalidBody": "A belépési linkek 15 percig érvényesek, és csak egyszer használhatók. Lehet, hogy már használtad, vagy lejárt.",
+        "missingTitle": "Hiányos link",
+        "missingBody": "A link nem teljes. Másold be a levélből a teljes címet, vagy kérj újat.",
+        "again": "Új link kérése"
+      },
+      "newPassword": {
+        "metaTitle": "Új jelszó",
+        "title": "Új jelszó",
+        "lead": "Adj meg egy legalább 10 karakteres jelszót. Jó választás néhány szó, amit könnyen megjegyzel, például egy mondat.",
+        "password": "Új jelszó",
+        "confirm": "Új jelszó még egyszer",
+        "submit": "Jelszó mentése",
+        "expiredTitle": "A jelszócsere ideje lejárt",
+        "expiredBody": "Kérj új jelszó-visszaállító linket a belépési oldalon.",
+        "again": "Vissza a belépéshez",
+        "errors": {
+          "too_short": "A jelszó legalább 10 karakter legyen.",
+          "too_long": "A jelszó legfeljebb 128 karakter lehet.",
+          "breached": "Ezt a jelszót sokan használják, ezért könnyen kitalálható. Válassz másikat.",
+          "matches_email": "A jelszó ne egyezzen az e-mail-címeddel.",
+          "mismatch": "A két jelszó nem egyezik. Írd be mindkétszer ugyanazt.",
+          "rateLimited": "Túl sok próbálkozás. Várj 15 percet, és próbáld újra.",
+          "failed": "A jelszót most nem sikerült elmenteni. Próbáld újra."
+        }
+      },
+      "context": {
+        "metaTitle": "Hol dolgozol most?",
+        "title": "Hol dolgozol most?",
+        "lead": "Több helyen is van szereped. Válaszd ki, hol szeretnél most dolgozni; később bármikor átválthatsz.",
+        "church": "Plébánia / gyülekezet",
+        "diocese": "Egyházmegye",
+        "choose": "Ezt választom",
+        "switch": "Váltás",
+        "none": "Ehhez a fiókhoz még nem tartozik egyház vagy egyházmegye. Kérd meg az egyházad adminisztrátorát, hogy hívjon meg."
       }
     },
     "siteBuilder": {

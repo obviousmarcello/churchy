@@ -304,6 +304,19 @@ export function publicRoute<Args extends [Request, ...unknown[]]>(
 }
 
 /**
+ * Exemption for sign-in (D-04): password sign-in, magic link, password reset, two-factor steps and
+ * sign-out act on the person's own Supabase Auth account, before (or instead of) any actor, never
+ * on tenant data. Each carries its own protection: rate limits per account + IP, generic answers
+ * that never reveal whether an address exists, and session cookies only on app hosts. Allowed
+ * only in `server/auth-actions.ts` (lint).
+ */
+export function authAction<Args extends unknown[], R>(
+  handler: (...args: Args) => Promise<R>,
+): (...args: Args) => Promise<R> {
+  return async (...args: Args) => handler(...args);
+}
+
+/**
  * Exemption for demo and developer tools (demo switcher, *Visszaállítás*, outbox tools, D-92):
  * they act on the visitor's own in-memory demo store, never on tenant data. Refused with 404
  * unless demo mode is on or the dev routes are visible. Allowed only in `server/demo-actions.ts`

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Alert, Button, Disclosure, Input, MailIcon, buttonClasses, cn } from "@churchy/ui";
 import { useT } from "@/i18n/client";
-import { signIn, type SignInState } from "@/server/demo-actions";
+import { signIn, type SignInState } from "@/server/auth-actions";
 
 export interface LoginAccount {
   readonly email: string;
@@ -18,7 +18,8 @@ const INITIAL: SignInState = { status: "idle", email: "" };
 /**
  * The sign-in form of `/belepes` (client: it keeps what was typed, shows the result of the server
  * action and fills the demo accounts' details on request). The action is `signIn`
- * (`server/demo-actions.ts`), which talks to the identity provider behind `getAuthProvider()`.
+ * (`server/auth-actions.ts`), which talks to the identity provider behind `getAuthProvider()`:
+ * Supabase Auth on a real deployment, the demo's mock otherwise (the form does not change).
  * `accounts` is empty outside demo mode; `unavailable` then replaces the form with a notice.
  */
 export function LoginForm({
@@ -26,11 +27,14 @@ export function LoginForm({
   unavailable,
   churchSlug,
   demoPassword,
+  demo,
 }: {
   accounts: readonly LoginAccount[];
   unavailable: boolean;
   churchSlug: string | null;
   demoPassword: string;
+  /** Demo mode: no real e-mail goes out, the confirmation says so. */
+  demo: boolean;
 }) {
   const t = useT("public.login");
   const [state, formAction, pending] = useActionState(signIn, INITIAL);
@@ -46,7 +50,8 @@ export function LoginForm({
       ? t("errors.passwordRequired")
       : undefined;
   const formError =
-    state.status === "error" && (state.error === "invalid" || state.error === "generic")
+    state.status === "error" &&
+    (state.error === "invalid" || state.error === "generic" || state.error === "rateLimited")
       ? t(`errors.${state.error}`)
       : undefined;
 
@@ -75,12 +80,20 @@ export function LoginForm({
             role="status"
             data-testid="login-link-sent"
           >
-            <p>{t("linkSent.body")}</p>
+            <p>{t("linkSent.body", { email: state.email })}</p>
+            <p>{t("linkSent.next")}</p>
+            {demo ? <p>{t("linkSent.demoNote")}</p> : null}
           </Alert>
         ) : null}
-        {state.status === "forgot" ? (
-          <Alert tone="info" role="status" data-testid="login-forgot">
-            <p>{t("forgotNotice")}</p>
+        {state.status === "reset-sent" ? (
+          <Alert
+            tone="success"
+            title={t("resetSent.title")}
+            role="status"
+            data-testid="login-reset-sent"
+          >
+            <p>{t("resetSent.body", { email: state.email })}</p>
+            {demo ? <p>{t("linkSent.demoNote")}</p> : null}
           </Alert>
         ) : null}
 

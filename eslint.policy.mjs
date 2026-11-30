@@ -12,6 +12,8 @@ const ACTION_WRAPPERS = {
   publicAction: /\/apps\/web\/app\/\(public\)\//,
   // Demo switcher and developer tools only.
   demoAction: /\/apps\/web\/(server\/demo-actions\.ts$|app\/fejlesztes\/)/,
+  // Sign-in, magic link, password reset, 2FA and sign-out (D-04) only.
+  authAction: /\/apps\/web\/server\/auth-actions\.ts$/,
 };
 
 /** Route-handler wrappers for mutating methods. */

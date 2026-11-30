@@ -105,7 +105,8 @@ export type DemoSafetyProblem =
   | { kind: "invalidFlag" }
   | { kind: "environment"; appEnv: string }
   | { kind: "credential"; category: CredentialCategory; variable: string }
-  | { kind: "dbAdapter"; variable: string };
+  | { kind: "dbAdapter"; variable: string }
+  | { kind: "realAuth" };
 
 const configured = (value: string | undefined): boolean =>
   value !== undefined && value.trim() !== "";
@@ -143,6 +144,8 @@ export function demoSafetyProblems(env: Env): DemoSafetyProblem[] {
     problems.push({ kind: "environment", appEnv });
   }
   for (const hit of forbiddenCredentialsIn(env)) problems.push({ kind: "credential", ...hit });
+  // D-04: the demo's role switcher replaces sign-in; real auth is never mounted in demo mode.
+  if (configured(env.AUTH_PROVIDER)) problems.push({ kind: "realAuth" });
   for (const variable of Object.keys(env).sort()) {
     if (/^DATA_ADAPTER_[A-Z0-9_]+$/.test(variable) && env[variable]?.trim() === "db") {
       problems.push({ kind: "dbAdapter", variable });
@@ -161,6 +164,8 @@ function describe(problem: DemoSafetyProblem): string {
       return `${problem.variable} is set: a demo deployment has no ${problem.category} credentials`;
     case "dbAdapter":
       return `${problem.variable}=db: a demo deployment uses mock adapters only`;
+    case "realAuth":
+      return "AUTH_PROVIDER is set: demo mode uses the role switcher, never real sign-in";
   }
 }
 
