@@ -185,3 +185,17 @@ Workspace packages are consumed as TypeScript source (`exports` → `./src/index
 - Both UI and BE parts pass.
 - Security before real data.
 - Contract tests green for both adapters.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown under `.scratch/<feature>/` for the engineering skills' specs and tickets; deliverable part issues stay on GitHub. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Status:` line in each ticket file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `docs/` PRD/SDD/DELIVERABLES (ADRs in SDD §30), plus a root `GLOSSARY.md` and `docs/adr/` once created. See `docs/agents/domain.md`.
