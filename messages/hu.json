@@ -748,7 +748,8 @@
         "devicesBody": "Ha elvesztetted egy eszközödet, vagy nyilvános gépen felejtetted bejelentkezve a fiókodat, jelentkezz ki mindenhol. Utána minden eszközön újra be kell lépned.",
         "signOutEverywhere": "Kijelentkezés minden eszközről",
         "switchContext": "Váltás egyházmegye és plébánia között"
-      }
+      },
+      "demoNote": "Ez egy bemutató. Itt nem kell valódi belépés: a felső sávban lévő szerepváltóval bármelyik szerepet kipróbálhatod."
     },
     "siteBuilder": {
       "form": {

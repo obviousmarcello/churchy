@@ -16,8 +16,21 @@ export function OpenLinkForm({
   type: "email" | "recovery";
 }) {
   const t = useT("public.login.link");
+  const tl = useT("public.login");
   const [state, formAction, pending] = useActionState(openLink, INITIAL);
 
+  if (state.status === "unavailable") {
+    return (
+      <Alert
+        tone="info"
+        title={tl("unavailable.title")}
+        role="status"
+        data-testid="link-unavailable"
+      >
+        <p>{tl("unavailable.body")}</p>
+      </Alert>
+    );
+  }
   if (state.status === "invalid") {
     return (
       <Alert tone="warning" title={t("invalidTitle")} role="alert" data-testid="link-invalid">
