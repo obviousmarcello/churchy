@@ -558,12 +558,12 @@ sequenceDiagram
 
 | Area | Design |
 |---|---|
-| Authentication | Magic-link email (15-min single-use token) or password (Argon2id, breached-password check offline list); TOTP 2FA, mandatory for owner/admin; session cookie `HttpOnly; Secure; SameSite=Lax`, 30-day sliding expiry, revocable server-side sessions. |
+| Authentication | Supabase Auth (§3): magic-link email (15-min single-use token, stored hashed by Supabase) or password (hashed by Supabase with bcrypt; the app enforces ≥ 10 characters and an offline breached-password list before any password is set); TOTP 2FA via Supabase MFA, with app-side recovery codes (scrypt hashes; a code removes the lost authenticator so a new one can be enrolled); per-role enforcement flag, mandatory for owner/admin once switched on; session cookie `HttpOnly; Secure; SameSite=Lax`, host-only, app hosts only, 30-day sliding expiry, revocable server-side sessions (checked with the Auth server on every request). Runbook: `docs/runbooks/auth-supabase.md`. |
 | Authorization | Central policy module, server-side checks on every mutation; tenant enforced again by RLS (defense in depth). |
 | Input/output | Zod validation; rich text stored as ProseMirror JSON and rendered via an allow-list renderer (no raw HTML); embeds restricted to an allow-list of two providers (YouTube via youtube-nocookie.com, OpenStreetMap), both click-to-load. |
 | Headers | Strict CSP with nonces, HSTS (preload for platform domain), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimal. |
 | CSRF | Server Actions with origin checks; SameSite cookies. |
-| Rate limiting | Login, magic link, forms, search (Postgres-backed token bucket keyed by hashed IP + tenant). |
+| Rate limiting | Login, magic link, forms, search (Postgres-backed, keyed by hashed IP + tenant). Sign-in endpoints use a sliding window (`auth_rate_limit_take()`, 0030_auth): 5 attempts / 15 min per account + IP and 20 per account. |
 | Uploads | MIME sniffing, size limits (images 20 MB, PDF 30 MB, audio 200 MB), images re-encoded (strips EXIF/GPS), PDFs served with `Content-Disposition` and from a separate cookieless media host. |
 | Secrets | Secrets manager / environment injection, never in repo; master encryption key rotation procedure documented. |
 | Custom domains | Caddy on-demand TLS asks `/api/tls-allow?domain=` which only approves verified domains (DNS TXT or CNAME check) — prevents certificate abuse. |

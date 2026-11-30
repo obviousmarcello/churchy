@@ -1,0 +1,39 @@
+<!--
+  Supabase Auth → Email Templates → Magic Link (D-04). Subject: Belépési linked a Churchyhez
+  The link lands on /belepes/link of the app host the person signed in from ({{ .RedirectTo }});
+  the token is redeemed only by the page's button (mail scanners cannot use it up).
+  No personal or pastoral data: only the link.
+-->
+<!doctype html>
+<html lang="hu">
+  <body
+    style="
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #1f2933;
+    "
+  >
+    <h1 style="font-size: 24px">Belépés a Churchybe</h1>
+    <p>Belépési linket kértél. Kattints a gombra, majd az oldalon a „Belépés” gombra:</p>
+    <p>
+      <a
+        href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email"
+        style="
+          display: inline-block;
+          padding: 12px 20px;
+          background: #2f5d50;
+          color: #ffffff;
+          text-decoration: none;
+          border-radius: 6px;
+        "
+        >Belépés</a
+      >
+    </p>
+    <p>A link 15 percig érvényes, és csak egyszer használható.</p>
+    <p>
+      Ha nem te kérted, nem kell tenned semmit: a fiókodba senki nem lép be ezzel a levéllel
+      nélküled.
+    </p>
+  </body>
+</html>

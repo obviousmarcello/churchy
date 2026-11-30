@@ -47,14 +47,14 @@ The plan is in `docs/03-DELIVERABLES.md` §3.
 
 Visibility is always decided by `can()` from `@churchy/policy`; the UI never inspects roles.
 
-- **Who is acting:** `getActor()` from `apps/web/server/session.ts` (anonymous in Phase A). It is the only file allowed to read role lists; the demo role switcher plugs in there (`setActorResolver()` / replacing `defaultResolver`).
+- **Who is acting:** `getActor()` from `apps/web/server/session.ts`: the demo persona in demo mode, the Supabase session's membership with real sign-in (`AUTH_PROVIDER=supabase`, D-04, `docs/runbooks/auth-supabase.md`), otherwise anonymous. It is the only file allowed to read role lists; the demo role switcher plugs in there (`setActorResolver()` / replacing `defaultResolver`).
 - **Server components:** `canServer(action, resource)` or `can(await getActor(), …)` from `apps/web/lib/permissions/server.ts`.
 - **Client components:** wrap the tree in `<PermissionsProvider actor={await getActor()}>`, then use `useCan(action, resource)` or `<Can action resource fallback>` from `apps/web/lib/permissions/client.tsx`. Resource types come from `ResourceByAction`; without a provider everything is denied.
 - **Navigation:** declare `requires: { action }` (plus optional `module` / `entitlement`, stubbed until D-25 / D-87) on each `PermissionNavItem` and filter with `filterNav(items, actor, ctx)`. See `apps/web/lib/app-nav.ts`.
 - **Hiding is not enforcing:** server mutations still go through the policy wrapper in `apps/web/server/policy.ts`:
   - server actions: `export const save = withPolicy(action, (scope, ...args) => resource | null, (scope, ...args) => …)` returns `{ ok: true, value } | { ok: false, status: 403 | 404 }`; route handlers (`POST`/`PUT`/`PATCH`/`DELETE`): `withPolicyRoute(…)` returns an empty 403/404.
   - It resolves `getActor()` + `getRequestContext()`, hands the handler a repository `ctx`, and calls the same `can()`. Deny by default; 404 when the resolver returns `null`, the resource or actor belongs to another tenant/org, or `{ conceal: true }`; 403 otherwise. Denials are reported to the audit sink (`setPolicyAuditSink()`) without personal data.
-  - Exemptions: `publicAction()` (anonymous public-site submissions, only under `app/(public)/`) and `demoAction()` (demo switcher/dev tools, only `server/demo-actions.ts` and `app/fejlesztes/`).
+  - Exemptions: `publicAction()` (anonymous public-site submissions, only under `app/(public)/`), `demoAction()` (demo switcher/dev tools, only `server/demo-actions.ts` and `app/fejlesztes/`) and `authAction()` (sign-in, e-mail links, 2FA, sign-out; only `server/auth-actions.ts`).
   - `eslint.policy.mjs` (`policy/require-policy-wrapper`) fails on any unwrapped server action, inline `"use server"` function or mutating route handler.
 - **Lint:** `eslint.permissions.mjs` forbids role-string comparisons/`includes`/`switch` and `.websiteRoles` / `.workspaceRoles` / `.orgRoles` access in `apps/web` and `packages/ui` (except `server/session.ts`). If you need a new check, add a policy action, not a role test.
 

@@ -1,0 +1,35 @@
+<!--
+  Supabase Auth → Email Templates → Reset Password (D-04). Subject: Új jelszó beállítása
+  Lands on /belepes/link?…&type=recovery, whose button leads to /belepes/uj-jelszo.
+  No personal or pastoral data: only the link.
+-->
+<!doctype html>
+<html lang="hu">
+  <body
+    style="
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #1f2933;
+    "
+  >
+    <h1 style="font-size: 24px">Új jelszó beállítása</h1>
+    <p>Jelszó-visszaállítást kértél. Kattints a gombra, és adj meg új jelszót:</p>
+    <p>
+      <a
+        href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery"
+        style="
+          display: inline-block;
+          padding: 12px 20px;
+          background: #2f5d50;
+          color: #ffffff;
+          text-decoration: none;
+          border-radius: 6px;
+        "
+        >Új jelszó megadása</a
+      >
+    </p>
+    <p>A link 15 percig érvényes, és csak egyszer használható.</p>
+    <p>Ha nem te kérted, hagyd figyelmen kívül ezt a levelet: a jelszavad nem változik.</p>
+  </body>
+</html>

@@ -289,7 +289,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
 ### D-04 Authentication & sessions
 - **Traces:** FR-308, NFR-05 · SDD §13 · **Priority:** P0 · **Est.:** 4 pd
 - **AC:**
-  1. Login via magic link (expires in 15 min, single use) and via password (Argon2id).
+  1. Login via magic link (expires in 15 min, single use) and via password (hashed by Supabase Auth with bcrypt since the 2026-11-18 switch from Auth.js; breached passwords refused).
   2. Login, magic-link and reset endpoints rate-limited (≤ 5 attempts / 15 min / account + IP-hash); verified by test.
   3. Sessions are server-side revocable; "log out all devices" works; cookies `HttpOnly; Secure; SameSite=Lax`.
   4. All auth emails and screens in Hungarian.
