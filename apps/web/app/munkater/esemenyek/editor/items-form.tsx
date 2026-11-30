@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon, ListMusicIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 
@@ -31,13 +31,8 @@ import type { AvatarPerson } from "@/components/music/user-avatar";
 import type { ThemeOption } from "@/components/music/setlist-rows";
 import { useI18n } from "@/i18n/music/client";
 import type { EventAnnouncementsDTO } from "@/lib/music/announcements/schema";
-import {
-  blockPlan,
-  normalizeBlocks,
-  runSheetWithBlocks,
-  type EventBlock,
-} from "@/lib/music/event-blocks";
-import { mergeItems } from "@/lib/music/event-items-merge";
+import { blockPlan, runSheetWithBlocks, type EventBlock } from "@/lib/music/event-blocks";
+import { createEventItemsSync, type EventItemsSyncOptions } from "@/lib/music/event-items-sync";
 import { changedPages } from "@/lib/music/page-keys";
 import { registerPendingSave } from "@/lib/music/pending-saves";
 import type { EventImageSetsDTO } from "@/lib/music/projection/images";
@@ -574,138 +569,84 @@ function useItemsSync({
   const router = useRouter();
   /** False after the form unmounts: the last save can end on another page. */
   const mounted = useRef(true);
-  /** The items that the server has, as the form knows them. */
-  const base = useRef(saved);
-  /** The setlists that the form knew: an answer with one of them is older than the base. */
-  const seen = useRef(new Set([saved.setlistId]));
-  const rowsRef = useRef(rows);
-  /** The running save: true when it saved the items. */
-  const running = useRef<Promise<boolean> | null>(null);
-  const dragging = useRef(false);
-  /** New items of the server that wait for the end of a drag. */
-  const waiting = useRef<SavedItems | null>(null);
   // On another page, a notice has a button to the event, where the user can check the items.
   const openEvent = {
     label: m.components.eventChanges.openEvent,
     onClick: () => router.push(`/munkater/esemenyek/${eventId}`),
   };
-  const latest = useRef({ replaceRows, inputOf, titleOf, notify, canSave, openEvent });
+  const latest = useRef({ replaceRows, inputOf, titleOf, notify, canSave, openEvent, m });
   useLayoutEffect(() => {
-    rowsRef.current = rows;
-    latest.current = { replaceRows, inputOf, titleOf, notify, canSave, openEvent };
+    latest.current = { replaceRows, inputOf, titleOf, notify, canSave, openEvent, m };
   });
 
   const [inputs] = useState(
-    () => (list: ItemRow[]) => JSON.stringify(list.map(latest.current.inputOf)),
+    () => (list: readonly ItemRow[]) => JSON.stringify(list.map(latest.current.inputOf)),
   );
 
-  /** The rows with the items of the server and the changes here that are not saved yet. */
-  const [merge] = useState(() => (theirs: SavedItems) => {
-    const { replaceRows, titleOf, notify, openEvent } = latest.current;
-    const result = mergeItems(base.current.rows, rowsRef.current, theirs.rows);
-    // Two moves can take items of a block apart: one run keeps the block, as on the server.
-    const items = normalizeBlocks(result.items);
-    base.current = theirs;
-    seen.current.add(theirs.setlistId);
-    if (JSON.stringify(items) !== JSON.stringify(rowsRef.current)) {
-      rowsRef.current = items;
-      replaceRows(items);
-    }
-    if (result.conflicts.length > 0) {
+  /** The ports and callbacks of the save protocol: the server, the rows on the screen, the notices. */
+  const [ports] = useState((): Omit<EventItemsSyncOptions<ItemRow>, "saved" | "key"> => ({
+    save: async (sending, base) => {
+      invalidatePageCache(changedPages.event(eventId));
+      const { inputOf } = latest.current;
+      const result = await saveItemsAction(
+        eventId,
+        withoutSavedAssignments(sending.map(inputOf), base.rows.map(inputOf)),
+        base.setlistId,
+      );
+      return result.status === "changed"
+        ? { status: "changed", setlistId: result.setlistId, rows: toItemRows(result.items) }
+        : result;
+    },
+    // Unwraps the policy result: a denied or failed read leaves the items as they are.
+    currentSetlistId: async () => {
+      const result = await eventSetlistIdAction(eventId);
+      return result.ok ? result.value : undefined;
+    },
+    onRows: (next) => latest.current.replaceRows(next),
+    onConflicts: (conflicts) => {
+      const { titleOf, notify, openEvent } = latest.current;
       void notify({
         authors: [],
-        conflicts: result.conflicts.map((conflict) => ({
+        conflicts: conflicts.map((conflict) => ({
           ...conflict,
           item: { key: conflict.item.key, title: titleOf(conflict.item) },
         })),
         action: mounted.current ? undefined : openEvent,
       });
-    }
+    },
+    onStatus: (next) => {
+      const t = latest.current.m.events.items;
+      setStatus(
+        next.kind !== "error"
+          ? next
+          : {
+              kind: "error",
+              message:
+                next.reason === "server"
+                  ? next.message
+                  : next.reason === "connection"
+                    ? t.connectionFailed
+                    : t.saveFailed,
+            },
+      );
+    },
+    maxTries: SAVE_TRIES,
+  }));
+  /** The save protocol (`lib/music/event-items-sync.ts`); this hook connects it to React. */
+  const [sync] = useState(() => createEventItemsSync<ItemRow>({ saved, key: inputs, ...ports }));
+  useLayoutEffect(() => {
+    sync.edit(rows);
   });
 
   const savedJson = JSON.stringify(saved);
-  useEffect(() => {
-    const incoming: SavedItems = JSON.parse(savedJson);
-    function receive() {
-      if (dragging.current) {
-        waiting.current = incoming;
-        return;
-      }
-      merge(incoming);
-    }
-    if (
-      incoming.setlistId === base.current.setlistId &&
-      inputs(incoming.rows) === inputs(base.current.rows)
-    )
-      return;
-    if (incoming.setlistId === base.current.setlistId || !seen.current.has(incoming.setlistId)) {
-      receive();
-      return;
-    }
-    // An answer from before a save here: the form knows newer items.
-    if (incoming.setlistId !== null) return;
-    // No items: an answer from before a save here, or a remove of all items
-    // after it. Null is the same each time, so the server tells which.
-    const before = base.current.setlistId;
-    let current = true;
-    void eventSetlistIdAction(eventId).then((setlistId) => {
-      if (current && setlistId === null && base.current.setlistId === before) receive();
-    });
-    return () => {
-      current = false;
-    };
-  }, [eventId, savedJson, inputs, merge]);
+  useEffect(() => sync.receive(JSON.parse(savedJson)), [sync, savedJson]);
 
-  /** Saves the rows now, or gives the running save. True when the items are saved. */
-  const flush = useCallback((): Promise<boolean> => {
-    if (running.current) return running.current;
-    const save = (async () => {
-      setStatus({ kind: "saving" });
-      try {
-        for (let tries = 0; ; tries++) {
-          const sending = rowsRef.current;
-          if (inputs(sending) === inputs(base.current.rows)) break;
-          if (tries >= SAVE_TRIES) {
-            setStatus({ kind: "error", message: m.events.items.saveFailed });
-            return false;
-          }
-          invalidatePageCache(changedPages.event(eventId));
-          const { inputOf } = latest.current;
-          const result = await saveItemsAction(
-            eventId,
-            withoutSavedAssignments(sending.map(inputOf), base.current.rows.map(inputOf)),
-            base.current.setlistId,
-          );
-          if (result.status === "error") {
-            setStatus({ kind: "error", message: result.message });
-            return false;
-          }
-          if (result.status === "saved") {
-            base.current = { setlistId: result.setlistId, rows: sending };
-            seen.current.add(result.setlistId);
-          } else {
-            merge({ setlistId: result.setlistId, rows: toItemRows(result.items) });
-          }
-        }
-        setStatus({ kind: "saved" });
-        return true;
-      } catch {
-        setStatus({ kind: "error", message: m.events.items.connectionFailed });
-        return false;
-      }
-    })();
-    running.current = save;
-    // A callback of the promise runs after the line above, also when the save ends without a request.
-    void save.finally(() => {
-      running.current = null;
-    });
-    return save;
-  }, [eventId, m, inputs, merge]);
+  const flush = sync.flush;
 
   const items = inputs(rows);
   useEffect(() => {
     if (!canSave) return;
-    if (items === inputs(base.current.rows)) {
+    if (!sync.changed()) {
       // The user undid the changes before the save, or a merge brought the same items.
       const timer = setTimeout(() =>
         setStatus((current) => (current.kind === "pending" ? { kind: "saved" } : current)),
@@ -714,25 +655,23 @@ function useItemsSync({
     }
     const timer = setTimeout(flush, AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [items, canSave, flush, inputs]);
+  }, [items, canSave, flush, sync]);
 
   // A link to a page with the items saves the changes first (see `savePendingChanges`).
   // Without a title of a text item, the save is not possible: the page stays, with a button to open the link without saving.
   useEffect(() => {
     mounted.current = true;
-    const changed = () =>
-      running.current !== null || inputs(rowsRef.current) !== inputs(base.current.rows);
     const unregister = registerPendingSave({
-      pending: changed,
-      save: () => (running.current || latest.current.canSave ? flush() : Promise.resolve(false)),
+      pending: sync.pending,
+      save: () => (sync.saving() || latest.current.canSave ? flush() : Promise.resolve(false)),
     });
     return () => {
       mounted.current = false;
       unregister();
       // Another link, e.g. in the sidebar: the timer of the save stops with the page.
-      if (latest.current.canSave && changed()) void flush();
+      if (latest.current.canSave && sync.pending()) void flush();
     };
-  }, [flush, inputs]);
+  }, [flush, sync]);
 
   // Ask before the page closes with changes that are not saved yet.
   const unsaved = !canSave || (status.kind !== "idle" && status.kind !== "saved");
@@ -745,13 +684,7 @@ function useItemsSync({
       setStatus((current) => (current.kind === "saving" ? current : { kind: "pending" })),
     retry: flush,
     /** New items of the server wait during a drag: the rows must not move under the pointer. */
-    setDragging(value: boolean) {
-      dragging.current = value;
-      const next = waiting.current;
-      if (value || !next) return;
-      waiting.current = null;
-      merge(next);
-    },
+    setDragging: sync.setDragging,
   };
 }
 
