@@ -24,7 +24,7 @@ const tones: Record<BadgeTone, string> = {
 };
 
 const pill =
-  "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-fs-2 leading-snug " +
+  "inline-flex max-w-full items-center gap-1.5 rounded-(--radius-badge) px-2.5 py-0.5 text-fs-2 leading-snug " +
   "font-semibold whitespace-nowrap";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

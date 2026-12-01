@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container, PageShell } from "@churchy/ui";
+import { AdminScope, Container, PageShell } from "@churchy/ui";
+import { PlatformFooter } from "@/components/platform/platform-footer";
+import { PlatformHeader } from "@/components/platform/platform-header";
 import { SetupWizard } from "@/components/setup/setup-wizard";
 import { getT } from "@/i18n/server";
 import { demoModeEnabled } from "@/lib/demo/flag";
@@ -32,30 +33,25 @@ export default async function NewChurchPage({
   );
   const [t, common] = await Promise.all([getT("admin.setup"), getT("common")]);
   return (
-    <PageShell
-      skipLinkLabel={common("skipToContent")}
-      header={
-        <header className="border-b border-border bg-surface-raised">
-          <Container className="flex min-h-16 items-center">
-            <Link href="/" className="font-heading text-fs-4 font-bold text-primary">
-              {common("appName")}
-            </Link>
-          </Container>
-        </header>
-      }
-    >
-      <Container className="grid gap-6 py-10">
-        <header>
-          <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
-            {t("title")}
-          </h1>
-          <p className="mt-3 max-w-prose text-fs-4 text-muted">{t("lead")}</p>
-        </header>
-        <SetupWizard
-          initialAddress={initialAddress}
-          {...(example?.slug ? { exampleSiteHref: demoSiteBase(example.slug) } : {})}
-        />
-      </Container>
-    </PageShell>
+    <AdminScope data-scheme="auto" className="min-h-dvh bg-surface">
+      <PageShell
+        skipLinkLabel={common("skipToContent")}
+        header={<PlatformHeader />}
+        footer={<PlatformFooter />}
+      >
+        <Container className="grid gap-8 py-10 lg:py-14">
+          <header className="grid gap-3">
+            <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em] lg:text-[2.5rem]">
+              {t("title")}
+            </h1>
+            <p className="m-0 max-w-prose text-fs-4 text-muted">{t("lead")}</p>
+          </header>
+          <SetupWizard
+            initialAddress={initialAddress}
+            {...(example?.slug ? { exampleSiteHref: demoSiteBase(example.slug) } : {})}
+          />
+        </Container>
+      </PageShell>
+    </AdminScope>
   );
 }

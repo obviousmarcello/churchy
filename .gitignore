@@ -19,3 +19,6 @@ test-results/
 apps/web/public/pdfjs/
 apps/web/public/tesseract/
 apps/web/public/metronome-processor.js
+
+# Impeccable runtime state (surface briefs and config are committed)
+**/.impeccable/hook.cache.json

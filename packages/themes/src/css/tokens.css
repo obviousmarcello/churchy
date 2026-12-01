@@ -63,6 +63,7 @@
   --control-h-lg: 3.25rem;
   --control-px: 1.125rem;
   --focus-width: 3px;
+  --radius-badge: 9999px; /* status badges; the product variant squares them off */
 
   /* Motion (design v2). Four durations:
      --dur-1 120 ms  press, colour, small state changes

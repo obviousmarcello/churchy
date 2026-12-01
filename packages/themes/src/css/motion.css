@@ -141,6 +141,12 @@
   }
 }
 
+/* Product surfaces load straight into the task: no entrance choreography (spec §3.1). */
+[data-ui="admin"] [data-reveal],
+[data-ui="admin"] [data-stagger] > * {
+  animation: none;
+}
+
 [data-stagger] > :nth-child(2) {
   --i: 1;
 }

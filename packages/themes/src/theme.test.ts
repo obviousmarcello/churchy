@@ -289,7 +289,7 @@ describe("shared stylesheet", () => {
     const fonts = css("fonts.css");
     const faces = fonts.match(/@font-face \{[^}]*\}/g) ?? [];
     const web = faces.filter((f) => f.includes("woff2"));
-    expect(web).toHaveLength(28);
+    expect(web).toHaveLength(36);
     expect(web.every((f) => /font-display: swap;/.test(f))).toBe(true);
     expect(fonts).toContain("latin-ext-600-normal.woff2");
     expect(fonts).not.toMatch(/cyrillic|greek|vietnamese/);
@@ -297,6 +297,7 @@ describe("shared stylesheet", () => {
     for (const family of [
       "Cormorant Garamond",
       "Source Sans 3",
+      "Figtree",
       "Inter",
       "Nunito",
       "Nunito Sans",

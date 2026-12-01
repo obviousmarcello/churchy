@@ -607,6 +607,44 @@
         "demoNotice": "Bemutató változat: minden név és adat kitalált.",
         "navLabel": "Lábléc menü",
         "copyright": "© {year} Churchy"
+      },
+      "preview": {
+        "caption": "Példa: így áll össze egy kitalált gyülekezet vázlata a régi weboldalából.",
+        "address": "pelda-gyulekezet.hu",
+        "churchName": "Szilvásréti Gyülekezet",
+        "tagline": "Nyitott ajtó, nyitott szív",
+        "nav": {
+          "schedule": "Alkalmaink",
+          "news": "Hírek",
+          "contact": "Kapcsolat"
+        },
+        "scheduleBefore": "Alkalmak",
+        "scheduleAfter": "Alkalmaink",
+        "rows": {
+          "sunday": {
+            "day": "Vasárnap",
+            "time": "10:00",
+            "name": "Istentisztelet",
+            "place": "Imaház"
+          },
+          "wednesday": {
+            "day": "Szerda",
+            "time": "18:30",
+            "name": "Imaóra",
+            "place": "Imaház"
+          },
+          "friday": {
+            "day": "Péntek",
+            "time": "19:00",
+            "name": "Ifjúsági alkalom",
+            "place": "Közösségi ház"
+          }
+        },
+        "contactTitle": "Imaház",
+        "contactAddress": "2999 Szilvásrét, Almafa utca 7.",
+        "contactPhone": "+36 30 555 0142",
+        "ready": "Vázlat kész",
+        "building": "Készül…"
       }
     },
     "login": {
@@ -2691,7 +2729,7 @@
         "readyTitle": "A vázlat elkészült",
         "readyBody": "Átnézheti és módosíthatja, mielőtt továbbmegy.",
         "openReview": "Vázlat megtekintése",
-        "idleHint": "Az indítás után itt látja, ahogy a kis robotok felépítik az új oldalt.",
+        "idleHint": "Az indítás után itt látható, ahogy az új oldal részei sorra elkészülnek.",
         "errors": {
           "invalid_url": "Ez nem tűnik weboldal-címnek. Adjon meg például gyulekezet.example.hu alakú címet.",
           "unreachable": "Most nem sikerült beolvasni a weboldalt. Ellenőrizze a címet, és próbálja újra."

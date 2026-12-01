@@ -1,11 +1,10 @@
-import { ButtonLink, ChurchIcon, IconTile } from "@churchy/ui";
+import { ButtonLink } from "@churchy/ui";
 import { getT } from "@/i18n/server";
-import { DISPLAY_FONT } from "./display-font";
 import { landingAnchors } from "./landing-anchors";
 
 /**
  * Header of the Churchy platform pages (landing page, sign-in): the product's own chrome, not a
- * church's `SiteHeader`. The logo, anchors to the landing page's sections (from 768 px) and the
+ * church's `SiteHeader`. The wordmark (no symbol: Churchy's chrome carries none), anchors to the landing page's sections (from 768 px) and the
  * *Belépés* button.
  */
 export async function PlatformHeader() {
@@ -13,19 +12,15 @@ export async function PlatformHeader() {
   const common = await getT("common");
   const anchors = landingAnchors();
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-surface-raised supports-[backdrop-filter:blur(1px)]:bg-surface-glass supports-[backdrop-filter:blur(1px)]:backdrop-blur-xl">
-      <div className="mx-auto flex min-h-(--header-h) w-full max-w-(--content-max) items-center gap-3 px-(--gutter)">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface">
+      <div className="mx-auto flex min-h-16 w-full max-w-(--content-max) items-center gap-3 px-(--gutter)">
         <a
           href="/"
           aria-label={t("home")}
           data-testid="platform-brand"
-          className="flex min-h-11 items-center gap-3 text-primary no-underline"
+          className="flex min-h-11 items-center text-text no-underline"
         >
-          <IconTile icon={<ChurchIcon />} tone="primary" size="md" />
-          <span
-            className="text-[1.75rem] leading-none font-semibold tracking-[-0.01em]"
-            style={{ fontFamily: DISPLAY_FONT }}
-          >
+          <span className="text-[1.375rem] leading-none font-bold tracking-[-0.02em]">
             {common("appName")}
           </span>
         </a>
@@ -35,7 +30,7 @@ export async function PlatformHeader() {
               <li key={id}>
                 <a
                   href={href}
-                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-fs-2 font-semibold text-text no-underline transition-[background-color,color] duration-(--dur-2) hover:bg-hover hover:text-primary lg:text-fs-3"
+                  className="inline-flex min-h-11 items-center rounded-control px-3 text-fs-3 font-medium text-muted no-underline transition-colors duration-(--dur-2) hover:bg-hover hover:text-text"
                 >
                   {t(id)}
                 </a>

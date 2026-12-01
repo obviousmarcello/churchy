@@ -4,11 +4,10 @@ import { DemoMenu } from "@/components/demo-chip";
 import { demoModeEnabled } from "@/lib/demo/flag";
 import { getT } from "@/i18n/server";
 import { todayInBudapest } from "@churchy/hu";
-import { DISPLAY_FONT } from "./display-font";
 import { landingAnchors } from "./landing-anchors";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-full px-2 text-inverse-text underline decoration-inverse-muted/50 underline-offset-4 hover:decoration-inverse-accent";
+  "inline-flex min-h-11 items-center rounded-control px-2 text-inverse-muted no-underline hover:text-inverse-text hover:underline hover:underline-offset-4";
 
 /**
  * Footer of the Churchy platform pages: wordmark, the same section links as the header and, in demo mode on the landing
@@ -25,15 +24,12 @@ export async function PlatformFooter() {
   return (
     <footer
       data-surface="inverse"
-      className="rounded-t-[calc(var(--radius-xl)_+_0.5rem)] bg-inverse text-inverse-text"
+      className="bg-inverse text-inverse-text"
       data-testid="platform-footer"
     >
       <Container className="grid gap-8 py-12 lg:grid-cols-[1.4fr_1fr] lg:py-14">
         <div className="grid content-start gap-3">
-          <p
-            className="m-0 text-[2rem] leading-none font-semibold text-inverse-accent"
-            style={{ fontFamily: DISPLAY_FONT }}
-          >
+          <p className="m-0 text-[1.375rem] leading-none font-bold tracking-[-0.02em]">
             {common("appName")}
           </p>
           <p className="m-0 max-w-[40ch] text-fs-2 text-inverse-muted">{t("tagline")}</p>

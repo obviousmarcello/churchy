@@ -133,23 +133,26 @@ export function SetupWizard({
   return (
     <div className="grid gap-8" data-testid="setup-wizard" data-step={step}>
       <nav aria-label={t("steps.label")}>
-        <ol className="flex flex-wrap gap-x-2 gap-y-2">
+        <ol className="grid list-none grid-cols-5 gap-2 p-0">
           {STEPS.map((id, i) => (
             <li
               key={id}
               data-step-id={id}
               aria-current={i === index ? "step" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-full border-2 px-3 py-1 text-fs-2 font-semibold",
+                "grid content-start gap-1 border-t-[3px] pt-2 text-fs-2",
                 i === index
-                  ? "border-primary bg-primary text-primary-contrast"
+                  ? "border-primary font-semibold text-text"
                   : i < index
-                    ? "border-success bg-success-soft text-success"
-                    : "border-border-strong text-muted",
+                    ? "border-text/60 text-text"
+                    : "border-border text-muted",
               )}
             >
-              <span aria-hidden="true">{i + 1}.</span>
-              <span>{t(`steps.${id}`)}</span>
+              <span aria-hidden="true" className="tabular-nums">
+                {i + 1}.
+              </span>
+              <span className="hidden sm:inline">{t(`steps.${id}`)}</span>
+              <span className="sr-only sm:hidden">{t(`steps.${id}`)}</span>
               <span className="sr-only">
                 {i < index ? t("steps.srDone") : i === index ? t("steps.srCurrent") : ""}
               </span>
@@ -162,7 +165,7 @@ export function SetupWizard({
         <h2
           ref={heading}
           tabIndex={-1}
-          className="font-heading text-fs-6 font-bold text-primary focus:outline-none"
+          className="m-0 text-fs-6 font-semibold tracking-[-0.01em] focus:outline-none"
         >
           {t(`headings.${step}`)}
         </h2>
@@ -178,7 +181,7 @@ export function SetupWizard({
               if (phase.kind !== "running") void start();
             }}
           >
-            <h2 className="font-heading text-fs-6 font-bold text-primary">{t("site.heading")}</h2>
+            <h2 className="m-0 text-fs-6 font-semibold tracking-[-0.01em]">{t("site.heading")}</h2>
             <p className="max-w-prose text-fs-4 text-muted">{t("site.lead")}</p>
             <Input
               label={t("site.address")}
@@ -222,7 +225,7 @@ export function SetupWizard({
             <Builder
               completed={progress?.completed ?? []}
               running={phase.kind === "running"}
-              className="rounded-lg border border-border"
+              className="rounded-card shadow-raised ring-1 ring-border"
             />
             {progress ? (
               <ImportProgress progress={progress} />

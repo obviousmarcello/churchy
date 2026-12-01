@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowLeftIcon, Card, Reveal } from "@churchy/ui";
+import { ArrowLeftIcon } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { DEMO_ACCOUNTS } from "@/lib/demo/accounts";
 import { demoModeEnabled } from "@/lib/demo/flag";
-import { DISPLAY_FONT } from "@/components/platform/display-font";
 import { demoDirectory } from "@/server/data-adapters";
 import { LoginForm, type LoginAccount } from "./login-form";
 
@@ -45,37 +44,30 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
     : [];
 
   return (
-    <div className="mx-auto grid w-full max-w-(--content-max) place-items-center px-(--gutter) py-12 lg:py-20">
-      <Reveal className="w-full max-w-lg">
-        <Card variant="raised" as="section" padding="md" data-testid="login-card">
-          <div className="grid gap-6 p-1 sm:p-2">
-            <header className="grid gap-2">
-              <h1
-                className="m-0 text-[2.5rem] leading-none font-medium tracking-[-0.01em] text-primary"
-                style={{ fontFamily: DISPLAY_FONT }}
-              >
-                {t("title")}
-              </h1>
-              <p className="m-0 text-fs-3 text-muted">{t("lead")}</p>
-            </header>
-            <LoginForm
-              accounts={accounts}
-              unavailable={!demo}
-              churchSlug={churchSlug}
-              demoPassword={t("demo.password")}
-            />
-            <p className="m-0">
-              <a
-                href="/"
-                className="inline-flex min-h-11 items-center gap-1.5 text-fs-3 font-semibold text-primary underline underline-offset-4"
-              >
-                <ArrowLeftIcon size="sm" />
-                {t("back")}
-              </a>
-            </p>
-          </div>
-        </Card>
-      </Reveal>
+    <div className="mx-auto w-full max-w-md px-(--gutter) py-12 lg:py-20">
+      <section className="grid gap-8" data-testid="login-card">
+        <header className="grid gap-2">
+          <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+            {t("title")}
+          </h1>
+          <p className="m-0 text-fs-3 text-muted">{t("lead")}</p>
+        </header>
+        <LoginForm
+          accounts={accounts}
+          unavailable={!demo}
+          churchSlug={churchSlug}
+          demoPassword={t("demo.password")}
+        />
+        <p className="m-0 border-t border-border pt-6">
+          <a
+            href="/"
+            className="inline-flex min-h-11 items-center gap-1.5 text-fs-3 font-medium text-muted no-underline hover:text-text hover:underline hover:underline-offset-4"
+          >
+            <ArrowLeftIcon size="sm" />
+            {t("back")}
+          </a>
+        </p>
+      </section>
     </div>
   );
 }

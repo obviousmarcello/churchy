@@ -16,31 +16,35 @@ const WHAT_KEYS = ["agent", "public", "slow", "scope", "nothing"] as const;
 export default async function SiteBuilderInfoPage() {
   const t = await getT("public.siteBuilder.info");
   return (
-    <div className="mx-auto grid w-full max-w-[72ch] gap-8 px-(--gutter) py-12">
-      <h1 className="m-0 text-balance text-[2rem] font-semibold text-primary">{t("title")}</h1>
-      <p className="m-0 text-fs-4 text-muted">{t("intro")}</p>
+    <div className="mx-auto grid w-full max-w-[68ch] gap-10 px-(--gutter) py-12 lg:py-20">
+      <header className="grid gap-3">
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">
+          {t("title")}
+        </h1>
+        <p className="m-0 text-fs-4 text-muted">{t("intro")}</p>
+      </header>
       <section aria-labelledby="what-title" className="grid gap-3">
-        <h2 id="what-title" className="m-0 text-section-title font-semibold text-primary">
+        <h2 id="what-title" className="m-0 text-fs-5 font-semibold">
           {t("whatTitle")}
         </h2>
-        <ul className="m-0 grid gap-2 pl-5 text-fs-3">
+        <ul className="m-0 grid list-disc gap-2 pl-5 text-fs-3 marker:text-muted">
           {WHAT_KEYS.map((key) => (
             <li key={key}>{t(`what.${key}`)}</li>
           ))}
         </ul>
       </section>
       <section aria-labelledby="block-title" className="grid gap-3">
-        <h2 id="block-title" className="m-0 text-section-title font-semibold text-primary">
+        <h2 id="block-title" className="m-0 text-fs-5 font-semibold">
           {t("blockTitle")}
         </h2>
         <p className="m-0 text-fs-3">{t("block")}</p>
-        <pre className="m-0 overflow-x-auto rounded-control bg-surface-sunken p-4 text-fs-3">
+        <pre className="m-0 overflow-x-auto rounded-control border border-border bg-surface-sunken p-4 text-fs-2">
           <code>{"User-agent: ChurchySiteBuilder\nDisallow: /"}</code>
         </pre>
         <p className="m-0 text-fs-3 text-muted">{t("blockNote")}</p>
       </section>
       <section aria-labelledby="own-title" className="grid gap-3">
-        <h2 id="own-title" className="m-0 text-section-title font-semibold text-primary">
+        <h2 id="own-title" className="m-0 text-fs-5 font-semibold">
           {t("ownershipTitle")}
         </h2>
         <p className="m-0 text-fs-3">{t("ownership")}</p>

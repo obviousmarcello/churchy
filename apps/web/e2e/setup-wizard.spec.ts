@@ -129,13 +129,17 @@ test.describe("setup wizard: public entry", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/uj-egyhaz");
     await runImport(page, "https://pelda.example.test/rolunk");
-    const robot = page.getByTestId("setup-builder").locator("g[class*='robot']").first();
-    expect(await robot.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     const piece = page.locator('[data-piece="pages"]');
-    expect(await piece.evaluate((el) => getComputedStyle(el).transitionProperty)).not.toContain(
-      "transform",
-    );
     await expect(piece).toHaveAttribute("data-on", "true");
+    const seconds = await piece.evaluate((el) =>
+      Math.max(
+        ...getComputedStyle(el)
+          .transitionDuration.split(",")
+          .map((d) => parseFloat(d)),
+      ),
+    );
+    expect(seconds).toBeLessThanOrEqual(0.01);
+    expect(await piece.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 
   test("the import never reaches the network: any address gives the scripted result", async ({

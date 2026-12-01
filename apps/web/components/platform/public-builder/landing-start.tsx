@@ -43,15 +43,7 @@ function reduce(state: Progress, e: Extract<StreamEvent, { type: "stage" }>): Pr
  * (bot check without a third party). Streams the REAL build's events into the robots animation,
  * then opens the read-only draft preview at its secret URL. No cookie, no local storage.
  */
-export function LandingStart({
-  pages,
-  hours,
-  demo,
-}: {
-  pages: number;
-  hours: number;
-  demo: boolean;
-}) {
+export function LandingStart() {
   const t = useT("public.siteBuilder");
   const router = useRouter();
   const builder = useLandingBuilder();
@@ -151,13 +143,13 @@ export function LandingStart({
       <form
         id="kezdes"
         noValidate
-        className="flex scroll-mt-28 flex-col gap-3 rounded-overlay bg-surface-raised p-2 shadow-raised ring-1 ring-hairline outline-2 outline-offset-2 outline-transparent transition-[outline-color,box-shadow] duration-(--dur-2) focus-within:outline-(--c-focus)"
+        className="grid scroll-mt-28 gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (!busy) void start();
         }}
       >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 rounded-card border border-border-strong bg-surface-raised p-1.5 shadow-xs outline-2 outline-offset-2 outline-transparent transition-[outline-color,border-color] duration-(--dur-2) focus-within:border-primary focus-within:outline-(--c-focus) sm:flex-row sm:items-center">
           <label htmlFor="landing-url" className="sr-only">
             {t("form.urlLabel")}
           </label>
@@ -173,7 +165,7 @@ export function LandingStart({
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             aria-invalid={error === "invalid_url" ? true : undefined}
-            className="min-h-14 min-w-0 flex-1 rounded-control border-0 bg-transparent px-4 text-fs-4 text-text outline-none placeholder:text-muted sm:px-5"
+            className="min-h-12 min-w-0 flex-1 rounded-control border-0 bg-transparent px-3 text-fs-4 text-text outline-none placeholder:text-muted"
           />
           <Button type="submit" size="lg" disabled={busy} data-testid="landing-start-button">
             {phase === "checking" ? t("form.checking") : t("form.start")}
@@ -191,7 +183,7 @@ export function LandingStart({
             onChange={(e) => setHoneypot(e.target.value)}
           />
         </div>
-        <div className="px-3 pb-2">
+        <div>
           <Checkbox
             label={t("form.attestation")}
             checked={attested}
@@ -221,24 +213,40 @@ export function LandingStart({
           {t("form.checking")}
         </p>
       ) : null}
+    </div>
+  );
+}
 
-      <div className="grid gap-2 text-fs-2 text-muted" data-testid="landing-privacy">
-        <p className="m-0 font-semibold text-text">{t("form.privacyTitle")}</p>
-        <ul className="m-0 grid list-disc gap-1 pl-5 marker:text-primary">
-          <li>{t("form.privacy.read", { pages })}</li>
-          <li>{t("form.privacy.nothing")}</li>
-          <li>{t("form.privacy.delete", { hours })}</li>
-          <li>{t("form.privacy.data")}</li>
-        </ul>
-        <p className="m-0">
-          {t("form.privacy.info")}{" "}
-          <a href="/site-builder-info" className="text-primary underline">
-            {t("form.infoLink")}
-          </a>
-          .
-        </p>
-        {demo ? <p className="m-0">{t("form.demoNote")}</p> : null}
-      </div>
+/**
+ * What the builder reads, stores and deletes: shown as its own band under the hero so the start
+ * form stays short; the statements are the same ones the form's attestation relies on.
+ */
+export function LandingPrivacy({
+  pages,
+  hours,
+  demo,
+}: {
+  pages: number;
+  hours: number;
+  demo: boolean;
+}) {
+  const t = useT("public.siteBuilder");
+  return (
+    <div className="grid gap-5 text-fs-2 text-muted" data-testid="landing-privacy">
+      <p className="m-0 text-fs-3 font-semibold text-text">{t("form.privacyTitle")}</p>
+      <ul className="m-0 grid list-none gap-x-10 gap-y-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <li className="border-t border-border pt-3">{t("form.privacy.read", { pages })}</li>
+        <li className="border-t border-border pt-3">{t("form.privacy.nothing")}</li>
+        <li className="border-t border-border pt-3">{t("form.privacy.delete", { hours })}</li>
+        <li className="border-t border-border pt-3">{t("form.privacy.data")}</li>
+      </ul>
+      <p className="m-0 max-w-[80ch]">
+        {t("form.privacy.info")}{" "}
+        <a href="/site-builder-info" className="text-primary underline underline-offset-2">
+          {t("form.infoLink")}
+        </a>
+        .{demo ? ` ${t("form.demoNote")}` : null}
+      </p>
     </div>
   );
 }

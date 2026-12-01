@@ -56,11 +56,15 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="grid gap-3" data-testid={`preview-${id}`}>
-      <h2 id={`${id}-title`} className="m-0 text-section-title font-semibold text-primary">
+    <section
+      aria-labelledby={`${id}-title`}
+      className="grid gap-4 border-t border-border pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-10"
+      data-testid={`preview-${id}`}
+    >
+      <h2 id={`${id}-title`} className="m-0 text-fs-5 font-semibold">
         {title}
       </h2>
-      {children}
+      <div className="grid content-start gap-3">{children}</div>
     </section>
   );
 }
@@ -93,9 +97,11 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
     items.filter((i) => i.include);
 
   return (
-    <div className="mx-auto grid w-full max-w-(--content-max) gap-10 px-(--gutter) py-12">
+    <div className="mx-auto grid w-full max-w-(--content-max) gap-10 px-(--gutter) py-12 lg:py-16">
       <header className="grid gap-3">
-        <h1 className="m-0 text-balance text-[2rem] font-semibold text-primary">{t("title")}</h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance lg:text-[2.5rem]">
+          {t("title")}
+        </h1>
         <p className="m-0 max-w-[60ch] text-fs-4 text-muted">{t("lead")}</p>
         <p className="m-0 text-fs-3 text-muted" data-testid="preview-expires">
           {t("expires", {
@@ -106,6 +112,29 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
         </p>
         <p className="m-0 text-fs-3 text-muted">{t("privateNote")}</p>
       </header>
+
+      <section
+        aria-labelledby="cta-title"
+        className="grid gap-3 rounded-card border border-border bg-surface-raised p-6 shadow-card sm:p-8"
+        data-testid="preview-cta"
+      >
+        <h2 id="cta-title" className="m-0 text-fs-6 font-semibold tracking-[-0.01em]">
+          {t("cta.title")}
+        </h2>
+        <p className="m-0 max-w-[60ch] text-fs-3 text-muted">{t("cta.text")}</p>
+        <p className="m-0 flex flex-wrap gap-3">
+          {/* The generated demo website of this draft (no account, no database: SDD ADR-21 note). */}
+          <ButtonLink href={draftSiteBase(token)} size="lg" data-testid="preview-site-link">
+            {t("cta.button")}
+          </ButtonLink>
+          <ButtonLink href="/" variant="secondary" size="lg">
+            {t("back")}
+          </ButtonLink>
+        </p>
+        <p className="m-0 text-fs-2 text-muted" data-testid="preview-keep-note">
+          {t("cta.keepNote")}
+        </p>
+      </section>
 
       <Section id="church" title={t("sections.church")}>
         <dl className="m-0 grid gap-3 sm:grid-cols-2">
@@ -216,29 +245,6 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
           </ul>
         </Section>
       ) : null}
-
-      <section
-        aria-labelledby="cta-title"
-        className="grid gap-3 rounded-card bg-surface-tint p-6 sm:p-8"
-        data-testid="preview-cta"
-      >
-        <h2 id="cta-title" className="m-0 text-section-title font-semibold text-primary">
-          {t("cta.title")}
-        </h2>
-        <p className="m-0 max-w-[60ch] text-fs-3 text-muted">{t("cta.text")}</p>
-        <p className="m-0 flex flex-wrap gap-3">
-          {/* The generated demo website of this draft (no account, no database: SDD ADR-21 note). */}
-          <ButtonLink href={draftSiteBase(token)} size="lg" data-testid="preview-site-link">
-            {t("cta.button")}
-          </ButtonLink>
-          <ButtonLink href="/" variant="secondary" size="lg">
-            {t("back")}
-          </ButtonLink>
-        </p>
-        <p className="m-0 text-fs-2 text-muted" data-testid="preview-keep-note">
-          {t("cta.keepNote")}
-        </p>
-      </section>
     </div>
   );
 }

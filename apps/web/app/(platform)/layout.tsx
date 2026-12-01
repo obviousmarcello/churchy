@@ -13,7 +13,7 @@ import { getT } from "@/i18n/server";
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const common = await getT("common");
   return (
-    <AdminScope className="bg-surface-app">
+    <AdminScope data-scheme="auto" className="min-h-dvh bg-surface">
       <PageShell
         skipLinkLabel={common("skipToContent")}
         header={<PlatformHeader />}
