@@ -49,7 +49,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       ]}
     >
       <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
           {event.title}
         </h1>
         {occurrence ? <OccurrenceBadges occ={occurrence} category={event.category} /> : null}

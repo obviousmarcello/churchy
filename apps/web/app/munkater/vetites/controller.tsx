@@ -950,7 +950,7 @@ export function ProjectionController({
   }
 
   return (
-    <main className={cn("flex h-dvh flex-col bg-surface", projectionFontVariables)}>
+    <div className={cn("flex h-dvh flex-col bg-surface", projectionFontVariables)}>
       <header className="flex items-center gap-2 border-b px-2 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-3">
         <Link
           href={backHref}
@@ -1559,7 +1559,7 @@ export function ProjectionController({
           eventId={channel.eventId}
         />
       )}
-    </main>
+    </div>
   );
 }
 
@@ -1616,9 +1616,7 @@ function Tiles({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="min-w-0 flex-1 font-heading font-heading text-fs-5 font-bold text-primary">
-          {item.title}
-        </h2>
+        <h2 className="min-w-0 flex-1 text-fs-5 font-semibold">{item.title}</h2>
         {reading && (
           <ScriptureTranslationSelect
             value={reading.translation.id}

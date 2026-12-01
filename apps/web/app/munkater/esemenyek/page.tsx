@@ -38,7 +38,7 @@ export default async function EventsPage() {
   const t = m.events;
 
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={t.title}
         actions={
@@ -78,7 +78,7 @@ export default async function EventsPage() {
         <EventList title={t.upcoming} empty={t.emptyUpcoming} events={upcoming} />
         <EventList title={t.past} empty={t.emptyPast} events={past.slice(0, 20)} />
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -94,7 +94,7 @@ async function EventList({
   const { m } = await getI18n();
   return (
     <section aria-labelledby={`${title}-h`} className="flex flex-col gap-3">
-      <h2 id={`${title}-h`} className="font-heading text-fs-5 font-bold text-primary">
+      <h2 id={`${title}-h`} className="text-fs-5 font-semibold">
         {title}
       </h2>
       {events.length === 0 ? (

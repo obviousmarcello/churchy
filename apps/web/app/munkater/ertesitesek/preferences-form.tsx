@@ -110,7 +110,7 @@ function Option({
 }) {
   const [on, setOn] = useState(checked);
   return (
-    <div className="flex flex-col gap-3 rounded-card border p-3 text-sm has-[input[type=checkbox]:checked]:border-primary has-[input[type=checkbox]:checked]:bg-primary/5">
+    <div className="flex flex-col gap-3 border-b border-border py-4 text-fs-3">
       <label className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -118,7 +118,7 @@ function Option({
           checked={on}
           onChange={(event) => setOn(event.target.checked)}
           aria-describedby={`${name}-hint`}
-          className="mt-0.5 size-4 accent-primary"
+          className="mt-0.5 size-5 shrink-0 accent-primary"
         />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="font-medium">{label}</span>

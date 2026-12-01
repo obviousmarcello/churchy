@@ -24,7 +24,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const scripture = "transient" in result ? result.transient.scripture : undefined;
   const plan = "data" in result ? await planOf(id) : null;
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       {/* Small screens have the back link in the header of the view; large screens have the summary only. */}
       <Link
         href="/munkater/esemenyek"
@@ -40,7 +40,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <PlanLink eventId={id} planId={plan.planId} canCreate={plan.canCreate} />
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

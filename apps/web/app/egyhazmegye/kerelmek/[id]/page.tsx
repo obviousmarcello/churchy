@@ -16,7 +16,7 @@ export async function generateMetadata() {
   return { title: `${t("title")} · ${common("appName")}`, robots: { index: false, follow: false } };
 }
 
-const H2 = "font-heading text-fs-5 font-bold text-primary";
+const H2 = "text-fs-5 font-semibold";
 
 /**
  * One ticket of a linked parish in the diocesan portal (D-85): data, thread, history and the
@@ -72,7 +72,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         <p className="font-mono text-fs-3 text-muted" data-testid="ticket-reference">
           {ticket.reference}
         </p>
-        <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
           {ticket.subject}
         </h1>
         <div className="flex flex-wrap items-center gap-2">

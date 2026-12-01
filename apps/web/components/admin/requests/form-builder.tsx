@@ -92,7 +92,7 @@ export function FormBuilder({ action, values, fields, keyLocked, cancelHref }: F
       <input type="hidden" name="fieldsJson" value={JSON.stringify(drafts)} />
 
       <section aria-labelledby="builder-general" className="grid gap-5">
-        <h2 id="builder-general" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="builder-general" className="text-fs-5 font-semibold">
           {t("general.heading")}
         </h2>
         <Input
@@ -160,7 +160,7 @@ export function FormBuilder({ action, values, fields, keyLocked, cancelHref }: F
       </section>
 
       <section aria-labelledby="builder-fields" className="grid gap-4">
-        <h2 id="builder-fields" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="builder-fields" className="text-fs-5 font-semibold">
           {t("fields.heading")}
         </h2>
         <p className="text-fs-3 text-muted">{t("fields.help")}</p>

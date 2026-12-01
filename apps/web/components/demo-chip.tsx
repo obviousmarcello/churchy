@@ -70,7 +70,7 @@ export async function DemoChip() {
         data-testid="demo-banner"
         // Stays put during page transitions (motion.css anchors the `demo-bar` view transition).
         style={{ viewTransitionName: "demo-bar" }}
-        className="fixed bottom-20 left-3 z-[55] md:bottom-4 md:left-4 print:hidden"
+        className="fixed bottom-20 left-3 z-[55] lg:bottom-4 lg:left-4 print:hidden"
       >
         <DemoMenu variant="chip" />
       </section>

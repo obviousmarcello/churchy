@@ -19,7 +19,7 @@ export default async function AnnouncementSourcesPage() {
     notFound();
   const { calendars } = await getAnnouncementCalendars();
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.events.media.sourcesTitle}
         back={{ href: "/munkater/esemenyek", label: m.events.title }}
@@ -27,6 +27,6 @@ export default async function AnnouncementSourcesPage() {
       <SourcesPanel
         calendars={calendars.map((c) => ({ id: c.id, name: c.name, urlHint: c.urlHint }))}
       />
-    </main>
+    </div>
   );
 }

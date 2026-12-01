@@ -16,12 +16,12 @@ export default async function SeriesPage() {
   const [user, { m }] = await Promise.all([requireEventsPageUser(), getI18n()]);
   if (!user.canEditEvents) notFound();
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.events.series.title}
         back={{ href: "/munkater/esemenyek/uj", label: m.events.new.title }}
       />
       <SeriesForm />
-    </main>
+    </div>
   );
 }

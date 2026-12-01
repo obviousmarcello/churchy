@@ -23,7 +23,7 @@ interface CommonProps {
 function DayHeading({ date, today, level = 3 }: { date: string; today: string; level?: 2 | 3 }) {
   const Tag = `h${level}` as const;
   return (
-    <Tag className="flex flex-wrap items-center gap-2 font-heading text-fs-5 font-bold text-primary">
+    <Tag className="flex flex-wrap items-center gap-2 text-fs-5 font-semibold">
       <FormattedDate value={date} />
       {date === today ? <TodayBadge /> : null}
     </Tag>

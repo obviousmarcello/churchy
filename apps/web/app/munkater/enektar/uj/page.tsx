@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewSongPage() {
   const [user, { m }] = await Promise.all([requirePageUser(), getI18n()]);
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.songs.new.title}
         back={{ href: "/munkater/enektar", label: m.common.nav.songs }}
@@ -41,6 +41,6 @@ export default async function NewSongPage() {
           </EmptyHeader>
         </Empty>
       )}
-    </main>
+    </div>
   );
 }

@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         { label: preview("title") },
       ]}
     >
-      <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+      <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
         <FormattedDate value={row.weekSunday} />
       </h1>
       {row.body ? <RichBody doc={row.body} /> : null}

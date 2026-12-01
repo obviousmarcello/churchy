@@ -113,7 +113,7 @@ export function RehearsalProjectionController() {
 
   if (error) {
     return (
-      <main className="flex h-dvh flex-col">
+      <div className="flex h-dvh flex-col">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -135,21 +135,21 @@ export function RehearsalProjectionController() {
             </Button>
           </EmptyContent>
         </Empty>
-      </main>
+      </div>
     );
   }
 
   if (!loaded) {
     return (
-      <main className="flex h-dvh items-center justify-center">
+      <div className="flex h-dvh items-center justify-center">
         <p className="text-sm text-muted">{m.project.page.loading}</p>
-      </main>
+      </div>
     );
   }
 
   if (sources.length === 0) {
     return (
-      <main className="flex h-dvh flex-col">
+      <div className="flex h-dvh flex-col">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -164,7 +164,7 @@ export function RehearsalProjectionController() {
             </Link>
           </EmptyContent>
         </Empty>
-      </main>
+      </div>
     );
   }
 

@@ -73,7 +73,7 @@ export function PublishPanel(props: PublishPanelProps) {
       data-testid={props.testId ?? "publish-panel"}
       data-state={state}
     >
-      <h2 id="publish-heading" className="font-heading text-fs-5 font-bold text-primary">
+      <h2 id="publish-heading" className="text-fs-5 font-semibold">
         {t("heading")}
       </h2>
       <p className="flex flex-wrap items-center gap-3">

@@ -148,7 +148,7 @@ export default async function Page() {
         className="flex flex-col gap-3"
         data-testid="plan-current"
       >
-        <h2 id="current-h" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="current-h" className="text-fs-5 font-semibold">
           {t("current.title")}
         </h2>
         <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
@@ -181,7 +181,7 @@ export default async function Page() {
       </section>
 
       <section aria-labelledby="limits-h" className="flex flex-col gap-4" data-testid="plan-limits">
-        <h2 id="limits-h" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="limits-h" className="text-fs-5 font-semibold">
           {t("limits.title")}
         </h2>
         <Meter
@@ -269,7 +269,7 @@ export default async function Page() {
       </section>
 
       <section aria-labelledby="avail-h" className="flex flex-col gap-3" data-testid="plan-modules">
-        <h2 id="avail-h" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="avail-h" className="text-fs-5 font-semibold">
           {t("modules.title")}
         </h2>
         <p className="text-muted">{t("modules.lead")}</p>
@@ -307,7 +307,7 @@ export default async function Page() {
       </section>
 
       <section aria-labelledby="plans" className="flex flex-col gap-3" data-testid="plan-catalog">
-        <h2 id="plans" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="plans" className="text-fs-5 font-semibold">
           {t("catalog.title")}
         </h2>
         <p className="text-muted">{t("catalog.lead")}</p>

@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EditSongPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ m }, user] = await Promise.all([getI18n(), requirePageUser()]);
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.songs.edit.title}
         back={{ href: "/munkater/enektar", label: m.common.nav.songs }}
@@ -67,7 +67,7 @@ export default async function EditSongPage({ params }: { params: Promise<{ id: s
           </EmptyHeader>
         </Empty>
       )}
-    </main>
+    </div>
   );
 }
 

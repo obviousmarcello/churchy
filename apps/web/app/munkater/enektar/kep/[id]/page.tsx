@@ -41,7 +41,7 @@ export default async function ImagePage({ params, searchParams }: PageArgs) {
 
   return (
     <>
-      <main className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col">
         {/* Reads the session cookie and the URL, so it renders at request time. */}
         <Suspense
           fallback={
@@ -53,7 +53,7 @@ export default async function ImagePage({ params, searchParams }: PageArgs) {
         >
           <ImageGate params={params} searchParams={searchParams} />
         </Suspense>
-      </main>
+      </div>
     </>
   );
 }

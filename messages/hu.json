@@ -3859,7 +3859,32 @@
       }
     },
     "shell": {
-      "navigation": "Munkatér menü"
+      "navigation": "Munkatér menü",
+      "openMenu": "Menü megnyitása",
+      "closeMenu": "Menü bezárása",
+      "menu": "Menü",
+      "tabs": "Gyors elérés",
+      "viewSite": "Weboldal megtekintése",
+      "websiteHome": "Áttekintés",
+      "roomsBooking": "Foglalás",
+      "groups": {
+        "music": "Liturgia és zene",
+        "people": "Emberek",
+        "hr": "Ügyintézés",
+        "website": "Weboldal",
+        "settings": "Beállítások",
+        "other": "Egyéb"
+      },
+      "search": {
+        "open": "Ugrás…",
+        "title": "Ugrás egy oldalra",
+        "label": "Oldal keresése",
+        "placeholder": "Írd be, hová mennél",
+        "empty": "Nincs ilyen oldal.",
+        "hint": "Nyilakkal választhatsz, Enterrel nyitod meg.",
+        "close": "Bezárás"
+      },
+      "tabHr": "HR"
     },
     "entry": {
       "allDay": "Egész nap",

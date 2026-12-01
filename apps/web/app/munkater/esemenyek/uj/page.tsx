@@ -24,7 +24,7 @@ export default async function NewEventPage() {
     ? undefined
     : (await listServiceAreas({ withRoot: true })).filter((area) => areaIds.includes(area.id));
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.events.new.title}
         back={{ href: "/munkater/esemenyek", label: m.events.title }}
@@ -44,6 +44,6 @@ export default async function NewEventPage() {
           </Link>
         </p>
       )}
-    </main>
+    </div>
   );
 }

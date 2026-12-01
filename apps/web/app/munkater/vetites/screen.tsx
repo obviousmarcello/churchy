@@ -153,17 +153,17 @@ export function ProjectionScreen({ channel: config }: { channel: ProjectionChann
 
   if (closed) {
     return (
-      <main
+      <div
         data-fills-status-bar
         className="fixed inset-0 flex items-center justify-center bg-black p-[6vh] text-center text-white"
       >
         <p className="text-[2.5vh] text-white/60">{t.closed}</p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main
+    <div
       // The black page gives its color to the status bar of the iPad (`globals.css`).
       data-fills-status-bar
       onPointerDown={onPointerDown}
@@ -219,7 +219,7 @@ export function ProjectionScreen({ channel: config }: { channel: ProjectionChann
           {t.fullScreen}
         </button>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -20,9 +20,7 @@ export default async function TeamsPage() {
   return (
     <div className="flex flex-col gap-5" data-testid="workspace-teams">
       <header>
-        <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
-          {t("title")}
-        </h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{t("title")}</h1>
         <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
       </header>
       {data.teams.length === 0 ? (
@@ -41,7 +39,7 @@ export default async function TeamsPage() {
               >
                 <Link
                   href={`/munkater/csapatok/${team.id}`}
-                  className="inline-flex min-h-11 items-center font-heading text-fs-5 font-bold text-primary"
+                  className="inline-flex min-h-11 items-center text-fs-5 font-semibold"
                 >
                   {team.name}
                 </Link>

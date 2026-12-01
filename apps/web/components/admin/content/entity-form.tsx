@@ -107,7 +107,7 @@ export function EntityForm({
         switch (field.kind) {
           case "heading":
             return (
-              <h2 key={field.name} className="mt-4 font-heading text-fs-5 font-bold text-primary">
+              <h2 key={field.name} className="mt-4 text-fs-5 font-semibold">
                 {field.label}
               </h2>
             );

@@ -83,7 +83,7 @@ export default async function Page({
             className="flex flex-col gap-3"
             data-testid="billing-subscriptions"
           >
-            <h2 id="subs-h" className="font-heading text-fs-5 font-bold text-primary">
+            <h2 id="subs-h" className="text-fs-5 font-semibold">
               {t("subscriptions.title")}
             </h2>
             <DataTable<Subscription>
@@ -125,7 +125,7 @@ export default async function Page({
             className="flex flex-col gap-3"
             data-testid="billing-invoices"
           >
-            <h2 id="inv-h" className="font-heading text-fs-5 font-bold text-primary">
+            <h2 id="inv-h" className="text-fs-5 font-semibold">
               {t("invoices.title")}
             </h2>
             <DataTable<Invoice>
@@ -190,7 +190,7 @@ export default async function Page({
             className="flex flex-col gap-3"
             data-testid="billing-details"
           >
-            <h2 id="details-h" className="font-heading text-fs-5 font-bold text-primary">
+            <h2 id="details-h" className="text-fs-5 font-semibold">
               {t("details.title")}
             </h2>
             <p className="text-muted">{t("details.lead")}</p>

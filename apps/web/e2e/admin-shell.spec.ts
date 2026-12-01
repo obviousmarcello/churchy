@@ -42,9 +42,9 @@ const BUILT_SECTIONS = new Set([
 
 /** Opens the mobile sidebar when the toggle is shown (below 1024 px). */
 async function openSidebar(page: Page) {
-  const toggle = page.getByRole("button", { name: "Admin menü megnyitása" });
+  const toggle = page.getByRole("button", { name: "Menü megnyitása" });
   if (await toggle.isVisible()) await toggle.click();
-  return page.getByRole("navigation", { name: "Admin menü" });
+  return page.getByRole("navigation", { name: "Munkatér menü" });
 }
 
 async function openAs(page: Page, persona: Parameters<typeof switchPersona>[1], path = "/admin") {
@@ -89,7 +89,7 @@ test.describe("admin shell", () => {
   test("a visitor gets the no-access notice, not the admin shell", async ({ page }) => {
     await page.goto("/admin");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
-    await expect(page.getByTestId("admin-nav")).toHaveCount(0);
+    await expect(page.getByTestId("app-nav")).toHaveCount(0);
   });
 
   test("quick actions open their flow in one click", async ({ page }) => {
@@ -180,13 +180,13 @@ test.describe("admin shell", () => {
 
   test("mobile menu: the toggle shows the menu, Escape closes it", async ({ page }) => {
     await openAs(page, "tulajdonos");
-    const toggle = page.getByRole("button", { name: "Admin menü megnyitása" });
+    const toggle = page.getByRole("button", { name: "Menü megnyitása" });
     test.skip(!(await toggle.isVisible()), "desktop layout shows the sidebar permanently");
     await toggle.click();
-    await expect(page.getByTestId("admin-nav")).toBeVisible();
+    await expect(page.getByTestId("app-nav")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("admin-nav")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Admin menü megnyitása" })).toBeFocused();
+    await expect(page.getByTestId("app-nav")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Menü megnyitása" })).toBeFocused();
   });
 
   test("axe: no serious or critical violations on the dashboard and a section", async ({

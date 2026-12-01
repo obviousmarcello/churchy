@@ -11,7 +11,7 @@ export async function generateMetadata() {
   return { title: `${t("title")} · ${common("appName")}`, robots: { index: false, follow: false } };
 }
 
-const H2 = "font-heading text-fs-5 font-bold text-primary";
+const H2 = "text-fs-5 font-semibold";
 const STATUSES: readonly TicketStatus[] = [
   "uj",
   "folyamatban",
@@ -72,7 +72,7 @@ export default async function PortalDashboardPage() {
     <div className="flex flex-col gap-8" data-testid="portal-dashboard">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+          <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
             {t("title")}
           </h1>
           <p className="mt-1 max-w-prose text-fs-4 text-muted">{t("lead")}</p>

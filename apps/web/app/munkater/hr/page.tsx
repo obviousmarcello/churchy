@@ -130,7 +130,7 @@ export default async function HrPage({
     <div className="flex flex-col gap-6" data-testid="hr-home">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+          <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
             {t("title")}
           </h1>
           <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
@@ -153,10 +153,10 @@ export default async function HrPage({
       {stats !== null ? (
         <section
           aria-labelledby="hr-dashboard"
-          className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+          className="flex flex-col gap-3 border-t border-border pt-5"
           data-testid="hr-dashboard"
         >
-          <h2 id="hr-dashboard" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="hr-dashboard" className="text-fs-5 font-semibold">
             {t("dashboard")}
           </h2>
           <p className="text-muted">
@@ -224,10 +224,10 @@ export default async function HrPage({
       {approvals.length > 0 ? (
         <section
           aria-labelledby="hr-approvals"
-          className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+          className="flex flex-col gap-3 border-t border-border pt-5"
           data-testid="hr-approvals"
         >
-          <h2 id="hr-approvals" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="hr-approvals" className="text-fs-5 font-semibold">
             {t("approvals")}
           </h2>
           {render(approvals)}
@@ -237,10 +237,10 @@ export default async function HrPage({
       {rows.some((r) => r.access.handle && !r.access.mine) ? (
         <section
           aria-labelledby="hr-inbox"
-          className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+          className="flex flex-col gap-3 border-t border-border pt-5"
           data-testid="hr-inbox"
         >
-          <h2 id="hr-inbox" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="hr-inbox" className="text-fs-5 font-semibold">
             {t("inbox")}
           </h2>
           <nav aria-label={t("filter")} className="flex flex-wrap gap-2">
@@ -261,10 +261,10 @@ export default async function HrPage({
 
       <section
         aria-labelledby="hr-mine"
-        className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+        className="flex flex-col gap-3 border-t border-border pt-5"
         data-testid="hr-mine"
       >
-        <h2 id="hr-mine" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="hr-mine" className="text-fs-5 font-semibold">
           {t("mine")}
         </h2>
         {mine.length === 0 ? <EmptyState size="sm" title={t("emptyMine")} /> : render(mine)}

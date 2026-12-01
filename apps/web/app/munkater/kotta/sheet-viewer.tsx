@@ -1491,7 +1491,7 @@ export function SheetViewer({
     // `fixed`: Safari 26 on iOS colors the status bar and the toolbar like the
     // fixed header and footer. Without them it puts a light gradient there.
     // The safe area keeps the buttons away from the notch and the round corners.
-    <main className="fixed inset-0 flex flex-col overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+    <div className="fixed inset-0 flex flex-col overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <header className="flex h-[calc(3rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 border-b bg-surface px-2 pt-[env(safe-area-inset-top)]">
         <Link
           href={backHref}
@@ -2007,7 +2007,7 @@ export function SheetViewer({
           ))}
         </PrintSheet>
       )}
-    </main>
+    </div>
   );
 }
 

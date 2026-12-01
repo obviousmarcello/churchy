@@ -24,7 +24,7 @@ export default async function EditorDemoPage() {
       <PageShell skipLinkLabel={common("skipToContent")}>
         <div className="mx-auto w-full max-w-(--content-max) px-(--gutter) py-10">
           <header>
-            <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+            <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
               {t("title")}
             </h1>
             <p className="mt-4 max-w-[68ch] text-fs-4">{t("lead")}</p>

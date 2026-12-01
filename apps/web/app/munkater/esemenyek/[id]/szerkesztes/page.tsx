@@ -43,7 +43,7 @@ export default async function EditEventPage({
   // `?alkalom=<original start>` edits one occurrence of a series (a child event).
   const occurrence = event.rrule !== null && alkalom ? alkalom : null;
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.events.edit.title}
         back={{ href: `/munkater/esemenyek/${event.id}`, label: event.title }}
@@ -64,6 +64,6 @@ export default async function EditEventPage({
         cancel={`/munkater/esemenyek/${event.id}`}
       />
       <DeleteEvent id={event.id} action={deleteEventAction} series={event.rrule !== null} />
-    </main>
+    </div>
   );
 }

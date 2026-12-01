@@ -54,7 +54,7 @@ export default async function NewBookingPage({
   const teams = (await env.repos.teams.list(env.ctx)).filter((x) => teamIds.has(x.id));
   return (
     <div className="flex flex-col gap-4" data-testid="booking-new">
-      <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+      <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
         {t("newTitle")}
       </h1>
       <BookingForm

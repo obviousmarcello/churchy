@@ -94,7 +94,7 @@ export function ProjectionOverlay({
   const look = state ? overlayLook(state.look) : null;
 
   return (
-    <main
+    <div
       // The key color gives its color to the status bar of the iPad (`globals.css`).
       data-fills-status-bar
       onClick={() => {
@@ -125,7 +125,7 @@ export function ProjectionOverlay({
           {hint === "connecting" ? t.connecting : t.connected}
         </p>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -100,7 +100,7 @@ export default async function AbsencePage() {
     <div className="flex flex-col gap-6" data-testid="absence-page">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+          <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
             {t("title")}
           </h1>
           <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
@@ -115,10 +115,10 @@ export default async function AbsencePage() {
       {balance !== null ? (
         <section
           aria-labelledby="a-balance"
-          className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+          className="flex flex-col gap-2 border-t border-border pt-5"
           data-testid="leave-balance"
         >
-          <h2 id="a-balance" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="a-balance" className="text-fs-5 font-semibold">
             {t("balanceTitle", { year })}
           </h2>
           <p>
@@ -140,10 +140,10 @@ export default async function AbsencePage() {
 
       <section
         aria-labelledby="a-grid"
-        className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+        className="flex flex-col gap-2 border-t border-border pt-5"
         data-testid="absence-grid"
       >
-        <h2 id="a-grid" className="font-heading text-fs-5 font-bold text-primary">
+        <h2 id="a-grid" className="text-fs-5 font-semibold">
           {t("gridTitle")}
         </h2>
         {rows.length === 0 ? (
@@ -205,10 +205,10 @@ export default async function AbsencePage() {
       {conflicts.length > 0 ? (
         <section
           aria-labelledby="a-conflicts"
-          className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+          className="flex flex-col gap-2 border-t border-border pt-5"
           data-testid="absence-conflicts"
         >
-          <h2 id="a-conflicts" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="a-conflicts" className="text-fs-5 font-semibold">
             {t("conflictsTitle")}
           </h2>
           <ul className="flex flex-col gap-2">
@@ -237,10 +237,10 @@ export default async function AbsencePage() {
       {mayAll && balances.length > 0 ? (
         <section
           aria-labelledby="a-all"
-          className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-raised p-(--space-card) shadow-xs sm:p-6"
+          className="flex flex-col gap-2 border-t border-border pt-5"
           data-testid="all-balances"
         >
-          <h2 id="a-all" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="a-all" className="text-fs-5 font-semibold">
             {t("allBalances", { year })}
           </h2>
           <div

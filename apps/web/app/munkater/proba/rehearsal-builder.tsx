@@ -129,10 +129,10 @@ export function RehearsalBuilder({
 
   if (rows === null) {
     return (
-      <main className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col">
         <RehearsalHeader />
         <RowsSkeleton label={m.rehearsal.page.loadingSetlist} rows={5} />
-      </main>
+      </div>
     );
   }
 

@@ -28,7 +28,7 @@ export default async function GroupsPage() {
     listGroupRolesByGroup(),
   ]);
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.groups.title}
         back={{ href: "/munkater/esemenyek", label: m.events.title }}
@@ -44,6 +44,6 @@ export default async function GroupsPage() {
         canEditRoles={user.canManageGroupRoles}
         people={people.map((person) => ({ id: person.id, name: person.name }))}
       />
-    </main>
+    </div>
   );
 }

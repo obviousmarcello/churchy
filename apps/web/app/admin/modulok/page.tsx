@@ -82,7 +82,7 @@ export default async function Page({
           className="flex flex-col gap-3"
           data-testid="modules-locked"
         >
-          <h2 id="locked-h" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="locked-h" className="text-fs-5 font-semibold">
             {t("locked.title")}
           </h2>
           <p className="text-muted">{t("locked.lead")}</p>

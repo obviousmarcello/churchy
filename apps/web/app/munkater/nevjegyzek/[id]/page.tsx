@@ -24,7 +24,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         {t("back")}
       </ButtonLink>
       <header>
-        <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
           <PersonName name={nameOf(person)} />
         </h1>
         {person.roleTitle ? <p className="mt-1 text-fs-4 text-muted">{person.roleTitle}</p> : null}

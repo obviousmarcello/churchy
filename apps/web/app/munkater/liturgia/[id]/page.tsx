@@ -205,9 +205,7 @@ export default async function PlanPage({
         {t("back")}
       </ButtonLink>
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-fs-7 leading-[1.05] font-bold text-primary">
-          {plan.title}
-        </h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{plan.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={TONE[plan.status]} data-testid="plan-status">
             {labels.planStatus[plan.status]}

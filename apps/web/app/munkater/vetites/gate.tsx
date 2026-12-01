@@ -30,7 +30,7 @@ export async function ProjectionGate({ reason }: { reason: ProjectionGateReason 
   }[reason];
 
   return (
-    <main className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">{content.icon}</EmptyMedia>
@@ -43,7 +43,7 @@ export async function ProjectionGate({ reason }: { reason: ProjectionGateReason 
           </Link>
         </EmptyContent>
       </Empty>
-    </main>
+    </div>
   );
 }
 
@@ -51,8 +51,8 @@ export async function ProjectionGate({ reason }: { reason: ProjectionGateReason 
 export async function ProjectionLoading() {
   const { m } = await getI18n();
   return (
-    <main className="flex h-dvh items-center justify-center">
+    <div className="flex h-dvh items-center justify-center">
       <p className="text-sm text-muted">{m.project.page.loading}</p>
-    </main>
+    </div>
   );
 }

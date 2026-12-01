@@ -58,7 +58,7 @@ export function PersonCard({ entry, labels }: { entry: DirectoryEntry; labels: P
       <div>
         <Link
           href={`/munkater/nevjegyzek/${person.id}`}
-          className="inline-flex min-h-11 items-center font-heading text-fs-5 font-bold text-primary"
+          className="inline-flex min-h-11 items-center text-fs-5 font-semibold"
         >
           <PersonName name={nameOf(person)} />
         </Link>

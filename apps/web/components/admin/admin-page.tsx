@@ -60,7 +60,7 @@ export function AdminHeader({ title, lead, actions }: AdminHeaderProps) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-heading text-fs-6 leading-tight font-bold text-primary">{title}</h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
         {lead ? <p className="mt-2 max-w-prose text-fs-4 text-muted">{lead}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
@@ -124,7 +124,7 @@ export async function AdminPage({
     return (
       <div className="flex flex-col gap-6">
         <AdminBreadcrumbs trail={[{ label: title }]} />
-        <h1 className="font-heading text-fs-6 leading-tight font-bold text-primary">{title}</h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
         <AdminNoAccess />
       </div>
     );

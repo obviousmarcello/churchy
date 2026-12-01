@@ -14,12 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CalendarFeedPage() {
   const [, { m }] = await Promise.all([requireEventsPageUser(), getI18n()]);
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.events.calendar.title}
         back={{ href: "/munkater/esemenyek", label: m.events.title }}
       />
       <FeedPanel initiallyOn={await hasMyCalendarFeed()} />
-    </main>
+    </div>
   );
 }

@@ -26,7 +26,7 @@ export default async function CourseEditPage({ params }: { params: Promise<{ id:
   const { m } = await getI18n();
 
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       {/* Reads the session cookie and the URL, so it renders at request time. */}
       <Suspense
         fallback={
@@ -41,7 +41,7 @@ export default async function CourseEditPage({ params }: { params: Promise<{ id:
       >
         <Editor params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

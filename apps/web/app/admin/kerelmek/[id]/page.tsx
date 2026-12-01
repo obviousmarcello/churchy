@@ -99,7 +99,7 @@ export default async function Page({ params }: { params: Params }) {
 
       <div className="grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="request-data-heading" className="grid content-start gap-4">
-          <h2 id="request-data-heading" className="font-heading text-fs-5 font-bold text-primary">
+          <h2 id="request-data-heading" className="text-fs-5 font-semibold">
             {t("dataHeading")}
           </h2>
           <dl className="grid gap-3 text-fs-3" data-testid="request-data">
@@ -136,10 +136,7 @@ export default async function Page({ params }: { params: Params }) {
           />
 
           <section aria-labelledby="request-notes-heading" className="grid gap-3">
-            <h2
-              id="request-notes-heading"
-              className="font-heading text-fs-5 font-bold text-primary"
-            >
+            <h2 id="request-notes-heading" className="text-fs-5 font-semibold">
               {t("notesHeading")}
             </h2>
             {request.notes.length === 0 ? (
@@ -168,10 +165,7 @@ export default async function Page({ params }: { params: Params }) {
           </section>
 
           <section aria-labelledby="request-reply-heading" className="grid gap-3">
-            <h2
-              id="request-reply-heading"
-              className="font-heading text-fs-5 font-bold text-primary"
-            >
+            <h2 id="request-reply-heading" className="text-fs-5 font-semibold">
               {t("replyHeading")}
             </h2>
             <p className="text-fs-2 text-muted">{t("replyHelp")}</p>

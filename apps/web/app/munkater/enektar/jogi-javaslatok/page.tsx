@@ -26,7 +26,7 @@ export default async function RightsProposalsPage() {
   const [user, { m }] = await Promise.all([requirePageUser(), getI18n()]);
 
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader
         title={m.songRights.proposals.title}
         back={{ href: "/munkater/enektar", label: m.common.nav.songs }}
@@ -47,6 +47,6 @@ export default async function RightsProposalsPage() {
           </EmptyHeader>
         </Empty>
       )}
-    </main>
+    </div>
   );
 }

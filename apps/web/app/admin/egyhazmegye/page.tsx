@@ -23,7 +23,7 @@ const TONE: Record<OrgLink["status"], BadgeTone> = {
   revoked: "neutral",
 };
 
-const H2 = "font-heading text-fs-5 font-bold text-primary";
+const H2 = "text-fs-5 font-semibold";
 
 /**
  * *Egyházmegyei kapcsolat* (D-84): the parish owner's side of the diocesan link. Approve a link
