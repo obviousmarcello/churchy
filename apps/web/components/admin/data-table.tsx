@@ -41,10 +41,7 @@ export function DataTable<Row>({
 }: DataTableProps<Row>) {
   if (rows.length === 0) {
     return (
-      <div
-        className="rounded-md border-2 border-dashed border-border-strong p-6 text-muted"
-        data-testid={testId}
-      >
+      <div className="rounded-card bg-surface-sunken px-5 py-6 text-muted" data-testid={testId}>
         {empty}
       </div>
     );
@@ -55,20 +52,25 @@ export function DataTable<Row>({
       aria-label={caption}
       tabIndex={0}
       data-testid={testId}
-      className="relative overflow-x-auto rounded-md border-2 border-border-strong bg-surface-raised"
+      className="relative overflow-x-auto rounded-card border border-border bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c-focus)"
     >
       <table className="w-full min-w-[32rem] border-collapse text-left text-fs-3">
-        <caption className={cn("p-3 text-left font-bold", captionHidden && "sr-only")}>
+        <caption
+          className={cn(
+            "px-4 pt-4 pb-2 text-left text-fs-4 font-semibold",
+            captionHidden && "sr-only",
+          )}
+        >
           {caption}
         </caption>
-        <thead className="bg-surface-sunken text-fs-2">
+        <thead className="text-fs-2 text-muted">
           <tr>
             {columns.map((c) => (
               <th
                 key={c.key}
                 scope="col"
                 className={cn(
-                  "border-b-2 border-border-strong px-4 py-3 font-bold",
+                  "border-b border-border bg-surface-sunken px-4 py-2.5 font-semibold",
                   c.align === "end" && "text-right",
                 )}
               >
@@ -79,18 +81,27 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-border last:border-b-0">
+            <tr
+              key={rowKey(row)}
+              className="border-b border-border transition-colors duration-(--dur-1) last:border-b-0 hover:bg-hover"
+            >
               {columns.map((c) =>
                 c.rowHeader ? (
                   <th
                     key={c.key}
                     scope="row"
-                    className={cn("px-4 py-3 font-semibold", c.align === "end" && "text-right")}
+                    className={cn(
+                      "px-4 py-3 font-medium",
+                      c.align === "end" && "text-right tabular-nums",
+                    )}
                   >
                     {c.cell(row)}
                   </th>
                 ) : (
-                  <td key={c.key} className={cn("px-4 py-3", c.align === "end" && "text-right")}>
+                  <td
+                    key={c.key}
+                    className={cn("px-4 py-3", c.align === "end" && "text-right tabular-nums")}
+                  >
                     {c.cell(row)}
                   </td>
                 ),

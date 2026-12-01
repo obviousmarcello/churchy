@@ -58,7 +58,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         aria-labelledby="preview-when"
         className="flex max-w-prose flex-col gap-2 rounded-lg border border-border bg-surface-raised p-5 shadow-card"
       >
-        <h2 id="preview-when" className="font-heading text-fs-4 font-bold">
+        <h2 id="preview-when" className="text-fs-4 font-semibold">
           {t("whenHeading")}
         </h2>
         {occurrence ? <OccurrenceWhen occ={occurrence} className="text-fs-4" /> : null}

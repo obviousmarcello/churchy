@@ -47,7 +47,7 @@ export function FormField({
   const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-fs-3 font-bold text-text">
+      <label htmlFor={id} className="text-fs-3 font-semibold text-text">
         {label}
         {optionalLabel && !required ? (
           <span className="ml-1.5 font-normal text-muted">{optionalLabel}</span>

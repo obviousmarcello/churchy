@@ -78,10 +78,10 @@ export default async function Page({
         data-testid="service-blocks"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="blocks-h" className="font-heading text-fs-5 font-bold">
+          <h2 id="blocks-h" className="text-fs-5 font-semibold">
             {t("blocks.title")}
           </h2>
-          <ButtonLink href="/admin/termek/blokkok/uj" variant="secondary" size="sm">
+          <ButtonLink href="/admin/termek/blokkok/uj" variant="outline" size="sm">
             {t("blocks.new")}
           </ButtonLink>
         </div>

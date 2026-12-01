@@ -146,7 +146,7 @@ export default async function Page({ params }: { params: Params }) {
                 {request.notes.map((note) => (
                   <li
                     key={note.id}
-                    className="rounded-md border-2 border-border bg-surface-raised p-4"
+                    className="rounded-card border border-border bg-surface-raised p-4"
                     data-testid="request-note"
                   >
                     <p className="text-fs-2 font-semibold text-muted">
@@ -174,7 +174,7 @@ export default async function Page({ params }: { params: Params }) {
             ) : (
               <>
                 <blockquote
-                  className="rounded-md border-2 border-border bg-surface-sunken p-4 text-fs-3 whitespace-pre-line"
+                  className="rounded-card border border-border bg-surface-sunken p-4 text-fs-3 whitespace-pre-line"
                   data-testid="reply-template"
                 >
                   {reply}

@@ -108,7 +108,7 @@ export function NavigationEditor({ initial, theme }: { initial: NavItem[]; theme
         </ul>
         <div>
           <Button
-            variant="secondary"
+            variant="outline"
             disabled={items.length >= MAX_TOP_LEVEL}
             onClick={() =>
               setItems((c) => addItem(c, { label: t("newLabel"), href: "/", external: false }))
@@ -202,7 +202,7 @@ export function FooterEditor({ initial }: { initial: FooterInitial & { showMap: 
       </ul>
       <div>
         <Button
-          variant="secondary"
+          variant="outline"
           disabled={links.length >= MAX_TOP_LEVEL}
           onClick={() =>
             setLinks((c) => [...c, { label: t("newLabel"), href: "/", external: false }])
@@ -284,7 +284,7 @@ function LinkRow({
   const name = link.label.trim() || t("newLabel");
   return (
     <div
-      className="grid gap-3 rounded-md border-2 border-border-strong bg-surface-raised p-3"
+      className="grid gap-3 rounded-card border border-border bg-surface-raised p-3"
       data-nav-row={path.join("-")}
     >
       <div className="grid gap-3 sm:grid-cols-2">
@@ -306,7 +306,7 @@ function LinkRow({
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
           disabled={position === 0}
           aria-label={t("moveUp", { name })}
@@ -315,7 +315,7 @@ function LinkRow({
           {t("up")}
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
           disabled={position === siblings - 1}
           aria-label={t("moveDown", { name })}
@@ -325,7 +325,7 @@ function LinkRow({
         </Button>
         {nesting && path.length === 1 ? (
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
             disabled={!indentable}
             aria-label={t("indent", { name })}
@@ -336,7 +336,7 @@ function LinkRow({
         ) : null}
         {nesting && path.length === 2 ? (
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
             aria-label={t("outdent", { name })}
             onClick={onOutdent}

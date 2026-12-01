@@ -358,7 +358,7 @@ function Item({
     <div
       data-review-item={id}
       data-flagged="true"
-      className="grid gap-2 rounded-md border-2 border-warning bg-warning-soft p-3"
+      className="grid gap-2 rounded-card bg-warning-soft p-3"
     >
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone="warning">{t("badge")}</Badge>

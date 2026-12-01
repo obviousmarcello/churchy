@@ -71,7 +71,7 @@ export function MemberActiveButton({
         footer={
           <>
             <DialogClose asChild>
-              <Button variant="secondary">{t("cancel")}</Button>
+              <Button variant="outline">{t("cancel")}</Button>
             </DialogClose>
             <Button
               variant={activate ? "primary" : "danger"}

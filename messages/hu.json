@@ -1676,9 +1676,9 @@
   },
   "admin": {
     "dashboard": {
-      "title": "Vezérlőpult",
-      "lead": "A weboldal tartalmát és beállításait itt kezelheti.",
-      "sections": "Az Ön számára elérhető részek",
+      "title": "Weboldal",
+      "lead": "A weboldal tartalma, beállításai és a rá érkező kérelmek egy helyen.",
+      "sections": "Elérhető részek",
       "warnings": {
         "heading": "Figyelmeztetések",
         "none": "Nincs teendő: minden rendben.",
@@ -1746,7 +1746,7 @@
       "navigation": "Admin menü",
       "openMenu": "Admin menü megnyitása",
       "closeMenu": "Admin menü bezárása",
-      "dashboard": "Vezérlőpult",
+      "dashboard": "Weboldal",
       "viewSite": "Weboldal megtekintése",
       "breadcrumbs": "Morzsamenü",
       "groups": {

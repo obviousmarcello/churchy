@@ -20,7 +20,7 @@ export async function AdminBreadcrumbs({ trail }: { trail: readonly Crumb[] }) {
   const crumbs: Crumb[] = [{ label: t("dashboard"), href: "/admin" }, ...trail];
   return (
     <nav aria-label={t("breadcrumbs")} data-testid="admin-breadcrumbs">
-      <ol className="flex flex-wrap items-center gap-x-2 text-fs-2 text-muted">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 p-0 text-fs-2 text-muted">
         {crumbs.map((crumb, i) => {
           const last = i === crumbs.length - 1;
           return (
@@ -29,12 +29,12 @@ export async function AdminBreadcrumbs({ trail }: { trail: readonly Crumb[] }) {
               {crumb.href !== undefined && !last ? (
                 <Link
                   href={crumb.href}
-                  className="inline-flex min-h-11 items-center font-semibold text-primary"
+                  className="inline-flex min-h-11 items-center font-medium text-muted no-underline hover:text-text hover:underline hover:underline-offset-4"
                 >
                   {crumb.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined} className="font-semibold text-text">
+                <span aria-current={last ? "page" : undefined} className="font-medium text-text">
                   {crumb.label}
                 </span>
               )}
@@ -61,7 +61,7 @@ export function AdminHeader({ title, lead, actions }: AdminHeaderProps) {
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
-        {lead ? <p className="mt-2 max-w-prose text-fs-4 text-muted">{lead}</p> : null}
+        {lead ? <p className="mt-1 mb-0 max-w-prose text-fs-4 text-muted">{lead}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
     </header>
@@ -91,7 +91,7 @@ export async function AdminNoAccess() {
         <p>{t("noAccessBody")}</p>
       </Alert>
       <p className="mt-4">
-        <ButtonLink href="/admin" variant="secondary">
+        <ButtonLink href="/admin" variant="outline">
           {t("backToDashboard")}
         </ButtonLink>
       </p>

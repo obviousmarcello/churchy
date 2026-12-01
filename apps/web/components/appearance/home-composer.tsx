@@ -101,7 +101,7 @@ export function HomeComposer({
                   key={section.id}
                   data-section-id={section.id}
                   data-section-type={section.type}
-                  className="grid gap-3 rounded-md border-2 border-border-strong bg-surface-raised p-4"
+                  className="grid gap-3 rounded-card border border-border bg-surface-raised p-4"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-auto font-semibold">
@@ -109,7 +109,7 @@ export function HomeComposer({
                       {name}
                     </span>
                     <Button
-                      variant="secondary"
+                      variant="outline"
                       size="sm"
                       disabled={i === 0}
                       aria-label={t("moveUp", { name })}
@@ -118,7 +118,7 @@ export function HomeComposer({
                       {t("up")}
                     </Button>
                     <Button
-                      variant="secondary"
+                      variant="outline"
                       size="sm"
                       disabled={i === sections.length - 1}
                       aria-label={t("moveDown", { name })}
@@ -155,7 +155,7 @@ export function HomeComposer({
             placeholder={addable.length === 0 ? t("nothingToAdd") : t("choose")}
             options={addable.map((type) => ({ value: type, label: typeLabel(type) }))}
           />
-          <Button variant="secondary" onClick={add} disabled={toAdd === ""}>
+          <Button variant="outline" onClick={add} disabled={toAdd === ""}>
             {t("add")}
           </Button>
         </div>

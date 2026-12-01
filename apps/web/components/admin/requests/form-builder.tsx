@@ -171,7 +171,7 @@ export function FormBuilder({ action, values, fields, keyLocked, cancelHref }: F
             const error = errors[`field.${index}`];
             return (
               <li key={index} data-testid="builder-field">
-                <fieldset className="grid gap-4 rounded-md border-2 border-border bg-surface-raised p-4">
+                <fieldset className="grid gap-4 rounded-card border border-border bg-surface-raised p-4">
                   <legend className="px-2 font-semibold">
                     {t("fields.item", { index: index + 1, label: name })}
                   </legend>
@@ -272,7 +272,7 @@ export function FormBuilder({ action, values, fields, keyLocked, cancelHref }: F
         <div>
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             onClick={() => setDrafts((list) => [...list, newDraft(list)])}
             data-testid="builder-add"
           >

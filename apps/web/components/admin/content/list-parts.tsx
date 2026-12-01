@@ -69,7 +69,7 @@ export async function ListFilters({
           wrapperClassName="min-w-48"
         />
       ) : null}
-      <Button type="submit" variant="secondary">
+      <Button type="submit" variant="outline">
         {t("filter")}
       </Button>
       {q !== "" || (state ?? "") !== "" ? (

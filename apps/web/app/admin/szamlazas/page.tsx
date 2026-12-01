@@ -56,7 +56,7 @@ export default async function Page({
       breadcrumbs={[{ label: title }]}
       testId="admin-billing"
       actions={
-        <ButtonLink href="/admin/csomag" variant="secondary">
+        <ButtonLink href="/admin/csomag" variant="outline">
           {t("toPlan")}
         </ButtonLink>
       }

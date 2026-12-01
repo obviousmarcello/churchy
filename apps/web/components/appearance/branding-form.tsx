@@ -223,8 +223,10 @@ function ThemeCard({
       onClick={onSelect}
       data-theme-option={id}
       className={cn(
-        "grid min-h-11 gap-2 rounded-md border-2 bg-surface-raised p-3 text-left",
-        selected ? "border-primary ring-2 ring-primary" : "border-border-strong hover:border-text",
+        "grid min-h-11 gap-2 rounded-card border bg-surface-raised p-3 text-left",
+        selected
+          ? "border-primary ring-1 ring-primary"
+          : "border-border hover:border-border-strong",
       )}
     >
       <span
@@ -289,7 +291,7 @@ export function ColorField({
           aria-label={t("pickColor", { label })}
           value={picker}
           onChange={(e) => onChange(e.target.value)}
-          className="mb-1 size-11 shrink-0 cursor-pointer rounded-md border-2 border-border-strong bg-surface-raised p-1"
+          className="mb-1 size-11 shrink-0 cursor-pointer rounded-control border border-border-strong bg-surface-raised p-1"
         />
       </div>
       {check.ok && check.ratio > 0 ? (
@@ -305,7 +307,7 @@ export function ColorField({
             style={{ background: check.suggestion }}
           />
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
             onClick={() => onChange(check.suggestion)}
             data-testid="use-suggestion"

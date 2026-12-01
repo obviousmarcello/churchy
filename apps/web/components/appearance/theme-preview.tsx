@@ -37,7 +37,7 @@ export function ThemePreview({
         inert
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-surface-raised px-4 py-3">
-          <span className="font-heading text-fs-4 font-bold text-primary">{name}</span>
+          <span className="text-fs-4 font-semibold">{name}</span>
           <span className="flex flex-wrap gap-x-4 text-fs-2">
             {navLabels.slice(0, 4).map((label) => (
               <span key={label}>{label}</span>
@@ -77,7 +77,7 @@ export function ThemePreview({
             <span className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 font-semibold text-primary-contrast">
               {t("primaryButton")}
             </span>
-            <span className="inline-flex min-h-11 items-center justify-center rounded-md border-2 border-primary px-4 font-semibold text-primary">
+            <span className="inline-flex min-h-11 items-center justify-center rounded-control border border-primary px-4 font-semibold text-primary">
               {t("secondaryButton")}
             </span>
             <span className="inline-flex w-fit items-center rounded-md bg-accent px-3 py-1 text-fs-2 font-semibold text-accent-contrast">

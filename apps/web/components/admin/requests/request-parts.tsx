@@ -28,17 +28,17 @@ export async function RequestsTabs({ current }: { current: "inbox" | "forms" }) 
   ] as const;
   return (
     <nav aria-label={t("label")} data-testid="requests-tabs">
-      <ul className="flex flex-wrap gap-2">
+      <ul className="m-0 flex list-none flex-wrap gap-6 border-b border-border p-0">
         {tabs.map((tab) => (
           <li key={tab.id}>
             <Link
               href={tab.href}
               aria-current={tab.id === current ? "page" : undefined}
               className={
-                "inline-flex min-h-11 items-center rounded-md border-2 px-4 font-semibold " +
+                "-mb-px inline-flex min-h-11 items-center border-b-2 px-1 no-underline transition-colors duration-(--dur-2) " +
                 (tab.id === current
-                  ? "border-primary bg-primary text-primary-contrast"
-                  : "border-border-strong text-primary")
+                  ? "border-primary font-semibold text-text"
+                  : "border-transparent font-medium text-muted hover:text-text")
               }
             >
               {tab.label}

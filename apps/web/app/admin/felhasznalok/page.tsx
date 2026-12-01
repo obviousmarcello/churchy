@@ -182,7 +182,7 @@ export default async function Page({
                 >
                   <ButtonLink
                     href={`/admin/felhasznalok/${m.userId}`}
-                    variant="secondary"
+                    variant="outline"
                     size="sm"
                     aria-label={t("editAria", { name: m.user.name })}
                   >

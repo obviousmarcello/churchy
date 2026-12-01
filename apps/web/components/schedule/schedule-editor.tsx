@@ -273,7 +273,7 @@ function PeriodPanel({
         <span className="flex gap-2">
           {period ? (
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={() => open("edit")}
               data-testid="period-edit"
@@ -281,12 +281,7 @@ function PeriodPanel({
               {t("edit")}
             </Button>
           ) : null}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => open("new")}
-            data-testid="period-new"
-          >
+          <Button variant="outline" size="sm" onClick={() => open("new")} data-testid="period-new">
             {t("new")}
           </Button>
         </span>
@@ -294,7 +289,7 @@ function PeriodPanel({
 
       {mode !== "closed" ? (
         <form
-          className="grid gap-4 rounded-md border-2 border-border bg-surface-raised p-4 sm:grid-cols-2"
+          className="grid gap-4 rounded-card border border-border bg-surface-raised p-4 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -482,7 +477,7 @@ function RulesGrid({
             return (
               <fieldset
                 key={weekday}
-                className="grid gap-3 rounded-md border-2 border-border p-4"
+                className="grid gap-3 rounded-card border border-border p-4"
                 data-weekday={weekday}
               >
                 <legend className="px-2 font-heading text-fs-4 font-semibold">
@@ -588,7 +583,7 @@ function RulesGrid({
                 </ul>
                 <div>
                   <Button
-                    variant="secondary"
+                    variant="outline"
                     size="sm"
                     onClick={() =>
                       setDrafts((all) => [...all, newDraft(weekday, { serviceType: defaultType })])
@@ -638,7 +633,7 @@ function RulesGrid({
 
         <div
           data-testid="preview-changes"
-          className="grid gap-2 rounded-md border-2 border-border p-4"
+          className="grid gap-2 rounded-card border border-border p-4"
         >
           <h4 className="font-semibold">
             {diff.added.length + diff.removed.length === 0

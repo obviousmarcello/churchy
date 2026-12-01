@@ -194,7 +194,7 @@ export function ExceptionFlow(props: ScheduleEditorProps) {
             {ACTIONS.map((a) => (
               <label
                 key={a}
-                className="flex min-h-11 items-center gap-3 rounded-md border-2 border-border px-4 py-2 has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
+                className="flex min-h-11 items-center gap-3 rounded-control border border-border-strong px-4 py-2 has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
               >
                 <input
                   type="radio"
@@ -444,7 +444,7 @@ function HolidayTemplates({ today, locationsCount }: { today: string; locationsC
       </div>
       {template ? (
         <div
-          className="grid gap-4 rounded-md border-2 border-border p-4"
+          className="grid gap-4 rounded-card border border-border p-4"
           data-testid="template-preview"
         >
           <p className="font-semibold">{t("previewTitle")}</p>

@@ -34,7 +34,7 @@ export interface EntityFormProps {
 }
 
 const controlClass =
-  "block w-full min-h-(--control-h-md) rounded-md border-2 border-border-strong bg-surface-raised " +
+  "block w-full min-h-(--control-h-md) rounded-control border border-border-strong bg-surface-raised " +
   "px-4 py-2 text-fs-3 text-text hover:border-text focus-visible:border-primary " +
   "aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft";
 
@@ -177,7 +177,7 @@ export function EntityForm({
             type="submit"
             name="intent"
             value={intentButton.value}
-            variant="secondary"
+            variant="outline"
             disabled={pending}
             data-testid="form-intent"
           >

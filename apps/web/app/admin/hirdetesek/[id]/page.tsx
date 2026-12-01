@@ -4,6 +4,7 @@ import { AdminPage } from "@/components/admin";
 import { DeleteButton } from "@/components/admin/content/delete-button";
 import { EntityForm } from "@/components/admin/content/entity-form";
 import { SavedNotice } from "@/components/admin/content/list-parts";
+import { EditorLayout } from "@/components/admin/content/editor-layout";
 import { PublishSection } from "@/components/admin/content/publish-section";
 import { getT } from "@/i18n/server";
 import { publishState } from "@/lib/admin/content";
@@ -65,34 +66,41 @@ export default async function Page({
         <FormattedDate value={row.weekSunday} data-testid="announcement-week" />
       </p>
       <SavedNotice saved={query["mentve"] === "1"} />
-      <PublishSection
-        state={state}
-        at={row.publishedAt}
-        scheduling
-        canPublish={await canInChurch("announcement.publish")}
-        previewHref={`/admin/hirdetesek/${id}/elonezet`}
-        liveHref={announcementsHref(termRoutePath(t, "announcementsSection"), {
-          week: row.weekSunday,
-        })}
-        onPublish={publishAnnouncement.bind(null, id)}
-        onUnpublish={unpublishAnnouncement.bind(null, id)}
-      />
-      <EntityForm
-        action={updateAnnouncement.bind(null, id)}
-        fields={await announcementFields()}
-        values={announcementValues(row, row.weekSunday)}
-        submitLabel={form("save")}
-        cancelHref="/admin/hirdetesek"
-        testId="announcement-form"
-      />
-      <div>
-        <DeleteButton
-          name={row.weekSunday}
-          onDelete={deleteAnnouncement.bind(null, id)}
-          redirectTo="/admin/hirdetesek"
-          size="md"
+      <EditorLayout
+        aside={
+          <>
+            <PublishSection
+              state={state}
+              at={row.publishedAt}
+              scheduling
+              canPublish={await canInChurch("announcement.publish")}
+              previewHref={`/admin/hirdetesek/${id}/elonezet`}
+              liveHref={announcementsHref(termRoutePath(t, "announcementsSection"), {
+                week: row.weekSunday,
+              })}
+              onPublish={publishAnnouncement.bind(null, id)}
+              onUnpublish={unpublishAnnouncement.bind(null, id)}
+            />
+            <div>
+              <DeleteButton
+                name={row.weekSunday}
+                onDelete={deleteAnnouncement.bind(null, id)}
+                redirectTo="/admin/hirdetesek"
+                size="md"
+              />
+            </div>
+          </>
+        }
+      >
+        <EntityForm
+          action={updateAnnouncement.bind(null, id)}
+          fields={await announcementFields()}
+          values={announcementValues(row, row.weekSunday)}
+          submitLabel={form("save")}
+          cancelHref="/admin/hirdetesek"
+          testId="announcement-form"
         />
-      </div>
+      </EditorLayout>
     </AdminPage>
   );
 }

@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     >
       <ListFilters q={q} withState={false} action="/admin/munkatarsak" />
       {rows.length === 0 ? (
-        <p className="rounded-md border-2 border-dashed border-border-strong p-6 text-muted">
+        <p className="rounded-card bg-surface-sunken p-6 text-muted">
           {all.length === 0 ? t("empty") : t("emptyFiltered")}
         </p>
       ) : (

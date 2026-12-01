@@ -80,12 +80,12 @@ export default async function Page() {
     return (
       <li
         key={plan.key}
-        className="flex flex-col gap-3 rounded-md border-2 border-border-strong bg-surface-raised p-4"
+        className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4"
         data-testid="plan-card"
         data-current={isCurrent}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-heading text-fs-5 font-bold">{plan.name}</h3>
+          <h3 className="text-fs-5 font-semibold">{plan.name}</h3>
           {isCurrent ? <Badge tone="success">{t("catalog.current")}</Badge> : null}
         </div>
         <p>
@@ -138,7 +138,7 @@ export default async function Page() {
       breadcrumbs={[{ label: title }]}
       testId="admin-plan"
       actions={
-        <ButtonLink href="/admin/szamlazas" variant="secondary">
+        <ButtonLink href="/admin/szamlazas" variant="outline">
           {t("toBilling")}
         </ButtonLink>
       }

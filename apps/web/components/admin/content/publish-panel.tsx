@@ -69,7 +69,7 @@ export function PublishPanel(props: PublishPanelProps) {
   return (
     <section
       aria-labelledby="publish-heading"
-      className="flex max-w-2xl flex-col gap-4 rounded-md border-2 border-border-strong bg-surface-raised p-5"
+      className="flex max-w-2xl flex-col gap-4 rounded-card border border-border bg-surface-raised p-5"
       data-testid={props.testId ?? "publish-panel"}
       data-state={state}
     >
@@ -84,7 +84,7 @@ export function PublishPanel(props: PublishPanelProps) {
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
-        <ButtonLink href={props.previewHref} variant="secondary" data-testid="preview-link">
+        <ButtonLink href={props.previewHref} variant="outline" data-testid="preview-link">
           {t("preview")}
         </ButtonLink>
         {props.liveHref && isLive ? (
@@ -108,7 +108,7 @@ export function PublishPanel(props: PublishPanelProps) {
             ) : null}
             {onCancel && state === "published" ? (
               <Button
-                variant="secondary"
+                variant="outline"
                 disabled={busy}
                 onClick={() => run(onCancel)}
                 data-testid="publish-cancel"
@@ -118,7 +118,7 @@ export function PublishPanel(props: PublishPanelProps) {
             ) : null}
             {state !== "draft" ? (
               <Button
-                variant="secondary"
+                variant="outline"
                 disabled={busy}
                 onClick={() => run(props.onUnpublish)}
                 data-testid="publish-undo"
@@ -138,12 +138,12 @@ export function PublishPanel(props: PublishPanelProps) {
                     value={when}
                     onChange={(e) => setWhen(e.target.value)}
                     data-testid="schedule-at"
-                    className="block min-h-(--control-h-md) rounded-md border-2 border-border-strong bg-surface-raised px-4 py-2 text-fs-3 text-text"
+                    className="block min-h-(--control-h-md) rounded-card border border-border bg-surface-raised px-4 py-2 text-fs-3 text-text"
                   />
                 )}
               </FormField>
               <Button
-                variant="secondary"
+                variant="outline"
                 disabled={busy || when === ""}
                 onClick={() => run(() => props.onPublish(when))}
                 data-testid="schedule-submit"

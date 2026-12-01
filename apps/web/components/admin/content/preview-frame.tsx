@@ -28,7 +28,7 @@ export async function PreviewFrame({
       breadcrumbs={breadcrumbs}
       testId="admin-preview"
       actions={
-        <ButtonLink href={editHref} variant="secondary">
+        <ButtonLink href={editHref} variant="outline">
           {t("back")}
         </ButtonLink>
       }
@@ -36,10 +36,7 @@ export async function PreviewFrame({
       <Alert tone="info" title={t("title")}>
         <p>{t("body")}</p>
       </Alert>
-      <div
-        className="rounded-md border-2 border-dashed border-border-strong p-4 sm:p-8"
-        data-testid="preview-content"
-      >
+      <div className="rounded-card bg-surface-sunken p-4 sm:p-8" data-testid="preview-content">
         <article className="mx-auto flex w-full max-w-(--content-max) flex-col gap-8">
           {children}
         </article>

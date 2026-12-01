@@ -23,7 +23,7 @@ export function StepButton({
   run: () => Promise<PolicyResult<Outcome>>;
   children: ReactNode;
   testId: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "outline";
 }) {
   const t = useT("munkater.hr.controls");
   const router = useRouter();
