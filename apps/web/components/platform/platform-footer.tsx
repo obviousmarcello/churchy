@@ -5,12 +5,13 @@ import { demoModeEnabled } from "@/lib/demo/flag";
 import { getT } from "@/i18n/server";
 import { todayInBudapest } from "@churchy/hu";
 import { DISPLAY_FONT } from "./display-font";
+import { landingAnchors } from "./landing-anchors";
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-full px-2 text-inverse-text underline decoration-inverse-muted/50 underline-offset-4 hover:decoration-inverse-accent";
 
 /**
- * Footer of the Churchy platform pages: wordmark, the page links and, in demo mode on the landing
+ * Footer of the Churchy platform pages: wordmark, the same section links as the header and, in demo mode on the landing
  * page only, a tiny *Demo* link that opens the demo menu (the landing page has no demo bar; every
  * other page has the floating chip instead).
  */
@@ -39,16 +40,13 @@ export async function PlatformFooter() {
         </div>
         <nav aria-label={t("navLabel")}>
           <ul className="-mx-2 flex flex-wrap gap-x-4 gap-y-1">
-            <li>
-              <a href="/#hogyan" className={linkClass}>
-                {nav("how")}
-              </a>
-            </li>
-            <li>
-              <a href="/#peldak" className={linkClass}>
-                {nav("examples")}
-              </a>
-            </li>
+            {landingAnchors().map(({ id, href }) => (
+              <li key={id}>
+                <a href={href} className={linkClass}>
+                  {nav(id)}
+                </a>
+              </li>
+            ))}
             <li>
               <a href="/belepes" className={linkClass}>
                 {nav("login")}

@@ -518,7 +518,7 @@
     },
     "landing": {
       "metaTitle": "Churchy – az egyházközség weboldala és belső munkatere",
-      "metaDescription": "Írja be a jelenlegi weboldal címét, mi pedig felépítjük belőle az egyházközség új oldalát. Hozzá belső munkatér: naptárak, teremfoglalás, liturgikus tervezés és HR-ügyintézés.",
+      "metaDescription": "Írd be a jelenlegi weboldalad címét, mi pedig felépítjük belőle az egyházközség új oldalát. Hozzá belső munkatér: naptárak, teremfoglalás, liturgikus tervezés és HR-ügyintézés.",
       "nav": {
         "label": "Főmenü",
         "home": "Churchy – kezdőlap",
@@ -536,22 +536,22 @@
         "title": "Hogyan működik",
         "steps": {
           "paste": {
-            "title": "Beírja a jelenlegi címet",
-            "text": "Nem kell semmit feltöltenie vagy átmásolnia: elég a régi weboldal címe."
+            "title": "Beírod a jelenlegi címet",
+            "text": "Nem kell semmit feltöltened vagy átmásolnod: elég a régi weboldal címe."
           },
           "build": {
             "title": "A robotok felépítik az oldalt",
-            "text": "Beolvassuk az alkalmakat, a helyszíneket, az elérhetőségeket és a színeket. Ön átnézi a vázlatot, és javít, amit szeretne."
+            "text": "Beolvassuk az alkalmakat, a helyszíneket, az elérhetőségeket és a színeket. Te átnézed a vázlatot, és javítod, amit szeretnél."
           },
           "team": {
-            "title": "Kiválasztja a belső modulokat, és meghívja a csapatot",
-            "text": "Eldönti, melyik munkatér-modult használják, és e-mailben meghívja a munkatársait. Mindenki csak azt látja, amihez jogosultsága van."
+            "title": "Kiválasztod a belső modulokat, és meghívod a csapatot",
+            "text": "Eldöntöd, melyik munkatér-modulokat használjátok, és e-mailben meghívod a munkatársaidat. Mindenki csak azt látja, amihez jogosultsága van."
           }
         }
       },
       "features": {
         "title": "Egy rendszer, négy terület",
-        "lead": "Kezdje a weboldallal, és bővítse akkor, amikor a közösségnek szüksége van rá.",
+        "lead": "Kezdd a weboldallal, és bővítsd akkor, amikor a közösségnek szüksége van rá.",
         "site": {
           "title": "Weboldal",
           "text": "Heti alkalmak, hirdetések, hírek, események, szentségek és adományozás: saját címen, telefonon is jól olvasható, akadálymentes oldalon."
@@ -571,7 +571,7 @@
       },
       "examples": {
         "title": "Példa weboldalak",
-        "lead": "Három kitalált egyház, valódi működéssel. Nézzen körül, kattintson bátran: minden név és adat kitalált.",
+        "lead": "Három kitalált egyház, valódi működéssel. Nézz körül, kattints bátran: minden név és adat kitalált.",
         "open": "Megnyitás",
         "kinds": {
           "szent-tivadar": "Római katolikus plébánia",
@@ -581,7 +581,7 @@
         "kindFallback": "Példa egyház"
       },
       "faq": {
-        "title": "Amit az adatokról tudnia kell",
+        "title": "Amit az adatokról tudnod kell",
         "lead": "Az egyházi adatok különösen érzékenyek, ezért ezt a kérdést előre megválaszoljuk.",
         "items": {
           "hosting": {
@@ -598,7 +598,7 @@
           },
           "import": {
             "q": "Mit olvas be a rendszer a régi weboldalból?",
-            "a": "Csak a nyilvánosan látható tartalmat. A régi oldalon semmit nem módosítunk, nevet és fényképet pedig csak akkor veszünk át, ha Ön külön engedélyezi."
+            "a": "Csak a nyilvánosan látható tartalmat. A régi oldalon semmit nem módosítunk, nevet és fényképet pedig csak akkor veszünk át, ha te külön engedélyezed."
           }
         }
       },

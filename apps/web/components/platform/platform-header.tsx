@@ -1,6 +1,7 @@
 import { ButtonLink, ChurchIcon, IconTile } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { DISPLAY_FONT } from "./display-font";
+import { landingAnchors } from "./landing-anchors";
 
 /**
  * Header of the Churchy platform pages (landing page, sign-in): the product's own chrome, not a
@@ -10,12 +11,7 @@ import { DISPLAY_FONT } from "./display-font";
 export async function PlatformHeader() {
   const t = await getT("public.landing.nav");
   const common = await getT("common");
-  const anchors = [
-    { id: "how", href: "/#hogyan" },
-    { id: "features", href: "/#funkciok" },
-    { id: "examples", href: "/#peldak" },
-    { id: "faq", href: "/#kerdesek" },
-  ] as const;
+  const anchors = landingAnchors();
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-surface-raised supports-[backdrop-filter:blur(1px)]:bg-surface-glass supports-[backdrop-filter:blur(1px)]:backdrop-blur-xl">
       <div className="mx-auto flex min-h-(--header-h) w-full max-w-(--content-max) items-center gap-3 px-(--gutter)">

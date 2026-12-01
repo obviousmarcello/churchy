@@ -224,7 +224,7 @@ export function LandingStart({
 
       <div className="grid gap-2 text-fs-2 text-muted" data-testid="landing-privacy">
         <p className="m-0 font-semibold text-text">{t("form.privacyTitle")}</p>
-        <ul className="m-0 grid gap-1 pl-5">
+        <ul className="m-0 grid list-disc gap-1 pl-5 marker:text-primary">
           <li>{t("form.privacy.read", { pages })}</li>
           <li>{t("form.privacy.nothing")}</li>
           <li>{t("form.privacy.delete", { hours })}</li>
