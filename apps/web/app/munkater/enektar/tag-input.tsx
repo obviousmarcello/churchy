@@ -118,7 +118,7 @@ export function TagInput({
       />
       {/* Why the field is disabled. */}
       {full && (
-        <p id={`${id}-full`} className="text-sm text-muted">
+        <p id={`${id}-full`} className="text-fs-2 text-muted">
           {format(t.tagsFull, { max: SONG_TAGS_MAX })}
         </p>
       )}

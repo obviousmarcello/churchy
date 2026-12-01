@@ -72,7 +72,7 @@ export function ChartPreview({
             }}
           />
           {blocks.length === 0 && (
-            <p className="text-sm text-(--sheet-muted)">{t.previewNoSection}</p>
+            <p className="text-fs-2 text-(--sheet-muted)">{t.previewNoSection}</p>
           )}
         </div>
       )}

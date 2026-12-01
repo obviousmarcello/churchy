@@ -5,9 +5,9 @@ import { cn } from "@/lib/music/utils";
 
 /** The look of a formatted text: the same in the view and in the editor. */
 export const RICH_TEXT_CLASS = cn(
-  "flex flex-col gap-3 text-base leading-relaxed break-words",
-  "[&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight",
-  "[&_h3]:mt-2 [&_h3]:font-heading [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:tracking-tight",
+  "flex flex-col gap-3 text-fs-3 leading-relaxed break-words",
+  "[&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-fs-5 [&_h2]:font-semibold [&_h2]:tracking-tight",
+  "[&_h3]:mt-2 [&_h3]:font-heading [&_h3]:text-fs-4 [&_h3]:font-semibold [&_h3]:tracking-tight",
   "[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_li>p]:my-0",
   "[&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_blockquote]:text-muted",
   "[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4",

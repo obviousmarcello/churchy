@@ -185,7 +185,7 @@ function CoursePane({
                 >
                   <CourseCoverView cover={course} className="size-11" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="truncate text-sm font-semibold">{course.title}</span>
+                    <span className="truncate text-fs-2 font-semibold">{course.title}</span>
                     <CourseLabels course={course} admin={course.canEdit} />
                   </span>
                   <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted lg:hidden" />
@@ -236,11 +236,11 @@ function RemovedCourses({ removed }: { removed: RemovedCourseDTO[] }) {
   return (
     <section className="flex flex-col gap-2" aria-labelledby="removed-courses">
       {/* The days left on each row show when a course is deleted. */}
-      <h2 id="removed-courses" className="px-1 text-xs font-medium text-muted">
+      <h2 id="removed-courses" className="px-1 text-fs-1 font-medium text-muted">
         {t.coursesTitle}
       </h2>
       {removed.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-card border border-dashed px-3 py-3 text-sm text-muted">
+        <p className="flex items-center gap-2 rounded-card border border-dashed px-3 py-3 text-fs-2 text-muted">
           <Trash2Icon aria-hidden className="size-4 shrink-0" />
           {t.emptyCoursesTitle}
         </p>
@@ -252,8 +252,8 @@ function RemovedCourses({ removed }: { removed: RemovedCourseDTO[] }) {
               className="flex flex-wrap items-center gap-3 rounded-card px-2 py-2"
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-sm font-medium">{course.title}</span>
-                <span className="text-xs text-muted">
+                <span className="truncate text-fs-2 font-medium">{course.title}</span>
+                <span className="text-fs-1 text-muted">
                   <LocalDateTime date={course.removedAt} options={{ dateStyle: "medium" }} />
                   {m.common.separator}
                   {plural(t.daysLeft, daysUntilDelete(course.removedAt, now))}

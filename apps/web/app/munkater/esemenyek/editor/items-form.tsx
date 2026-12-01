@@ -398,7 +398,7 @@ export function ItemsForm({
       {rows.length > 0 ? (
         <>
           {blockError && (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="text-fs-2 text-danger">
               {blockError}
             </p>
           )}
@@ -486,7 +486,7 @@ export function ItemsForm({
             admin
           />
           {volunteers.length === 0 && (
-            <p className="text-sm text-muted">{m.events.items.noVolunteersHint}</p>
+            <p className="text-fs-2 text-muted">{m.events.items.noVolunteersHint}</p>
           )}
         </>
       ) : (
@@ -502,7 +502,7 @@ export function ItemsForm({
       )}
 
       {isFull ? (
-        <p className="text-sm text-muted">{plural(m.events.items.full, maxItems)}</p>
+        <p className="text-fs-2 text-muted">{plural(m.events.items.full, maxItems)}</p>
       ) : (
         <AddItemBox
           catalog={catalog}
@@ -513,7 +513,7 @@ export function ItemsForm({
         />
       )}
       {upload.errors.length > 0 && (
-        <div role="alert" className="flex flex-col gap-1 text-sm text-danger">
+        <div role="alert" className="flex flex-col gap-1 text-fs-2 text-danger">
           {upload.errors.map((error, index) => (
             <p key={index}>{error}</p>
           ))}
@@ -739,7 +739,7 @@ function SelectionBar({
           </Button>
         </div>
         {error && (
-          <p id="items-selection-error" role="alert" className="text-sm text-danger">
+          <p id="items-selection-error" role="alert" className="text-fs-2 text-danger">
             {error}
           </p>
         )}
@@ -761,7 +761,7 @@ function SaveStatusMessage({
 
   if (status.kind === "error") {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-x-2 text-sm text-danger">
+      <div role="alert" className="flex flex-wrap items-center gap-x-2 text-fs-2 text-danger">
         {status.message}
         <Button type="button" variant="link" className="h-auto p-0" onClick={onRetry}>
           {m.events.items.tryAgain}
@@ -782,7 +782,7 @@ function SaveStatusMessage({
         : [null, m.events.items.autoSave];
 
   return (
-    <p role="status" className="flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5">
+    <p role="status" className="flex items-center gap-1.5 text-fs-1 text-muted [&_svg]:size-3.5">
       {icon}
       {message}
     </p>

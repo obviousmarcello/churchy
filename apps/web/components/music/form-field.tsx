@@ -18,7 +18,7 @@ export function SectionHeading({
     <div className="flex flex-col gap-1">
       <Heading className="font-heading text-fs-5 font-bold tracking-tight">{title}</Heading>
       {description && (
-        <p id={descriptionId} className="text-sm text-muted">
+        <p id={descriptionId} className="text-fs-2 text-muted">
           {description}
         </p>
       )}
@@ -60,14 +60,14 @@ export function FieldMessage({
 }) {
   if (errors && errors.length > 0) {
     return (
-      <p id={id} className="text-sm text-danger">
+      <p id={id} className="text-fs-2 text-danger">
         {errors.join(" ")}
       </p>
     );
   }
   if (!hint) return null;
   return (
-    <p id={id} className="text-sm text-muted">
+    <p id={id} className="text-fs-2 text-muted">
       {hint}
     </p>
   );

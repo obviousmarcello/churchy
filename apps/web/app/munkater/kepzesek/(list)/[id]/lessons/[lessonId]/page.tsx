@@ -34,7 +34,7 @@ export default async function LessonPage({
         fallback={
           <>
             <PageHeader title={m.courses.lesson.title} />
-            <p className="px-4 py-6 text-sm text-muted sm:px-6">{m.courses.page.loading}</p>
+            <p className="px-4 py-6 text-fs-2 text-muted sm:px-6">{m.courses.page.loading}</p>
           </>
         }
       >
@@ -70,10 +70,10 @@ async function Lesson({ params }: { params: Promise<{ id: string; lessonId: stri
         })}
         back={{ href: `/munkater/kepzesek/${id}`, label: course.title }}
       />
-      <div className="flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:px-6 lg:flex-row lg:items-start">
+      <div className="flex w-full max-w-6xl flex-1 flex-col gap-8 lg:flex-row lg:items-start">
         <article className="flex min-w-0 flex-1 flex-col gap-6" lang={course.language}>
           {!course.isPublished && (
-            <p className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
+            <p className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft px-3 py-2 text-fs-2 text-warning">
               <EyeOffIcon className="mt-0.5 size-4 shrink-0" />
               {m.courses.course.hiddenNotice}
             </p>
@@ -118,7 +118,7 @@ async function Lesson({ params }: { params: Promise<{ id: string; lessonId: stri
           className="flex w-full shrink-0 flex-col gap-2 lg:sticky lg:top-24 lg:w-72"
           aria-labelledby="lesson-list"
         >
-          <h2 id="lesson-list" className="font-heading text-sm font-semibold tracking-tight">
+          <h2 id="lesson-list" className="font-heading text-fs-2 font-semibold tracking-tight">
             {t.allLessons}
           </h2>
           <ol className="divide-y rounded-card border">
@@ -128,11 +128,11 @@ async function Lesson({ params }: { params: Promise<{ id: string; lessonId: stri
                   href={`/munkater/kepzesek/${id}/lessons/${item.id}`}
                   aria-current={item.id === lesson.id ? "page" : undefined}
                   className={cn(
-                    "flex items-baseline gap-2 px-3 py-2 text-sm transition-colors outline-none hover:bg-surface-sunken/60 focus-visible:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
+                    "flex items-baseline gap-2 px-3 py-2 text-fs-2 transition-colors outline-none hover:bg-surface-sunken/60 focus-visible:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
                     item.id === lesson.id && "bg-surface-sunken font-medium",
                   )}
                 >
-                  <span className="w-5 shrink-0 text-right text-xs text-muted tabular-nums">
+                  <span className="w-5 shrink-0 text-right text-fs-1 text-muted tabular-nums">
                     {itemIndex + 1}.
                   </span>
                   <span className="min-w-0 flex-1">{item.title}</span>

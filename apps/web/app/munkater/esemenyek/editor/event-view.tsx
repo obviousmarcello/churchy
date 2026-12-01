@@ -261,7 +261,7 @@ function EventDetails({ result }: { result: EventPageResult }) {
     <EventFiles canEdit={admin !== null}>
       {/* The drop area is only a context, without an element: the header stays sticky. */}
       <EventHeader title={event.title} />
-      <div className="@container flex w-full flex-col gap-6 px-4 py-6 sm:px-6">
+      <div className="@container flex w-full flex-col gap-6">
         <EventSummary
           event={event}
           groupLabels={page.data.groupLabels ?? NO_GROUP_LABELS}
@@ -345,7 +345,7 @@ function EventDetails({ result }: { result: EventPageResult }) {
         {(projection.running || offline) && (
           <p
             role="status"
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-fs-2 text-muted"
           >
             {projection.running && (
               <span className="flex items-center gap-1.5">
@@ -363,7 +363,7 @@ function EventDetails({ result }: { result: EventPageResult }) {
               {m.events.detail.items}
             </h2>
             {event.items.length > 0 && (
-              <p className="text-xs text-muted">
+              <p className="text-fs-1 text-muted">
                 {formatEventItems(
                   i18n,
                   event.items.filter((item) => item.kind === "song").length,
@@ -543,11 +543,11 @@ function EventSummary({
             </h1>
             <p
               aria-hidden
-              className="font-heading text-lg font-semibold tracking-tight break-words lg:hidden"
+              className="font-heading text-fs-4 font-semibold tracking-tight break-words lg:hidden"
             >
               {event.title}
             </p>
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               <LocalDateTime date={event.startsAt} options={DATE_TIME} />
               {" – "}
               {/* On the same calendar day the end time is enough. */}
@@ -565,13 +565,13 @@ function EventSummary({
       </div>
       {/* A copy in the browser from an older version has no `isPrivate`: a public event then. */}
       {event.isPrivate && (
-        <p className="flex items-start gap-2 rounded-card bg-surface-sunken p-3 text-sm text-muted">
+        <p className="flex items-start gap-2 rounded-card bg-surface-sunken p-3 text-fs-2 text-muted">
           <LockIcon className="mt-0.5 size-4 shrink-0" />
           {m.events.detail.private}
         </p>
       )}
       {(groups.length > 0 || event.youtubeUrl) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fs-2">
           {groups.length > 0 && (
             <p className="flex min-w-0 items-center gap-1.5 text-muted">
               <UsersIcon aria-hidden className="size-4 shrink-0" />
@@ -660,7 +660,7 @@ function Volunteers({
       )}
       {/* The note on the teams, from the team planner. */}
       {teams.note && (
-        <div className="rounded-card border bg-surface-sunken px-3 py-2 text-sm">
+        <div className="rounded-card border bg-surface-sunken px-3 py-2 text-fs-2">
           <span className="font-medium">{m.events.teams.note}: </span>
           <span className="break-words whitespace-pre-wrap">{teams.note}</span>
         </div>
@@ -680,7 +680,7 @@ function Volunteers({
           {teams.teams.some((team) => team.note) && (
             <VolunteerTeams teams={teams.teams} volunteers={[]} />
           )}
-          <p className="text-sm text-muted">
+          <p className="text-fs-2 text-muted">
             {admin ? m.events.detail.noVolunteersAdmin : m.events.detail.noVolunteers}
           </p>
         </>
@@ -698,7 +698,7 @@ function ReplySummary({ volunteers }: { volunteers: VolunteerDTO[] }) {
     .map((reply) => plural(m.events.replies.counts[reply], counts[reply]));
 
   return (
-    <p className="flex items-center gap-2 rounded-card bg-surface-sunken px-3 py-2 text-sm text-muted">
+    <p className="flex items-center gap-2 rounded-card bg-surface-sunken px-3 py-2 text-fs-2 text-muted">
       <ReplyIcon
         reply={counts.none > 0 ? null : counts.no > 0 ? "no" : counts.maybe > 0 ? "maybe" : "yes"}
       />
@@ -733,7 +733,7 @@ function DeclinedVolunteers({
   return (
     <div
       role="note"
-      className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft p-3 text-sm text-warning"
+      className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft p-3 text-fs-2 text-warning"
     >
       <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1">

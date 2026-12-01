@@ -200,7 +200,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       </div>
       {linkOpen && (
         <div className="flex flex-col gap-1 border-t p-2">
-          <label htmlFor={linkId} className="text-sm font-medium">
+          <label htmlFor={linkId} className="text-fs-2 font-medium">
             {t.linkAddress}
           </label>
           <div className="flex flex-wrap gap-2">
@@ -236,7 +236,7 @@ function Toolbar({ editor }: { editor: Editor }) {
           </div>
           <p
             id={`${linkId}-description`}
-            className={cn("text-xs", linkError ? "text-danger" : "text-muted")}
+            className={cn("text-fs-1", linkError ? "text-danger" : "text-muted")}
           >
             {linkError ? m.server.courses.linkUrl : t.linkHint}
           </p>

@@ -433,7 +433,7 @@ function Pagination({
       aria-label={m.songs.browser.pagination.label}
       className="flex items-center justify-between gap-4 border-t px-4 py-3 sm:px-6"
     >
-      <p className="text-sm text-muted tabular-nums">
+      <p className="text-fs-2 text-muted tabular-nums">
         {format(m.songs.browser.pagination.range, { first, last, total })}
       </p>
       <div className="flex items-center gap-2">
@@ -443,7 +443,7 @@ function Pagination({
         >
           <ChevronLeftIcon />
         </PageLink>
-        <span className="text-sm tabular-nums">
+        <span className="text-fs-2 tabular-nums">
           {format(m.songs.browser.pagination.page, { page, pageCount })}
         </span>
         <PageLink
@@ -542,12 +542,12 @@ function SongList({
                   <p className="truncate font-medium">{song.title}</p>
                   {song.tags.length > 0 && <RowTags tags={song.tags} />}
                 </div>
-                <p className="truncate text-sm text-muted">
+                <p className="truncate text-fs-2 text-muted">
                   {details || m.songs.browser.noArtistOrDetails}
                 </p>
                 {snippets[song.id] && <Snippet snippet={snippets[song.id]!} />}
               </div>
-              <span className="shrink-0 text-xs text-muted">
+              <span className="shrink-0 text-fs-1 text-muted">
                 {song.plays.recentEvents[0]
                   ? rich(m.songs.browser.lastPlayed, {
                       date: () => (
@@ -585,13 +585,13 @@ function RowTags({ tags }: { tags: string[] }) {
       {tags.slice(0, ROW_TAGS_MAX).map((tag) => (
         <span
           key={tag}
-          className="truncate rounded-control bg-surface-sunken px-1.5 py-0.5 text-xs text-text"
+          className="truncate rounded-control bg-surface-sunken px-1.5 py-0.5 text-fs-1 text-text"
         >
           {tag}
         </span>
       ))}
       {more > 0 && (
-        <span className="shrink-0 text-xs text-muted">
+        <span className="shrink-0 text-fs-1 text-muted">
           {format(m.songs.browser.moreTags, { count: more })}
         </span>
       )}
@@ -604,7 +604,7 @@ function Snippet({ snippet }: { snippet: SongSnippetDTO }) {
   const { m } = useI18n();
 
   return (
-    <p className="mt-1 line-clamp-2 text-sm">
+    <p className="mt-1 line-clamp-2 text-fs-2">
       <TextQuoteIcon aria-hidden className="mr-1.5 inline size-3.5 align-[-0.125rem] text-muted" />
       {snippet.arrangementName && (
         <span className="text-muted">
@@ -695,11 +695,11 @@ function SongDetails({
     <article className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-fs-6 font-bold tracking-tight">{song.title}</h2>
-        <p className="text-sm text-muted">{song.artist ?? m.songs.browser.details.noArtist}</p>
+        <p className="text-fs-2 text-muted">{song.artist ?? m.songs.browser.details.noArtist}</p>
       </div>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.tags}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.tags}</h3>
         {song.tags.length > 0 ? (
           <ul className="flex flex-wrap gap-1.5">
             {song.tags.map((tag) => (
@@ -715,61 +715,61 @@ function SongDetails({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">{m.songs.browser.details.noTags}</p>
+          <p className="text-fs-2 text-muted">{m.songs.browser.details.noTags}</p>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.authors}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.authors}</h3>
         {song.authors ? (
-          <p className="text-sm">{song.authors}</p>
+          <p className="text-fs-2">{song.authors}</p>
         ) : (
-          <p className="text-sm text-muted">{m.songs.browser.details.noAuthors}</p>
+          <p className="text-fs-2 text-muted">{m.songs.browser.details.noAuthors}</p>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.rights}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.rights}</h3>
         <div className="flex flex-col gap-1">
-          <p className="text-sm">{m.songs.rightsStatuses[song.rightsStatus]}</p>
+          <p className="text-fs-2">{m.songs.rightsStatuses[song.rightsStatus]}</p>
           {song.originalTitle && (
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               {format(m.songs.browser.details.originalTitle, { title: song.originalTitle })}
             </p>
           )}
           {song.translator && (
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               {format(m.songs.browser.details.translator, { name: song.translator })}
             </p>
           )}
           {song.rightsNote ? (
-            <p className="text-sm whitespace-pre-line">{song.rightsNote}</p>
+            <p className="text-fs-2 whitespace-pre-line">{song.rightsNote}</p>
           ) : (
-            <p className="text-sm text-muted">{m.songs.browser.details.noRightsNote}</p>
+            <p className="text-fs-2 text-muted">{m.songs.browser.details.noRightsNote}</p>
           )}
         </div>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.songbook}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.songbook}</h3>
         {song.songbook ? (
-          <p className="text-sm">{song.songbook}</p>
+          <p className="text-fs-2">{song.songbook}</p>
         ) : (
-          <p className="text-sm text-muted">{m.songs.browser.details.noSongbook}</p>
+          <p className="text-fs-2 text-muted">{m.songs.browser.details.noSongbook}</p>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.copyright}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.copyright}</h3>
         {song.copyright ? (
-          <p className="text-sm whitespace-pre-line">{song.copyright}</p>
+          <p className="text-fs-2 whitespace-pre-line">{song.copyright}</p>
         ) : (
-          <p className="text-sm text-muted">{m.songs.browser.details.noCopyright}</p>
+          <p className="text-fs-2 text-muted">{m.songs.browser.details.noCopyright}</p>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.arrangements}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.arrangements}</h3>
         {song.arrangements.length > 0 ? (
           <ul className="flex flex-col divide-y rounded-card border">
             {song.arrangements.map((arrangement) => {
@@ -784,15 +784,15 @@ function SongDetails({
               return (
                 <li key={arrangement.id} className="flex items-center gap-2 px-3 py-2">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="flex items-center gap-2 text-sm font-medium">
+                    <p className="flex items-center gap-2 text-fs-2 font-medium">
                       {arrangement.name}
                       {arrangement.isDefault && (
-                        <span className="rounded-control bg-surface-sunken px-1.5 py-0.5 text-xs font-normal text-text">
+                        <span className="rounded-control bg-surface-sunken px-1.5 py-0.5 text-fs-1 font-normal text-text">
                           {m.songs.browser.details.default}
                         </span>
                       )}
                     </p>
-                    <p className="text-sm text-muted">
+                    <p className="text-fs-2 text-muted">
                       {details.length > 0
                         ? details.join(m.common.separator)
                         : m.songs.browser.details.noDetails}
@@ -816,22 +816,22 @@ function SongDetails({
             })}
           </ul>
         ) : (
-          <p className="text-sm text-muted">{m.songs.browser.details.noArrangements}</p>
+          <p className="text-fs-2 text-muted">{m.songs.browser.details.noArrangements}</p>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{m.songs.browser.details.history}</h3>
+        <h3 className="text-fs-2 font-medium">{m.songs.browser.details.history}</h3>
         {song.plays.recentEvents.length === 0 && song.plays.nextEvent === null ? (
-          <p className="text-sm text-muted">{m.songs.browser.details.noPlays}</p>
+          <p className="text-fs-2 text-muted">{m.songs.browser.details.noPlays}</p>
         ) : (
           <>
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               {song.plays.recentCount > 0
                 ? plural(m.songs.browser.details.recentCount, song.plays.recentCount)
                 : m.songs.browser.details.noRecentPlays}
             </p>
-            <ul className="flex flex-col gap-1 text-sm">
+            <ul className="flex flex-col gap-1 text-fs-2">
               {song.plays.nextEvent && (
                 <li>
                   <span className="text-muted">{m.songs.browser.details.planned}: </span>
@@ -859,25 +859,25 @@ function SongDetails({
 
       {files.scores && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{m.songs.browser.details.scores}</h3>
+          <h3 className="text-fs-2 font-medium">{m.songs.browser.details.scores}</h3>
           {song.scores.length > 0 ? (
             // The sheet of an arrangement shows them.
             <ul className="flex flex-wrap gap-1.5">
               {song.scores.map((score) => (
-                <li key={score.id} className="rounded-control border px-2 py-0.5 text-sm">
+                <li key={score.id} className="rounded-control border px-2 py-0.5 text-fs-2">
                   {score.name}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">{m.songs.browser.details.noScores}</p>
+            <p className="text-fs-2 text-muted">{m.songs.browser.details.noScores}</p>
           )}
         </section>
       )}
 
       {files.pdfs && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{m.songs.browser.details.pdfs}</h3>
+          <h3 className="text-fs-2 font-medium">{m.songs.browser.details.pdfs}</h3>
           {song.pdfs.length > 0 ? (
             <ul className="flex flex-col divide-y rounded-card border">
               {song.pdfs.map((pdf) => (
@@ -889,8 +889,8 @@ function SongDetails({
                   >
                     <FileTextIcon aria-hidden className="size-4 shrink-0 text-muted" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-sm font-medium">{pdf.name}</span>
-                      <span className="truncate text-sm text-muted">
+                      <span className="truncate text-fs-2 font-medium">{pdf.name}</span>
+                      <span className="truncate text-fs-2 text-muted">
                         {attachmentDetails(pdf, song.arrangements)}
                       </span>
                     </span>
@@ -899,14 +899,14 @@ function SongDetails({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">{m.songs.browser.details.noPdfs}</p>
+            <p className="text-fs-2 text-muted">{m.songs.browser.details.noPdfs}</p>
           )}
         </section>
       )}
 
       {files.images && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{m.songs.browser.details.images}</h3>
+          <h3 className="text-fs-2 font-medium">{m.songs.browser.details.images}</h3>
           {images.length > 0 ? (
             <ul className="flex flex-col divide-y rounded-card border">
               {images.map((image) => (
@@ -918,8 +918,8 @@ function SongDetails({
                   >
                     <ImageIcon aria-hidden className="size-4 shrink-0 text-muted" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-sm font-medium">{image.name}</span>
-                      <span className="truncate text-sm text-muted">
+                      <span className="truncate text-fs-2 font-medium">{image.name}</span>
+                      <span className="truncate text-fs-2 text-muted">
                         {plural(m.songs.browser.details.imagePages, image.pages.length)}
                         {m.common.separator}
                         {attachmentDetails(image, song.arrangements)}
@@ -930,14 +930,14 @@ function SongDetails({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">{m.songs.browser.details.noImages}</p>
+            <p className="text-fs-2 text-muted">{m.songs.browser.details.noImages}</p>
           )}
         </section>
       )}
 
       {files.soundFiles && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{m.songs.browser.details.soundFiles}</h3>
+          <h3 className="text-fs-2 font-medium">{m.songs.browser.details.soundFiles}</h3>
           {song.soundFiles.length > 0 ? (
             <ul className="flex flex-col divide-y rounded-card border">
               {song.soundFiles.map((soundFile) => (
@@ -950,14 +950,14 @@ function SongDetails({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">{m.songs.browser.details.noSoundFiles}</p>
+            <p className="text-fs-2 text-muted">{m.songs.browser.details.noSoundFiles}</p>
           )}
         </section>
       )}
 
       {files.links && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{m.songs.browser.details.links}</h3>
+          <h3 className="text-fs-2 font-medium">{m.songs.browser.details.links}</h3>
           {song.links.length > 0 ? (
             <ul className="flex flex-col divide-y rounded-card border">
               {song.links.map((link) => (
@@ -971,7 +971,7 @@ function SongDetails({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">{m.songs.browser.details.noLinks}</p>
+            <p className="text-fs-2 text-muted">{m.songs.browser.details.noLinks}</p>
           )}
         </section>
       )}

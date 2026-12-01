@@ -487,7 +487,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
           <ClipboardPasteIcon />
           {t.pasteScripture}
         </Button>
-        <p className="min-w-0 flex-1 text-xs text-muted">
+        <p className="min-w-0 flex-1 text-fs-1 text-muted">
           {format(done ? t.scripturePasted : t.pasteScriptureHint, {
             translation: translation.shortName,
           })}
@@ -625,7 +625,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
         const numberOf = (title: string) => (
           <span className="flex shrink-0 items-center gap-1">
             {live && (
-              <span className="flex items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-xs font-medium text-white">
+              <span className="flex items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-fs-1 font-medium text-white">
                 <RadioIcon aria-hidden className="size-3" />
                 {t.live}
               </span>
@@ -640,14 +640,14 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
                 title={m.components.eventBlocks.selectHint}
                 onClick={(event) => selection.onSelect(rowKey, event.shiftKey)}
                 className={cn(
-                  "w-6 rounded-sm text-right text-sm tabular-nums outline-none hover:text-text focus-visible:ring-[3px] focus-visible:ring-focus/50",
+                  "w-6 rounded-sm text-right text-fs-2 tabular-nums outline-none hover:text-text focus-visible:ring-[3px] focus-visible:ring-focus/50",
                   selected ? "font-semibold text-primary" : "text-muted",
                 )}
               >
                 {index + 1}.
               </button>
             ) : (
-              <span className="w-6 text-right text-sm text-muted tabular-nums">{index + 1}.</span>
+              <span className="w-6 text-right text-fs-2 text-muted tabular-nums">{index + 1}.</span>
             )}
           </span>
         );
@@ -856,7 +856,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
                 {/* The reason of the lock shows on the row: a title attribute does not show on touch screens. */}
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate">{label}</span>
-                  <span className="flex items-center gap-1.5 text-xs">
+                  <span className="flex items-center gap-1.5 text-fs-1">
                     <LockIcon aria-hidden className="size-3 shrink-0" />
                     {lockText}
                   </span>
@@ -981,7 +981,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
                     )}
                   </div>
                   {unrecognized && (
-                    <p id={hintId} className="pl-6 text-xs text-muted">
+                    <p id={hintId} className="pl-6 text-fs-1 text-muted">
                       {t.referenceNotRecognized}
                     </p>
                   )}
@@ -1007,7 +1007,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
                         className="min-h-10 font-semibold"
                       />
                       {!row.description?.trim() && !row.highlight?.trim() && (
-                        <p className="text-xs text-muted">{t.textSlideEmpty}</p>
+                        <p className="text-fs-1 text-muted">{t.textSlideEmpty}</p>
                       )}
                     </>
                   )}
@@ -1089,9 +1089,9 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
                 <MusicIcon aria-hidden />
               </span>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-semibold">{title}</span>
+                <span className="truncate text-fs-2 font-semibold">{title}</span>
                 {details.length > 0 && (
-                  <span className="truncate text-xs text-muted">{details.join(" · ")}</span>
+                  <span className="truncate text-fs-1 text-muted">{details.join(" · ")}</span>
                 )}
               </div>
             </div>
@@ -1277,10 +1277,10 @@ function LiveChangeDialog<Row>({
         <AlertDialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <AlertDialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-md")}>
           <DialogHeader>
-            <AlertDialog.Title className="font-heading text-lg font-semibold tracking-tight">
+            <AlertDialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
               {t.liveChangeTitle}
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-sm text-muted">
+            <AlertDialog.Description className="text-fs-2 text-muted">
               {shown &&
                 format(
                   shown.kind === "remove"
@@ -1319,7 +1319,7 @@ function KeyAvatar({ name, chart, size }: { name: string; chart: boolean; size: 
       aria-hidden
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full font-medium tabular-nums",
-        size === "md" ? "size-8 text-xs" : "size-6 text-[0.625rem]",
+        size === "md" ? "size-8 text-fs-1" : "size-6 text-[0.625rem]",
         chart
           ? "border border-dashed border-border-strong/50 text-muted"
           : "bg-surface-sunken text-text",

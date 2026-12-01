@@ -106,7 +106,7 @@ export function PeoplePicker({
       <Combobox.Item
         key={TEXT_ITEM_ID}
         value={person}
-        className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-surface-sunken"
+        className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-fs-2 outline-none select-none data-highlighted:bg-surface-sunken"
       >
         <TextIcon className="size-4 shrink-0 text-muted" />
         <span className="min-w-0 flex-1 break-words">
@@ -118,13 +118,13 @@ export function PeoplePicker({
         key={person.id}
         value={person}
         disabled={full && !value.includes(person.id)}
-        className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-sunken"
+        className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-fs-2 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-sunken"
       >
         <UserAvatar person={person} size="sm" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate">{text(person)}</span>
           {person.displayName && person.email && (
-            <span className="truncate text-xs text-muted">{person.email}</span>
+            <span className="truncate text-fs-1 text-muted">{person.email}</span>
           )}
         </span>
         <Combobox.ItemIndicator>
@@ -156,7 +156,7 @@ export function PeoplePicker({
           {(people: AvatarPerson[]) => (
             <>
               {freeText?.value != null && (
-                <span className="flex max-w-full min-w-0 items-center gap-1.5 rounded-full border bg-surface py-0.5 pr-0.5 pl-2 text-sm">
+                <span className="flex max-w-full min-w-0 items-center gap-1.5 rounded-full border bg-surface py-0.5 pr-0.5 pl-2 text-fs-2">
                   <TextIcon className="size-3.5 shrink-0 text-muted" aria-hidden />
                   <span className="min-w-0 break-words italic">{freeText.value}</span>
                   <button
@@ -174,7 +174,7 @@ export function PeoplePicker({
                   key={person.id}
                   aria-label={text(person)}
                   title={person.displayName && person.email ? person.email : undefined}
-                  className="flex max-w-56 items-center gap-1.5 rounded-full border bg-surface py-0.5 pr-0.5 pl-0.5 text-sm outline-none data-highlighted:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50"
+                  className="flex max-w-56 items-center gap-1.5 rounded-full border bg-surface py-0.5 pr-0.5 pl-0.5 text-fs-2 outline-none data-highlighted:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50"
                 >
                   <UserAvatar person={person} size="sm" />
                   <span className="truncate">{text(person)}</span>
@@ -192,7 +192,7 @@ export function PeoplePicker({
                   people.length === 0 && freeText?.value == null ? placeholder : t.addMore
                 }
                 maxLength={freeText?.maxLength}
-                className="h-7 min-w-28 flex-1 bg-transparent px-1.5 text-base outline-none placeholder:text-muted/70 placeholder:italic md:text-sm"
+                className="h-7 min-w-28 flex-1 bg-transparent px-1.5 text-fs-3 outline-none placeholder:text-muted/70 placeholder:italic md:text-fs-2"
               />
             </>
           )}
@@ -211,7 +211,7 @@ export function PeoplePicker({
             className="w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-card border bg-surface-raised p-1 text-text shadow-md transition-[scale,opacity] duration-100 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
           >
             <Combobox.Empty>
-              <p className="px-2 py-1.5 text-sm text-muted">
+              <p className="px-2 py-1.5 text-fs-2 text-muted">
                 {options.length === 0 ? t.noPeople : t.noMatches}
               </p>
             </Combobox.Empty>
@@ -223,7 +223,7 @@ export function PeoplePicker({
                       items={group.items}
                       className="not-first:mt-1"
                     >
-                      <Combobox.GroupLabel className="px-2 py-1 text-xs font-medium text-muted">
+                      <Combobox.GroupLabel className="px-2 py-1 text-fs-1 font-medium text-muted">
                         {group.label}
                       </Combobox.GroupLabel>
                       <Combobox.Collection>{item}</Combobox.Collection>

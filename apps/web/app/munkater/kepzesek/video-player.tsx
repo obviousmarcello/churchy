@@ -28,7 +28,7 @@ export function VideoPlayer({ url, title }: { url: string; title: string }) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-sm text-primary underline underline-offset-4"
+        className="inline-flex items-center gap-1 text-fs-2 text-primary underline underline-offset-4"
       >
         <ExternalLinkIcon className="size-4" />
         {t.openOnYoutube}
@@ -55,8 +55,8 @@ export function VideoPlayer({ url, title }: { url: string; title: string }) {
             className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-white outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset"
           >
             <CirclePlayIcon className="size-14" aria-hidden />
-            <span className="max-w-md text-base font-medium">{title}</span>
-            <span className="max-w-md text-xs text-white/70">{t.consent}</span>
+            <span className="max-w-md text-fs-3 font-medium">{title}</span>
+            <span className="max-w-md text-fs-1 text-white/70">{t.consent}</span>
           </button>
         )}
       </div>
@@ -64,7 +64,7 @@ export function VideoPlayer({ url, title }: { url: string; title: string }) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 self-start text-sm text-muted hover:text-text"
+        className="inline-flex items-center gap-1 self-start text-fs-2 text-muted hover:text-text"
       >
         <ExternalLinkIcon className="size-4" />
         {t.openOnYoutube}

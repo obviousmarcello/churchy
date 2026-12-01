@@ -196,7 +196,7 @@ export function SaveBar({
       )}
     >
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {error}
         </p>
       )}
@@ -457,13 +457,13 @@ export function SaveStatus({
   return (
     <div className="flex flex-col gap-2 empty:hidden">
       {pending && (
-        <p role="status" className="flex items-center gap-1.5 text-sm text-muted">
+        <p role="status" className="flex items-center gap-1.5 text-fs-2 text-muted">
           <LoaderCircleIcon aria-hidden className="size-4 animate-spin" />
           {pendingLabel}
         </p>
       )}
       {!pending && state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message}
         </p>
       )}

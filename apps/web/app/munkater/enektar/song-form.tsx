@@ -482,7 +482,7 @@ export function SongForm({
                 defaultValue={song?.title ?? initialTitle}
                 required
                 maxLength={200}
-                className="h-11 font-heading text-lg font-semibold md:text-lg"
+                className="h-11 font-heading text-fs-4 font-semibold md:text-fs-4"
                 // A dialog moves the focus into itself.
                 autoFocus={!inDialog}
               />
@@ -588,7 +588,7 @@ export function SongForm({
               >
                 <legend className="sr-only">{t.playingOrder}</legend>
                 <div className="flex flex-col gap-1.5 @md:flex-row @md:items-start @md:gap-3">
-                  <p aria-hidden className="shrink-0 pt-1 text-sm font-medium @md:w-32">
+                  <p aria-hidden className="shrink-0 pt-1 text-fs-2 font-medium @md:w-32">
                     {t.playingOrder}
                   </p>
                   {sectionOrder.length > 0 ? (
@@ -624,11 +624,11 @@ export function SongForm({
                       })}
                     </ol>
                   ) : (
-                    <p className="pt-1 text-sm text-muted">{t.noOrder}</p>
+                    <p className="pt-1 text-fs-2 text-muted">{t.noOrder}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1.5 @md:flex-row @md:items-start @md:gap-3">
-                  <p aria-hidden className="shrink-0 pt-1 text-sm text-muted @md:w-32">
+                  <p aria-hidden className="shrink-0 pt-1 text-fs-2 text-muted @md:w-32">
                     {t.chartSections}
                   </p>
                   {distinctLabels.length > 0 ? (
@@ -651,11 +651,11 @@ export function SongForm({
                       ))}
                     </ul>
                   ) : (
-                    <p className="pt-1 text-sm text-muted">{t.noSections}</p>
+                    <p className="pt-1 text-fs-2 text-muted">{t.noSections}</p>
                   )}
                 </div>
                 {distinctLabels.length < labels.length && (
-                  <p className="text-sm text-muted">{t.duplicateLabels}</p>
+                  <p className="text-fs-2 text-muted">{t.duplicateLabels}</p>
                 )}
                 <FieldMessage
                   id="sectionOrder-description"
@@ -665,7 +665,7 @@ export function SongForm({
             </div>
             <div role="status" className="empty:hidden">
               {beforeInsert !== null && (
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-2 text-muted">
                   {beforeInsert.source === "songpraise" ? t.songpraiseInserted : t.ocrInserted}
                   <Button
                     type="button"
@@ -678,7 +678,7 @@ export function SongForm({
                 </p>
               )}
               {plainPaste !== null && (
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-2 text-muted">
                   {t.pasteConverted}
                   <Button
                     type="button"
@@ -810,7 +810,7 @@ export function SongForm({
               hidden={!rightsOpen}
               className="flex flex-col gap-4 border-t px-4 pt-3 pb-4"
             >
-              <p className="text-sm text-muted">{t.rightsDescription}</p>
+              <p className="text-fs-2 text-muted">{t.rightsDescription}</p>
               {sharedRights && <SharedRightsBox rights={sharedRights} form={formRef} />}
               <Field
                 name="rightsStatus"
@@ -904,14 +904,14 @@ export function SongForm({
       {embedded ? (
         state.status === "error" &&
         state.message && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-fs-2 text-danger">
             {state.message}
           </p>
         )
       ) : inDialog ? (
         <DialogFooter>
           {state.status === "error" && state.message && (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="text-fs-2 text-danger">
               {state.message}
             </p>
           )}
@@ -1013,8 +1013,8 @@ function SharedRightsBox({
       className="flex flex-col gap-2 rounded-card border bg-surface-sunken p-3"
       data-testid="shared-rights"
     >
-      <p className="text-sm font-medium">{t.title}</p>
-      <dl className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+      <p className="text-fs-2 font-medium">{t.title}</p>
+      <dl className="grid gap-x-3 gap-y-1 text-fs-2 sm:grid-cols-[auto_1fr]">
         {facts.map(({ field, value }) => (
           <div key={field} className="contents">
             <dt className="text-muted">{m.songs.form[field]}</dt>
@@ -1022,7 +1022,7 @@ function SharedRightsBox({
           </div>
         ))}
       </dl>
-      <p className="text-sm text-muted">{t.description}</p>
+      <p className="text-fs-2 text-muted">{t.description}</p>
       <div>
         <Button type="button" variant="outline" size="sm" onClick={fill}>
           {t.fill}

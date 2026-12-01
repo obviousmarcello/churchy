@@ -50,7 +50,7 @@ export function LessonContent({ lesson }: { lesson: LessonDoc }) {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-primary underline underline-offset-4"
+                  className="inline-flex items-center gap-1.5 text-fs-2 text-primary underline underline-offset-4"
                 >
                   <ExternalLinkIcon className="size-4 shrink-0" />
                   {link.label ?? defaultLinkName(link.url)}

@@ -222,7 +222,7 @@ export function BlockEditor({
         </div>
       </div>
       {nameError && (
-        <p id={nameErrorId} className="text-sm text-danger">
+        <p id={nameErrorId} className="text-fs-2 text-danger">
           {nameError}
         </p>
       )}

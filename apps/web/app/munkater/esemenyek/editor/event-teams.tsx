@@ -72,9 +72,9 @@ export function VolunteerTeams({
     <ul className="@container grid gap-3 @2xl:grid-cols-2">
       {rows.map((row) => (
         <li key={row.key} className="flex flex-col gap-2 rounded-card border p-4">
-          <h3 className="min-w-0 text-sm font-semibold break-words">{row.name}</h3>
+          <h3 className="min-w-0 text-fs-2 font-semibold break-words">{row.name}</h3>
           {row.note && row.people.length === 0 && (
-            <p className="text-sm break-words whitespace-pre-wrap">{row.note}</p>
+            <p className="text-fs-2 break-words whitespace-pre-wrap">{row.note}</p>
           )}
           {row.people.length > 0 && (
             <VolunteerList volunteers={row.people} myReply={myReply} layout="rows" />
@@ -243,7 +243,7 @@ function TeamsForm({
                   </option>
                 ))}
               </NativeSelect>
-              <p id={`${id}-template-hint`} className="text-sm text-muted">
+              <p id={`${id}-template-hint`} className="text-fs-2 text-muted">
                 {editor.templates.length === 0
                   ? rich(t.noTemplates, {
                       link: (text) => (
@@ -259,14 +259,14 @@ function TeamsForm({
             </div>
           ) : (
             template && (
-              <p className="text-sm text-muted">
+              <p className="text-fs-2 text-muted">
                 {format(t.leaderTemplate, { template: template.name })}
               </p>
             )
           )}
 
           {areas.length === 0 ? (
-            <p className="rounded-card border border-dashed px-3 py-6 text-center text-sm text-muted">
+            <p className="rounded-card border border-dashed px-3 py-6 text-center text-fs-2 text-muted">
               {t.templateEmpty}
             </p>
           ) : (
@@ -277,7 +277,7 @@ function TeamsForm({
                 const allowed = new Set([...groupMembers, ...(saved[area.id] ?? [])]);
                 return (
                   <li key={area.id} className="flex flex-col gap-2 px-3 py-3">
-                    <span className="text-sm font-medium">{area.name}</span>
+                    <span className="text-fs-2 font-medium">{area.name}</span>
                     <PeoplePicker
                       options={
                         isAdmin ? options : options.filter((person) => allowed.has(person.id))
@@ -300,7 +300,7 @@ function TeamsForm({
                       }
                     />
                     {notes.has(area.id) && (members[area.id]?.length ?? 0) === 0 && (
-                      <p className="text-sm text-muted">
+                      <p className="text-fs-2 text-muted">
                         {format(t.noteHint, { note: notes.get(area.id) ?? "" })}
                       </p>
                     )}
@@ -322,7 +322,7 @@ function TeamsForm({
             </Button>
           )}
           {editor.unnamedHidden && (
-            <p className="text-sm text-muted">{m.events.forms.unnamedHidden}</p>
+            <p className="text-fs-2 text-muted">{m.events.forms.unnamedHidden}</p>
           )}
         </form>
       </DialogBody>
@@ -336,7 +336,7 @@ function TeamsForm({
 
         {/* A volunteer who leaves the teams has an open projection: the same save can close it. */}
         {state.fieldErrors.endProjections && (
-          <div className="flex flex-wrap items-center gap-x-2 text-sm text-danger">
+          <div className="flex flex-wrap items-center gap-x-2 text-fs-2 text-danger">
             <p role="alert">{state.fieldErrors.endProjections.join(" ")}</p>
             <Button
               type="submit"

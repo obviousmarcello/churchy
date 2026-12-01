@@ -23,7 +23,7 @@ export function BlockHeader({
 
   return (
     <>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{block.name}</span>
+      <span className="min-w-0 flex-1 truncate text-fs-2 font-semibold">{block.name}</span>
       {status}
       {actions.length > 0 && (
         <RowMenu label={format(t.actionsOf, { name: block.name })} items={actions} />

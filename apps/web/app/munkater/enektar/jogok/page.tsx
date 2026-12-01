@@ -38,7 +38,7 @@ export default async function SongRightsPage() {
       />
       {/* The gate only hides the page. The model functions check the user again. */}
       {user.isSuperadmin ? (
-        <div className="px-4 py-6 sm:px-6">
+        <div className="">
           <ResearchSettings
             settings={await getResearchSettings()}
             demo={demoModeEnabled()}

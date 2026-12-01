@@ -272,8 +272,8 @@ export function FileDropArea({ children }: { children: React.ReactNode }) {
           <div className="flex items-start gap-3">
             <FileUpIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-muted" />
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-sm font-medium">{drag.options.length > 0 ? t.title : t.none}</p>
-              {drag.options.length > 0 && <p className="text-sm text-muted">{t.hint}</p>}
+              <p className="text-fs-2 font-medium">{drag.options.length > 0 ? t.title : t.none}</p>
+              {drag.options.length > 0 && <p className="text-fs-2 text-muted">{t.hint}</p>}
             </div>
           </div>
           {drag.options.length > 0 && (
@@ -286,7 +286,7 @@ export function FileDropArea({ children }: { children: React.ReactNode }) {
                   }
                   aria-current={drag.selected === option.id || undefined}
                   className={cn(
-                    "rounded-card border border-dashed bg-surface-raised px-3 py-3 text-sm transition-colors",
+                    "rounded-card border border-dashed bg-surface-raised px-3 py-3 text-fs-2 transition-colors",
                     drag.selected === option.id && cn(DROP_SELECTED, "border-solid font-medium"),
                   )}
                 >

@@ -49,7 +49,7 @@ export function EventForm({
   );
   const t = m.events;
   return (
-    <form action={formAction} className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6 sm:px-6">
+    <form action={formAction} className="mx-auto flex max-w-xl flex-col gap-5">
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -94,10 +94,10 @@ export function EventForm({
       </Field>
       {areaOptions && (
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-sm font-medium">{t.new.areas}</legend>
-          <p className="text-sm text-muted">{t.new.areasHint}</p>
+          <legend className="text-fs-2 font-medium">{t.new.areas}</legend>
+          <p className="text-fs-2 text-muted">{t.new.areasHint}</p>
           {areaOptions.map((area, index) => (
-            <label key={area.id} className="flex items-center gap-2 text-sm">
+            <label key={area.id} className="flex items-center gap-2 text-fs-2">
               <input type="checkbox" name="areaIds" value={area.id} defaultChecked={index === 0} />
               {area.name}
             </label>
@@ -114,7 +114,7 @@ export function EventForm({
           </NativeSelect>
         </Field>
       )}
-      <label className="flex items-start gap-3 text-sm">
+      <label className="flex items-start gap-3 text-fs-2">
         <input
           type="checkbox"
           name="isPrivate"
@@ -127,7 +127,7 @@ export function EventForm({
         </span>
       </label>
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message}
         </p>
       )}

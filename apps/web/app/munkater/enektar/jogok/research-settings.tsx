@@ -69,7 +69,7 @@ export function ResearchSettings({
       ) : (
         <p
           role="note"
-          className="flex items-start gap-2 rounded-card border bg-surface-sunken p-3 text-sm"
+          className="flex items-start gap-2 rounded-card border bg-surface-sunken p-3 text-fs-2"
           data-testid="ai-research-off"
         >
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -121,14 +121,14 @@ function UploadCard({ settings }: { settings: ResearchSettingsDTO }) {
 
   return (
     <Card className="gap-4">
-      <div className="flex flex-col gap-1 text-sm">
+      <div className="flex flex-col gap-1 text-fs-2">
         <h3 className="flex items-center gap-2 font-medium">
           <UploadIcon className="size-4" aria-hidden />
           {t.title}
         </h3>
         <p className="text-muted">{t.description}</p>
       </div>
-      <div className="flex flex-col gap-2 text-sm">
+      <div className="flex flex-col gap-2 text-fs-2">
         <Button
           type="button"
           variant="outline"
@@ -177,14 +177,14 @@ function ClosedList({ settings, again }: { settings: ResearchSettingsDTO; again:
 
   return (
     <Card className="gap-3">
-      <div className="flex flex-col gap-1 text-sm">
+      <div className="flex flex-col gap-1 text-fs-2">
         <h3 className="font-medium">{t.title}</h3>
         <p className="text-muted">{t.description}</p>
       </div>
       {settings.recentClosed.length === 0 ? (
         <EmptyState size="sm" title={t.empty} />
       ) : (
-        <ul className="flex flex-col divide-y text-sm">
+        <ul className="flex flex-col divide-y text-fs-2">
           {settings.recentClosed.map((row) => (
             <ClosedRow key={`${row.songId}-${row.createdAt}`} row={row} again={again} />
           ))}
@@ -217,21 +217,21 @@ function ClosedRow({
         >
           {row.title}
         </Link>
-        <span className="text-xs text-muted">
+        <span className="text-fs-1 text-muted">
           {row.status === "rejected" ? t.rejected : t.failed} ·{" "}
           <LocalDateTime
             date={row.createdAt}
             options={{ dateStyle: "medium", timeStyle: "short" }}
           />
         </span>
-        {row.error && <span className="text-xs break-words text-danger">{row.error}</span>}
+        {row.error && <span className="text-fs-1 break-words text-danger">{row.error}</span>}
       </div>
       {again && (
         <form action={formAction}>
           <input type="hidden" name="id" value={row.songId} />
           <input type="hidden" name="title" value={row.title} />
           {state.status === "error" && state.message && (
-            <span role="alert" className="text-xs text-danger">
+            <span role="alert" className="text-fs-1 text-danger">
               {state.message}
             </span>
           )}
@@ -263,7 +263,7 @@ function RunNowCard({
 
   return (
     <Card className="gap-4" data-testid="ai-research">
-      <div className="flex flex-col gap-1 text-sm">
+      <div className="flex flex-col gap-1 text-fs-2">
         <h3 className="flex items-center gap-2 font-medium">
           <PlayIcon className="size-4" aria-hidden />
           {t.title}
@@ -272,7 +272,7 @@ function RunNowCard({
         <p>{format(m.songRights.quota.line, { used: quota.used, limit: quota.limit })}</p>
       </div>
       {left === 0 ? (
-        <p className="text-sm text-muted">
+        <p className="text-fs-2 text-muted">
           {format(m.songRights.quota.reached, { limit: quota.limit })}
         </p>
       ) : settings.openSongs === 0 ? (
@@ -323,7 +323,7 @@ function NightlyCard({ settings }: { settings: ResearchSettingsDTO }) {
   return (
     <Card className="gap-4" data-testid="ai-nightly">
       <form onSubmit={submitWithoutReset(formAction)} className="flex flex-col gap-4">
-        <label className="flex items-start gap-3 text-sm">
+        <label className="flex items-start gap-3 text-fs-2">
           <input
             type="checkbox"
             name="enabled"

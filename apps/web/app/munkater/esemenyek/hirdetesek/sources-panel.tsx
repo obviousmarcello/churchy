@@ -34,10 +34,10 @@ export function SourcesPanel({
       router.refresh();
     });
   return (
-    <div data-reveal="" className="flex w-full max-w-xl flex-col gap-4 px-4 py-6 sm:px-6">
-      <p className="text-sm text-muted">{t.sourcesLead}</p>
+    <div data-reveal="" className="flex w-full max-w-xl flex-col gap-4">
+      <p className="text-fs-2 text-muted">{t.sourcesLead}</p>
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {error}
         </p>
       )}
@@ -48,7 +48,7 @@ export function SourcesPanel({
             className="flex items-center justify-between gap-2 rounded-card border px-3 py-2"
           >
             <span>
-              {calendar.name} <span className="text-sm text-muted">{calendar.urlHint}</span>
+              {calendar.name} <span className="text-fs-2 text-muted">{calendar.urlHint}</span>
             </span>
             <Button
               size="sm"

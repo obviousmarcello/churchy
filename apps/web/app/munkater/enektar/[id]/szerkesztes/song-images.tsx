@@ -132,8 +132,8 @@ export function SongImages({
         {images.length === 0 ? (
           <div className="flex flex-col items-center gap-1 rounded-card border border-dashed px-4 py-6 text-center">
             <ImageIcon aria-hidden className="mb-1 size-5 text-muted" />
-            <p className="text-sm font-medium">{t.emptyTitle}</p>
-            <p className="text-sm text-muted">{t.emptyDescription}</p>
+            <p className="text-fs-2 font-medium">{t.emptyTitle}</p>
+            <p className="text-fs-2 text-muted">{t.emptyDescription}</p>
           </div>
         ) : (
           <ul aria-label={t.list} className="flex flex-col divide-y rounded-card border">
@@ -155,9 +155,9 @@ export function SongImages({
         )}
 
         <section className="flex flex-col gap-4 border-t pt-4">
-          <h3 className="text-sm font-medium">{t.add}</h3>
+          <h3 className="text-fs-2 font-medium">{t.add}</h3>
           {full ? (
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               {format(t.limitReached, { max: limits.maxImages })}
             </p>
           ) : (
@@ -223,8 +223,8 @@ function ImageRow({
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-sm font-medium">{image.name}</span>
-            <span className="truncate text-sm text-muted">
+            <span className="truncate text-fs-2 font-medium">{image.name}</span>
+            <span className="truncate text-fs-2 text-muted">
               {plural(m.songs.browser.details.imagePages, image.pages.length)}
               {m.common.separator}
               {details(image, arrangements)}
@@ -550,10 +550,10 @@ function ImagePages({ image, limits }: { image: SongImageDTO; limits: Limits }) 
 
   return (
     <section className="flex flex-col gap-3">
-      <h4 className="text-sm font-medium">{t.pages}</h4>
+      <h4 className="text-fs-2 font-medium">{t.pages}</h4>
       <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-3">
         {pages.length === 0 ? (
-          <p className="text-sm text-muted">{t.noPages}</p>
+          <p className="text-fs-2 text-muted">{t.noPages}</p>
         ) : (
           <ol aria-label={format(t.pagesOf, { name: image.name })} className={PAGE_GRID}>
             {pages.map((page) => {
@@ -572,7 +572,7 @@ function ImagePages({ image, limits }: { image: SongImageDTO; limits: Limits }) 
                       label={label}
                     />
                     {isRemoved && (
-                      <span className="absolute inset-x-0 bottom-0 rounded-b-control bg-surface/90 px-1.5 py-1 text-xs">
+                      <span className="absolute inset-x-0 bottom-0 rounded-b-control bg-surface/90 px-1.5 py-1 text-fs-1">
                         {t.pageRemoved}
                       </span>
                     )}
@@ -621,7 +621,7 @@ function ImagePages({ image, limits }: { image: SongImageDTO; limits: Limits }) 
       </form>
 
       {image.pages.length >= limits.maxPages ? (
-        <p className="text-sm text-muted">{format(t.pagesFull, { max: limits.maxPages })}</p>
+        <p className="text-fs-2 text-muted">{format(t.pagesFull, { max: limits.maxPages })}</p>
       ) : (
         <AddPagesForm image={image} limits={limits} />
       )}
@@ -881,7 +881,7 @@ function PagePicker({
       aria-describedby={`${id}-description`}
       {...zone.props}
     >
-      <legend className="mb-2 text-sm font-medium">{label ?? t.pages}</legend>
+      <legend className="mb-2 text-fs-2 font-medium">{label ?? t.pages}</legend>
       {/* Not in the form data: the pages upload one by one. */}
       {chooser.inputs}
 
@@ -894,7 +894,7 @@ function PagePicker({
           onClick={chooser.openFiles}
         >
           <ImagePlusIcon aria-hidden className="mb-1 size-5 text-muted" />
-          <span className="text-sm text-muted">{t.noPagesChosen}</span>
+          <span className="text-fs-2 text-muted">{t.noPagesChosen}</span>
         </button>
       ) : (
         <ol
@@ -932,7 +932,7 @@ function PagePicker({
                   </Button>
                 </PageButtons>
               )}
-              {page.error && <p className="text-xs text-danger">{page.error}</p>}
+              {page.error && <p className="text-fs-1 text-danger">{page.error}</p>}
             </li>
           ))}
         </ol>
@@ -977,14 +977,14 @@ function PageThumbnail({
       {/* eslint-disable-next-line @next/next/no-img-element -- a private file or a file on this device. */}
       <img src={url} alt={label} loading="lazy" className="size-full object-cover" />
       {number !== undefined && (
-        <span className="absolute top-1 left-1 rounded bg-surface/90 px-1.5 text-xs font-medium tabular-nums">
+        <span className="absolute top-1 left-1 rounded bg-surface/90 px-1.5 text-fs-1 font-medium tabular-nums">
           {number}
         </span>
       )}
       {status && status !== "waiting" && (
         <span
           className={cn(
-            "absolute inset-x-0 bottom-0 flex items-center gap-1 px-1.5 py-1 text-xs",
+            "absolute inset-x-0 bottom-0 flex items-center gap-1 px-1.5 py-1 text-fs-1",
             status === "failed" ? "bg-danger text-white" : "bg-surface/90",
           )}
         >

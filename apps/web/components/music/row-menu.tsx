@@ -58,7 +58,7 @@ export function RowMenu({
                 onClick={() => {
                   chosen.current = item;
                 }}
-                className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-surface-sunken [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted"
+                className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-fs-2 outline-none select-none data-highlighted:bg-surface-sunken [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted"
               >
                 {item.icon}
                 <span className="flex-1">{item.label}</span>

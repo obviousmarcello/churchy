@@ -7,7 +7,7 @@ import { cn } from "@/lib/music/utils";
 // The layout of a centered dialog: a fixed `DialogHeader`, a `DialogBody`
 // that scrolls, and a fixed `DialogFooter`. Put them directly in the popup,
 // or in a `<form className={DIALOG_FORM_CLASS}>` that holds the body and the
-// footer. Add the width to the popup: `cn(DIALOG_POPUP_CLASS, "w-lg")`.
+// footer. Add the width to the popup: `cn(DIALOG_POPUP_CLASS,"w-lg")`.
 // The buttons go in a `DialogActions` in the footer.
 
 export const DIALOG_BACKDROP_CLASS =

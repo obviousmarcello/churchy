@@ -64,10 +64,12 @@ export function NewCourseDialog({
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <Dialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-md")}>
           <DialogHeader>
-            <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+            <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
               {t.title}
             </Dialog.Title>
-            <Dialog.Description className="text-sm text-muted">{t.description}</Dialog.Description>
+            <Dialog.Description className="text-fs-2 text-muted">
+              {t.description}
+            </Dialog.Description>
           </DialogHeader>
           <form onSubmit={submit} className={DIALOG_FORM_CLASS}>
             <DialogBody>

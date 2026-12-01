@@ -192,7 +192,7 @@ export function AnnouncementItem({
 
   if (!announcement || !view) {
     return (
-      <p className={cn("flex items-center gap-1.5 text-sm text-muted", className)}>
+      <p className={cn("flex items-center gap-1.5 text-fs-2 text-muted", className)}>
         <LoaderCircleIcon aria-hidden className="size-4 animate-spin" />
         {t.editor.refreshing}
       </p>
@@ -205,9 +205,9 @@ export function AnnouncementItem({
       {/* The summary and the edit button on one line; the button goes below when the line is too narrow. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {listed === 0 && view.own.length === 0 ? (
-          <p className="text-sm text-muted">{t.item.empty}</p>
+          <p className="text-fs-2 text-muted">{t.item.empty}</p>
         ) : (
-          <p className="text-sm text-muted">
+          <p className="text-fs-2 text-muted">
             {[
               listed > 0 && plural(t.item.entries, listed),
               view.own.length > 0 && plural(t.item.own, view.own.length),
@@ -228,7 +228,7 @@ export function AnnouncementItem({
           {view.own.map((entry) => (
             <li
               key={entry.key}
-              className="flex items-center gap-1 rounded-control border px-2 py-0.5 text-xs"
+              className="flex items-center gap-1 rounded-control border px-2 py-0.5 text-fs-1"
             >
               <StarIcon aria-hidden className="size-3 fill-current text-primary" />
               {entry.title}
@@ -244,10 +244,10 @@ export function AnnouncementItem({
               <Dialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-4xl")}>
                 <DialogHeader className="flex-row items-start">
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <Dialog.Title className="font-heading text-lg font-semibold tracking-tight break-words">
+                    <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight break-words">
                       {title}
                     </Dialog.Title>
-                    <Dialog.Description className="text-sm text-muted">
+                    <Dialog.Description className="text-fs-2 text-muted">
                       {t.editor.editDescription}
                     </Dialog.Description>
                   </div>
@@ -468,17 +468,17 @@ function AnnouncementEditor({
             <h3 className="flex flex-wrap items-baseline gap-x-2 font-medium">
               {sectionTitle(i18n, announcement, section.id)}
               {section.from <= section.to && (
-                <span className="text-sm font-normal text-muted">
+                <span className="text-fs-2 font-normal text-muted">
                   {formatRange(locale, section.from, section.to)}
                 </span>
               )}
             </h3>
             {section.entries.length === 0 ? (
-              <p className="text-sm text-muted">{t.emptySection}</p>
+              <p className="text-fs-2 text-muted">{t.emptySection}</p>
             ) : groups.length > 1 && section.id === "nextWeek" ? (
               groups.map((group) => (
                 <div key={group.id} className="flex flex-col gap-1">
-                  <h4 className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium">
+                  <h4 className="flex flex-wrap items-baseline gap-x-2 text-fs-2 font-medium">
                     {groupTitles[group.id]}
                     <span className="font-normal text-muted">
                       {formatDays(locale, group.from, group.to)}
@@ -504,7 +504,7 @@ function AnnouncementEditor({
       {view.undated.length > 0 && (
         <section aria-label={t.undated} className="flex flex-col gap-2">
           <h3 className="font-medium">{t.undated}</h3>
-          <p className="text-sm text-muted">{t.undatedHint}</p>
+          <p className="text-fs-2 text-muted">{t.undatedHint}</p>
           <ul className="divide-y rounded-card border">
             {view.undated.map((entry) => (
               <EntryRow key={entry.key} entry={entry} {...entryProps} />
@@ -599,13 +599,13 @@ function Settings({
   return (
     <section aria-label={t.settingsHeading} className="flex flex-col gap-5 rounded-card border p-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t.calendars}</legend>
+        <legend className="mb-2 text-fs-2 font-medium">{t.calendars}</legend>
         {calendars.length === 0 ? (
-          <p className="text-sm text-muted">{t.noCalendars}</p>
+          <p className="text-fs-2 text-muted">{t.noCalendars}</p>
         ) : (
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {calendars.map((calendar) => (
-              <label key={calendar.id} className="flex items-center gap-2 text-sm">
+              <label key={calendar.id} className="flex items-center gap-2 text-fs-2">
                 <input
                   type="checkbox"
                   className="size-4 accent-primary"
@@ -620,8 +620,8 @@ function Settings({
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{t.details}</legend>
-        <p className="text-sm text-muted">{t.detailsHint}</p>
+        <legend className="mb-1 text-fs-2 font-medium">{t.details}</legend>
+        <p className="text-fs-2 text-muted">{t.detailsHint}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {(
             [
@@ -630,7 +630,7 @@ function Settings({
               ["showDescription", t.description],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2 text-sm">
+            <label key={key} className="flex items-center gap-2 text-fs-2">
               <input
                 type="checkbox"
                 className="size-4 accent-primary"
@@ -644,12 +644,12 @@ function Settings({
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{t.sectionTitles}</legend>
-        <p className="text-sm text-muted">{t.sectionTitlesHint}</p>
+        <legend className="mb-1 text-fs-2 font-medium">{t.sectionTitles}</legend>
+        <p className="text-fs-2 text-muted">{t.sectionTitlesHint}</p>
         <div className="grid gap-2 sm:grid-cols-3">
           {SECTION_IDS.map((section) => (
             <div key={section} className="flex flex-col gap-1">
-              <Label htmlFor={`${id}-${section}`} className="text-xs text-muted">
+              <Label htmlFor={`${id}-${section}`} className="text-fs-1 text-muted">
                 {t[section]}
               </Label>
               <SavedInput
@@ -666,7 +666,7 @@ function Settings({
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-muted">
+          <p className="text-fs-2 text-muted">
             {ended
               ? t.ended
               : announcement.refreshedAt
@@ -688,7 +688,7 @@ function Settings({
           <CopyFrom eventId={context.eventId} announcementId={announcement.id} />
         </div>
         {problems.map((problem) => (
-          <p key={problem} role="status" className="flex items-start gap-1.5 text-sm text-danger">
+          <p key={problem} role="status" className="flex items-start gap-1.5 text-fs-2 text-danger">
             <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
             {problem}
           </p>
@@ -830,13 +830,13 @@ function EntryRow({
           >
             {entry.title}
           </span>
-          <span className="text-sm text-muted">
+          <span className="text-fs-2 text-muted">
             {[when, entry.location, calendar?.name ?? (entry.source === "manual" ? t.own : null)]
               .filter(Boolean)
               .join(" · ")}
           </span>
           {entry.excludedBy === "word" && (
-            <span className="text-xs text-muted">{t.excludedByWord}</span>
+            <span className="text-fs-1 text-muted">{t.excludedByWord}</span>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -894,7 +894,7 @@ function EntryRow({
               ] as const
             ).map(([key, label, fallback]) => (
               <div key={key} className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-${key}`} className="text-xs text-muted">
+                <Label htmlFor={`${id}-${key}`} className="text-fs-1 text-muted">
                   {label}
                 </Label>
                 <NativeSelect
@@ -918,10 +918,10 @@ function EntryRow({
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">{t.qr}</legend>
+            <legend className="mb-1 text-fs-2 font-medium">{t.qr}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-qr`} className="text-xs text-muted">
+                <Label htmlFor={`${id}-qr`} className="text-fs-1 text-muted">
                   {t.qrText}
                 </Label>
                 <SavedInput
@@ -933,7 +933,7 @@ function EntryRow({
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-caption`} className="text-xs text-muted">
+                <Label htmlFor={`${id}-caption`} className="text-fs-1 text-muted">
                   {t.qrCaption}
                 </Label>
                 <SavedInput
@@ -962,8 +962,8 @@ function EntryRow({
           </fieldset>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">{t.attachment}</legend>
-            <p className="text-sm text-muted">{t.attachmentHint}</p>
+            <legend className="mb-1 text-fs-2 font-medium">{t.attachment}</legend>
+            <p className="text-fs-2 text-muted">{t.attachmentHint}</p>
             {settings.attachmentSetId && (
               <ImageItemImages
                 eventId={context.eventId}
@@ -996,7 +996,7 @@ function EntryRow({
               )}
             </div>
             {settings.attachmentSetId && (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-fs-2">
                 <input
                   type="checkbox"
                   className="size-4 accent-primary"
@@ -1151,7 +1151,7 @@ function ManualEntryForm({
           <option value="allDay">{t.allDay}</option>
           <option value="none">{t.noDate}</option>
         </NativeSelect>
-        {kind === "none" && <p className="text-sm text-muted">{t.undatedHint}</p>}
+        {kind === "none" && <p className="text-fs-2 text-muted">{t.undatedHint}</p>}
       </div>
       {kind === "timed" && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1221,7 +1221,7 @@ function ManualEntryForm({
         />
       </div>
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {error}
         </p>
       )}
@@ -1295,10 +1295,10 @@ function CopyFrom({ eventId, announcementId }: { eventId: string; announcementId
           <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
           <Dialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-md")}>
             <DialogHeader>
-              <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+              <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
                 {t.copyTitle}
               </Dialog.Title>
-              <Dialog.Description className="text-sm text-muted">
+              <Dialog.Description className="text-fs-2 text-muted">
                 {t.copyDescription}
               </Dialog.Description>
             </DialogHeader>
@@ -1306,7 +1306,7 @@ function CopyFrom({ eventId, announcementId }: { eventId: string; announcementId
               {sources === null ? (
                 busy && <LoaderCircleIcon aria-hidden className="size-5 animate-spin text-muted" />
               ) : sources.length === 0 ? (
-                <p className="text-sm text-muted">{t.copyEmpty}</p>
+                <p className="text-fs-2 text-muted">{t.copyEmpty}</p>
               ) : (
                 <div className="flex flex-col gap-1">
                   <Label htmlFor={`${id}-source`} className="sr-only">
@@ -1328,7 +1328,7 @@ function CopyFrom({ eventId, announcementId }: { eventId: string; announcementId
             </DialogBody>
             <DialogFooter>
               {error && (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="text-fs-2 text-danger">
                   {error}
                 </p>
               )}

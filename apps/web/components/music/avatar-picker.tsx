@@ -77,14 +77,14 @@ export function AvatarPicker<Option extends PickerOption>({
           >
             <Combobox.Input placeholder={placeholder} render={<Input />} autoFocus={defaultOpen} />
             <Combobox.Empty>
-              <p className="px-2 py-1.5 text-sm text-muted">{t.noMatches}</p>
+              <p className="px-2 py-1.5 text-fs-2 text-muted">{t.noMatches}</p>
             </Combobox.Empty>
             <Combobox.List className="max-h-[min(16rem,var(--available-height))] overflow-y-auto overscroll-contain outline-none data-empty:hidden">
               {(option: Option) => (
                 <Combobox.Item
                   key={option.id ?? ""}
                   value={option}
-                  className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-surface-sunken"
+                  className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-fs-2 outline-none select-none data-highlighted:bg-surface-sunken"
                 >
                   {avatar(option, "sm")}
                   <span className="min-w-0 flex-1 truncate">{option.label}</span>

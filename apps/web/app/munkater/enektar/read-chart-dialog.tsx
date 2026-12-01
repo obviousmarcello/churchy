@@ -247,10 +247,10 @@ export function ReadChartDialog({
         <Dialog.Popup {...zone.props} className={cn(DIALOG_POPUP_CLASS, "w-lg")}>
           <DialogHeader className="flex-row items-start">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+              <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
                 {t.title}
               </Dialog.Title>
-              <Dialog.Description className="text-sm text-muted">
+              <Dialog.Description className="text-fs-2 text-muted">
                 {t.description}
               </Dialog.Description>
             </div>
@@ -271,7 +271,7 @@ export function ReadChartDialog({
           {step.kind === "result" ? (
             <>
               <DialogBody className="gap-3">
-                <label htmlFor="ocr-chart" className="text-sm font-medium">
+                <label htmlFor="ocr-chart" className="text-fs-2 font-medium">
                   {t.result}
                 </label>
                 <Textarea
@@ -282,7 +282,7 @@ export function ReadChartDialog({
                   aria-describedby="ocr-chart-description"
                   className="min-h-64 font-mono"
                 />
-                <p id="ocr-chart-description" className="text-sm text-muted">
+                <p id="ocr-chart-description" className="text-fs-2 text-muted">
                   {t.resultHint}
                 </p>
               </DialogBody>
@@ -316,14 +316,14 @@ export function ReadChartDialog({
             <>
               <DialogBody>
                 <div className="flex flex-col gap-3" role="status">
-                  <p className="text-sm">{progressText(step.progress)}</p>
+                  <p className="text-fs-2">{progressText(step.progress)}</p>
                   <progress
                     className="h-2 w-full overflow-hidden rounded-full accent-primary"
                     max={1}
                     value={step.progress?.ratio ?? undefined}
                   />
                   {step.progress?.stage === "download" && (
-                    <p className="text-sm text-muted">{t.downloadHint}</p>
+                    <p className="text-fs-2 text-muted">{t.downloadHint}</p>
                   )}
                 </div>
               </DialogBody>
@@ -343,7 +343,7 @@ export function ReadChartDialog({
             <>
               <DialogBody>
                 <fieldset className="flex flex-col gap-3" aria-describedby="ocr-pages-description">
-                  <legend className="mb-2 text-sm font-medium">{t.pages}</legend>
+                  <legend className="mb-2 text-fs-2 font-medium">{t.pages}</legend>
                   {chooser.inputs}
                   {pages.length === 0 ? (
                     // Opens the file picker, like the "Choose images" button.
@@ -353,7 +353,7 @@ export function ReadChartDialog({
                       onClick={chooser.openFiles}
                     >
                       <ImagePlusIcon aria-hidden className="mb-1 size-5 text-muted" />
-                      <span className="text-sm text-muted">{t.noPages}</span>
+                      <span className="text-fs-2 text-muted">{t.noPages}</span>
                     </button>
                   ) : (
                     <ol
@@ -373,7 +373,7 @@ export function ReadChartDialog({
                             alt={format(t.page, { page: index + 1 })}
                             className="size-full object-cover"
                           />
-                          <span className="absolute top-1 left-1 rounded bg-surface/90 px-1.5 text-xs font-medium tabular-nums">
+                          <span className="absolute top-1 left-1 rounded bg-surface/90 px-1.5 text-fs-1 font-medium tabular-nums">
                             {index + 1}
                           </span>
                           <Button
@@ -392,14 +392,14 @@ export function ReadChartDialog({
                     </ol>
                   )}
                   <ImageChooserButtons chooser={chooser} labels={t} />
-                  <p id="ocr-pages-description" className="text-sm text-muted">
+                  <p id="ocr-pages-description" className="text-fs-2 text-muted">
                     {t.pagesHint}
                   </p>
                 </fieldset>
 
                 {usableImages.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <h3 className="text-sm font-medium">{t.songImages}</h3>
+                    <h3 className="text-fs-2 font-medium">{t.songImages}</h3>
                     <ul className="flex flex-wrap gap-1.5">
                       {usableImages.map((image) => (
                         // A long name is cut, so the button fits a phone.
@@ -426,7 +426,7 @@ export function ReadChartDialog({
 
               <DialogFooter>
                 {step.error && (
-                  <p role="alert" className="text-sm text-danger">
+                  <p role="alert" className="text-fs-2 text-danger">
                     {step.error}
                   </p>
                 )}

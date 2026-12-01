@@ -59,7 +59,7 @@ export function EventCardsSkeleton({
   featured?: boolean;
 }) {
   return (
-    <LoadingRegion label={label} className="flex w-full max-w-3xl flex-col gap-2 px-4 py-6 sm:px-6">
+    <LoadingRegion label={label} className="flex w-full max-w-3xl flex-col gap-2">
       {Array.from({ length: count }, (_, index) => {
         const large = featured && index === 0;
         return (
@@ -104,7 +104,7 @@ export function EventRowsSkeleton({ label, count = 5 }: { label: string; count?:
 
 export function EventDetailSkeleton({ label }: { label: string }) {
   return (
-    <LoadingRegion label={label} className="flex w-full flex-col gap-6 px-4 py-6 sm:px-6">
+    <LoadingRegion label={label} className="flex w-full flex-col gap-6">
       <div className="flex items-start gap-4">
         <Skeleton className="size-16 rounded-card" />
         <div className="flex flex-1 flex-col gap-2 pt-1">

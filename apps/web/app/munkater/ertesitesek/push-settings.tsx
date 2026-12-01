@@ -140,7 +140,7 @@ export function PushSettings({
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-2">
-        {notice[state] && <p className="text-sm">{notice[state]}</p>}
+        {notice[state] && <p className="text-fs-2">{notice[state]}</p>}
         {state === "off" && (
           <Button className="self-start" disabled={pending} onClick={enable}>
             {t.enable}
@@ -151,11 +151,11 @@ export function PushSettings({
             {t.disable}
           </Button>
         )}
-        <p className="text-sm text-muted">{format(t.devices, { count: devices })}</p>
+        <p className="text-fs-2 text-muted">{format(t.devices, { count: devices })}</p>
       </section>
       {showLive && (
         <section className="flex flex-col gap-1">
-          <label className="flex items-center gap-2 text-sm font-medium">
+          <label className="flex items-center gap-2 text-fs-2 font-medium">
             <input
               type="checkbox"
               checked={liveSession}
@@ -164,11 +164,11 @@ export function PushSettings({
             />
             {t.liveSession}
           </label>
-          <p className="text-sm text-muted">{t.liveSessionHint}</p>
+          <p className="text-fs-2 text-muted">{t.liveSessionHint}</p>
         </section>
       )}
       {message && (
-        <p role="status" className="text-sm">
+        <p role="status" className="text-fs-2">
           {message}
         </p>
       )}

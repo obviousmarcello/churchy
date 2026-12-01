@@ -61,8 +61,8 @@ function ToastList() {
           <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-danger" />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <Toast.Title className="text-sm font-medium" />
-          <Toast.Description className="text-sm text-muted empty:hidden" />
+          <Toast.Title className="text-fs-2 font-medium" />
+          <Toast.Description className="text-fs-2 text-muted empty:hidden" />
         </div>
         {toast.actionProps && <Toast.Action render={<Button variant="secondary" size="sm" />} />}
         <Toast.Close

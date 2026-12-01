@@ -152,8 +152,8 @@ export function EventGroupsField({
       className="flex flex-col gap-2"
       aria-describedby={invalid ? `${id}-hint ${id}-errors` : `${id}-hint`}
     >
-      <legend className="mb-1 text-sm leading-none font-medium">{t.groups}</legend>
-      <p id={`${id}-hint`} className="text-sm text-muted">
+      <legend className="mb-1 text-fs-2 leading-none font-medium">{t.groups}</legend>
+      <p id={`${id}-hint`} className="text-fs-2 text-muted">
         {format(t.groupsHint, { root: rootName })}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ export function EventGroupsField({
         })}
       </div>
       {hasLocked && (
-        <p id={`${id}-locked`} className="text-sm text-muted">
+        <p id={`${id}-locked`} className="text-fs-2 text-muted">
           {format(t.groupsLocked, { root: rootName })}
         </p>
       )}
@@ -196,7 +196,7 @@ export function PrivateEventField(
   const { m } = useI18n();
 
   return (
-    <label className="flex items-start gap-3 text-sm">
+    <label className="flex items-start gap-3 text-fs-2">
       <input
         {...props}
         type="checkbox"

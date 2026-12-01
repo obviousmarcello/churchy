@@ -47,7 +47,7 @@ export default async function ImagePage({ params, searchParams }: PageArgs) {
           fallback={
             <>
               <PageHeader title={m.songs.imageView.title} />
-              <p className="px-4 py-6 text-sm text-muted sm:px-6">{m.songs.imageView.loading}</p>
+              <p className="px-4 py-6 text-fs-2 text-muted sm:px-6">{m.songs.imageView.loading}</p>
             </>
           }
         >

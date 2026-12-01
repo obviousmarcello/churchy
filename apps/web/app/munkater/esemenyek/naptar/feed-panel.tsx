@@ -32,8 +32,8 @@ export function FeedPanel({ initiallyOn }: { initiallyOn: boolean }) {
     });
 
   return (
-    <div data-reveal="" className="flex w-full max-w-xl flex-col gap-4 px-4 py-6 sm:px-6">
-      <p className="text-sm text-muted">{t.lead}</p>
+    <div data-reveal="" className="flex w-full max-w-xl flex-col gap-4">
+      <p className="text-fs-2 text-muted">{t.lead}</p>
       <p role="status">{on ? t.on : t.off}</p>
       {link && (
         <div className="flex flex-col gap-1">
@@ -50,7 +50,7 @@ export function FeedPanel({ initiallyOn }: { initiallyOn: boolean }) {
             run(() => enableCalendarFeedAction(data));
           }}
         >
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-fs-2">
             <input type="checkbox" name="consent" required className="mt-1" />
             {t.consent}
           </label>

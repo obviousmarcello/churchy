@@ -61,9 +61,9 @@ export function ProposalList({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{t.description}</p>
+      <p className="text-fs-2 text-muted">{t.description}</p>
       {total > proposals.length && (
-        <p className="text-sm text-muted">
+        <p className="text-fs-2 text-muted">
           {format(t.firstOfTotal, { shown: proposals.length, total })}
         </p>
       )}
@@ -140,9 +140,9 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
               {song.title}
             </Link>
           </h3>
-          {song.artist && <span className="text-sm text-muted">{song.artist}</span>}
+          {song.artist && <span className="text-fs-2 text-muted">{song.artist}</span>}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-fs-1">
           <span className="rounded-full border px-2 py-0.5">{t.songTypes[result.songType]}</span>
           <span
             className={cn(
@@ -160,7 +160,7 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
         </div>
       </div>
 
-      <details open className="rounded-card border bg-surface-sunken/40 p-3 text-sm">
+      <details open className="rounded-card border bg-surface-sunken/40 p-3 text-fs-2">
         <summary className="cursor-pointer font-medium">{t.lyrics}</summary>
         <p className="mt-2 max-h-72 overflow-auto whitespace-pre-line">
           {song.lyrics || t.noLyrics}
@@ -178,9 +178,9 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
       >
         <input type="hidden" name="id" value={proposal.id} />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] border-collapse text-sm">
+          <table className="w-full min-w-[40rem] border-collapse text-fs-2">
             <thead>
-              <tr className="text-left text-xs text-muted">
+              <tr className="text-left text-fs-1 text-muted">
                 <th className="w-12 py-1 pr-2 font-medium">{t.keep}</th>
                 <th className="w-32 py-1 pr-2 font-medium">{t.field}</th>
                 <th className="w-1/4 py-1 pr-2 font-medium">{t.current}</th>
@@ -211,7 +211,7 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
                     className="min-h-8"
                   />
                   {choices[key].keep && choices[key].value.trim().length > max && (
-                    <p className="mt-1 text-xs text-danger">
+                    <p className="mt-1 text-fs-1 text-danger">
                       {format(t.tooLong, { length: choices[key].value.trim().length, max })}
                     </p>
                   )}
@@ -239,13 +239,13 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
                     </option>
                   ))}
                 </NativeSelect>
-                <p className="mt-1 text-xs text-muted">{result.rightsStatus.reason}</p>
+                <p className="mt-1 text-fs-1 text-muted">{result.rightsStatus.reason}</p>
               </FieldRow>
             </tbody>
           </table>
         </div>
 
-        <details className="text-sm">
+        <details className="text-fs-2">
           <summary className="cursor-pointer font-medium">{t.details}</summary>
           <div className="mt-2 flex flex-col gap-3">
             {result.rightsHolders && <Note title={t.rightsHolders} text={result.rightsHolders} />}
@@ -280,7 +280,7 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
                 </li>
               </ul>
             </div>
-            <p className="text-xs text-muted">{t.disclaimer}</p>
+            <p className="text-fs-1 text-muted">{t.disclaimer}</p>
           </div>
         </details>
 
@@ -345,7 +345,7 @@ function FieldRow({
         {current || <em>{t.empty}</em>}
       </td>
       <td className={cn("py-2 pr-2", !choice.keep && "opacity-60")}>{children}</td>
-      <td className="py-2 pt-3 text-xs">
+      <td className="py-2 pt-3 text-fs-1">
         {proposed && (
           <>
             <span

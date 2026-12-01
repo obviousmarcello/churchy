@@ -86,7 +86,7 @@ export function LessonEditor({
           />
         </Field>
         {video && (
-          <p className="flex items-center gap-1.5 text-sm text-muted">
+          <p className="flex items-center gap-1.5 text-fs-2 text-muted">
             <CheckCircle2Icon className="size-4 text-primary" />
             {video.start > 0
               ? format(t.videoFoundAt, { time: clockTime(video.start) })
@@ -96,7 +96,7 @@ export function LessonEditor({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span id={`${id}-text-label`} className="text-sm leading-none font-medium select-none">
+        <span id={`${id}-text-label`} className="text-fs-2 leading-none font-medium select-none">
           {t.text}
         </span>
         <RichTextEditor
@@ -108,16 +108,16 @@ export function LessonEditor({
           invalid={errors("body") !== undefined}
         />
         {errors("body") && (
-          <p id={`${id}-text-errors`} className="text-sm text-danger">
+          <p id={`${id}-text-errors`} className="text-fs-2 text-danger">
             {errors("body")!.join(" ")}
           </p>
         )}
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm leading-none font-medium">{t.links}</legend>
+        <legend className="mb-2 text-fs-2 leading-none font-medium">{t.links}</legend>
         {lesson.links.length === 0 ? (
-          <p className="text-sm text-muted">{t.noLinks}</p>
+          <p className="text-fs-2 text-muted">{t.noLinks}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {lesson.links.map((link, index) => {
@@ -141,7 +141,7 @@ export function LessonEditor({
                       onChange={(event) => setLink(index, { url: event.target.value })}
                       aria-invalid={urlErrors !== undefined || undefined}
                     />
-                    {urlErrors && <p className="text-sm text-danger">{urlErrors.join(" ")}</p>}
+                    {urlErrors && <p className="text-fs-2 text-danger">{urlErrors.join(" ")}</p>}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <label htmlFor={`${id}-link-${index}-label`} className="sr-only">
@@ -159,7 +159,9 @@ export function LessonEditor({
                       }
                       aria-invalid={labelErrors !== undefined || undefined}
                     />
-                    {labelErrors && <p className="text-sm text-danger">{labelErrors.join(" ")}</p>}
+                    {labelErrors && (
+                      <p className="text-fs-2 text-danger">{labelErrors.join(" ")}</p>
+                    )}
                   </div>
                   <Button
                     type="button"
@@ -191,7 +193,7 @@ export function LessonEditor({
           <PlusIcon />
           {t.addLink}
         </Button>
-        {errors("links") && <p className="text-sm text-danger">{errors("links")!.join(" ")}</p>}
+        {errors("links") && <p className="text-fs-2 text-danger">{errors("links")!.join(" ")}</p>}
       </fieldset>
 
       <div className="border-t pt-4">
