@@ -149,7 +149,7 @@ export default async function WorkspaceTodayPage() {
 
           {data.approvals.length > 0 ? (
             <Block id="approvals" title={t("approvals.title")} count={data.approvals.length}>
-              <ul className="flex flex-col divide-y divide-hairline">
+              <ul className="flex flex-col divide-y divide-border">
                 {data.approvals.map((a) => (
                   <li
                     key={`${a.kind}-${a.id}`}
@@ -165,7 +165,7 @@ export default async function WorkspaceTodayPage() {
                         <ButtonLink
                           href="/munkater/foglalas"
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           className="ml-auto"
                         >
                           {t("approvals.open")}
@@ -178,7 +178,7 @@ export default async function WorkspaceTodayPage() {
                         <ButtonLink
                           href={`/munkater/liturgia/${a.id}`}
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           className="ml-auto"
                         >
                           {t("approvals.open")}
@@ -191,7 +191,7 @@ export default async function WorkspaceTodayPage() {
                         <ButtonLink
                           href="/munkater/hr"
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           className="ml-auto"
                         >
                           {t("approvals.open")}
@@ -206,7 +206,7 @@ export default async function WorkspaceTodayPage() {
 
           {data.todos.length > 0 ? (
             <Block id="todos" title={t("todos.title")} count={data.todos.length}>
-              <ul className="flex flex-col divide-y divide-hairline">
+              <ul className="flex flex-col divide-y divide-border">
                 {data.todos.map((todo) => (
                   <li
                     key={todo.id}
@@ -287,7 +287,7 @@ export default async function WorkspaceTodayPage() {
           ) : null}
           {data.requests.length > 0 ? (
             <Block id="requests" title={t("requests.title")} count={data.requests.length}>
-              <ul className="flex flex-col divide-y divide-hairline">
+              <ul className="flex flex-col divide-y divide-border">
                 {data.requests.map((r) => (
                   <li
                     key={`${r.kind}-${r.id}`}

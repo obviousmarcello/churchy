@@ -149,11 +149,61 @@ components:
     rounded: "{rounded.lg}"
     padding: "12px 16px"
     height: "44px"
+  button-outline-sm:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "44px"
+    typography: "{typography.caption}"
+  app-sidebar:
+    backgroundColor: "{colors.surface-app}"
+    width: "264px"
+    padding: "0 12px"
+  app-nav-item:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "44px"
+    typography: "{typography.body}"
+  app-nav-item-current:
+    backgroundColor: "#ebf2ef"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.md}"
+  app-top-bar:
+    backgroundColor: "{colors.surface}"
+    height: "56px"
+  app-bottom-tab:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.muted}"
+    height: "56px"
+  church-tile:
+    rounded: "{rounded.md}"
+    size: "32px"
+  segment:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    padding: "0 14px"
+    height: "44px"
+  segment-current:
+    backgroundColor: "#ebf2ef"
+    textColor: "{colors.primary}"
+  tab-underline:
+    textColor: "{colors.muted}"
+    padding: "0 4px"
+    height: "44px"
+  tab-underline-current:
+    textColor: "{colors.ink}"
+  occupancy-timeline:
+    backgroundColor: "{colors.success-soft}"
+    rounded: "{rounded.md}"
+    height: "32px"
 ---
 
 # Design System: Churchy (product world)
 
 <!-- Scope: Churchy's PRODUCT world only, the `[data-ui="admin"]` variant (packages/themes/src/css/admin.css): the platform pages (`/`, `/belepes`, `/site-builder-info`, `/piszkozat/[token]`), onboarding (`/uj-egyhaz`), and later the signed-in app and the portals. The church public-site themes (klasszikus.css, letisztult.css, kozossegi.css) are NOT part of this world; each will be replaced by its own direction round and documented separately. The miniature church site inside the landing preview pictures a church page, so it deliberately stays light and does not follow these tokens. -->
+<!-- Merge 2026-12-01 (Phase 2 of the redesign): adds the signed-in app, Munkatér (`/munkater/*` and `/admin/*` as one app; website editing is its Weboldal section), derived from the shipped shell (apps/web/components/app/) and daily screens. Existing tokens unchanged. -->
 
 ## Overview
 
@@ -164,6 +214,8 @@ Churchy's own chrome is the category standard for a website builder and workspac
 Hierarchy comes from space, weight and hairline rules, not from boxes. Sections are separated by full-width 1 px rules and by a step between the near-white page and the faintly sunken app canvas; lists are rows divided by hairlines; a container appears only when the content is a real object (the preview frame, the draft's call to action, a request). One deep green carries actions, current state and focus; everything else is green-tinted neutrals. Dark mode mirrors the light world one to one and is opt-in per surface.
 
 The product carries no religious symbols and no church kitsch; that belongs to each church's own theme. Surfaces load straight into the task with no entrance choreography.
+
+The signed-in app is one app, **Munkatér**: workspace and website editing (its _Weboldal_ section) share one sidebar on the Office Canvas, one jump-to search and one content field on Vestry White. The church appears only as its own name, monogram and colour in a small tile at the top of the sidebar; everything else is the product world.
 
 **Key Characteristics:**
 
@@ -211,6 +263,10 @@ Tinted neutrals plus one accent: a quiet green-grey field where a single deep gr
 
 **The Opt-In Dark Rule.** Dark mode exists only where a surface sets `data-scheme="auto"` (follows the device) or `data-scheme="dark"` on its `AdminScope`. A surface that has not been reviewed in dark stays light.
 
+**The Light-Until-Verified Rule.** Munkatér is light-only until Phases 3 and 4 have verified every page in dark: its `AdminScope` carries no `data-scheme`. The platform pages already follow the device with `data-scheme="auto"`.
+
+**The Church Tile Rule.** Inside Munkatér the church's own primary colour appears in exactly one place: the 32 px monogram tile (6 px radius, 15 px bold initials) beside the church name. Its text colour is chosen by contrast (`readableTextOn(color, "#ffffff", "#131a16")`), never fixed. The church colour never tints navigation, buttons or current state; those stay Parish Green.
+
 ## Typography
 
 **Display Font:** Figtree (with a metric-matched "Figtree Fallback" on local Arial/Liberation Sans, then system-ui)
@@ -229,6 +285,7 @@ Tinted neutrals plus one accent: a quiet green-grey field where a single deep gr
 - **Caption** (400, 15 px): help text, privacy columns, example subtitles, figure captions, footer meta.
 - **Label** (600, 17 px): field labels (above the field), the disclosure summary, button text (15 px on small buttons, 19 px on large).
 - **Small** (600, 14 px): the smallest step, for badges in the preview frame's bar only.
+- **App headings (Munkatér):** the page title is the Headline (700, 32 px, tracking -0.02em, line-height tight) with a muted 19 px lead or date below it; a section with tabs puts that title above the tabs and names each tab's view in a 22 px semibold H2; content blocks inside a page use 19 px semibold H2s.
 
 ### Named Rules
 
@@ -243,6 +300,16 @@ A 1200 px content column (`--content-max: 75rem`) with gutters of 16 px, 24 px f
 The landing hero is two columns from lg (about 1.05 : 0.95, 64 px gap): headline, lead and start form left, the preview frame right. On phones the form comes first and the preview follows. The landing's content sections use a split from lg: heading and lead in a one-third column, content in two thirds, so a heading never floats over a grid. Short reading pages (sign-in at 28 rem, the robot info page at 68ch) are a single narrow centred column with left-aligned text. The header is sticky, 64 px tall, solid surface with a hairline bottom edge; anchor links appear from 768 px.
 
 **The Split Heading Rule.** On wide screens a section's heading and lead sit in their own column beside the content; they never centre above a grid of equal cards.
+
+### App shell (Munkatér)
+
+From 1024 px the app is two columns: a 264 px sidebar (`16.5rem`) and the content column. The sidebar is sticky at full viewport height on the Office Canvas with a hairline right edge; its head (church tile, name, "Munkatér", the _Ugrás…_ search field) and its foot (_Weboldal megtekintése_, _Kilépés_) are pinned with hairlines and scroll padding (128 px) so a scrolled-to current item never hides under them. Groups sit 20 px apart; items 2 px apart. The content column is padded 40 px on the sides and top, 64 px at the bottom, and holds a centred field of at most 72 rem.
+
+Below 1024 px a 56 px sticky top bar (church tile and name, a search icon button, a bordered menu button) replaces the sidebar, which opens as a drawer (`min(20rem, 86vw)`, overlay shadow, a 30 % ink scrim; Escape closes it and returns focus to the toggle). A bottom bar keeps up to four places one tap away; content gets 112 px of bottom padding to clear it.
+
+The page header is a wrapping row: title and lead left, page actions right-aligned and bottom-aligned with the lead (gap 32 px across, 16 px down). On the _Ma_ screen the content splits from lg into a flexible main column and a 20 rem aside, 48 px apart.
+
+**The Phone-Safe Grid Rule.** A grid that holds a wide table or other horizontally scrolling content declares `grid-cols-1` (or `minmax(0, …)` tracks) so its track can shrink, and every horizontal scroll wrapper is `relative` so absolutely positioned screen-reader-only content (a hidden caption) cannot widen the page. No screen scrolls sideways at 360 px.
 
 ## Elevation & Depth
 
@@ -278,6 +345,10 @@ Rectangular, confident, never pill-shaped.
 - **Ghost:** transparent, green text; hover shows the soft tint.
 - **Destructive:** danger fill, white text.
 - **States:** press scales to 0.98 in 120 ms; disabled at 55 % opacity; loading keeps the label and grows a spinner into the gap before it (`aria-busy`).
+- **Disabled switches instantly:** the button transitions only background, border, text colour, shadow, translate and scale; opacity is not transitioned, so entering or leaving the disabled state never fades.
+- **Small (app rows and quick actions):** still 44 px tall, 16 px horizontal padding, 15 px text.
+
+**The One Primary Rule.** One primary button per screen, in the page header (_Új esemény_, _Új kérés_). Actions repeated on every row of a list (_Foglalás_ on each room) are small outline buttons; shortcut actions in the _Ma_ header are outline too.
 
 ### Status badges
 
@@ -306,6 +377,26 @@ Demoted: a card exists only for a real object.
 - **Platform header:** wordmark "Churchy" in Figtree 700 at 22 px (no symbol), anchor links in 17 px medium muted with a 6 px hover tint, outline "Belépés" button. Sticky, solid, hairline bottom edge.
 - **Footer:** the inverse band: wordmark, one-line tagline in inverse muted, links, a 20 % inverse-muted rule above the copyright line.
 - **Wizard steps:** five columns topped by rules; number with tabular numerals, label from 640 px, current step semibold with a green rule and `aria-current="step"`.
+- **App sidebar (Munkatér):** an unheaded first block (Ma, Naptár, Foglalás, Értesítések), then headed groups in fixed order: Liturgia és zene, Emberek, Ügyintézés, Weboldal, Beállítások, and a trailing group for any section not yet placed. Group headings are 14 px semibold muted, 12 px inset. Items are text-only 44 px rows, 17 px ink, 6 px radius, 12 px inset; hover takes the 4 % ink tint; the current item (`aria-current="page"`) takes the soft green fill, semibold, green text. The foot links are the same rows in muted. Sections come only from `filterNav()`/`can()` and module switches.
+- **Jump-to search:** in the sidebar head a 44 px raised field-like button with a hairline border, a 16 px search icon, muted _Ugrás…_ and a ⌘K key hint (14 px, hairline-bordered, from lg); hover strengthens the border to the control edge. ⌘K / Ctrl+K opens it anywhere.
+- **Phone bottom bar:** up to four text-only tabs in priority order (Ma, Naptár, Foglalás, Liturgia, HR, Hirdetések; the first four the actor has), 56 px tall, 15 px medium muted labels on one line, solid surface with a hairline top edge and the safe-area inset. The current tab turns semibold green with a 2 px green rule along its top edge.
+- **Section tabs (underline):** a row of text tabs 24 px apart on a hairline bottom edge, scrolling sideways when it must. Each tab is 44 px tall, 17 px medium muted; the current one turns ink and semibold over a 2 px green underline that overlaps the hairline. An optional count sits in a 4 px sunken badge with tabular numerals. Never pill tabs.
+
+### Command Palette
+
+A dialog (overlay shadow, 12 px radius) holding a combobox over the shell's own navigation, so it can never offer a page the menu hides: a 48 px input (19 px text, control-edge border, green on focus), a 15 px muted hint, then a listbox of 44 px rows capped at half the viewport. Each row shows the page in medium ink and its group in 15 px muted on the right; the active row takes the soft green fill and green text. Matching ignores case and diacritics (`naptar` finds _Naptár_); arrow keys move, Enter opens.
+
+### Joined Button Group / Segmented Switch
+
+Related navigation shares one bordered control: a 6 px, overflow-clipped group with a control-edge (#7a837e) outer border on raised white, segments divided by 1 px hairlines. Each segment is at least 44 by 44 px, 14 px horizontal padding, 17 px medium ink, hover tint. As a view switch (Nap, Hét, Hónap, Napirend) the current segment takes the soft green fill, semibold, green text (`aria-current="page"`). Used for previous / today / next and for view switches; both are plain links, so they work without JavaScript.
+
+### Hairline Blocks and Rows
+
+The app's lists and page blocks are not cards. A block opens with a 1 px hairline top rule and 16 px above its 19 px semibold heading; an optional count sits beside the heading in a 4 px sunken badge with tabular numerals. Its rows are divided by hairlines, at least 44 px tall: the title in semibold ink, details in muted, status badges inline, a row action at the far right. A ticket row puts the reference number in 17 px muted tabular numerals before a 19 px semibold subject link that underlines on hover. A room row carries its name, location, a capacity badge and its row action on one wrapping line, its timeline below.
+
+### Occupancy Timeline (signature)
+
+A 32 px bar, 6 px radius, on the success-soft tint (free), with each booking laid on it as an absolutely placed 6 px-rounded fill: booked in ink at 70 %, pending in warning (#6b4200), a service in Parish Green. Hour ticks (14 px muted) sit below, then the same bookings as text rows with times, title and words-plus-badge status, so the bar is decorative (`aria-hidden`) and nothing depends on colour. A swatch legend follows the list: 12 px squares, 2 px radius, the free swatch ringed by a hairline, labels in 15 px muted.
 
 ### Disclosure
 
@@ -326,6 +417,10 @@ A browser-framed miniature of a church site: 8 px radius, raised shadow plus a h
 - **Do** use tabular numerals for times, phone numbers and step numbers.
 - **Do** show the product working (the live import, real screens with fictitious demo data) instead of describing it.
 - **Do** write UI text in informal Hungarian (tegező) from `messages/hu.json`, with labels that name their action.
+- **Do** open every Munkatér page with the 32 px bold title, a muted lead or date below it and the page's one primary action right-aligned; make repeated row actions small outline buttons.
+- **Do** build app lists as hairline-ruled blocks and rows, and related navigation as one joined button group.
+- **Do** keep wide tables in `grid-cols-1` / `minmax(0, …)` tracks inside a `relative` scroll wrapper, so no page scrolls sideways on a phone.
+- **Do** show the church in Munkatér only as its name and its 32 px monogram tile in its own colour, with contrast-chosen text.
 
 ### Don't:
 
@@ -339,3 +434,5 @@ A browser-framed miniature of a church site: 8 px radius, raised shadow plus a h
 - **Don't** put religious symbols, stained-glass gradients, parchment, doves or gold flourishes in Churchy's chrome.
 - **Don't** fall back to unmodified shadcn or Tailwind default radius, spacing and shadows; use these tokens.
 - **Don't** use pills for status; pills are for filter chips only.
+- **Don't** add a second header bar above the content on desktop, pill tabs, or stacks of shadowed cards in Munkatér.
+- **Don't** let the church colour reach navigation, buttons or current state, or enable dark mode in Munkatér before Phases 3 and 4 verify it.

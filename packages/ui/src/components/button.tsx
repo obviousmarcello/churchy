@@ -27,8 +27,7 @@ const base =
   "disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:not-aria-busy:opacity-55";
 
 const destructive =
-  "border-transparent bg-danger text-surface-raised shadow-xs hover:bg-[color-mix(in_oklab,var(--c-danger)_85%,black)] " +
-  "hover:shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--c-danger)_70%,transparent)]";
+  "border-transparent bg-danger text-surface-raised shadow-xs hover:bg-[color-mix(in_oklab,var(--c-danger)_85%,black)] ";
 
 const variants: Record<ButtonVariant, string> = {
   primary:

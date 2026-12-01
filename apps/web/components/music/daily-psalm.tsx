@@ -103,9 +103,9 @@ export function DailyPsalm() {
       </h2>
       <div id="daily-psalm-content" hidden={collapsed} className="mt-2">
         {psalm === null || result === null || result.status === "loading" ? (
-          <p className="text-sm text-muted">{t.loading}</p>
+          <p className="text-fs-2 text-muted">{t.loading}</p>
         ) : result.status === "failed" ? (
-          <p className="text-sm text-muted">{t.failed}</p>
+          <p className="text-fs-2 text-muted">{t.failed}</p>
         ) : (
           <figure className="flex flex-col gap-1.5">
             <blockquote className="m-0 text-fs-3 leading-relaxed text-pretty">

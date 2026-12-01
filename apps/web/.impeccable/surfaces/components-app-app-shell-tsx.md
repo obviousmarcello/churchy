@@ -18,7 +18,7 @@ Mode: Operate. Phase 2 of `.scratch/redesign/spec.md`: one signed-in app (owner 
 
 THESIS: The category standard for a working app: a fixed left sidebar with the church and every permitted place in a few named groups, a jump-to search (⌘K), content on a near-white field. It refuses a second header bar on desktop, pill tabs, shadowed card stacks and entrance motion.
 
-OWN-WORLD: DESIGN.md product world (Figtree, one green #005f3f, green-tinted neutrals, 6/8 px radii, hairlines over boxes). The church shows only as its own name, monogram and its own primary colour in an 8 px tile.
+OWN-WORLD: DESIGN.md product world (Figtree, one green #005f3f, green-tinted neutrals, 6/8 px radii, hairlines over boxes). The church shows only as its own name, monogram and its own primary colour in a 32 px tile (6 px radius).
 
 STORY: A volunteer opens the app on a phone, sees *Ma* with what needs their answer, taps Elfogadom, and reaches Naptár or Liturgia from the bottom bar; an office manager on a PC moves between booking, HR and website editing from one sidebar or ⌘K.
 
