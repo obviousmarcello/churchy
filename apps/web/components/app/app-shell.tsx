@@ -208,12 +208,13 @@ export function AppShell({
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
           className={cn(
-            "flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 pt-4 [&>*]:shrink-0",
+            // Scroll padding keeps a scrolled-to item clear of the pinned head and foot.
+            "scroll-pt-32 scroll-pb-32 flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 [&>*]:shrink-0",
             "fixed inset-y-0 left-0 z-[57] w-[min(20rem,86vw)] shadow-overlay lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-auto lg:shadow-none",
             open ? "flex" : "hidden lg:flex",
           )}
         >
-          <div className="grid gap-3 px-1">
+          <div className="sticky top-0 z-10 -mx-3 grid gap-3 bg-surface-app px-4 pt-4 pb-1">
             <Link href={app.href} className="flex min-h-11 items-center gap-2.5 no-underline">
               {churchMark}
               <span className="grid min-w-0 leading-tight">
