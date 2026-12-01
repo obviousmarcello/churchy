@@ -215,7 +215,7 @@ export default async function AbsencePage() {
             {conflicts.map((c) => (
               <li
                 key={c.id}
-                className="flex flex-wrap items-center gap-2 rounded-control border border-hairline p-3"
+                className="flex flex-wrap items-center gap-2 border-b border-border py-2"
                 data-testid="conflict"
               >
                 <span>

@@ -46,6 +46,24 @@ test.describe("Munkatér shell and Ma", () => {
   });
 });
 
+test.describe("app shell", () => {
+  test("Ctrl+K jumps to a permitted page; accents are optional", async ({ page }) => {
+    await as(page, "onkentes", "/munkater");
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("combobox", { name: "Oldal keresése" });
+    await expect(search).toBeFocused();
+    await search.fill("naptar");
+    await expect(page.getByRole("option", { name: /Naptár/ })).toBeVisible();
+    // Sections the role may not open are never offered.
+    await search.fill("termek");
+    await expect(page.getByRole("option")).toHaveCount(0);
+    await search.fill("naptar");
+    await search.press("Enter");
+    await expect(page).toHaveURL(/\/munkater\/naptar$/);
+    expect(await axeSeriousOrCritical(page)).toEqual([]);
+  });
+});
+
 test.describe("Naptár", () => {
   test("views, layers and axe", async ({ page }) => {
     await as(page, "iroda", "/munkater/naptar");

@@ -86,11 +86,7 @@ export async function WeekView({
       {days.map((date) => {
         const entries = byDay.get(date) ?? [];
         return (
-          <section
-            key={date}
-            data-date={date}
-            className="min-w-0 rounded-card border border-hairline bg-surface-raised shadow-xs p-2"
-          >
+          <section key={date} data-date={date} className="min-w-0 border-t-2 border-border pt-2">
             <DayHeading date={date} today={today} />
             {entries.length === 0 ? (
               <p className="mt-1 text-fs-2 text-muted">{t("emptyDay")}</p>

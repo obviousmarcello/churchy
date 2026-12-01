@@ -65,15 +65,17 @@ export async function TicketRow({
   const t = await getT("munkater.hr.list");
   return (
     <li
-      className="flex flex-col gap-1 rounded-card border border-hairline bg-surface-raised shadow-xs p-4"
+      className="flex flex-col gap-1 border-t border-border py-3"
       data-testid="ticket-row"
       data-reference={ticket.reference}
     >
       <Link
         href={href ?? `/munkater/hr/${ticket.id}`}
-        className="inline-flex min-h-11 items-center font-heading text-fs-4 font-bold text-primary"
+        className="inline-flex min-h-11 items-center text-fs-4 font-semibold text-text no-underline hover:underline hover:underline-offset-4"
       >
-        <span className="mr-2 font-mono text-fs-3">{ticket.reference}</span>
+        <span className="mr-2 text-fs-3 font-medium text-muted tabular-nums">
+          {ticket.reference}
+        </span>
         {ticket.subject}
       </Link>
       <div className="flex flex-wrap items-center gap-2">

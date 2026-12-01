@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { addDays } from "@churchy/hu";
-import { EmptyState, Badge, ButtonLink, FormattedDate, FormattedTime, Stagger } from "@churchy/ui";
+import { EmptyState, Badge, ButtonLink, FormattedDate, FormattedTime } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { dayBlocks, dayTicks } from "@/lib/rooms/day";
 import { loadOccupancy, loadRoomViews } from "@/server/rooms";
@@ -11,8 +11,11 @@ export async function generateMetadata() {
   return { title: `${t("title")} · ${common("appName")}`, robots: { index: false, follow: false } };
 }
 
-const linkClass =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-button border border-hairline bg-surface-raised px-4 font-semibold text-text no-underline shadow-xs transition-[background-color,scale] duration-(--dur-2) ease-spring hover:bg-primary-soft active:scale-(--motion-press)";
+/** One segment of the joined day navigation (previous / today / next). */
+const segmentClass =
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-3.5 font-medium text-text no-underline transition-colors duration-(--dur-2) hover:bg-hover [&:not(:first-child)]:border-l [&:not(:first-child)]:border-border";
+const buttonClass =
+  "inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong bg-surface-raised px-3.5 font-medium text-text transition-colors duration-(--dur-2) hover:bg-hover";
 
 /** *Foglaltság* (D-60): the day's availability of every room, with the service blocks. */
 export default async function RoomsBoardPage({
@@ -36,16 +39,18 @@ export default async function RoomsBoardPage({
         <p className="mt-1 text-fs-4 text-muted">{t("board.lead")}</p>
       </header>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href={`?datum=${addDays(date, -1)}`} className={linkClass} rel="prev">
-          {t("board.previous")}
-        </Link>
-        <Link href={`?datum=${env.today}`} className={linkClass}>
-          {t("board.today")}
-        </Link>
-        <Link href={`?datum=${addDays(date, 1)}`} className={linkClass} rel="next">
-          {t("board.next")}
-        </Link>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="inline-flex overflow-hidden rounded-control border border-border-strong bg-surface-raised">
+          <Link href={`?datum=${addDays(date, -1)}`} className={segmentClass} rel="prev">
+            {t("board.previous")}
+          </Link>
+          <Link href={`?datum=${env.today}`} className={segmentClass}>
+            {t("board.today")}
+          </Link>
+          <Link href={`?datum=${addDays(date, 1)}`} className={segmentClass} rel="next">
+            {t("board.next")}
+          </Link>
+        </div>
         <form method="get" className="ml-auto flex items-center gap-2">
           <label className="sr-only" htmlFor="board-date">
             {t("board.pickDate")}
@@ -57,28 +62,28 @@ export default async function RoomsBoardPage({
             defaultValue={date}
             className="min-h-11 rounded-control border border-border-strong bg-surface-raised px-3"
           />
-          <button type="submit" className={linkClass}>
+          <button type="submit" className={buttonClass}>
             {t("board.show")}
           </button>
         </form>
       </div>
-      <h2 className="font-heading text-fs-5 font-bold" data-testid="board-date">
+      <h2 className="m-0 mt-2 text-fs-5 font-semibold" data-testid="board-date">
         <FormattedDate value={date} />
       </h2>
 
       {views.length === 0 ? <EmptyState size="sm" title={t("empty")} /> : null}
-      <Stagger as="ul" className="flex flex-col gap-3">
+      <ul className="m-0 flex list-none flex-col border-b border-border p-0">
         {views.map(({ room, locationName, canBook }) => {
           const blocks = dayBlocks(occupancies, room.id, date);
           return (
             <li
               key={room.id}
-              className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-raised shadow-xs p-4"
+              className="flex flex-col gap-2 border-t border-border py-4"
               data-testid="board-room"
               data-room={room.id}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-heading text-fs-5 font-bold">{room.name}</h3>
+                <h3 className="m-0 text-fs-4 font-semibold">{room.name}</h3>
                 <span className="text-muted">{locationName}</span>
                 {room.capacity ? (
                   <Badge>{t("capacity", { count: room.capacity })}</Badge>
@@ -89,6 +94,7 @@ export default async function RoomsBoardPage({
                   <ButtonLink
                     href={`/munkater/foglalas/uj?terem=${room.id}&datum=${date}`}
                     size="sm"
+                    variant="outline"
                     className="ml-auto"
                   >
                     {t("board.book")}
@@ -159,7 +165,7 @@ export default async function RoomsBoardPage({
             </li>
           );
         })}
-      </Stagger>
+      </ul>
       <ul className="flex flex-wrap gap-3 text-fs-2 text-muted" aria-label={t("board.legend")}>
         <li>
           <Badge tone="success">{t("board.legendFree")}</Badge>
