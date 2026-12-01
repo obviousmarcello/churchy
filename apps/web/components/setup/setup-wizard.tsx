@@ -160,7 +160,7 @@ export function SetupWizard({
           ))}
         </ol>
         <p className="mt-3 mb-0 text-fs-3 font-semibold sm:hidden" aria-hidden="true">
-          {index + 1}. {t(`steps.${STEPS[index]!}`)}
+          {t(`steps.${STEPS[index]!}`)}
         </p>
       </nav>
 
