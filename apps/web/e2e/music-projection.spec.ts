@@ -57,7 +57,10 @@ test("the controller shows the setlist of an event and puts a slide on the scree
 
 test("the projection of an unknown event says so", async ({ page }) => {
   await asMusicLeader(page, "/munkater/vetites?event=00000000-0000-4000-8000-00000000dead");
-  await expect(page.getByText("Nincs hozzáférésed ehhez a kivetítéshez")).toBeVisible();
+  // Scoped to the page content: while streaming, Next.js briefly holds a hidden copy elsewhere.
+  await expect(
+    page.locator("#tartalom").getByText("Nincs hozzáférésed ehhez a kivetítéshez"),
+  ).toBeVisible();
   expect(await axeSeriousOrCritical(page)).toEqual([]);
 });
 
