@@ -99,6 +99,7 @@ export function PublishPanel(props: PublishPanelProps) {
           <div className="flex flex-wrap gap-3">
             {state !== "published" && state !== "expired" ? (
               <Button
+                variant="outline"
                 disabled={busy}
                 onClick={() => run(() => props.onPublish(null))}
                 data-testid="publish-now"

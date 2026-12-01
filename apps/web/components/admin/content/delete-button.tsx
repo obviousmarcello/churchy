@@ -50,6 +50,7 @@ export function DeleteButton({ name, onDelete, redirectTo, size = "sm" }: Delete
         <Button
           variant="ghost"
           size={size}
+          className="text-danger hover:bg-danger-soft"
           aria-label={t("trigger", { name })}
           data-testid="delete-open"
         >

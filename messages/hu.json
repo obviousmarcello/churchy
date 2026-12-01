@@ -1738,6 +1738,7 @@
       },
       "upcoming": {
         "heading": "Közelgő események",
+        "when": "Időpont",
         "empty": "A következő 30 napban nincs esemény.",
         "caption": "Közelgő események"
       }
@@ -1760,8 +1761,8 @@
       "signOut": "Kilépés"
     },
     "page": {
-      "noAccessTitle": "Ehhez a részhez nincs jogosultsága",
-      "noAccessBody": "A jelenlegi szerepkörrel nem érhető el ez a rész.",
+      "noAccessTitle": "Ehhez a részhez nincs jogosultságod",
+      "noAccessBody": "A jelenlegi szerepköröddel nem érhető el ez a rész.",
       "backToDashboard": "Vissza a vezérlőpultra",
       "newItem": "Új"
     },
@@ -1835,29 +1836,29 @@
         "save": "Mentés",
         "create": "Létrehozás",
         "invalidTitle": "A mentés nem sikerült",
-        "invalidBody": "Kérjük, javítsa a megjelölt mezőket.",
-        "deniedTitle": "Ehhez nincs jogosultsága",
-        "deniedBody": "A jelenlegi szerepkörrel a módosítás nem engedélyezett.",
+        "invalidBody": "Javítsd a megjelölt mezőket.",
+        "deniedTitle": "Ehhez nincs jogosultságod",
+        "deniedBody": "A jelenlegi szerepköröddel a módosítás nem engedélyezett.",
         "savedTitle": "Mentve",
         "savedBody": "A módosítások elmentődtek."
       },
       "errors": {
         "required": "Ez a mező kötelező.",
-        "slugTaken": "Ez a webcím már foglalt. Kérjük, válasszon másikat.",
+        "slugTaken": "Ez a webcím már foglalt. Válassz másikat.",
         "slugFormat": "A webcím csak kisbetűt, számot és kötőjelet tartalmazhat.",
-        "sunday": "A hirdetés vasárnaphoz tartozik. Kérjük, vasárnapi dátumot adjon meg.",
+        "sunday": "A hirdetés vasárnaphoz tartozik. Vasárnapi dátumot adj meg.",
         "weekTaken": "Erre a hétre már készült hirdetés.",
-        "announcementEmpty": "Kérjük, írja meg a hirdetés szövegét.",
+        "announcementEmpty": "Írd meg a hirdetés szövegét.",
         "endBeforeStart": "A befejezés nem lehet korábbi a kezdésnél.",
-        "phone": "Adjon meg érvényes telefonszámot, például +36 30 123 4567.",
+        "phone": "Adj meg érvényes telefonszámot, például +36 30 123 4567.",
         "postalCode": "Az irányítószám négy számjegyből áll.",
-        "address": "Kérjük, adja meg a teljes címet.",
+        "address": "Add meg a teljes címet.",
         "notFound": "A tartalom nem található, lehet, hogy közben törölték.",
         "general": "A mentés nem sikerült."
       },
       "delete": {
         "title": "Törlés megerősítése",
-        "question": "Biztosan törli a(z) „{name}” elemet?",
+        "question": "Biztosan törlöd a(z) „{name}” elemet?",
         "warning": "A törlés nem vonható vissza.",
         "button": "Törlés",
         "trigger": "Törlés: {name}",
@@ -1877,10 +1878,10 @@
         "scheduleAt": "Időzített közzététel",
         "scheduleHelp": "A megadott időpontban (budapesti idő szerint) válik láthatóvá.",
         "schedule": "Időzítés",
-        "noRight": "A közzétételhez nincs jogosultsága.",
+        "noRight": "A közzétételhez nincs jogosultságod.",
         "done": "Az állapot frissült.",
         "failed": "A művelet nem sikerült.",
-        "invalidDate": "Kérjük, érvényes időpontot adjon meg.",
+        "invalidDate": "Adj meg érvényes időpontot.",
         "scheduledFor": "Megjelenik: {when}",
         "publishedOn": "Közzétéve: {when}",
         "expiredOn": "Lejárt: {when}"
@@ -1892,7 +1893,7 @@
         "heading": "{title} – előnézet"
       },
       "reorder": {
-        "hint": "Húzással vagy a nyilakkal módosíthatja a sorrendet; a változás azonnal mentődik.",
+        "hint": "Húzással vagy a nyilakkal módosíthatod a sorrendet; a változás azonnal mentődik.",
         "disabledHint": "Szűrés közben a sorrend nem módosítható.",
         "up": "Feljebb: {name}",
         "down": "Lejjebb: {name}",
@@ -1920,7 +1921,7 @@
       },
       "news": {
         "caption": "Hírek",
-        "empty": "Még nincs hír. Az „Új hír” gombbal készíthet egyet.",
+        "empty": "Még nincs hír. Az „Új hír” gombbal készíthetsz egyet.",
         "emptyFiltered": "A keresésnek nincs találata.",
         "newButton": "Új hír",
         "editTitle": "Hír szerkesztése",
@@ -1937,7 +1938,7 @@
           "lead": "Bevezető",
           "leadHelp": "Rövid összefoglaló a hírlistához, legfeljebb 600 karakter.",
           "body": "Szöveg",
-          "bodyHelp": "A bekezdéseket üres sor választja el. A szövegszerkesztő hamarosan érkezik.",
+          "bodyHelp": "Címsorokat, listákat és hivatkozásokat a szerkesztő eszköztárával adhatsz hozzá.",
           "categories": "Kategóriák",
           "categoriesHelp": "Vesszővel elválasztva.",
           "expiresAt": "Lejárat",
@@ -1946,7 +1947,7 @@
       },
       "announcements": {
         "caption": "Heti hirdetések",
-        "empty": "Még nincs hirdetés. A „Heti hirdetés” gombbal készíthet egyet.",
+        "empty": "Még nincs hirdetés. A „Heti hirdetés” gombbal készíthetsz egyet.",
         "emptyFiltered": "A keresésnek nincs találata.",
         "newButton": "Heti hirdetés",
         "editTitle": "Heti hirdetés szerkesztése",
@@ -1961,20 +1962,20 @@
           "text": "2. A hirdetés szövege",
           "publish": "3. Közzététel"
         },
-        "existing": "Erre a hétre már van hirdetés, ezt szerkesztheti.",
+        "existing": "Erre a hétre már van hirdetés, ezt szerkesztheted.",
         "saveDraft": "Mentés piszkozatként",
         "publish": "Közzététel",
         "fields": {
           "weekSunday": "Vasárnap",
           "weekHelp": "Alapértelmezés: a közelgő vasárnap.",
           "body": "Szöveg",
-          "bodyHelp": "A bekezdéseket üres sor választja el. A szövegszerkesztő hamarosan érkezik."
+          "bodyHelp": "Címsorokat, listákat és hivatkozásokat a szerkesztő eszköztárával adhatsz hozzá."
         },
         "heading": "Hirdetés – {date}"
       },
       "events": {
         "caption": "Események",
-        "empty": "Még nincs esemény. Az „Új esemény” gombbal készíthet egyet.",
+        "empty": "Még nincs esemény. Az „Új esemény” gombbal készíthetsz egyet.",
         "emptyFiltered": "A keresésnek nincs találata.",
         "newButton": "Új esemény",
         "editTitle": "Esemény szerkesztése",
@@ -2004,12 +2005,12 @@
           "locationNone": "Nincs megadva",
           "category": "Kategória",
           "body": "Leírás",
-          "bodyHelp": "A bekezdéseket üres sor választja el. A szövegszerkesztő hamarosan érkezik."
+          "bodyHelp": "Címsorokat, listákat és hivatkozásokat a szerkesztő eszköztárával adhatsz hozzá."
         }
       },
       "pages": {
         "caption": "Oldalak",
-        "empty": "Még nincs oldal. Az „Új oldal” gombbal készíthet egyet.",
+        "empty": "Még nincs oldal. Az „Új oldal” gombbal készíthetsz egyet.",
         "emptyFiltered": "A keresésnek nincs találata.",
         "newButton": "Új oldal",
         "newTitle": "Új oldal",
@@ -2028,7 +2029,7 @@
           "parentId": "Szülőoldal",
           "parentNone": "Nincs (főoldal)",
           "body": "Tartalom",
-          "bodyHelp": "A „## ” kezdetű sor címsor, a bekezdéseket üres sor választja el. A képek és egyéb blokkok változatlanul maradnak.",
+          "bodyHelp": "Címsorokat, listákat, képeket és hivatkozásokat a szerkesztő eszköztárával adhatsz hozzá.",
           "seo": "Keresőoptimalizálás",
           "seoTitle": "Keresőmotoros cím",
           "seoDescription": "Keresőmotoros leírás"
@@ -2036,7 +2037,7 @@
       },
       "staff": {
         "caption": "Munkatársak",
-        "empty": "Még nincs munkatárs. Az „Új munkatárs” gombbal vehet fel egyet.",
+        "empty": "Még nincs munkatárs. Az „Új munkatárs” gombbal vehetsz fel egyet.",
         "emptyFiltered": "A keresésnek nincs találata.",
         "newButton": "Új munkatárs",
         "newTitle": "Új munkatárs",
@@ -2076,7 +2077,7 @@
       },
       "locations": {
         "caption": "Helyszínek",
-        "empty": "Még nincs helyszín. Az „Új helyszín” gombbal vehet fel egyet.",
+        "empty": "Még nincs helyszín. Az „Új helyszín” gombbal vehetsz fel egyet.",
         "emptyFiltered": "A keresésnek nincs találata.",
         "newButton": "Új helyszín",
         "newTitle": "Új helyszín",
@@ -2123,7 +2124,7 @@
         "redo": "Újra",
         "linkUrl": "Hivatkozás címe",
         "linkHelp": "Weboldal (https://…), e-mail-cím, telefonszám vagy az oldalon belüli cím (/…).",
-        "linkInvalid": "Ez a cím nem engedélyezett. Adjon meg weboldal-, e-mail- vagy telefonos címet.",
+        "linkInvalid": "Ez a cím nem engedélyezett. Adj meg weboldal-, e-mail- vagy telefonos címet.",
         "linkApply": "Hivatkozás beállítása",
         "linkRemove": "Hivatkozás törlése",
         "embedUrl": "Videó vagy térkép címe",
@@ -2138,11 +2139,11 @@
         "newButton": "Új terem",
         "newTitle": "Új terem",
         "editTitle": "Terem szerkesztése",
-        "empty": "Még nincs terem. Az „Új terem” gombbal vehet fel egyet.",
+        "empty": "Még nincs terem. Az „Új terem” gombbal vehetsz fel egyet.",
         "capacity": "{count} fő",
         "resource": "Eszköz",
         "inactive": "Inaktív",
-        "deleteNote": "Ha a teremnek vannak jövőbeli foglalásai, nem törölhető: ilyenkor kapcsolja ki az „Aktív” jelölőt.",
+        "deleteNote": "Ha a teremnek vannak jövőbeli foglalásai, nem törölhető: ilyenkor kapcsold ki az „Aktív” jelölőt.",
         "kinds": {
           "room": "Terem",
           "resource": "Eszköz / erőforrás"
@@ -2228,7 +2229,7 @@
       },
       "preview": {
         "caption": "Előnézet",
-        "heroTitle": "Szeretettel várjuk Önt",
+        "heroTitle": "Szeretettel várunk!",
         "heroText": "Alkalmaink, híreink és programjaink egy helyen.",
         "cardTitle": "Következő alkalmak",
         "cardText": "Vasárnap 10:00 · Templom",
@@ -2240,7 +2241,7 @@
       },
       "branding": {
         "title": "Arculat",
-        "lead": "Állítsa be az oldal nevét, színeit és megjelenését. Az előnézet azonnal követi a módosításokat.",
+        "lead": "Állítsd be az oldal nevét, színeit és megjelenését. Az előnézet azonnal követi a módosításokat.",
         "identity": "Név és mottó",
         "name": "Az egyházközség neve",
         "shortName": "Rövid név",
@@ -2284,22 +2285,22 @@
           "small": "Lekerekített",
           "large": "Erősen lekerekített"
         },
-        "colorFormat": "Adjon meg érvényes színkódot, például #1f4e79.",
+        "colorFormat": "Adj meg érvényes színkódot, például #1f4e79.",
         "contrastFail": "A kontrasztarány {ratio}:1, ami kevesebb a szükséges 4,5:1-nél, ezért nem menthető.",
         "contrastOk": "Kontrasztarány: {ratio}:1, megfelelő.",
         "useSuggestion": "Javasolt szín használata: {color}",
         "pickColor": "{label} kiválasztása színválasztóval",
-        "contrastRefused": "A fő szín kontrasztja nem elegendő, ezért nem mentettük. Használja a javasolt színt.",
+        "contrastRefused": "A fő szín kontrasztja nem elegendő, ezért nem mentettük. Használd a javasolt színt.",
         "save": "Mentés",
         "saving": "Mentés…",
         "saved": "A módosítások mentve, az oldalon azonnal megjelennek.",
-        "blocked": "A mentéshez javítsa a jelölt mezőket.",
-        "forbidden": "Ehhez a módosításhoz nincs jogosultsága.",
-        "invalid": "A módosítást nem sikerült menteni, kérjük, ellenőrizze a megadott adatokat."
+        "blocked": "A mentéshez javítsd a jelölt mezőket.",
+        "forbidden": "Ehhez a módosításhoz nincs jogosultságod.",
+        "invalid": "A módosítást nem sikerült menteni. Ellenőrizd a megadott adatokat."
       },
       "home": {
         "title": "Nyitóoldal",
-        "lead": "Válassza ki, mely részek jelenjenek meg a nyitóoldalon, és milyen sorrendben.",
+        "lead": "Válaszd ki, mely részek jelenjenek meg a nyitóoldalon, és milyen sorrendben.",
         "listLabel": "A nyitóoldal részei",
         "empty": "A nyitóoldalon még nincs egyetlen rész sem.",
         "types": {
@@ -2315,7 +2316,7 @@
           "customText": "Szabad szöveg"
         },
         "hints": {
-          "hero": "A nyitóképet az Arculat oldalon állíthatja be.",
+          "hero": "A nyitóképet az Arculat oldalon állíthatod be.",
           "nextServices": "A következő alkalmak automatikusan frissülnek.",
           "announcements": "A legfrissebb hirdetés jelenik meg.",
           "livestream": "Az élő közvetítés csak közvetítés idején látszik.",
@@ -2331,7 +2332,7 @@
         "added": "{name} hozzáadva.",
         "removed": "{name} eltávolítva.",
         "addLabel": "Új rész hozzáadása",
-        "choose": "Válasszon…",
+        "choose": "Válassz…",
         "nothingToAdd": "Minden elérhető rész szerepel",
         "add": "Hozzáadás",
         "count": "Megjelenített elemek száma",
@@ -2350,7 +2351,7 @@
         "problems": {
           "quoteText": "Az idézet szövegét meg kell adni.",
           "ctaLabel": "A gomb feliratát meg kell adni.",
-          "ctaHref": "Adjon meg érvényes belső címet vagy webcímet.",
+          "ctaHref": "Adj meg érvényes belső címet vagy webcímet.",
           "customText": "A szöveget meg kell adni.",
           "count": "Az elemek száma 1 és 12 között lehet."
         },
@@ -2359,9 +2360,9 @@
         "save": "Mentés",
         "saving": "Mentés…",
         "saved": "A módosítások mentve, az oldalon azonnal megjelennek.",
-        "blocked": "A mentéshez javítsa a jelölt mezőket.",
-        "forbidden": "Ehhez a módosításhoz nincs jogosultsága.",
-        "invalid": "A módosítást nem sikerült menteni, kérjük, ellenőrizze a megadott adatokat."
+        "blocked": "A mentéshez javítsd a jelölt mezőket.",
+        "forbidden": "Ehhez a módosításhoz nincs jogosultságod.",
+        "invalid": "A módosítást nem sikerült menteni. Ellenőrizd a megadott adatokat."
       },
       "navigation": {
         "title": "Menü",
@@ -2373,8 +2374,8 @@
         "maxItems": "Legfeljebb {max} főmenüpont lehet.",
         "label": "Megnevezés",
         "href": "Cím",
-        "labelMissing": "Adja meg a menüpont nevét.",
-        "hrefInvalid": "Adjon meg belső címet (például /hirek) vagy teljes webcímet.",
+        "labelMissing": "Add meg a menüpont nevét.",
+        "hrefInvalid": "Adj meg belső címet (például /hirek) vagy teljes webcímet.",
         "externalHint": "Külső hivatkozás, új lapon nyílik.",
         "internalHint": "Az oldalon belüli cím.",
         "up": "Fel",
@@ -2392,9 +2393,9 @@
         "save": "Mentés",
         "saving": "Mentés…",
         "saved": "A módosítások mentve, az oldalon azonnal megjelennek.",
-        "blocked": "A mentéshez javítsa a jelölt mezőket.",
-        "forbidden": "Ehhez a módosításhoz nincs jogosultsága.",
-        "invalid": "A módosítást nem sikerült menteni, kérjük, ellenőrizze a megadott adatokat."
+        "blocked": "A mentéshez javítsd a jelölt mezőket.",
+        "forbidden": "Ehhez a módosításhoz nincs jogosultságod.",
+        "invalid": "A módosítást nem sikerült menteni. Ellenőrizd a megadott adatokat."
       },
       "footer": {
         "title": "Lábléc",
@@ -2405,19 +2406,19 @@
         "diocese": "Egyházmegyei hivatkozás",
         "dioceseLabel": "Felirat",
         "dioceseUrl": "Webcím",
-        "dioceseLabelMissing": "Adja meg a feliratot.",
-        "dioceseUrlInvalid": "Adjon meg teljes webcímet, például https://pelda.hu.",
+        "dioceseLabelMissing": "Add meg a feliratot.",
+        "dioceseUrlInvalid": "Adj meg teljes webcímet, például https://pelda.hu.",
         "optional": "(nem kötelező)",
         "save": "Mentés",
         "saving": "Mentés…",
         "saved": "A módosítások mentve, az oldalon azonnal megjelennek.",
-        "blocked": "A mentéshez javítsa a jelölt mezőket.",
-        "forbidden": "Ehhez a módosításhoz nincs jogosultsága.",
-        "invalid": "A módosítást nem sikerült menteni, kérjük, ellenőrizze a megadott adatokat."
+        "blocked": "A mentéshez javítsd a jelölt mezőket.",
+        "forbidden": "Ehhez a módosításhoz nincs jogosultságod.",
+        "invalid": "A módosítást nem sikerült menteni. Ellenőrizd a megadott adatokat."
       },
       "terms": {
         "title": "Felekezet és kifejezések",
-        "lead": "A felekezet kiválasztása adja az alapszóhasználatot. A kifejezéseket egyenként át is írhatja.",
+        "lead": "A felekezet kiválasztása adja az alapszóhasználatot. A kifejezéseket egyenként át is írhatod.",
         "help": "Egy kifejezés átírása megváltoztatja a menüt, a címeket és az oldal webcímét is. A régi webcím átirányít az újra, így a régi hivatkozások továbbra is működnek.",
         "groups": {
           "denominational": "Felekezeti fogalmak",
@@ -2464,11 +2465,11 @@
         },
         "denomination": {
           "title": "Felekezet",
-          "help": "A felekezet határozza meg a kifejezéseket, a szertartásokat, az alkalmak fajtáit és az alapértelmezett modulokat. A saját módosításai megmaradnak.",
+          "help": "A felekezet határozza meg a kifejezéseket, a szertartásokat, az alkalmak fajtáit és az alapértelmezett modulokat. A saját módosításaid megmaradnak.",
           "current": "Jelenlegi felekezet:",
           "beta": "béta",
           "choose": "Felekezet",
-          "betaNote": "Ezt az előbeállítást még nem nézte át az adott felekezet lelkésze (béta). Használható, de a szóhasználatot érdemes ellenőriznie.",
+          "betaNote": "Ezt az előbeállítást még nem nézte át az adott felekezet lelkésze (béta). Használható, de a szóhasználatot érdemes ellenőrizned.",
           "diffTitle": "Mi változik: {from} → {to}",
           "diffTerms": "Kifejezések",
           "diffModules": "Modulok",
@@ -2503,10 +2504,10 @@
             "search": "Keresés",
             "liturgicalCalendar": "Egyházi naptár"
           },
-          "keptOverrides": "Az Ön saját megnevezései megmaradnak: {terms}.",
+          "keptOverrides": "A saját megnevezéseid megmaradnak: {terms}.",
           "apply": "Váltás: {name}",
           "cancel": "Mégse",
-          "forbidden": "Ehhez nincs jogosultsága.",
+          "forbidden": "Ehhez nincs jogosultságod.",
           "invalid": "A váltás nem sikerült.",
           "applied": "A felekezet átváltva: {name}."
         },
@@ -2518,7 +2519,7 @@
           "pluralHelp": "Felsorolásokban használjuk, például „istentiszteletek”.",
           "optional": "(nem kötelező)",
           "slug": "Webcím",
-          "slugHelp": "Kisbetűk, számok és kötőjel. Ha megváltoztatja, a régi cím átirányít az újra.",
+          "slugHelp": "Kisbetűk, számok és kötőjel. Ha megváltoztatod, a régi cím átirányít az újra.",
           "article": "Névelő",
           "articleHelp": "Mondatban ezt használjuk a megnevezés előtt.",
           "articleA": "a",
@@ -2537,10 +2538,10 @@
           "reset": "Visszaállítás: {preset}",
           "saved": "A kifejezés mentve.",
           "resetDone": "A kifejezés visszaállt az alapértelmezettre.",
-          "forbidden": "Ehhez nincs jogosultsága.",
+          "forbidden": "Ehhez nincs jogosultságod.",
           "invalid": "A mentés nem sikerült.",
           "problems": {
-            "nom": "Adja meg a megnevezést.",
+            "nom": "Add meg a megnevezést.",
             "slug": "A webcím csak kisbetűt, számot és kötőjelet tartalmazhat.",
             "slugTaken": "Ezt a webcímet már egy másik oldal használja."
           }
@@ -2555,15 +2556,15 @@
       },
       "editor": {
         "title": "Heti rend",
-        "lead": "Állítsa be, mikor és hol tartanak alkalmakat. Mentés előtt látja, mit fognak látni a látogatók a következő 8 hétben.",
+        "lead": "Állítsd be, mikor és hol tartanak alkalmakat. Mentés előtt látod, mit fognak látni a látogatók a következő 8 hétben.",
         "noLocationsTitle": "Még nincs helyszín",
-        "noLocations": "Előbb adjon meg legalább egy helyszínt, utána állíthatja be a rendet.",
+        "noLocations": "Előbb adj meg legalább egy helyszínt, utána állíthatod be a rendet.",
         "location": "Helyszín",
         "period": "Időszak",
         "noPeriods": "Még nincs időszak",
-        "pickPeriod": "Hozzon létre egy időszakot (például „Általános”), és abban adhatja meg a heti rendet.",
+        "pickPeriod": "Hozz létre egy időszakot (például „Általános”), és abban adhatod meg a heti rendet.",
         "gridTitle": "Heti rend: {period}",
-        "gridHelp": "Naponként adja meg az alkalmakat. Az időszak lejártáig ez a rend érvényes a kiválasztott helyszínen.",
+        "gridHelp": "Naponként add meg az alkalmakat. Az időszak lejártáig ez a rend érvényes a kiválasztott helyszínen.",
         "noRules": "Ezen a napon nincs alkalom.",
         "time": "Időpont",
         "type": "Alkalom fajtája",
@@ -2587,13 +2588,13 @@
         "dirty": "Mentetlen módosítások vannak.",
         "clean": "Nincs mentetlen módosítás.",
         "saved": "A rend mentve, a nyilvános oldalon már ez látszik.",
-        "forbidden": "Ehhez nincs jogosultsága.",
-        "invalid": "A mentés nem sikerült. Ellenőrizze az adatokat.",
-        "fixProblems": "Javítsa a jelölt hibákat, utána mentheti.",
+        "forbidden": "Ehhez nincs jogosultságod.",
+        "invalid": "A mentés nem sikerült. Ellenőrizd az adatokat.",
+        "fixProblems": "Javítsd a jelölt hibákat, utána mentheted.",
         "problems": {
-          "time": "Adja meg az időpontot óó:pp alakban.",
+          "time": "Add meg az időpontot óó:pp alakban.",
           "duration": "A hossz 1 és 1440 perc között legyen.",
-          "type": "Válasszon alkalmat.",
+          "type": "Válassz alkalmat.",
           "duplicate": "Ugyanez az alkalom már szerepel ezen a napon."
         },
         "previewTitle": "Előnézet: a következő 8 hét",
@@ -2626,11 +2627,11 @@
           "cancel": "Mégse",
           "delete": "Időszak törlése",
           "confirmDelete": "Igen, törlöm: {name}",
-          "nameRequired": "Adja meg az időszak nevét.",
+          "nameRequired": "Add meg az időszak nevét.",
           "yearlyNeedsDates": "Az évente ismétlődő időszaknak kezdő és záró napja is kell.",
           "endBeforeStart": "A vége nem lehet a kezdete előtt.",
-          "forbidden": "Ehhez nincs jogosultsága.",
-          "invalid": "Az időszak mentése nem sikerült. Ellenőrizze az adatokat."
+          "forbidden": "Ehhez nincs jogosultságod.",
+          "invalid": "Az időszak mentése nem sikerült. Ellenőrizd az adatokat."
         }
       },
       "exceptions": {
@@ -2664,19 +2665,19 @@
         "reasonHelp": "Például „Nagycsütörtök” vagy „A plébános távol van”.",
         "note": "Megjegyzés",
         "optional": "(nem kötelező)",
-        "resultEmpty": "Válassza ki az alkalmakat, és itt látja az eredményt.",
+        "resultEmpty": "Válaszd ki az alkalmakat, és itt látod az eredményt.",
         "problems": {
-          "date": "Adjon meg egy érvényes napot.",
-          "services": "Jelöljön ki legalább egy alkalmat.",
-          "time": "Adja meg az időpontot óó:pp alakban.",
-          "type": "Válassza ki az alkalom fajtáját.",
-          "location": "Válasszon helyszínt.",
-          "reason": "Adja meg az okot."
+          "date": "Adj meg egy érvényes napot.",
+          "services": "Jelölj ki legalább egy alkalmat.",
+          "time": "Add meg az időpontot óó:pp alakban.",
+          "type": "Válaszd ki az alkalom fajtáját.",
+          "location": "Válassz helyszínt.",
+          "reason": "Add meg az okot."
         },
         "save": "Kivétel mentése",
         "saved": "A kivétel mentve, a nyilvános oldalon már látszik.",
-        "forbidden": "Ehhez nincs jogosultsága.",
-        "invalid": "A mentés nem sikerült. Ellenőrizze az adatokat.",
+        "forbidden": "Ehhez nincs jogosultságod.",
+        "invalid": "A mentés nem sikerült. Ellenőrizd az adatokat.",
         "upcomingTitle": "Következő kivételek",
         "upcomingEmpty": "Nincs előre rögzített kivétel.",
         "allLocations": "Minden helyszín",
@@ -2684,7 +2685,7 @@
         "removeAria": "Törlés: kivétel, {date}",
         "templates": {
           "title": "Ünnepi sablonok",
-          "help": "A sablon az ünnepi napokra egy-egy elmaradást javasol, minden helyszínen ({count}). Mentés előtt napokat kapcsolhat ki, és az okot is átírhatja.",
+          "help": "A sablon az ünnepi napokra egy-egy elmaradást javasol, minden helyszínen ({count}). Mentés előtt napokat kapcsolhatsz ki, és az okot is átírhatod.",
           "names": {
             "holyWeek": "Nagyhét",
             "christmas": "Karácsony",
@@ -2701,7 +2702,7 @@
     },
     "setup": {
       "title": "Első beállítás",
-      "lead": "Adja meg a jelenlegi weboldal címét, és néhány perc alatt elkészítjük az új oldal vázlatát.",
+      "lead": "Add meg a jelenlegi weboldal címét, és néhány perc alatt elkészítjük az új oldal vázlatát.",
       "steps": {
         "label": "Lépések",
         "site": "Weboldal",
@@ -2720,19 +2721,19 @@
       },
       "site": {
         "heading": "Honnan induljunk?",
-        "lead": "Írja be a jelenlegi weboldal címét. Végigolvassuk, és kiolvassuk belőle az alkalmak időpontjait, a helyszíneket, az elérhetőségeket és a színeket. Az eredményt Ön nézi át, mielőtt bármi élesre kerülne.",
+        "lead": "Írd be a jelenlegi weboldal címét. Végigolvassuk, és kiolvassuk belőle az alkalmak időpontjait, a helyszíneket, az elérhetőségeket és a színeket. Az eredményt te nézed át, mielőtt bármi élesre kerülne.",
         "address": "A jelenlegi weboldal címe",
         "addressHelp": "Például: gyulekezet.example.hu. A weboldalon semmit nem módosítunk.",
         "addressPlaceholder": "gyulekezet.example.hu",
         "start": "Beállítás indítása",
-        "privacy": "Csak a nyilvánosan látható tartalmat olvassuk be. Nevet és fényképet csak akkor veszünk át, ha Ön külön engedélyezi.",
+        "privacy": "Csak a nyilvánosan látható tartalmat olvassuk be. Nevet és fényképet csak akkor veszünk át, ha külön engedélyezed.",
         "readyTitle": "A vázlat elkészült",
-        "readyBody": "Átnézheti és módosíthatja, mielőtt továbbmegy.",
+        "readyBody": "Átnézheted és módosíthatod, mielőtt továbbmész.",
         "openReview": "Vázlat megtekintése",
         "idleHint": "Az indítás után itt látható, ahogy az új oldal részei sorra elkészülnek.",
         "errors": {
-          "invalid_url": "Ez nem tűnik weboldal-címnek. Adjon meg például gyulekezet.example.hu alakú címet.",
-          "unreachable": "Most nem sikerült beolvasni a weboldalt. Ellenőrizze a címet, és próbálja újra."
+          "invalid_url": "Ez nem tűnik weboldal-címnek. Adj meg például gyulekezet.example.hu alakú címet.",
+          "unreachable": "Most nem sikerült beolvasni a weboldalt. Ellenőrizd a címet, és próbáld újra."
         }
       },
       "progress": {
@@ -2786,12 +2787,12 @@
       "review": {
         "lead": "Ezt találtuk a weboldalon. Minden mező szerkeszthető, és jobb oldalon azonnal látszik, milyen lesz az új oldal.",
         "flagged": {
-          "title": "{count} elemet érdemes ellenőriznie",
-          "body": "A sárgával jelölt elemeknél az importáló nem volt biztos a dolgában. Javítsa vagy erősítse meg őket.",
-          "noneTitle": "Minden elemet ellenőrzött"
+          "title": "{count} elemet érdemes ellenőrizned",
+          "body": "A sárgával jelölt elemeknél az importáló nem volt biztos a dolgában. Javítsd vagy erősítsd meg őket.",
+          "noneTitle": "Minden elemet ellenőriztél"
         },
         "flag": {
-          "badge": "Ellenőrizze",
+          "badge": "Ellenőrizd",
           "text": "Bizonytalan találat ({percent} % biztonság).",
           "confirm": "Rendben, megerősítem"
         },
@@ -2816,7 +2817,7 @@
           "serviceSchedule": "Az alkalmak oldalának neve",
           "leadClergy": "A lelkipásztor megnevezése"
         },
-        "termHelp": "A minta szerinti megnevezést itt átírhatja.",
+        "termHelp": "A minta szerinti megnevezést itt átírhatod.",
         "serviceLabel": "Az alkalom neve",
         "serviceWeekday": "Nap",
         "serviceTime": "Időpont",
@@ -2832,24 +2833,24 @@
         "email": "E-mail-cím",
         "phone": "Telefonszám",
         "themeLabel": "Téma",
-        "staffLead": "A weboldalon talált munkatársak nevét és fényképét csak akkor vesszük át, ha Ön személyenként bejelöli, és megerősíti, hogy közzétehetők.",
+        "staffLead": "A weboldalon talált munkatársak nevét és fényképét csak akkor vesszük át, ha személyenként bejelölöd, és megerősíted, hogy közzétehetők.",
         "staffInclude": "Név és beosztás átvétele",
         "staffPhoto": "Fénykép átvétele",
         "staffConsent": "Megerősítem, hogy {name} hozzájárult az adatai közzétételéhez, vagy a közzétételre egyébként jogosult vagyok.",
         "staffConsentMissing": "A megerősítés nélkül nem vehetjük át az adatokat.",
         "problems": {
-          "title": "A továbblépéshez ezeket kell rendbe tennie",
-          "name": "Adja meg az egyház nevét.",
-          "shortName": "Adja meg a rövid nevet.",
+          "title": "A továbblépéshez ezeket kell rendbe tenned",
+          "name": "Add meg az egyház nevét.",
+          "shortName": "Add meg a rövid nevet.",
           "theme": "A fő színnek legalább 4,5:1 kontrasztarányt kell elérnie.",
           "serviceTimes": "Minden alkalomnak legyen neve és időpontja.",
-          "consent": "Erősítse meg minden átvett munkatárs közzétételi jogosultságát."
+          "consent": "Erősítsd meg minden átvett munkatárs közzétételi jogosultságát."
         },
         "back": "Vissza",
         "next": "Tovább a munkatérhez"
       },
       "modules": {
-        "lead": "Válassza ki, melyik belső eszközöket szeretné használni. Később bármikor módosíthatja.",
+        "lead": "Válaszd ki, melyik belső eszközöket szeretnéd használni. Később bármikor módosíthatod.",
         "items": {
           "calendar": {
             "title": "Naptárak",
@@ -2880,8 +2881,8 @@
         "next": "Tovább a meghívásokhoz"
       },
       "invites": {
-        "lead": "Hívja meg azokat, akik segítenek az oldal és a munkatér vezetésében.",
-        "mockNote": "Bemutató: a meghívókat nem küldjük el, csak a listát mutatjuk. Kitalált e-mail-címeket használjon.",
+        "lead": "Hívd meg azokat, akik segítenek az oldal és a munkatér vezetésében.",
+        "mockNote": "Bemutató: a meghívókat nem küldjük el, csak a listát mutatjuk. Kitalált e-mail-címeket használj.",
         "email": "E-mail-cím",
         "role": "Szerepkör",
         "add": "Hozzáadás",
@@ -2889,8 +2890,8 @@
         "listLabel": "Meghívottak",
         "remove": "Törlés",
         "errors": {
-          "email": "Adjon meg érvényes e-mail-címet.",
-          "duplicate": "Ezt a címet már hozzáadta.",
+          "email": "Adj meg érvényes e-mail-címet.",
+          "duplicate": "Ezt a címet már hozzáadtad.",
           "role": "Ez a szerepkör nem választható.",
           "limit": "Legfeljebb {max} meghívott adható hozzá."
         },
@@ -2917,15 +2918,15 @@
       },
       "done": {
         "title": "{name}: az első beállítás kész",
-        "lead": "A vázlat elkészült. A hátralévő lépéseket az alábbi ellenőrzőlistán követheti, mindegyik a megfelelő admin oldalra visz.",
+        "lead": "A vázlat elkészült. A hátralévő lépéseket az alábbi ellenőrzőlistán követheted, mindegyik a megfelelő admin oldalra visz.",
         "stats": {
           "services": "Alkalom",
           "locations": "Helyszín",
           "people": "Átvett munkatárs",
           "invites": "Meghívott"
         },
-        "comingSoon": "Az oldal a „Hamarosan” felirattal látszik, amíg élesíti.",
-        "stillFlagged": "{count} elem még ellenőrzésre vár; az admin felületen később is javíthatja.",
+        "comingSoon": "Az oldal a „Hamarosan” felirattal látszik, amíg nem élesíted.",
+        "stillFlagged": "{count} elem még ellenőrzésre vár; az admin felületen később is javíthatod.",
         "checklist": {
           "title": "Ellenőrzőlista",
           "progress": "{done} / {total} lépés kész",
@@ -2975,7 +2976,7 @@
         "openAdmin": "Tovább az admin felületre",
         "demoNote": "Bemutató: a vázlat még nem kerül mentésre, az admin felület a bemutató saját mintaadatait mutatja.",
         "viewSite": "Weboldal megtekintése",
-        "viewSiteHint": "Megnézheti, hogyan néz ki egy kész példa-oldal."
+        "viewSiteHint": "Megnézheted, hogyan néz ki egy kész példa-oldal."
       },
       "preview": {
         "caption": "Az új oldal előnézete",
@@ -3056,7 +3057,7 @@
         "noteBy": "{name}, {date}",
         "noteSystem": "Rendszer",
         "replyHeading": "Válaszsablon",
-        "replyHelp": "Az űrlap visszaigazoló szövege; a kérelmező e-mailjében is ez szerepel. A szöveget az Űrlapok menüben állíthatja.",
+        "replyHelp": "Az űrlap visszaigazoló szövege; a kérelmező e-mailjében is ez szerepel. A szöveget az Űrlapok menüben állíthatod.",
         "replyEmpty": "Ehhez az űrlaphoz még nincs válaszsablon.",
         "replyCopy": "Sablon másolása",
         "replyCopied": "Másolva",
@@ -3133,19 +3134,19 @@
         },
         "submit": "Űrlap mentése",
         "delete": "Űrlap törlése",
-        "deleteBlocked": "Az űrlaphoz már érkeztek kérelmek, ezért nem törölhető; kikapcsolhatja.",
+        "deleteBlocked": "Az űrlaphoz már érkeztek kérelmek, ezért nem törölhető; kikapcsolhatod.",
         "errors": {
-          "title": "Adja meg az űrlap nevét.",
+          "title": "Add meg az űrlap nevét.",
           "key": "Az azonosító csak kisbetűt, számot és kötőjelet tartalmazhat.",
           "keyTaken": "Ez az azonosító már használatban van.",
           "prefix": "Az előtag 2–5 nagybetű legyen.",
           "emails": "Valamelyik e-mail-cím hibás.",
-          "retention": "Adjon meg pozitív egész számot.",
+          "retention": "Adj meg pozitív egész számot.",
           "fieldLabel": "Minden mezőnek legyen felirata.",
           "fieldKey": "A mezőazonosító betűvel kezdődjön, és csak betűt, számot vagy aláhúzást tartalmazzon.",
           "fieldKeyTaken": "A mezőazonosítók nem ismétlődhetnek.",
           "options": "A választólistához legalább egy lehetőség kell.",
-          "general": "Az űrlap nem menthető. Kérjük, ellenőrizze az adatokat."
+          "general": "Az űrlap nem menthető. Ellenőrizd az adatokat."
         }
       }
     },
@@ -3160,7 +3161,7 @@
         "revoked": "Megszüntetve"
       },
       "waitsForOrg": "Az egyházmegye jóváhagyására vár.",
-      "approveLead": "Az egyházmegye kapcsolatot kért. Jóváhagyás előtt válassza ki, mely HR-kategóriák ügyeit kezelheti.",
+      "approveLead": "Az egyházmegye kapcsolatot kért. Jóváhagyás előtt válaszd ki, mely HR-kategóriák ügyeit kezelheti.",
       "activeLead": "A kapcsolat aktív. Az egyházmegye csak az alább kijelölt kategóriák ügyeit éri el.",
       "delegateLegend": "Delegált HR-kategóriák",
       "confidentialHelp": "Bizalmas kategória: csak az egyházmegye bizalmas ügyek felelőse érheti el, és a portál jelenleg nem jeleníti meg.",
@@ -3170,7 +3171,7 @@
       "decline": "Kérelem elutasítása",
       "withdraw": "Kérelem visszavonása",
       "failed": "A művelet nem sikerült",
-      "failedBody": "Frissítse az oldalt, és próbálja újra.",
+      "failedBody": "Frissítsd az oldalt, és próbáld újra.",
       "accessTitle": "Egyházmegyei hozzáférések",
       "accessLead": "Az egyházmegye minden megnyitása és művelete itt látszik, csak az ügyszámmal.",
       "accessNone": "Az egyházmegye még nem nyitott meg ügyet.",
@@ -3183,21 +3184,21 @@
       }
     },
     "users": {
-      "lead": "Hívjon meg munkatársakat, módosítsa a szerepköreiket, vagy függessze fel a hozzáférésüket.",
+      "lead": "Hívj meg munkatársakat, módosítsd a szerepköreiket, vagy függeszd fel a hozzáférésüket.",
       "newButton": "Új felhasználó meghívása",
       "inviteTitle": "Felhasználó meghívása",
-      "inviteLead": "A meghívott e-mailben kap hívást a belépéshez. A szerepkört később bármikor módosíthatja.",
+      "inviteLead": "A meghívott e-mailben kap hívást a belépéshez. A szerepkört később bármikor módosíthatod.",
       "inviteSubmit": "Meghívó küldése",
       "editTitle": "Szerepkörök módosítása",
       "editLead": "{name} ({email}) hozzáférése",
       "save": "Mentés",
       "empty": "Még nincs felhasználó.",
-      "notYours": "Nem módosíthatja",
+      "notYours": "Nem módosíthatod",
       "edit": "Szerkesztés",
       "editAria": "Szerkesztés: {name}",
-      "lastOwner": "Ön az utolsó aktív tulajdonos, nem függesztheti fel. Előbb nevezzen ki másik tulajdonost.",
+      "lastOwner": "Te vagy az utolsó aktív tulajdonos, ezért nem függesztheted fel magad. Előbb nevezz ki másik tulajdonost.",
       "mockTitle": "Bemutató",
-      "mockNote": "Bemutató: a meghívót nem küldjük el. Kitalált e-mail-címeket használjon.",
+      "mockNote": "Bemutató: a meghívót nem küldjük el. Kitalált e-mail-címeket használj.",
       "table": {
         "caption": "Felhasználók és szerepköreik",
         "name": "Név",
@@ -3235,7 +3236,7 @@
         "roleHelp": "A weboldal szerkesztéséhez szükséges. Üresen hagyva csak a munkatérhez kap hozzáférést.",
         "roleNone": "Nincs (csak munkatér)",
         "groups": "Csoportok",
-        "groupsHelp": "Csoportvezetőnél: azok a csoportok, amelyek eseményeit kezelheti. Vesszővel válassza el őket.",
+        "groupsHelp": "Csoportvezetőnél: azok a csoportok, amelyek eseményeit kezelheti. Vesszővel válaszd el őket.",
         "wsHeading": "Munkatér szerepkörök"
       },
       "tier": {
@@ -3246,7 +3247,7 @@
         },
         "full": {
           "title": "A munkatér-felhasználók kerete betelt",
-          "body": "A csomag {cap} fős kerete elfogyott ({used} aktív felhasználó), új munkatér-felhasználót nem hívhat meg. Függesszen fel egy hozzáférést, vagy válasszon nagyobb csomagot."
+          "body": "A csomag {cap} fős kerete elfogyott ({used} aktív felhasználó), új munkatér-felhasználót nem hívhatsz meg. Függessz fel egy hozzáférést, vagy válassz nagyobb csomagot."
         }
       },
       "editors": {
@@ -3261,12 +3262,12 @@
       },
       "errors": {
         "unknownRole": "Ez a szerepkör nem választható.",
-        "needRole": "Adjon meg weboldali szerepkört vagy legalább egy munkatér szerepkört.",
+        "needRole": "Adj meg weboldali szerepkört vagy legalább egy munkatér szerepkört.",
         "alreadyMember": "Ez az e-mail-cím már szerepel a felhasználók között.",
         "lastOwner": "Legalább egy aktív tulajdonosnak maradnia kell, ezért ez a módosítás nem végezhető el.",
-        "wsFull": "A munkatér-felhasználók kerete betelt, új munkatér szerepkör nem adható. Válasszon nagyobb csomagot, vagy függesszen fel egy hozzáférést.",
+        "wsFull": "A munkatér-felhasználók kerete betelt, új munkatér szerepkör nem adható. Válassz nagyobb csomagot, vagy függessz fel egy hozzáférést.",
         "wsDisabled": "A jelenlegi csomag nem tartalmazza a munkatért, ezért munkatér szerepkör nem adható.",
-        "editorsFull": "A szerkesztők kerete betelt, új weboldali szerepkör nem adható. Válasszon nagyobb csomagot, vagy függesszen fel egy hozzáférést.",
+        "editorsFull": "A szerkesztők kerete betelt, új weboldali szerepkör nem adható. Válassz nagyobb csomagot, vagy függessz fel egy hozzáférést.",
         "notFound": "A felhasználó nem található."
       },
       "active": {
@@ -3276,15 +3277,15 @@
           "button": "Felfüggesztés",
           "trigger": "Felfüggesztés: {name}",
           "title": "Hozzáférés felfüggesztése",
-          "question": "Felfüggeszti {name} hozzáférését?",
-          "body": "A felhasználó nem tud belépni, de a korábbi munkája megmarad. A hozzáférést később visszaállíthatja.",
+          "question": "Felfüggeszted {name} hozzáférését?",
+          "body": "A felhasználó nem tud belépni, de a korábbi munkája megmarad. A hozzáférést később visszaállíthatod.",
           "confirm": "Felfüggesztés"
         },
         "activate": {
           "button": "Visszaállítás",
           "trigger": "Visszaállítás: {name}",
           "title": "Hozzáférés visszaállítása",
-          "question": "Visszaállítja {name} hozzáférését?",
+          "question": "Visszaállítod {name} hozzáférését?",
           "body": "A felhasználó újra beléphet a korábbi szerepköreivel.",
           "confirm": "Visszaállítás"
         },
@@ -3296,10 +3297,10 @@
       }
     },
     "modules": {
-      "lead": "Kapcsolja be azokat a részeket, amelyeket használni szeretne. A kikapcsolt modul eltűnik a menüből, a kezdőoldalról és az oldaltérképről; a tartalma megmarad.",
+      "lead": "Kapcsold be azokat a részeket, amelyeket használni szeretnél. A kikapcsolt modul eltűnik a menüből, a kezdőoldalról és az oldaltérképről; a tartalma megmarad.",
       "save": "Mentés",
       "offTitle": "Kikapcsolás nem töröl semmit",
-      "offBody": "Ha kikapcsol egy modult, az oldalai nem érhetők el. Bekapcsoláskor minden tartalom újra megjelenik.",
+      "offBody": "Ha kikapcsolsz egy modult, az oldalai nem érhetők el. Bekapcsoláskor minden tartalom újra megjelenik.",
       "securityTitle": "Éles használat csak biztonsági átvétel után",
       "securityBody": "A HR-modulok személyes adatot kezelnek. Valós adatot csak a hozzáférés-védelem és a titkosítás ellenőrzése után szabad bevinni; addig csak mintaadatokkal próbálható.",
       "website": {
@@ -3556,7 +3557,7 @@
       }
     },
     "plan": {
-      "lead": "Itt látja, melyik csomagot használja, mennyit használt a keretekből, és mit érhet el nagyobb csomaggal.",
+      "lead": "Itt látod, melyik csomagot használod, mennyit használtál a keretekből, és mit érhetsz el nagyobb csomaggal.",
       "toBilling": "Számlázás",
       "current": {
         "title": "Jelenlegi csomag",
@@ -3567,14 +3568,14 @@
       },
       "deal": {
         "title": "Egyházmegyei megállapodás",
-        "body": "A csomagot az egyházmegyei megállapodás fedezi, a számlázást az egyházmegye intézi. A csomagváltást az egyházmegyén keresztül kérheti."
+        "body": "A csomagot az egyházmegyei megállapodás fedezi, a számlázást az egyházmegye intézi. A csomagváltást az egyházmegyén keresztül kérheted."
       },
       "limits": {
         "title": "Keretek",
         "storage": "Tárhely",
         "storageUsed": "{used} GB a(z) {cap} GB-ból",
         "storageAlert": {
-          "warning": "A tárhely 90%-a betelt. Hamarosan nem tölthet fel újabb fájlt.",
+          "warning": "A tárhely 90%-a betelt. Hamarosan nem tölthetsz fel újabb fájlt.",
           "full": "A tárhely betelt, új fájl feltöltése le van tiltva. A meglévő tartalom megmarad."
         },
         "editors": "Szerkesztők",
@@ -3705,14 +3706,14 @@
           "button": "Váltás",
           "trigger": "Váltás a(z) {plan} csomagra",
           "title": "Váltás: {plan}",
-          "question": "Átvált a(z) {plan} csomagra?",
+          "question": "Átváltasz a(z) {plan} csomagra?",
           "body": "A csomag új lehetőségei azonnal elérhetők lesznek."
         },
         "downgrade": {
           "button": "Váltás",
           "trigger": "Váltás a(z) {plan} csomagra",
           "title": "Váltás: {plan}",
-          "question": "Átvált a(z) {plan} csomagra?",
+          "question": "Átváltasz a(z) {plan} csomagra?",
           "body": "Nem törlődik tartalom. A csomagban nem szereplő modulok elrejtésre kerülnek, a saját webcím a semleges címre irányít át, és a keret felett nem tölthető fel új fájl."
         }
       }

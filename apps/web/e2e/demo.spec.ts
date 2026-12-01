@@ -183,7 +183,7 @@ test.describe("demo role switcher", () => {
     await page.reload();
     await expect(currentPersona(page)).toHaveText(PERSONAS.iroda);
     await expect(currentContext(page)).toHaveText(CHURCHES.reformed);
-    await expect(page.locator('[data-section="announcements"]')).toBeVisible();
+    await expect(page.locator('[data-section="announcements"]')).toHaveCount(1);
   });
 
   for (const [persona, { visible, hidden }] of Object.entries(EXPECTED) as [

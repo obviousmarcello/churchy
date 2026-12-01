@@ -105,7 +105,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
               <span className="inline-flex items-center gap-1">
                 <ButtonLink
                   href={`/admin/esemenyek/${e.id}`}
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   aria-label={list("editItem", { name: e.title })}
                 >

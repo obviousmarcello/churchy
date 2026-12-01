@@ -47,7 +47,13 @@ export function CreatePlanForm({
           options={templates.map((x) => ({ value: x.id, label: x.name }))}
         />
       </div>
-      <Button type="submit" size="sm" disabled={pending} data-testid="plan-create">
+      <Button
+        type="submit"
+        size="sm"
+        variant="outline"
+        disabled={pending}
+        data-testid="plan-create"
+      >
         {t("submit")}
       </Button>
       {failed ? (

@@ -11,7 +11,7 @@ type MusicSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm"
 const VARIANTS: Record<MusicVariant, ButtonVariant> = {
   default: "primary",
   outline: "outline",
-  secondary: "secondary",
+  secondary: "outline",
   ghost: "ghost",
   destructive: "destructive",
   link: "ghost",

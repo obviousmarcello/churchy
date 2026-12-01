@@ -156,7 +156,7 @@ export function AppShell({
   );
 
   return (
-    <AdminScope className="min-h-dvh bg-surface text-fs-3">
+    <AdminScope data-scheme="auto" className="min-h-dvh bg-surface text-fs-3">
       <SkipLink href="#tartalom">{skipLabel}</SkipLink>
 
       {/* Phone and tablet: top bar with the church, search and the menu toggle. */}
@@ -239,10 +239,7 @@ export function AppShell({
                   ) : null}
                   <ul className="m-0 grid list-none gap-0.5 p-0">
                     {group.items.map((item) => (
-                      <li
-                        key={item.id}
-                        data-section={item.area === "workspace" ? item.id : undefined}
-                      >
+                      <li key={item.id} data-section={item.id}>
                         <Link
                           href={item.href}
                           transitionTypes={pageTransitionTypes}

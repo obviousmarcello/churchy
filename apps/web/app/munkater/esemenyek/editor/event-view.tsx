@@ -802,7 +802,7 @@ function EventPrintButton({
       )}
       items={items}
       labelClassName=""
-      variant="secondary"
+      variant="outline"
       className="rounded-full"
     />
   );

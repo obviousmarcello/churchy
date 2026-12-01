@@ -45,14 +45,19 @@ export function SheetView({
   if ("notFound" in result) return <NotFound reason={result.notFound} from={from} />;
   if (!hydrated) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface">
-        <p className="text-sm text-muted">{m.sheet.page.loading}</p>
+      <div
+        data-ui="admin"
+        data-scheme="dark"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-surface text-text"
+      >
+        <p className="text-fs-2 text-muted">{m.sheet.page.loading}</p>
       </div>
     );
   }
   const { viewerKey, title, songs, canEditSongs, backHref, modules, scripture } = result.data;
   return (
-    <div className="fixed inset-0 z-50 bg-surface">
+    // Stage scheme (spec §3.1): sheet music is read in a dim church or on stage.
+    <div data-ui="admin" data-scheme="dark" className="fixed inset-0 z-50 bg-surface text-text">
       <MusicModulesProvider modules={modules} scripture={scripture}>
         <SheetViewer
           key={viewerKey}

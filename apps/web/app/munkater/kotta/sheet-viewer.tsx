@@ -1890,7 +1890,7 @@ export function SheetViewer({
 
             {player.playing && !marking && (
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 className="absolute bottom-3 left-3 z-20 shadow"
                 title={m.sheet.play.stopShortcut}

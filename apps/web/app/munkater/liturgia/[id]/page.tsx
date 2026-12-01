@@ -201,7 +201,7 @@ export default async function PlanPage({
       data-testid="plan-page"
       data-status={plan.status}
     >
-      <ButtonLink href="/munkater/liturgia" variant="secondary" size="sm" className="self-start">
+      <ButtonLink href="/munkater/liturgia" variant="outline" size="sm" className="self-start">
         {t("back")}
       </ButtonLink>
       <header className="flex flex-col gap-2">

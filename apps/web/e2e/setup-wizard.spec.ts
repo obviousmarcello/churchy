@@ -48,7 +48,7 @@ test.describe("setup wizard: public entry", () => {
     // Low-confidence items are flagged; an edit or a confirmation clears the flag.
     const flagged = page.locator('[data-flagged="true"]');
     await expect(flagged).toHaveCount(5);
-    await expect(page.getByText("5 elemet érdemes ellenőriznie")).toBeVisible();
+    await expect(page.getByText("5 elemet érdemes ellenőrizned")).toBeVisible();
     await page.getByLabel("Időpont").nth(2).fill("19:30");
     await expect(flagged).toHaveCount(4);
     await expect(preview.locator('[data-preview="services"]')).toContainText("19:30");
@@ -66,7 +66,7 @@ test.describe("setup wizard: public entry", () => {
     const person = page.locator('[data-person="p-1"]');
     await person.getByLabel("Név és beosztás átvétele").check();
     await expect(page.getByTestId("review-next")).toBeDisabled();
-    await expect(page.getByText("Erősítse meg minden átvett munkatárs")).toBeVisible();
+    await expect(page.getByText("Erősítsd meg minden átvett munkatárs")).toBeVisible();
     await expect(preview.locator('[data-preview="staff"]')).toHaveCount(0);
     await person.getByLabel(/Megerősítem, hogy Mintás Gergely hozzájárult/).check();
     await expect(page.getByTestId("review-next")).toBeEnabled();
@@ -88,7 +88,7 @@ test.describe("setup wizard: public entry", () => {
     // 4 · invitations (nothing is sent) and settings.
     await page.getByLabel("E-mail-cím", { exact: true }).first().fill("nem-cim");
     await page.getByRole("button", { name: "Hozzáadás" }).click();
-    await expect(page.getByText("Adjon meg érvényes e-mail-címet.")).toBeVisible();
+    await expect(page.getByText("Adj meg érvényes e-mail-címet.")).toBeVisible();
     await page
       .getByLabel("E-mail-cím", { exact: true })
       .first()

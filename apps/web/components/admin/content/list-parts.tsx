@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Alert, Badge, Button, Input, Select, type BadgeTone } from "@churchy/ui";
+import { Alert, Button, Input, Select, StatusPill, type StatusTone } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import type { PublishState } from "@/lib/admin/content";
 
-const tones: Record<PublishState | "cancelled", BadgeTone> = {
+const tones: Record<PublishState | "cancelled", StatusTone> = {
   draft: "neutral",
-  scheduled: "info",
+  scheduled: "pending",
   published: "success",
   expired: "warning",
   cancelled: "danger",
@@ -15,9 +15,9 @@ const tones: Record<PublishState | "cancelled", BadgeTone> = {
 export async function StateBadge({ state }: { state: PublishState | "cancelled" }) {
   const t = await getT("admin.content.states");
   return (
-    <Badge tone={tones[state]} data-state={state} data-testid="state-badge">
+    <StatusPill status={tones[state]} data-state={state} data-testid="state-badge">
       {t(state)}
-    </Badge>
+    </StatusPill>
   );
 }
 
@@ -75,7 +75,7 @@ export async function ListFilters({
       {q !== "" || (state ?? "") !== "" ? (
         <Link
           href={action}
-          className="inline-flex min-h-11 items-center px-2 font-semibold text-primary"
+          className="inline-flex min-h-11 items-center px-2 font-medium text-muted hover:text-text"
         >
           {t("reset")}
         </Link>

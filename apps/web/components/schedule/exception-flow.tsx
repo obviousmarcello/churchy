@@ -205,7 +205,7 @@ export function ExceptionFlow(props: ScheduleEditorProps) {
                     setAction(a);
                     setSelectedIds(new Set());
                   }}
-                  className="size-5 accent-(--color-primary)"
+                  className="size-5"
                 />
                 <span>
                   <span className="font-semibold">{t(`actions.${a}`)}</span>

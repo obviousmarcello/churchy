@@ -244,7 +244,7 @@ export function RehearsalBuilder({
                 {m.rehearsal.page.openSheet}
               </Link>
             ) : (
-              <Button type="button" variant="secondary" className="rounded-full" disabled>
+              <Button type="button" variant="outline" className="rounded-full" disabled>
                 <FileMusicIcon />
                 {m.rehearsal.page.openSheet}
               </Button>
@@ -261,7 +261,7 @@ export function RehearsalBuilder({
                 {m.rehearsal.page.project}
               </Link>
             ) : (
-              <Button type="button" variant="secondary" className="rounded-full" disabled>
+              <Button type="button" variant="outline" className="rounded-full" disabled>
                 <PresentationIcon />
                 {m.rehearsal.page.project}
               </Button>
@@ -272,7 +272,7 @@ export function RehearsalBuilder({
             summary={rows.length > 0 ? summarize(i18n, rows, songsById) : undefined}
             items={printItems(i18n, rows, songsById)}
             labelClassName=""
-            variant="secondary"
+            variant="outline"
             className="rounded-full"
           />
           <Button

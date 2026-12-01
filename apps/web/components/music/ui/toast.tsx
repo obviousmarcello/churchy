@@ -64,7 +64,7 @@ function ToastList() {
           <Toast.Title className="text-fs-2 font-medium" />
           <Toast.Description className="text-fs-2 text-muted empty:hidden" />
         </div>
-        {toast.actionProps && <Toast.Action render={<Button variant="secondary" size="sm" />} />}
+        {toast.actionProps && <Toast.Action render={<Button variant="outline" size="sm" />} />}
         <Toast.Close
           aria-label={m.common.actions.close}
           render={<Button variant="ghost" size="icon-sm" className="text-muted" />}

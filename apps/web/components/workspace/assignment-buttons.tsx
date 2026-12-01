@@ -37,7 +37,7 @@ export function AssignmentButtons({ id, respond }: { id: string; respond: Respon
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           disabled={pending}
           onClick={() => answer(false)}
           data-testid="assignment-decline"

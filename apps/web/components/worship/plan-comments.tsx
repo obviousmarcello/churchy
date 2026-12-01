@@ -101,7 +101,7 @@ export function PlanComments({
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
+                variant="outline"
                 disabled={pending}
                 className="mt-2"
                 onClick={() => toggle(c.id, !c.resolved)}

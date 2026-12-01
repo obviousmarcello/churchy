@@ -175,3 +175,26 @@
 [data-ui="admin"][data-scheme="dark"] [data-site-miniature] {
   filter: brightness(0.86);
 }
+
+/* Meters (plan usage, import progress): Parish Green on a sunken track, small radius. */
+[data-ui="admin"] progress {
+  appearance: none;
+  block-size: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--c-surface-sunken);
+  color: var(--c-primary);
+  overflow: hidden;
+}
+[data-ui="admin"] progress::-webkit-progress-bar {
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--radius-sm);
+}
+[data-ui="admin"] progress::-webkit-progress-value {
+  background-color: var(--c-primary);
+  border-radius: var(--radius-sm);
+}
+[data-ui="admin"] progress::-moz-progress-bar {
+  background-color: var(--c-primary);
+  border-radius: var(--radius-sm);
+}

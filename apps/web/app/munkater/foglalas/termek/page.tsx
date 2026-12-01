@@ -64,7 +64,7 @@ export default async function RoomCatalogPage() {
                 <ButtonLink
                   href={`/munkater/foglalas/uj?terem=${room.id}`}
                   size="sm"
-                  variant="secondary"
+                  variant="outline"
                   className="self-start"
                 >
                   {r("board.book")}

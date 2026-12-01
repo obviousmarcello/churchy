@@ -112,6 +112,7 @@ export default async function Page({
       ) : null}
       <DataTable<Member>
         caption={t("table.caption")}
+        captionHidden
         testId="users-table"
         rows={members}
         rowKey={(m) => m.userId}

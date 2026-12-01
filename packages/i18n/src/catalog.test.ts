@@ -51,11 +51,12 @@ describe("messages/hu.json", () => {
     }
   });
 
-  // The music, platform, public.siteBuilder, public.landing and public.login namespaces are already informal (tegező, decision 2026-11-24);
+  // The admin, music, platform, public.siteBuilder, public.landing and public.login namespaces are already informal (tegező, decision 2026-11-24);
   // the rest of the catalog is converted by the dedicated tone pass, which then drops this check.
   it("uses the formal address (no informal forms) outside the informal namespaces", () => {
     for (const [key, value] of all.filter(
       ([key]) =>
+        !key.startsWith("admin.") &&
         !key.startsWith("music.") &&
         !key.startsWith("platform.") &&
         !key.startsWith("public.siteBuilder.") &&

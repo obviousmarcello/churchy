@@ -328,7 +328,7 @@ async function TicketView({
                 <StepButton
                   run={closeTicket.bind(null, ticket.id)}
                   testId="close"
-                  variant="secondary"
+                  variant="outline"
                 >
                   {controls("close")}
                 </StepButton>

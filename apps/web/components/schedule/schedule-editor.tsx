@@ -289,7 +289,7 @@ function PeriodPanel({
 
       {mode !== "closed" ? (
         <form
-          className="grid gap-4 rounded-card border border-border bg-surface-raised p-4 sm:grid-cols-2"
+          className="grid gap-4 border-y border-border py-5 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -477,7 +477,7 @@ function RulesGrid({
             return (
               <fieldset
                 key={weekday}
-                className="grid gap-3 rounded-card border border-border p-4"
+                className="grid gap-3 border-t border-border pt-4"
                 data-weekday={weekday}
               >
                 <legend className="px-2 font-heading text-fs-4 font-semibold">
@@ -493,7 +493,7 @@ function RulesGrid({
                         className="grid gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0"
                         data-testid="rule-row"
                       >
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="grid gap-3 sm:grid-cols-2">
                           <TimeInput
                             label={t("time")}
                             value={d.time}
@@ -631,10 +631,7 @@ function RulesGrid({
         </h3>
         <p className="text-fs-2 text-muted">{t("previewHelp")}</p>
 
-        <div
-          data-testid="preview-changes"
-          className="grid gap-2 rounded-card border border-border p-4"
-        >
+        <div data-testid="preview-changes" className="grid gap-2 border-t border-border pt-4">
           <h4 className="font-semibold">
             {diff.added.length + diff.removed.length === 0
               ? t("noChanges")

@@ -74,7 +74,7 @@ test.describe("schedule: weekly editor", () => {
     const row = page.locator('[data-weekday="3"]').getByTestId("rule-row").last();
     await row.getByLabel("Időpont").fill("");
     await page.getByTestId("rules-save").dispatchEvent("click");
-    await expect(page.getByText("Javítsa a jelölt hibákat")).toBeVisible();
+    await expect(page.getByText("Javítsd a jelölt hibákat")).toBeVisible();
   });
 
   test("adds a seasonal period with dates and priority", async ({ page }) => {
@@ -127,7 +127,7 @@ test.describe("schedule: exceptions", () => {
     await page.getByRole("textbox", { name: "Időpont" }).fill("19:15");
     await page.getByLabel(/^Ok/).fill("");
     await page.getByTestId("exception-save").click();
-    await expect(page.getByText("Adja meg az okot.")).toBeVisible();
+    await expect(page.getByText("Add meg az okot.")).toBeVisible();
     await page.getByLabel(/^Ok/).fill("Hálaadás");
     await expect(page.getByTestId("exception-result")).toContainText("Rendkívüli");
     await page.getByTestId("exception-save").click();

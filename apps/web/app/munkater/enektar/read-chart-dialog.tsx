@@ -378,7 +378,7 @@ export function ReadChartDialog({
                           </span>
                           <Button
                             type="button"
-                            variant="secondary"
+                            variant="outline"
                             size="icon-xs"
                             aria-label={format(t.removePage, { page: index + 1 })}
                             title={format(t.removePage, { page: index + 1 })}

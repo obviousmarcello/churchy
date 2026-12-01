@@ -33,12 +33,7 @@ function Meter({ label, status, text }: { label: string; status: LimitStatus; te
         <span className="font-semibold">{label}</span>
         <span className="text-muted">{text}</span>
       </div>
-      <progress
-        className="h-3 w-full accent-primary"
-        value={status.percent}
-        max={100}
-        aria-label={label}
-      />
+      <progress className="w-full" value={status.percent} max={100} aria-label={label} />
     </div>
   );
 }
