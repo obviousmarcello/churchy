@@ -35,7 +35,7 @@ export default async function RoomsBoardPage({
   return (
     <div className="flex flex-col gap-4" data-testid="rooms-board">
       <header>
-        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{t("title")}</h1>
+        <h2 className="m-0 text-fs-5 font-semibold">{t("tabs.board")}</h2>
         <p className="mt-1 text-fs-4 text-muted">{t("board.lead")}</p>
       </header>
 
@@ -110,7 +110,7 @@ export default async function RoomsBoardPage({
                         ? "bg-primary"
                         : b.occupancy.status === "pending"
                           ? "bg-warning"
-                          : "bg-danger"
+                          : "bg-text/70"
                     }`}
                     style={{ left: `${b.left}%`, width: `${b.width}%` }}
                   />
@@ -166,19 +166,23 @@ export default async function RoomsBoardPage({
           );
         })}
       </ul>
-      <ul className="flex flex-wrap gap-3 text-fs-2 text-muted" aria-label={t("board.legend")}>
-        <li>
-          <Badge tone="success">{t("board.legendFree")}</Badge>
-        </li>
-        <li>
-          <Badge tone="danger">{t("board.legendBooked")}</Badge>
-        </li>
-        <li>
-          <Badge tone="warning">{t("status.pending")}</Badge>
-        </li>
-        <li>
-          <Badge tone="info">{t("board.service")}</Badge>
-        </li>
+      <ul
+        className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-fs-2 text-muted"
+        aria-label={t("board.legend")}
+      >
+        {(
+          [
+            ["bg-success-soft ring-1 ring-border", t("board.legendFree")],
+            ["bg-text/70", t("board.legendBooked")],
+            ["bg-warning", t("status.pending")],
+            ["bg-primary", t("board.service")],
+          ] as const
+        ).map(([swatch, label]) => (
+          <li key={label} className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className={`size-3 rounded-sm ${swatch}`} />
+            {label}
+          </li>
+        ))}
       </ul>
     </div>
   );

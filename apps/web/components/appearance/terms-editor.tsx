@@ -261,7 +261,7 @@ function TermsPanel({ terms }: { terms: TermRow[] }) {
   const row = terms.find((x) => x.key === editing) ?? null;
 
   return (
-    <section aria-labelledby="terms-heading" className="grid gap-4" data-testid="terms-panel">
+    <section aria-labelledby="terms-heading" className="grid grid-cols-1 gap-4" data-testid="terms-panel">
       <h3 id="terms-heading" className="font-heading text-fs-5 font-semibold">
         {t("title")}
       </h3>
@@ -275,7 +275,7 @@ function TermsPanel({ terms }: { terms: TermRow[] }) {
       ) : null}
 
       {(["denominational", "section"] as const).map((group) => (
-        <div key={group} className="overflow-x-auto">
+        <div key={group} className="relative min-w-0 overflow-x-auto">
           <table
             className="w-full min-w-[34rem] border-collapse text-left"
             data-testid={`terms-${group}`}

@@ -54,9 +54,7 @@ export default async function NewBookingPage({
   const teams = (await env.repos.teams.list(env.ctx)).filter((x) => teamIds.has(x.id));
   return (
     <div className="flex flex-col gap-4" data-testid="booking-new">
-      <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
-        {t("newTitle")}
-      </h1>
+      <h2 className="m-0 text-fs-5 font-semibold">{t("newTitle")}</h2>
       <BookingForm
         rooms={views.map((v) => ({ id: v.room.id, name: v.room.name, capacity: v.room.capacity }))}
         teams={teams.map((x) => ({ id: x.id, name: x.name }))}

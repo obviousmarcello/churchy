@@ -36,8 +36,8 @@ export function NotificationsForm({
       <Option name="email" label={t.emailLabel} hint={t.recipient} checked={preferences.email} />
 
       <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-1 pt-2 text-sm">
-          <h3 className="font-medium">{t.kindsTitle}</h3>
+        <div className="flex flex-col gap-1 pt-4 text-fs-3">
+          <h3 className="m-0 text-fs-4 font-semibold">{t.kindsTitle}</h3>
           {pushEnabled && <p className="text-muted">{t.kindsHint}</p>}
         </div>
         <Option

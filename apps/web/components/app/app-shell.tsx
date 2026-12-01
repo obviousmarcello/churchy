@@ -97,6 +97,14 @@ export function AppShell({
   const [searching, setSearching] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navId = useId();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Keep the current place visible in a long sidebar (and in the drawer when it opens).
+  useEffect(() => {
+    navRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pathname, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -191,6 +199,7 @@ export function AppShell({
 
       <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
         <nav
+          ref={navRef}
           id={navId}
           aria-label={labels.navigation}
           data-testid="app-nav"
@@ -199,7 +208,7 @@ export function AppShell({
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
           className={cn(
-            "flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 py-4 [&>*]:shrink-0",
+            "flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 pt-4 [&>*]:shrink-0",
             "fixed inset-y-0 left-0 z-[57] w-[min(20rem,86vw)] shadow-overlay lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-auto lg:shadow-none",
             open ? "flex" : "hidden lg:flex",
           )}
@@ -215,7 +224,7 @@ export function AppShell({
             {searchButton("hidden lg:flex")}
           </div>
 
-          <ul data-testid="app-sections" className="order-2 m-0 grid list-none gap-5 p-0">
+          <ul data-testid="app-sections" className="m-0 grid list-none gap-5 p-0">
             {groups.map((group) => (
               <li key={group.id}>
                 <section aria-labelledby={group.label ? `${navId}-${group.id}` : undefined}>
@@ -250,13 +259,14 @@ export function AppShell({
             ))}
           </ul>
 
-          <div className="order-1 grid gap-1 border-b border-border pb-3 lg:sticky lg:bottom-0 lg:order-3 lg:-mx-3 lg:-mb-4 lg:mt-auto lg:border-t lg:border-b-0 lg:bg-surface-app lg:px-4 lg:pt-3 lg:pb-4">
-            <a href={siteHref} className={cn(itemClasses, "px-2 text-muted")}>
+          <div className="sticky bottom-0 -mx-3 mt-auto grid gap-0.5 border-t border-border bg-surface-app px-3 pt-2 pb-4">
+            <a href={siteHref} className={cn(itemClasses, "text-muted")}>
               {labels.viewSite}
             </a>
-            <div className="[&_button]:w-full [&_button]:justify-start">
-              <SignOutButton label={labels.signOut} />
-            </div>
+            <SignOutButton
+              label={labels.signOut}
+              className={cn(itemClasses, "w-full cursor-pointer gap-2 text-muted [&_svg]:size-4")}
+            />
           </div>
         </nav>
 

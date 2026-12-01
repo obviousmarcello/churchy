@@ -4281,7 +4281,7 @@
         "cancelled": "Lemondva"
       },
       "board": {
-        "lead": "Egy napra látja, mikor szabad vagy foglalt a terem. A szolgálatok (misék, istentiszteletek) automatikusan blokkolják a hozzájuk rendelt termeket.",
+        "lead": "Egy napra látod, mikor szabad vagy foglalt a terem. A szolgálatok (misék, istentiszteletek) automatikusan blokkolják a hozzájuk rendelt termeket.",
         "previous": "Előző nap",
         "today": "Ma",
         "next": "Következő nap",
@@ -4413,7 +4413,8 @@
         "scopeAll": "Az összesre",
         "save": "Mentés",
         "cancelBooking": "Foglalás lemondása"
-      }
+      },
+      "sectionTitle": "Foglalás"
     },
     "hr": {
       "list": {
@@ -4435,7 +4436,7 @@
         "all": "Mind",
         "emptyFiltered": "Nincs ilyen állapotú kérés.",
         "mine": "Saját kéréseim",
-        "emptyMine": "Még nem küldött kérést.",
+        "emptyMine": "Még nem küldtél kérést.",
         "anonymous": "névtelen"
       },
       "status": {
@@ -4574,7 +4575,7 @@
     },
     "absence": {
       "title": "Távollétek",
-      "lead": "Ki van távol, mennyi szabadsága maradt, és mely szolgálatok érintettek.",
+      "lead": "Ki van távol, kinek mennyi szabadsága maradt, és mely szolgálatok érintettek.",
       "request": "Szabadság vagy távollét kérése",
       "balanceTitle": "Szabadságkeretem, {year}",
       "balanceLine": "Alap: {entitlement, number} nap, áthozott: {carried, number} nap, módosítás: {adjustments, number} nap, felhasznált: {used, number} nap.",

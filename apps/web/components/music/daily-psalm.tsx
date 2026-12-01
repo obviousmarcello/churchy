@@ -88,9 +88,9 @@ export function DailyPsalm() {
     <section
       aria-labelledby="daily-psalm-title"
       data-testid="daily-psalm"
-      className="rounded-control border border-border bg-surface-raised p-4"
+      className="border-t border-border pt-4"
     >
-      <h2 id="daily-psalm-title" className="font-heading text-fs-5 font-bold">
+      <h2 id="daily-psalm-title" className="m-0 text-fs-4 font-semibold">
         <button
           type="button"
           aria-expanded={!collapsed}
@@ -108,10 +108,10 @@ export function DailyPsalm() {
           <p className="text-sm text-muted">{t.failed}</p>
         ) : (
           <figure className="flex flex-col gap-1.5">
-            <blockquote className="text-sm leading-relaxed text-pretty italic">
+            <blockquote className="m-0 text-fs-3 leading-relaxed text-pretty">
               {result.verses.text}
             </blockquote>
-            <figcaption className="text-xs text-muted">
+            <figcaption className="text-fs-2 text-muted">
               {format(t.reference, { psalm, verses: range(result.verses) })}
             </figcaption>
           </figure>

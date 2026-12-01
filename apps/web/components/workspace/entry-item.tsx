@@ -11,7 +11,7 @@ const PLAN_TONE = {
 } as const;
 
 /** Layer colour used when the entry has none of its own (calendar events carry their calendar's). */
-const LAYER_COLOR: Record<CalendarEntry["layer"], string> = {
+export const LAYER_COLOR: Record<CalendarEntry["layer"], string> = {
   events: "var(--c-primary)",
   services: "var(--c-accent)",
   bookings: "var(--c-info)",

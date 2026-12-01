@@ -9,7 +9,7 @@ import {
   type CalendarParams,
   type CalendarView,
 } from "@/lib/workspace/calendar";
-import { EntryItem } from "./entry-item";
+import { EntryItem, LAYER_COLOR } from "./entry-item";
 import type { EntryLabels } from "./entry-labels";
 
 type ByDay = ReadonlyMap<string, readonly CalendarEntry[]>;
@@ -204,9 +204,13 @@ export async function MonthView({
                         {entries.slice(0, CHIPS_PER_DAY).map((e) => (
                           <span
                             key={e.key}
-                            className="truncate rounded-control bg-surface-sunken px-1 text-fs-1"
+                            className="flex min-w-0 items-center gap-1 rounded-control bg-surface-sunken px-1 text-fs-1"
                           >
-                            {e.title ?? labels.absent}
+                            <span
+                              className="size-1.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: e.color ?? LAYER_COLOR[e.layer] }}
+                            />
+                            <span className="truncate">{e.title ?? labels.absent}</span>
                           </span>
                         ))}
                         {entries.length > CHIPS_PER_DAY ? (

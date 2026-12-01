@@ -40,7 +40,7 @@ export default async function RoomApprovalsPage() {
   return (
     <div className="flex flex-col gap-4" data-testid="room-approvals">
       <header>
-        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{t("title")}</h1>
+        <h2 className="m-0 text-fs-5 font-semibold">{t("title")}</h2>
         <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
       </header>
       {pending.length === 0 ? (

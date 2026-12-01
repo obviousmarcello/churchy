@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Calendar } from "@churchy/contracts";
 import { monthName } from "@churchy/hu";
-import { Button, ButtonLink, Checkbox, ChevronDownIcon, FormattedDate } from "@churchy/ui";
+import { Button, Checkbox, ChevronDownIcon, FormattedDate, cn } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import {
   CALENDAR_PARAM,
@@ -51,13 +51,11 @@ export async function CalendarToolbar({
   today,
   calendars,
   labels,
-  canCreate,
 }: {
   params: CalendarParams;
   today: string;
   calendars: readonly Calendar[];
   labels: EntryLabels;
-  canCreate: boolean;
 }) {
   const t = await getT("munkater.calendar");
   const effective: CalendarView = params.view === "auto" ? "honap" : params.view;
@@ -90,18 +88,22 @@ export async function CalendarToolbar({
               key={view}
               href={q({ view })}
               aria-current={params.view === view ? "page" : undefined}
-              className={segmentClass}
+              // The automatic view is the month on wide screens and the agenda on phones.
+              className={cn(
+                segmentClass,
+                params.view === "auto" &&
+                  view === "honap" &&
+                  "md:bg-primary-soft md:font-semibold md:text-primary",
+                params.view === "auto" &&
+                  view === "napirend" &&
+                  "max-md:bg-primary-soft max-md:font-semibold max-md:text-primary",
+              )}
               data-view={view}
             >
               {t(`views.${view}`)}
             </Link>
           ))}
         </nav>
-        {canCreate ? (
-          <ButtonLink href="/munkater/naptar/uj" className="sm:ml-auto">
-            {t("newEvent")}
-          </ButtonLink>
-        ) : null}
       </div>
       <details className="group/filter border-y border-border" data-testid="calendar-filter">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-fs-3 font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">

@@ -8,13 +8,17 @@ import { getWorkspaceSections, requireWorkspaceModule } from "@/server/workspace
 
 /**
  * Room booking section (D-60, D-61): same gate as the nav entry (`can()` + module switch), and
- * the sub-navigation. *Jóváhagyás* only shows for people who may approve a room.
+ * the section title and the sub-navigation (each tab names its own view in an `h2`). *Jóváhagyás* only shows for people who may approve a room.
  */
 export default async function RoomsLayout({ children }: { children: ReactNode }) {
   await requireWorkspaceModule("ws.rooms");
   const sections = await getWorkspaceSections();
   if (!sections.some((s) => s.id === "rooms")) notFound();
-  const [env, t] = await Promise.all([getMemberEnv(), getT("munkater.rooms.tabs")]);
+  const [env, t, rooms] = await Promise.all([
+    getMemberEnv(),
+    getT("munkater.rooms.tabs"),
+    getT("munkater.rooms"),
+  ]);
   const views = await loadRoomViews(env);
   const approvable = new Set(views.filter((v) => v.canApprove).map((v) => v.room.id));
   const pending =
@@ -28,7 +32,10 @@ export default async function RoomsLayout({ children }: { children: ReactNode })
           })
         ).filter((b) => approvable.has(b.roomId)).length;
   return (
-    <div className="flex max-w-4xl flex-col gap-4" data-testid="rooms-section">
+    <div className="flex flex-col gap-5" data-testid="rooms-section">
+      <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+        {rooms("sectionTitle")}
+      </h1>
       <RoomsTabs
         label={t("label")}
         tabs={[

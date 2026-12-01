@@ -1,3 +1,4 @@
+import { ButtonLink } from "@churchy/ui";
 import { CalendarToolbar, PeriodTitle } from "@/components/workspace/calendar-toolbar";
 import { AgendaView, DayView, MonthView, WeekView } from "@/components/workspace/calendar-views";
 import { getEntryLabels } from "@/components/workspace/entry-labels";
@@ -40,18 +41,22 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
 
   return (
     <div className="flex flex-col gap-5" data-testid="workspace-calendar">
-      <header>
-        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{t("title")}</h1>
-        <p className="mt-1 text-fs-4 text-muted" data-testid="calendar-period">
-          <PeriodTitle view={params.view} date={params.date} />
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+            {t("title")}
+          </h1>
+          <p className="mt-1 mb-0 text-fs-4 text-muted" data-testid="calendar-period">
+            <PeriodTitle view={params.view} date={params.date} />
+          </p>
+        </div>
+        {canCreate ? <ButtonLink href="/munkater/naptar/uj">{t("newEvent")}</ButtonLink> : null}
       </header>
       <CalendarToolbar
         params={params}
         today={env.today}
         calendars={sources.calendars}
         labels={labels}
-        canCreate={canCreate}
       />
       {params.view === "nap" ? <DayView {...common} date={params.date} /> : null}
       {params.view === "het" ? <WeekView {...common} days={window.days} /> : null}
