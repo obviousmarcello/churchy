@@ -99,7 +99,7 @@ export function HeroBuilder() {
         </div>
 
         {/* The miniature site keeps its own light colours: it is a picture of a church's page. */}
-        <div className="bg-white text-[#1b2420] [color-scheme:light]">
+        <div data-site-miniature="" className="bg-white text-[#1b2420] [color-scheme:light]">
           <div
             className={cn(
               "px-5 pt-5 pb-6 transition-colors duration-(--dur-3)",

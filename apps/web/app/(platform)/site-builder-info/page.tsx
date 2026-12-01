@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@churchy/ui";
+import { ArrowLeftIcon } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,10 +49,14 @@ export default async function SiteBuilderInfoPage() {
         </h2>
         <p className="m-0 text-fs-3">{t("ownership")}</p>
       </section>
-      <p className="m-0">
-        <ButtonLink href="/" variant="secondary">
+      <p className="m-0 border-t border-border pt-6">
+        <a
+          href="/"
+          className="inline-flex min-h-11 items-center gap-1.5 text-fs-3 font-medium text-muted no-underline hover:text-text hover:underline hover:underline-offset-4"
+        >
+          <ArrowLeftIcon size="sm" />
           {t("back")}
-        </ButtonLink>
+        </a>
       </p>
     </div>
   );

@@ -116,12 +116,19 @@ export function LoginForm({
           >
             {t("submit")}
           </Button>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Button type="submit" name="intent" value="link" variant="outline" size="md">
               <MailIcon />
               {t("magicLink")}
             </Button>
-            <Button type="submit" name="intent" value="forgot" variant="ghost" size="md">
+            <Button
+              type="submit"
+              name="intent"
+              value="forgot"
+              variant="ghost"
+              size="md"
+              className="px-0 hover:bg-transparent hover:underline hover:underline-offset-4 sm:ml-auto"
+            >
               {t("forgot")}
             </Button>
           </div>

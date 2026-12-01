@@ -530,7 +530,7 @@
       },
       "hero": {
         "title": "Az egyházközség új weboldala, pár perc alatt",
-        "lead": "Írd be a jelenlegi weboldalad címét. A kis robotjaink kiolvassák belőle az alkalmakat, a helyszíneket és az elérhetőségeket, és elkészítik az új oldal vázlatát. Az eredményt átnézheted, mielőtt bármi élesre kerülne."
+        "lead": "Írd be a jelenlegi weboldalad címét. Kiolvassuk belőle az alkalmakat, a helyszíneket és az elérhetőségeket, és elkészítjük az új oldal vázlatát. Az eredményt átnézheted, mielőtt bármi élesre kerülne."
       },
       "how": {
         "title": "Hogyan működik",
@@ -540,7 +540,7 @@
             "text": "Nem kell semmit feltöltened vagy átmásolnod: elég a régi weboldal címe."
           },
           "build": {
-            "title": "A robotok felépítik az oldalt",
+            "title": "Felépítjük az oldalt",
             "text": "Beolvassuk az alkalmakat, a helyszíneket, az elérhetőségeket és a színeket. Te átnézed a vázlatot, és javítod, amit szeretnél."
           },
           "team": {
@@ -650,35 +650,35 @@
     "login": {
       "metaTitle": "Belépés",
       "title": "Belépés",
-      "lead": "Szolgálóknak és munkatársaknak. Az egyház nyilvános oldalának megtekintéséhez nem kell belépnie.",
+      "lead": "Szolgálóknak és munkatársaknak. Az egyház nyilvános oldalának megtekintéséhez nem kell belépned.",
       "email": "E-mail-cím",
-      "emailHelp": "Azzal a címmel lépjen be, amelyre a meghívót kapta.",
+      "emailHelp": "Azzal a címmel lépj be, amelyre a meghívót kaptad.",
       "password": "Jelszó",
       "submit": "Belépés",
       "submitting": "Belépés…",
       "magicLink": "Belépési link küldése",
       "magicLinkHelp": "Jelszó helyett e-mailben küldünk egy egyszer használható linket.",
       "forgot": "Elfelejtett jelszó",
-      "forgotNotice": "A jelszó-visszaállítás hamarosan elérhető lesz. Addig kérjen belépési linket a fenti e-mail-címmel.",
+      "forgotNotice": "A jelszó-visszaállítás hamarosan elérhető lesz. Addig kérj belépési linket a fenti e-mail-címmel.",
       "back": "Vissza a kezdőlapra",
       "errors": {
-        "emailRequired": "Adja meg az e-mail-címét.",
-        "emailInvalid": "Ez nem tűnik e-mail-címnek. Adjon meg például nev@example.hu alakú címet.",
-        "passwordRequired": "Adja meg a jelszavát.",
-        "invalid": "Az e-mail-cím vagy a jelszó nem megfelelő. Ellenőrizze az adatokat, vagy kérjen belépési linket.",
-        "generic": "A belépés most nem sikerült. Kérjük, próbálja újra."
+        "emailRequired": "Add meg az e-mail-címedet.",
+        "emailInvalid": "Ez nem tűnik e-mail-címnek. Adj meg például nev@example.hu alakú címet.",
+        "passwordRequired": "Add meg a jelszavadat.",
+        "invalid": "Az e-mail-cím vagy a jelszó nem megfelelő. Ellenőrizd az adatokat, vagy kérj belépési linket.",
+        "generic": "A belépés most nem sikerült. Próbáld újra."
       },
       "linkSent": {
         "title": "Elküldtük a belépési linket",
-        "body": "Ha ez a cím szerepel a rendszerben, a postaládájában megtalálja a linket. Bemutató módban nem megy ki valódi levél."
+        "body": "Ha ez a cím szerepel a rendszerben, a postaládádban megtalálod a linket. Bemutató módban nem megy ki valódi levél."
       },
       "unavailable": {
         "title": "A belépés ezen a változaton még nem érhető el",
-        "body": "Az éles bejelentkezés még nem indult el. A kipróbálható bemutatóban a „Demo fiókok” panelben talál belépési adatokat."
+        "body": "Az éles bejelentkezés még nem indult el. A kipróbálható bemutatóban a „Demo fiókok” panelben találsz belépési adatokat."
       },
       "demo": {
         "summary": "Demo fiókok",
-        "lead": "A bemutatóban bármelyik fiókkal beléphet, jelszónak bármilyen nem üres szöveg megfelel. Minden cím kitalált.",
+        "lead": "A bemutatóban bármelyik fiókkal beléphetsz, jelszónak bármilyen nem üres szöveg megfelel. Minden cím kitalált.",
         "fill": "Kitöltés",
         "fillNamed": "{role}: a belépési adatok kitöltése",
         "password": "bemutato",
@@ -760,7 +760,7 @@
           "title": "Nézd meg weboldalként",
           "text": "A vázlatból automatikusan elkészítettük a bemutató weboldalt: ugyanúgy néz ki, mint egy valódi Churchy-oldal. Böngészd át, és nézd meg, mit találtunk.",
           "button": "Weboldal megtekintése",
-          "keepNote": "Ha szeretnéd megtartani és szerkeszteni, hamarosan létrehozhatod fiókkal"
+          "keepNote": "Ha szeretnéd megtartani és szerkeszteni, hamarosan létrehozhatod fiókkal."
         },
         "back": "Új vázlat készítése"
       },

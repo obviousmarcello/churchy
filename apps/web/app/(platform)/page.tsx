@@ -185,10 +185,10 @@ export default async function LandingPage() {
             </h2>
             <p className={LEAD}>{t("faq.lead")}</p>
           </div>
-          <ul className="m-0 grid list-none gap-3 p-0">
+          <ul className="m-0 grid list-none border-b border-border p-0">
             {FAQ_KEYS.map((key) => (
-              <li key={key}>
-                <Disclosure summary={t(`faq.items.${key}.q`)}>
+              <li key={key} className="border-t border-border">
+                <Disclosure variant="plain" summary={t(`faq.items.${key}.q`)}>
                   <p className="m-0 max-w-[62ch] text-muted">{t(`faq.items.${key}.a`)}</p>
                 </Disclosure>
               </li>

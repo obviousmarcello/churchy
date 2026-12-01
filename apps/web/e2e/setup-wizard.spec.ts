@@ -122,7 +122,8 @@ test.describe("setup wizard: public entry", () => {
     await page.getByLabel("A jelenlegi weboldal címe").fill("nem cím");
     await page.getByRole("button", { name: "Beállítás indítása" }).click();
     await expect(page.getByText(/Ez nem tűnik weboldal-címnek/)).toBeVisible();
-    await expect(page.getByTestId("setup-builder")).toHaveAttribute("data-pieces", "0");
+    await expect(page.getByTestId("setup-builder")).toHaveCount(0);
+    await expect(page.getByTestId("setup-idle")).toBeVisible();
   });
 
   test("with reduced motion the pieces just appear and nothing animates", async ({ page }) => {

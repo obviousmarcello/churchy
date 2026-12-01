@@ -105,13 +105,13 @@ export function Disclosure({
       data-testid={testId}
       className={cn(
         "group/disclosure",
-        variant === "card" && "rounded-[18px] bg-surface-tint",
+        variant === "card" && "rounded-card bg-surface-tint",
         className,
       )}
     >
       <summary
         className={cn(
-          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[18px] px-4 py-3 text-fs-3 font-semibold text-text",
+          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-4 py-3 text-fs-3 font-semibold text-text",
           "transition-colors duration-(--dur-2) hover:bg-hover [&::-webkit-details-marker]:hidden",
         )}
       >

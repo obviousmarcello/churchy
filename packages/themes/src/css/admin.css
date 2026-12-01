@@ -155,3 +155,23 @@
     --shadow-overlay: 0 6px 16px -4px rgb(0 0 0 / 0.45), 0 24px 56px -16px rgb(0 0 0 / 0.6);
   }
 }
+
+/* Browser surfaces carry the product colour too: selection, caret, native checkboxes and radios. */
+[data-ui="admin"] {
+  accent-color: var(--c-primary);
+  caret-color: var(--c-primary);
+}
+[data-ui="admin"] ::selection {
+  background: color-mix(in oklab, var(--c-primary) 24%, transparent);
+}
+
+/* The landing's miniature church site stays light (it pictures a real page); in dark mode it is
+   dimmed one step so it is not the brightest object on the page. */
+@media (prefers-color-scheme: dark) {
+  [data-ui="admin"][data-scheme="auto"] [data-site-miniature] {
+    filter: brightness(0.86);
+  }
+}
+[data-ui="admin"][data-scheme="dark"] [data-site-miniature] {
+  filter: brightness(0.86);
+}

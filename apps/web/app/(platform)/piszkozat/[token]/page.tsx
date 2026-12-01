@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatAddress, formatPhone } from "@churchy/hu";
+import { formatAddress, formatDateLong, formatPhone, formatTime } from "@churchy/hu";
 import { ButtonLink, FormattedDate, Alert, Badge } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { draftSiteBase } from "@/lib/site-base";
@@ -87,6 +87,8 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
     getT("platform.siteBuilder.review"),
   ]);
   const c = draft.church;
+  const expires = new Date(draft.meta.expiresAt);
+  const locationName = (id: string) => draft.locations.find((l) => l.id === id)?.name ?? id;
   const fact = (label: string, value: string | null) => (
     <div className="grid gap-0.5">
       <dt className="text-fs-2 text-muted">{label}</dt>
@@ -104,11 +106,7 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
         </h1>
         <p className="m-0 max-w-[60ch] text-fs-4 text-muted">{t("lead")}</p>
         <p className="m-0 text-fs-3 text-muted" data-testid="preview-expires">
-          {t("expires", {
-            when: new Date(draft.meta.expiresAt).toLocaleString("hu-HU", {
-              timeZone: "Europe/Budapest",
-            }),
-          })}
+          {t("expires", { when: `${formatDateLong(expires)} ${formatTime(expires)}` })}
         </p>
         <p className="m-0 text-fs-3 text-muted">{t("privateNote")}</p>
       </header>
@@ -127,7 +125,7 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
           <ButtonLink href={draftSiteBase(token)} size="lg" data-testid="preview-site-link">
             {t("cta.button")}
           </ButtonLink>
-          <ButtonLink href="/" variant="secondary" size="lg">
+          <ButtonLink href="/" variant="outline" size="lg">
             {t("back")}
           </ButtonLink>
         </p>
@@ -160,7 +158,7 @@ export default async function DraftPreviewPage({ params }: { params: Promise<{ t
           {included(draft.serviceTimes).map((s) => (
             <li key={s.id} className="text-fs-3">
               {review(`weekdays.${s.weekday as 1 | 2 | 3 | 4 | 5 | 6 | 7}`)} {s.time} · {s.label}
-              {s.location ? ` · ${s.location}` : ""} · <Source url={s.sourceUrl} />
+              {s.location ? ` · ${locationName(s.location)}` : ""} · <Source url={s.sourceUrl} />
             </li>
           ))}
         </ul>

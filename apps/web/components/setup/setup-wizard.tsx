@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { parseImportUrl, type ImportResult } from "@churchy/contracts";
+import { IMPORT_STAGES, parseImportUrl, type ImportResult } from "@churchy/contracts";
 import { Alert, Button, Input, cn } from "@churchy/ui";
 import { useT } from "@/i18n/client";
 import { draftFromResult, type SetupDraft } from "@/lib/setup/draft";
@@ -159,6 +159,9 @@ export function SetupWizard({
             </li>
           ))}
         </ol>
+        <p className="mt-3 mb-0 text-fs-3 font-semibold sm:hidden" aria-hidden="true">
+          {index + 1}. {t(`steps.${STEPS[index]!}`)}
+        </p>
       </nav>
 
       {step !== "site" ? (
@@ -222,15 +225,24 @@ export function SetupWizard({
           </form>
 
           <div className="grid gap-5" data-testid="setup-stage">
-            <Builder
-              completed={progress?.completed ?? []}
-              running={phase.kind === "running"}
-              className="rounded-card shadow-raised ring-1 ring-border"
-            />
             {progress ? (
-              <ImportProgress progress={progress} />
+              <>
+                <Builder
+                  completed={progress.completed}
+                  running={phase.kind === "running"}
+                  className="rounded-card shadow-raised ring-1 ring-border"
+                />
+                <ImportProgress progress={progress} />
+              </>
             ) : (
-              <p className="text-muted">{t("site.idleHint")}</p>
+              <div className="grid gap-3 border-t border-border pt-5" data-testid="setup-idle">
+                <p className="m-0 text-fs-3 text-muted">{t("site.idleHint")}</p>
+                <ol className="m-0 grid list-decimal gap-1.5 pl-5 text-fs-3 marker:text-muted">
+                  {IMPORT_STAGES.map((stage) => (
+                    <li key={stage}>{t(`progress.stages.${stage}.label`)}</li>
+                  ))}
+                </ol>
+              </div>
             )}
           </div>
         </div>
