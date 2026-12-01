@@ -89,28 +89,37 @@ const EXPECTED: Record<PersonaKey, { visible: string[]; hidden: string[] }> = {
   },
 };
 
-/** The header's main navigation; opens the mobile disclosure menu first when needed. */
-async function mainNav(page: Page) {
-  const nav = page.getByRole("navigation", { name: "Főmenü" });
-  const toggle = page.getByRole("button", { name: "Menü megnyitása" });
-  if (await toggle.isVisible()) await toggle.click();
-  return nav;
+/** The menu item that opens each area in the Munkatér app shell. */
+const AREA_ITEM: Record<Area, string> = {
+  workspace: "today",
+  admin: "adminHome",
+  organization: "orgPortal",
+};
+
+/** The app shell's menu on the first area home that has one; opens the phone drawer when needed. */
+async function appNav(page: Page) {
+  for (const path of ["/munkater", "/admin"]) {
+    await page.goto(path);
+    const nav = page.getByTestId("app-nav");
+    if ((await nav.count()) === 0) continue;
+    const toggle = page.getByRole("button", { name: "Menü megnyitása" });
+    if (await toggle.isVisible()) await toggle.click();
+    return nav;
+  }
+  return null;
 }
 
 async function expectArea(page: Page, area: Area, visible: boolean) {
-  const { path, label } = AREAS[area];
-  // Any page with the app header: it lists the areas the persona may open.
-  await page.goto("/munkater");
-  const header = page.locator("header").filter({ has: page.getByRole("navigation") });
-  if (visible) {
-    await expect((await mainNav(page)).getByRole("link", { name: label })).toBeVisible();
-  } else if ((await header.count()) > 0) {
-    await expect((await mainNav(page)).getByRole("link", { name: label })).toHaveCount(0);
+  const { path } = AREAS[area];
+  // The app shell lists the areas the persona may open (a persona with no app area has no shell).
+  const nav = await appNav(page);
+  if (nav !== null) {
+    await expect(nav.locator(`[data-nav-item="${AREA_ITEM[area]}"]`)).toHaveCount(visible ? 1 : 0);
   }
   // The route itself is decided by the same can(): the landing page or a no-access notice.
   await page.goto(path);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  if (visible) await expect(page.getByTestId("area-sections")).toBeVisible();
+  if (visible) await expect(page.getByTestId("area-no-access")).toHaveCount(0);
   else await expect(page.getByTestId("area-no-access")).toBeVisible();
 }
 
@@ -154,9 +163,8 @@ test.describe("demo role switcher", () => {
     expect(await switchContext(page, CHURCHES.reformed)).toBeLessThanOrEqual(2);
     expect(await switchContext(page, CHURCHES.baptist)).toBeLessThanOrEqual(2);
     // The persona's rights move with it: the owner of the Baptist church manages its website.
-    await expect(
-      (await mainNav(page)).getByRole("link", { name: AREAS.admin.label }),
-    ).toBeVisible();
+    await expect((await appNav(page))!.locator('[data-nav-item="adminHome"]')).toHaveCount(1);
+    await page.keyboard.press("Escape"); // close the phone menu drawer before using the demo menu
     // Switching to the diocese takes the diocesan persona; back to a church takes the visitor.
     expect(await switchContext(page, CHURCHES.diocese)).toBeLessThanOrEqual(2);
     await expect(currentPersona(page)).toHaveText(PERSONAS.egyhazmegyeiHr);

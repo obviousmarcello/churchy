@@ -176,7 +176,7 @@ export default async function OutboxPage({
                   {all.length === 0 ? t("empty") : t("emptyFiltered")}
                 </Alert>
               ) : (
-                <div className="mt-4 overflow-x-auto">
+                <div className="relative mt-4 overflow-x-auto">
                   <table aria-label={t("listLabel")} className="w-full border-collapse text-left">
                     <thead>
                       <tr className="border-b-2 border-border-strong text-fs-2">

@@ -55,7 +55,7 @@ export function DataTable<Row>({
       aria-label={caption}
       tabIndex={0}
       data-testid={testId}
-      className="overflow-x-auto rounded-md border-2 border-border-strong bg-surface-raised"
+      className="relative overflow-x-auto rounded-md border-2 border-border-strong bg-surface-raised"
     >
       <table className="w-full min-w-[32rem] border-collapse text-left text-fs-3">
         <caption className={cn("p-3 text-left font-bold", captionHidden && "sr-only")}>

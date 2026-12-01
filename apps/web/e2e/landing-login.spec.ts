@@ -78,6 +78,9 @@ test.describe("login", () => {
       .click();
     await page.getByTestId("login-submit").click();
     await expect(page).toHaveURL(/\/admin$/);
+    // On phones Kilépés is in the app menu drawer.
+    const menu = page.getByRole("button", { name: "Menü megnyitása" });
+    if (await menu.isVisible()) await menu.click();
     await page.getByTestId("sign-out").click();
     await expect(page).toHaveURL(/\/$/);
   });

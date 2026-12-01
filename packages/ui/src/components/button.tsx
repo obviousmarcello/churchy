@@ -20,7 +20,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 const base =
   "relative inline-flex items-center justify-center gap-2 rounded-button border " +
   "font-semibold leading-tight no-underline select-none cursor-pointer [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,border-color,color,box-shadow,translate,scale,opacity] " +
+  "transition-[background-color,border-color,color,box-shadow,translate,scale] " +
   "duration-(--dur-2) ease-spring active:duration-(--dur-1) active:ease-standard " +
   "hover:translate-y-(--motion-lift-sm) active:translate-y-0 active:scale-(--motion-press) " +
   "[&_svg]:shrink-0 " +

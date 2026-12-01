@@ -25,7 +25,7 @@ test.describe("Munkatér shell and Ma", () => {
   test("the volunteer sees the permission-filtered navigation and Ma", async ({ page }) => {
     await as(page, "onkentes", "/munkater");
     await expect(page.getByTestId("workspace-today")).toBeVisible();
-    const nav = page.getByTestId("area-sections");
+    const nav = page.getByTestId("app-nav");
     // Every workspace role reads the songs (music module, owner decision 2026-11-24).
     for (const id of ["today", "calendar", "directory", "teams", "worship", "songs", "hr"]) {
       await expect(nav.locator(`[data-section="${id}"]`)).toHaveCount(1);

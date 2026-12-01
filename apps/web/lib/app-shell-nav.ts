@@ -10,6 +10,7 @@ export interface AppNavItem {
   readonly id: string;
   readonly label: string;
   readonly href: string;
+  readonly area?: "workspace" | "admin" | "organization";
 }
 
 export const APP_NAV_GROUPS = [
@@ -47,7 +48,7 @@ export const APP_NAV_GROUPS = [
   },
   {
     id: "settings",
-    items: ["users", "adminRooms", "setup", "plan", "billing", "domain", "orgLink"],
+    items: ["users", "adminRooms", "setup", "plan", "billing", "domain", "orgLink", "orgPortal"],
   },
 ] as const;
 

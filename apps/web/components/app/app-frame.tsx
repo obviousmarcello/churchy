@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { readableTextOn } from "@churchy/themes";
 import { monogramOf } from "@churchy/ui";
+import { buildAppNav } from "@/lib/app-nav";
 import { appNavTabs, groupAppNav, type AppNavItem } from "@/lib/app-shell-nav";
+import { filterNav } from "@/lib/permissions/nav";
 import { getT } from "@/i18n/server";
 import { getAdminSections } from "@/server/admin";
-import { getRequestContext } from "@/server/session";
+import { getActor, getRequestContext } from "@/server/session";
 import { getSiteConfig } from "@/server/site-config";
 import { demoSiteBaseOf } from "@/server/site-base";
 import { getWorkspaceSections } from "@/server/workspace-nav";
@@ -17,25 +19,34 @@ import { AppShell } from "./app-shell";
  * and `/admin` layouts, so both areas are one app with one menu.
  */
 export async function AppFrame({ children }: { children: ReactNode }) {
-  const [workspace, admin, site, context, shell, nav, common] = await Promise.all([
+  const [workspace, admin, site, context, actor, shell, nav, common] = await Promise.all([
     getWorkspaceSections(),
     getAdminSections(),
     getSiteConfig(),
     getRequestContext(),
+    getActor(),
     getT("munkater.shell"),
     getT("common.nav"),
     getT("common"),
   ]);
 
+  const portal = filterNav(buildAppNav(nav), actor, context).find((a) => a.id === "organization");
   const items: AppNavItem[] = [
     ...workspace.map(({ id, label, href }) => ({
       id,
       // The workspace's *Termek* is the booking; the admin's *Termek* is the room setup.
       label: id === "rooms" ? shell("roomsBooking") : label,
       href,
+      area: "workspace" as const,
     })),
-    ...(admin.length > 0 ? [{ id: "adminHome", label: shell("websiteHome"), href: "/admin" }] : []),
-    ...admin.map(({ id, label, href }) => ({ id, label, href })),
+    ...(admin.length > 0
+      ? [{ id: "adminHome", label: shell("websiteHome"), href: "/admin", area: "admin" as const }]
+      : []),
+    ...admin.map(({ id, label, href }) => ({ id, label, href, area: "admin" as const })),
+    // The diocesan portal is its own area; people who may open it reach it from here.
+    ...(portal
+      ? [{ id: "orgPortal", label: portal.label, href: portal.href, area: "organization" as const }]
+      : []),
   ];
   const groupLabel = (id: string) =>
     id === "main"

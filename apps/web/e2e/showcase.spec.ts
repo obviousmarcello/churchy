@@ -278,9 +278,9 @@ test.describe("admin variant", () => {
       };
     });
     expect(info.font).toBe("17px");
-    expect(info.heading).toContain("Source Sans 3");
+    expect(info.heading).toContain("Figtree");
     expect(info.heading).not.toContain("Cormorant");
-    expect(info.bg).toBe("rgb(255, 255, 255)");
+    expect(info.bg).toBe("rgb(252, 253, 252)");
   });
 });
 

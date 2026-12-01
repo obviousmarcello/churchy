@@ -19,6 +19,8 @@ export interface AppShellItem {
   readonly id: string;
   readonly label: string;
   readonly href: string;
+  /** Which area the section belongs to; workspace items also carry `data-section`. */
+  readonly area?: "workspace" | "admin" | "organization";
 }
 
 export interface AppShellGroup {
@@ -182,7 +184,7 @@ export function AppShell({
       {open ? (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-40 bg-text/30 lg:hidden"
+          className="fixed inset-0 z-[56] bg-text/30 lg:hidden"
           onClick={() => setOpen(false)}
         />
       ) : null}
@@ -197,8 +199,8 @@ export function AppShell({
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
           className={cn(
-            "flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 py-4",
-            "fixed inset-y-0 left-0 z-50 w-[min(20rem,86vw)] shadow-overlay lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-auto lg:shadow-none",
+            "flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 py-4 [&>*]:shrink-0",
+            "fixed inset-y-0 left-0 z-[57] w-[min(20rem,86vw)] shadow-overlay lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-auto lg:shadow-none",
             open ? "flex" : "hidden lg:flex",
           )}
         >
@@ -213,7 +215,7 @@ export function AppShell({
             {searchButton("hidden lg:flex")}
           </div>
 
-          <ul data-testid="area-sections" className="m-0 grid list-none gap-5 p-0">
+          <ul data-testid="app-sections" className="order-2 m-0 grid list-none gap-5 p-0">
             {groups.map((group) => (
               <li key={group.id}>
                 <section aria-labelledby={group.label ? `${navId}-${group.id}` : undefined}>
@@ -227,7 +229,10 @@ export function AppShell({
                   ) : null}
                   <ul className="m-0 grid list-none gap-0.5 p-0">
                     {group.items.map((item) => (
-                      <li key={item.id} data-section={item.id}>
+                      <li
+                        key={item.id}
+                        data-section={item.area === "workspace" ? item.id : undefined}
+                      >
                         <Link
                           href={item.href}
                           transitionTypes={pageTransitionTypes}
@@ -245,7 +250,7 @@ export function AppShell({
             ))}
           </ul>
 
-          <div className="mt-auto grid gap-1 border-t border-border px-1 pt-4">
+          <div className="order-1 grid gap-1 border-b border-border pb-3 lg:sticky lg:bottom-0 lg:order-3 lg:-mx-3 lg:-mb-4 lg:mt-auto lg:border-t lg:border-b-0 lg:bg-surface-app lg:px-4 lg:pt-3 lg:pb-4">
             <a href={siteHref} className={cn(itemClasses, "px-2 text-muted")}>
               {labels.viewSite}
             </a>

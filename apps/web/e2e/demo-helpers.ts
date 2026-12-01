@@ -96,6 +96,8 @@ export async function axeSeriousOrCritical(page: Page, include?: string): Promis
         .map((a) => a.finished.catch(() => undefined)),
     ),
   );
+  // A client-side navigation swaps the document <title> as it lands; scan the settled page.
+  await page.waitForFunction(() => document.title.trim() !== "");
   const results = await builder.analyze();
   return results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
