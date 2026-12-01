@@ -124,6 +124,8 @@ Churchy is built for Hungarian churches specifically. Generic site builders are 
 - **The church comes first; Churchy stays quiet.**
   - A public site belongs to the church. It carries the church's name, logo and chosen theme, and no Churchy branding except the small _„Készült a Churchy-vel”_ footer credit on the free plan.
   - Churchy's own identity appears only on its own surfaces: the landing page, login, admin and workspace chrome, and the platform console. Even there it stays understated, in service of the church's work.
+- **The product's own look is the category standard, played straight** (decided 2026-12-01). Churchy's product surfaces follow familiar patterns at the finish of Linear, Things and Notion (app), Squarespace and Framer (builder and landing), Planning Center (church-specific) and Stripe and Vercel (copy and demos). No ironic twist, no quirks. None of the pre-2026-12 look (cream, Cormorant Garamond, burgundy, the robot illustration) is a commitment. Church themes are each church's voice and get their own direction work. Plan: `.scratch/redesign/spec.md`.
+- **Religious symbols:** none in Churchy's own chrome. In church themes, the denomination preset decides what is allowed; the Reformed preset stays aniconic.
 - **Voice:**
   - plain, warm, informal Hungarian (_tegező_), with no jargon;
   - respectful of every denomination's vocabulary;
