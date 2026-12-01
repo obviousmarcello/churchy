@@ -214,7 +214,7 @@ export function AppShell({
             open ? "flex" : "hidden lg:flex",
           )}
         >
-          <div className="sticky top-0 z-10 -mx-3 grid gap-3 bg-surface-app px-4 pt-4 pb-1">
+          <div className="sticky top-0 z-10 -mx-3 grid gap-3 border-b border-border bg-surface-app px-4 pt-4 pb-3">
             <Link href={app.href} className="flex min-h-11 items-center gap-2.5 no-underline">
               {churchMark}
               <span className="grid min-w-0 leading-tight">
