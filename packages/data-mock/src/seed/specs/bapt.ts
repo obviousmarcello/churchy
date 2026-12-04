@@ -254,9 +254,9 @@ export const baptSpec: ChurchSpec = {
     organizationId: null,
     dealId: null,
     launchedDaysAgo: 45,
-    themeId: "kozossegi",
-    colors: { primary: "#2a6f97", secondary: "#e07a1f", accent: "#3a7d44" },
-    fontPairing: "modern-sans",
+    themeId: "ujsag",
+    colors: { primary: "#1b2a6b", secondary: "#ee2a86", accent: "#3a7d44" },
+    fontPairing: "bulletin",
     heroStyle: "text-only",
     modules: {
       news: true,

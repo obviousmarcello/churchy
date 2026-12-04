@@ -1374,6 +1374,7 @@ export default async function ShowcasePage({
                 ["letisztult", t("theme.themeLetisztult")],
                 ["kozossegi", t("theme.themeKozossegi")],
                 ["tabla", t("theme.themeTabla")],
+                ["ujsag", t("theme.themeUjsag")],
               ] as const
             ).map(([id, label]) => ({
               label,

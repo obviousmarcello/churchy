@@ -53,6 +53,7 @@ export type StoredTheme = StoredSiteConfig["theme"];
 /** Contract font pairings (SDD §5.2) → the pairing ids of `@churchy/themes`. */
 export const FONT_PAIRING: Record<StoredTheme["fontPairing"], FontPairingId> = {
   board: "tabla",
+  bulletin: "bulletin",
   "serif-classic": "klasszikus",
   humanist: "letisztult",
   "modern-sans": "kozossegi",

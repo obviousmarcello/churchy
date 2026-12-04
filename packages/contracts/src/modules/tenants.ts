@@ -156,13 +156,13 @@ export const SiteIdentitySchema = z.object({
 });
 
 export const SiteThemeSchema = z.object({
-  themeId: z.enum(["tabla", "klasszikus", "letisztult", "kozossegi"]),
+  themeId: z.enum(["tabla", "ujsag", "klasszikus", "letisztult", "kozossegi"]),
   colors: z.object({
     primary: HexColorSchema,
     secondary: HexColorSchema,
     accent: HexColorSchema.optional(),
   }),
-  fontPairing: z.enum(["board", "serif-classic", "humanist", "modern-sans"]),
+  fontPairing: z.enum(["board", "bulletin", "serif-classic", "humanist", "modern-sans"]),
   heroStyle: z.enum(["image-full", "image-split", "text-only"]),
   radius: z.enum(["none", "small", "large"]),
 });

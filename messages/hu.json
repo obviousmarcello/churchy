@@ -512,6 +512,24 @@
         }
       }
     },
+    "bulletin": {
+      "ribbonLabel": "Alkalmak a következő napokra",
+      "today": "Ma",
+      "tomorrow": "Holnap",
+      "cancelled": "Elmarad",
+      "modified": "Változás",
+      "added": "Rendkívüli",
+      "moreServices": "+{count}",
+      "when": "Mikor",
+      "time": "Hánykor",
+      "where": "Hol",
+      "followingTitle": "Következő alkalmak",
+      "regularTitle": "Rendszeres alkalmaink",
+      "peopleTitle": "Akikkel találkozol",
+      "peopleAll": "Minden munkatárs",
+      "newsMore": "Tovább",
+      "contactTitle": "Itt találsz minket"
+    },
     "chrome": {
       "breadcrumbs": "Morzsamenü",
       "home": "Főoldal",
@@ -843,6 +861,7 @@
         "themeLetisztult": "Letisztult",
         "themeKozossegi": "Közösségi",
         "themeTabla": "Tábla",
+        "themeUjsag": "Újság",
         "previewLabel": "Egyházi téma előnézete",
         "previewSecondary": "Minta másodlagos gomb"
       },
@@ -2251,12 +2270,14 @@
         "theme": "Téma",
         "themeNames": {
           "tabla": "Tábla",
+          "ujsag": "Újság",
           "klasszikus": "Klasszikus",
           "letisztult": "Letisztult",
           "kozossegi": "Közösségi"
         },
         "themeDescriptions": {
           "tabla": "Az időpontok nagy számtáblákon, mint az énekszámtáblán: a miserend és a heti hirdetés a kezdőlap.",
+          "ujsag": "A gyülekezet saját kétszínű újsága: a hét alkalma a címoldalon, keltezett hasábok, az alkalmak a lap tetején.",
           "klasszikus": "Hagyományos, talpas betűk, krémszínű háttér.",
           "letisztult": "Modern és áttekinthető, szögletes formák, sok fehér tér.",
           "kozossegi": "Barátságos, lekerekített formák, meleg színek."
@@ -2272,6 +2293,7 @@
         "fonts": "Betűpár",
         "fontOptions": {
           "board": "Keskeny talpatlan és könyvbetű (Tábla)",
+          "bulletin": "Vastag címbetű és írógépes adatok (Újság)",
           "serif-classic": "Talpas (Klasszikus)",
           "humanist": "Egyszerű talpatlan (Letisztult)",
           "modern-sans": "Lekerekített (Közösségi)"
