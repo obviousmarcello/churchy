@@ -13,6 +13,7 @@ import {
   neighbours,
 } from "@/lib/announcements/view";
 import { announcementFile } from "@/server/public-announcements";
+import { publicThemeStructure } from "@/server/public-theme";
 
 /** Earlier Sundays listed beside the sheet; the rest are one link away in the archive. */
 const EARLIER_SHOWN = 8;
@@ -42,12 +43,23 @@ export async function BoardWeekView({
   family: LiturgicalFamily;
 }) {
   const t = await getT("public.announcements");
-  const churchLine = <span data-testid="announcements-church">{church}</span>;
+  // Újság: the masthead already names the church, so the title carries no church line; the name
+  // stays in the page for assistive technology.
+  const bulletin = (await publicThemeStructure()) === "bulletin";
+  const churchLine = bulletin ? (
+    <span className="sr-only" data-testid="announcements-church">
+      {church}
+    </span>
+  ) : (
+    <span data-testid="announcements-church">{church}</span>
+  );
+  const titleLead = bulletin ? undefined : churchLine;
 
   if (sunday === null) {
     return (
       <>
-        <ThemedPageTitle title={t.term("announcementsSection").nom} lead={churchLine} offset="8" />
+        {bulletin ? churchLine : null}
+        <ThemedPageTitle title={t.term("announcementsSection").nom} lead={titleLead} offset="8" />
         <p
           className="max-w-(--measure) font-body text-fs-4 text-muted"
           data-testid="announcements-empty"
@@ -69,11 +81,12 @@ export async function BoardWeekView({
 
   return (
     <article aria-labelledby="announcement-heading" data-testid="announcement" data-week={sunday}>
+      {bulletin ? churchLine : null}
       <ThemedPageTitle
         id="announcement-heading"
         titleTestId="announcement-heading"
         title={announcementHeading(sunday, family, t)}
-        lead={churchLine}
+        lead={titleLead}
         offset="8"
         meta={
           <p

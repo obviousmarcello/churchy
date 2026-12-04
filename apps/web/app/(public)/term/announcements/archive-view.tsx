@@ -122,7 +122,10 @@ export async function ArchiveView({
                     {board ? null : <span className="text-fs-2 text-muted">{week.range}</span>}
                     {item.id === latestId ? (
                       board ? (
-                        <span className="inline-flex items-center gap-1.5 font-heading text-fs-2 font-semibold">
+                        <span
+                          data-latest=""
+                          className="inline-flex items-center gap-1.5 font-heading text-fs-2 font-semibold"
+                        >
                           <span aria-hidden="true" className="size-2 bg-marker" />
                           {t("latest")}
                         </span>

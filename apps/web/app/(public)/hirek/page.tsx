@@ -5,6 +5,7 @@ import { Card, EmptyState, FormattedDate, NewspaperIcon, PageShell, cn } from "@
 import { PublicPageHeader } from "@/components/public/public-page-header";
 import { LINK_CLASS } from "@/components/events/event-parts";
 import { PublicSiteHeader } from "@/components/site-header";
+import { BulletinNewsList } from "@/components/ujsag/news-index";
 import { getT } from "@/i18n/server";
 import {
   NEWS_PATH,
@@ -16,6 +17,7 @@ import {
 import { getPublicTenantName } from "@/server/public-events";
 import { listPublicNews } from "@/server/public-news";
 import { requirePublicModule } from "@/server/plans";
+import { publicThemeStructure } from "@/server/public-theme";
 import { getSiteHref } from "@/server/site-base";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -46,11 +48,12 @@ function PostDate({ post }: { post: Post }) {
 export default async function NewsListPage({ searchParams }: { searchParams: SearchParams }) {
   await requirePublicModule("news");
   const requested = parseNewsPage((await searchParams).oldal);
-  const [t, common, result, siteHref] = await Promise.all([
+  const [t, common, result, siteHref, structure] = await Promise.all([
     getT("public.news"),
     getT("common"),
     listPublicNews(requested),
     getSiteHref(),
+    publicThemeStructure(),
   ]);
   const pages = pageCount(result.total, result.pageSize);
   // Past the last page: a 404, except page 1 of an empty list (shown with its empty state).
@@ -70,6 +73,8 @@ export default async function NewsListPage({ searchParams }: { searchParams: Sea
           </h2>
           {result.items.length === 0 ? (
             <EmptyState icon={<NewspaperIcon />} title={t("empty")} data-testid="news-empty" />
+          ) : structure === "bulletin" ? (
+            <BulletinNewsList posts={result.items} hrefFor={(post) => siteHref(newsPath(post))} />
           ) : (
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="news-list">
               {result.items.map((post) => (
