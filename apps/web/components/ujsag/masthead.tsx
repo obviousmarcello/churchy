@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ChevronDownIcon, MenuIcon, cn, type NavItem } from "@churchy/ui";
 import { ServiceRibbon } from "./ribbon";
 
@@ -33,7 +33,7 @@ export async function BulletinHeader({
           <a
             href={brand.href}
             data-testid="site-brand"
-            className="flex min-w-0 items-end gap-4 text-ink no-underline"
+            className="flex min-w-0 items-end gap-4 text-ink no-underline lg:max-w-[20rem] lg:shrink-0"
           >
             {brand.logo ? <span className="shrink-0 self-center">{brand.logo}</span> : null}
             <span className="grid min-w-0 gap-2.5" title={`${brand.name} ${brand.descriptor}`}>
@@ -47,8 +47,19 @@ export async function BulletinHeader({
                   : brand.name}
               </span>
               <span className="text-fs-2 font-semibold text-spot-text sm:text-fs-4">
-                {brand.descriptor}
-                {brand.address ? <> · {brand.address}</> : null}
+                {/* Lines break only between phrases: the descriptor and each address part stay whole. */}
+                <span className="whitespace-nowrap">{brand.descriptor}</span>
+                {brand.address ? (
+                  <>
+                    {" · "}
+                    {brand.address.split(/(?<=,)\s+/).map((part, i) => (
+                      <Fragment key={part}>
+                        {i > 0 ? " " : null}
+                        <span className="whitespace-nowrap">{part}</span>
+                      </Fragment>
+                    ))}
+                  </>
+                ) : null}
               </span>
             </span>
           </a>
@@ -69,7 +80,7 @@ export async function BulletinHeader({
               </div>
             </details>
             {/* From 1024 px: the items in a row. */}
-            <div className="hidden lg:block">
+            <div className="hidden min-w-0 lg:block">
               <NavList items={nav} extra={extra} />
             </div>
           </nav>
@@ -104,6 +115,7 @@ function NavList({
           <li key={item.href + item.label} className={stacked ? undefined : "relative"}>
             <details className="group/sub">
               <summary
+                role="button"
                 aria-current={item.current ? "page" : undefined}
                 className={cn(
                   itemClass,

@@ -83,11 +83,11 @@ export async function FrontPage({ section }: { section: HomeSection }) {
       <div className="mx-auto grid w-full max-w-(--content-max) px-(--gutter) lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <article
           data-testid="home-lead"
-          className="py-8 lg:border-r-[3px] lg:border-ink lg:py-10 lg:pr-12"
+          className="py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:gap-x-10 lg:border-r-[3px] lg:border-ink lg:py-10 lg:pr-12"
         >
           <h2
             id="home-lead"
-            className="text-[clamp(2.75rem,1.5rem+5.4vw,4.75rem)] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance [overflow-wrap:anywhere] hyphens-auto"
+            className="lg:col-start-1 text-[clamp(2.75rem,1.5rem+5.4vw,4.75rem)] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance [overflow-wrap:anywhere] hyphens-auto"
           >
             <a
               href={href(occurrenceHref(lead))}
@@ -97,21 +97,12 @@ export async function FrontPage({ section }: { section: HomeSection }) {
             </a>
           </h2>
           {description ? (
-            <p className="mt-4 line-clamp-2 max-w-[30em] text-[1.125rem] leading-[1.45] text-muted lg:text-[1.25rem]">
+            <p className="mt-4 line-clamp-2 max-w-[30em] lg:col-start-1 text-[1.125rem] leading-[1.45] text-muted lg:text-[1.25rem]">
               {description}
             </p>
           ) : null}
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-5 lg:col-start-1">
             <dl className="flex flex-wrap gap-x-7 gap-y-4">
-              <Fact label={t("when")}>
-                {weekdayName(lead.date)} <FormattedDate value={lead.date} format="monthDay" />
-                {multiDay ? (
-                  <>
-                    {" – "}
-                    <FormattedDate value={lead.lastDate} format="monthDay" />
-                  </>
-                ) : null}
-              </Fact>
               <Fact label={t("time")}>
                 {lead.allDay ? (
                   eventsT("allDay")
@@ -123,13 +114,23 @@ export async function FrontPage({ section }: { section: HomeSection }) {
               </Fact>
               {place(lead) ? <Fact label={t("where")}>{place(lead)}</Fact> : null}
             </dl>
-            <div
-              className="bulletin-stamp print:hidden"
-              aria-hidden="true"
-              data-testid="home-stamp"
-            >
+          </div>
+          <div
+            className="bulletin-stamp mt-8 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:justify-self-end"
+            data-testid="home-stamp"
+          >
+            <span className="bulletin-stamp-num" aria-hidden="true">
               {Number(lead.date.slice(8, 10))}
-            </div>
+            </span>
+            <span className="bulletin-stamp-cap">
+              {weekdayName(lead.date)} <FormattedDate value={lead.date} format="monthDay" />
+              {multiDay ? (
+                <>
+                  {" – "}
+                  <FormattedDate value={lead.lastDate} format="monthDay" />
+                </>
+              ) : null}
+            </span>
           </div>
         </article>
 
