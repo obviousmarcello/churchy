@@ -181,6 +181,7 @@ export function Button({
     <button
       type={type}
       className={buttonClasses({ variant, size, fullWidth, className })}
+      data-variant={variant ?? "primary"}
       {...rest}
       // aria-disabled (not `disabled`) keeps the button focusable; the class blocks pointer clicks.
       // No event handler is added here, so a server component can render a loading Button.
@@ -209,7 +210,11 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <a className={buttonClasses({ variant, size, fullWidth, className })} {...rest}>
+    <a
+      className={buttonClasses({ variant, size, fullWidth, className })}
+      data-variant={variant ?? "primary"}
+      {...rest}
+    >
       {iconStart}
       {children}
       {iconEnd}
@@ -246,6 +251,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={buttonClasses({ variant, size, iconOnly: true, className })}
+      data-variant={variant}
       {...rest}
     >
       {icon}

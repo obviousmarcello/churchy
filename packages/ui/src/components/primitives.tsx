@@ -92,6 +92,7 @@ export function Avatar({
   return (
     <span
       {...a11y}
+      data-avatar=""
       className={cn(
         "relative inline-grid shrink-0 place-items-center overflow-hidden bg-primary-soft font-semibold text-primary select-none",
         shape === "circle" ? "rounded-full" : "rounded-tile",
@@ -155,7 +156,13 @@ export function Chip({
   );
   if (href) {
     return (
-      <a href={href} aria-current={current ? "page" : undefined} className={classes} {...rest}>
+      <a
+        href={href}
+        aria-current={current ? "page" : undefined}
+        className={classes}
+        data-chip=""
+        {...rest}
+      >
         {icon}
         {children}
       </a>
@@ -163,14 +170,21 @@ export function Chip({
   }
   if (onClick) {
     return (
-      <button type="button" aria-pressed={on} onClick={onClick} className={classes} {...rest}>
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={onClick}
+        className={classes}
+        data-chip=""
+        {...rest}
+      >
         {icon}
         {children}
       </button>
     );
   }
   return (
-    <span className={classes} {...rest}>
+    <span className={classes} data-chip="" {...rest}>
       {icon}
       {children}
     </span>

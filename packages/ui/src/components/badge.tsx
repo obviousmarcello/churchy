@@ -46,7 +46,7 @@ export function Badge({
   ...rest
 }: BadgeProps) {
   return (
-    <span className={cn(pill, tones[tone], "[&_svg]:size-4", className)} {...rest}>
+    <span className={cn(pill, tones[tone], "[&_svg]:size-4", className)} data-tone={tone} {...rest}>
       {dot ? <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" /> : null}
       {icon}
       {children}

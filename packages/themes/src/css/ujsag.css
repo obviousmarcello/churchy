@@ -192,8 +192,12 @@
 [data-theme="ujsag"] main .rounded-card.bg-surface-raised:not(.group\/card) {
   padding-inline: 0;
 }
+[data-theme="ujsag"] main [data-card-body] {
+  padding-inline: 0;
+}
 [data-theme="ujsag"] main .group\/card:hover {
-  background: var(--c-surface-sunken);
+  background: transparent;
+  border-color: var(--c-accent);
 }
 
 /* The footer closes the page as a square ink band. */
@@ -260,52 +264,73 @@
   pointer-events: none;
 }
 
-/* The overprint (the home's one): a spot block multiplied over an ink-tinted date stamp. */
+/* The overprint (the home's one): the day numeral in ink on paper, a spot block offset 0.4 rem
+   behind it, the numeral multiplied over it (an ink plate printed slightly out of register). */
 [data-theme="ujsag"] .bulletin-stamp {
   position: relative;
   isolation: isolate;
   flex: none;
   display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  align-self: start;
+  justify-items: start;
+  padding: 0 0.4rem 0.4rem 0;
+}
+[data-theme="ujsag"] .bulletin-stamp::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 1.55rem;
+  left: 1rem;
+  width: 7.4rem;
+  height: 5.1rem;
+  background: var(--c-accent);
+}
+[data-theme="ujsag"] .bulletin-stamp-num {
+  position: relative;
+  z-index: 1;
+  display: grid;
   place-items: center;
-  width: 6.5rem;
-  height: 6.5rem;
-  margin-right: 1.5rem;
-  background: color-mix(in oklab, var(--c-primary) 16%, var(--c-surface));
+  width: 8.5rem;
+  height: 7.25rem;
+  mix-blend-mode: multiply;
   color: var(--c-primary);
   font-family: var(--font-heading);
-  font-size: 4.5rem;
+  font-size: 7.25rem;
   font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-[data-theme="ujsag"] .bulletin-stamp::after {
-  content: "";
-  position: absolute;
+[data-theme="ujsag"] .bulletin-stamp-cap {
+  position: relative;
   z-index: 1;
-  right: -1.25rem;
-  bottom: -1.25rem;
-  width: 4.25rem;
-  height: 4.25rem;
-  background: var(--c-accent);
-  mix-blend-mode: multiply;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  line-height: 1.3;
 }
 
 /* Images in pages: a duotone, ink in the shadows and spot in the lights (grayscale, a multiplied
-   spot layer, a lightened ink floor). The caption stays plain on its own paper. */
+   spot layer, a lightened ink floor). The figure is a grid: the picture and the two layers share
+   the first cell, so the layers hug the picture only and the caption below stays plain paper. */
 [data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li) {
-  position: relative;
+  display: grid;
   isolation: isolate;
+  border-radius: 0;
 }
 [data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li) > img {
+  grid-area: 1 / 1;
+  border-radius: 0;
   filter: grayscale(1) contrast(1.15) brightness(1.05);
 }
 [data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::before,
 [data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::after {
   content: "";
-  position: absolute;
+  grid-area: 1 / 1;
   z-index: 1;
-  inset: 0;
   pointer-events: none;
 }
 [data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::before {
@@ -317,9 +342,7 @@
   mix-blend-mode: lighten;
 }
 [data-theme="ujsag"] [data-block="image"] > figcaption {
-  position: relative;
-  z-index: 2;
-  background: var(--c-surface);
+  grid-area: 2 / 1;
   padding-top: 0.25rem;
 }
 /* Pictures inside running text print in ink only. */
@@ -513,6 +536,152 @@
   border-bottom: var(--rule-light) solid var(--c-text);
 }
 
+/* No grey fills: secondary and outline controls are an ink outline on paper; the active or
+   hovered state is the ink fill with paper text. Ghost actions are text with a spot underline. */
+[data-theme="ujsag"] :is([data-variant="secondary"], [data-variant="outline"]) {
+  background: transparent;
+  color: var(--c-text);
+  border: 2px solid var(--c-text);
+}
+[data-theme="ujsag"]
+  :is([data-variant="secondary"], [data-variant="outline"]):is(
+    :hover,
+    [aria-pressed="true"],
+    [aria-current]
+  ) {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+[data-theme="ujsag"] [data-variant="ghost"]:hover {
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
+
+/* Labels are mono capitals, never chips: the "primary" and "accent" tones are a spot bar under the
+   word, the status tones are the word in spot text. */
+[data-theme="ujsag"]
+  span[data-tone]:not([data-badge], [data-today-mark], [data-status-badge], [data-slot]) {
+  background: transparent;
+  color: var(--c-text);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+[data-theme="ujsag"] span[data-tone]:is([data-tone="primary"], [data-tone="accent"]) {
+  box-shadow: inset 0 -0.5em 0 var(--c-accent);
+}
+[data-theme="ujsag"] span[data-tone]:is([data-tone="warning"], [data-tone="danger"]) {
+  color: var(--c-accent-text);
+}
+[data-theme="ujsag"] span[data-tone] > span[aria-hidden="true"] {
+  border-radius: 0;
+}
+[data-theme="ujsag"] :is([data-testid="announcement-latest"], [data-latest]) {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  box-shadow: inset 0 -0.5em 0 var(--c-accent);
+}
+[data-theme="ujsag"]
+  :is([data-testid="announcement-latest"], [data-latest])
+  > span[aria-hidden="true"] {
+  display: none;
+}
+
+/* Filter chips and the pager: square ink outlines. */
+[data-theme="ujsag"] :is([data-chip], a.rounded-full.border) {
+  border-radius: 0;
+  border: 2px solid var(--c-text);
+  background: transparent;
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+[data-theme="ujsag"]
+  :is([data-chip], a.rounded-full.border):is(:hover, [aria-pressed="true"], [aria-current="page"]) {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+
+/* The map (facade and embed): an ink frame; the consent line under it is on paper, not on a tint. */
+[data-theme="ujsag"] :is([data-testid="map-facade"], [data-testid="map-embed"]) {
+  border: 2px solid var(--c-text);
+  border-radius: 0;
+  background: transparent;
+}
+[data-theme="ujsag"] [data-testid="map-facade"] > .bg-surface-raised {
+  background: transparent;
+  border-top-color: var(--c-text);
+}
+
+/* Breadcrumb links hover as text, not as a grey pill. */
+[data-theme="ujsag"] nav a.rounded-full:not(.border):hover {
+  background: transparent;
+}
+
+/* Avatars and icon tiles: an ink-outlined square, no tint. */
+[data-theme="ujsag"] :is([data-avatar], [data-icon-tile]) {
+  background: transparent;
+  color: var(--c-text);
+  border: 2px solid var(--c-text);
+  border-radius: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+/* The month grid: ruled, never tinted. From 768 px a ruled table; below, dated rows like the list. */
+[data-theme="ujsag"] [data-testid="month-grid"] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  gap: 0;
+}
+[data-theme="ujsag"] [data-testid="month-grid"] > li {
+  background: transparent;
+  border: 0;
+  border-top: var(--rule-light) solid var(--c-text);
+  border-radius: 0;
+  padding: 0.9rem 0;
+}
+[data-theme="ujsag"] [data-testid="month-grid"] > li > p {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+[data-theme="ujsag"] [data-testid="month-grid"] > li a {
+  font-size: 1.0625rem;
+}
+@media (min-width: 768px) {
+  [data-theme="ujsag"] [data-testid="month-grid"] {
+    border-top: var(--rule-heavy) solid var(--c-text);
+    border-left: var(--rule-light) solid var(--c-text);
+  }
+  [data-theme="ujsag"] [data-testid="month-grid"] > li {
+    border: 0;
+    border-right: var(--rule-light) solid var(--c-text);
+    border-bottom: var(--rule-light) solid var(--c-text);
+    padding: 0.5rem;
+  }
+  [data-theme="ujsag"] [data-testid="month-grid"] > li > p {
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    text-transform: none;
+  }
+  [data-theme="ujsag"] [data-testid="month-grid"] > li a {
+    font-size: 0.875rem;
+  }
+}
+
 /* The schedule's week on one A4 page: two columns, compact, black on white. */
 @media print {
   [data-theme="ujsag"] [data-print-page] .bulletin-week {
@@ -563,6 +732,7 @@
     color: #000 !important;
     border-bottom: 2px solid #000;
   }
+  [data-theme="ujsag"] .bulletin-stamp::before,
   [data-theme="ujsag"] .bulletin-overprint::after,
   [data-theme="ujsag"] .bulletin-duotone::after {
     display: none;
