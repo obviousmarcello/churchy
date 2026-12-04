@@ -124,7 +124,7 @@ test.describe("Confidential tickets (D-74)", () => {
       .click();
     await page.getByTestId("reason-submit").click();
     await expect(page.getByTestId("hr-gate")).toBeVisible();
-    await expect(page.getByText("Kérjük, írja le a betekintés okát")).toBeVisible();
+    await expect(page.getByText("Írd le a betekintés okát")).toBeVisible();
   });
 
   test("an anonymous complaint stores no requester and shows an access code", async ({ page }) => {

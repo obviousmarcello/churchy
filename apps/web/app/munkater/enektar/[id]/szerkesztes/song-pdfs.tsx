@@ -422,10 +422,9 @@ function RemovePdfButton({ pdf }: { pdf: SongPdfDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: pdf.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

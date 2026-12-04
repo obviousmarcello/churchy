@@ -28,12 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // // The screen is `/munkater/vetites/kepernyo` with the same query.
 export default function ProjectPage({ searchParams }: ProjectionPageProps) {
   return (
-    // Stage scheme (spec §3.1): the projection controller is run in a dim church.
-    <div data-ui="admin" data-scheme="dark" className="min-h-full bg-surface text-text">
-      <Suspense fallback={<ProjectionLoading />}>
-        <Controller searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<ProjectionLoading />}>
+      <Controller searchParams={searchParams} />
+    </Suspense>
   );
 }
 

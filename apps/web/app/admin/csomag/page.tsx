@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatHuf } from "@churchy/hu";
 import type { Plan } from "@churchy/contracts";
-import { Alert, Badge, ButtonLink, FormattedDate } from "@churchy/ui";
+import { Alert, ButtonLink, FormattedDate, StatusPill } from "@churchy/ui";
 import { AdminPage } from "@/components/admin";
 import { PlanChangeButton } from "@/components/admin/plan/plan-change-button";
 import { getT } from "@/i18n/server";
@@ -81,7 +81,7 @@ export default async function Page() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-fs-5 font-semibold">{plan.name}</h3>
-          {isCurrent ? <Badge tone="success">{t("catalog.current")}</Badge> : null}
+          {isCurrent ? <StatusPill status="success">{t("catalog.current")}</StatusPill> : null}
         </div>
         <p>
           <span className="text-fs-5 font-bold">{formatHuf(plan.priceMonthly)}</span>{" "}
@@ -246,19 +246,19 @@ export default async function Page() {
           <li className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{t("features.domain")}</span>
             {ent.customDomain ? (
-              <Badge tone="success">{t("features.included")}</Badge>
+              <StatusPill status="success">{t("features.included")}</StatusPill>
             ) : (
               <>
-                <Badge tone="warning">{t("features.notIncluded")}</Badge>
+                <StatusPill status="warning">{t("features.notIncluded")}</StatusPill>
                 <span className="text-fs-2 text-muted">{t("features.domainUpgrade")}</span>
               </>
             )}
           </li>
           <li className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{t("features.credit")}</span>
-            <Badge tone={ent.footerCredit ? "neutral" : "success"}>
+            <StatusPill status={ent.footerCredit ? "neutral" : "success"}>
               {ent.footerCredit ? t("features.creditShown") : t("features.creditHidden")}
-            </Badge>
+            </StatusPill>
           </li>
         </ul>
       </section>
@@ -276,9 +276,9 @@ export default async function Page() {
               data-entitled={r.entitled}
             >
               <span>{t(`modules.website.${r.key}`)}</span>
-              <Badge tone={r.entitled ? "success" : "warning"}>
+              <StatusPill status={r.entitled ? "success" : "warning"}>
                 {r.entitled ? t("modules.available") : t("modules.locked")}
-              </Badge>
+              </StatusPill>
             </li>
           ))}
           {wsRows.map((r) => (
@@ -288,9 +288,9 @@ export default async function Page() {
               data-entitled={r.entitled}
             >
               <span>{t(`modules.workspace.${workspaceModuleId(r.key)}`)}</span>
-              <Badge tone={r.entitled ? "success" : "warning"}>
+              <StatusPill status={r.entitled ? "success" : "warning"}>
                 {r.entitled ? t("modules.available") : t("modules.locked")}
-              </Badge>
+              </StatusPill>
             </li>
           ))}
         </ul>

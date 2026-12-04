@@ -58,7 +58,7 @@ export function MemberActiveButton({
         closeLabel={t("close")}
         trigger={
           <Button
-            variant="ghost"
+            variant={activate ? "ghost" : "ghostDanger"}
             size="sm"
             aria-label={t(`${kind}.trigger`, { name })}
             disabled={lockedReason !== undefined}

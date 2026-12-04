@@ -359,10 +359,9 @@ function RemoveSoundFileButton({ soundFile }: { soundFile: SongSoundFileDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: soundFile.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

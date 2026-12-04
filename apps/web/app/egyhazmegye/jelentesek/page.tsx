@@ -73,7 +73,12 @@ export default async function PortalReportsPage() {
           <p>{t("emptyBody")}</p>
         </Alert>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("title")}>
+        <div
+          className="relative overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label={t("title")}
+        >
           <table className="w-full min-w-[40rem] text-left" data-testid="portal-reports-table">
             <caption className="sr-only">{t("title")}</caption>
             <thead>

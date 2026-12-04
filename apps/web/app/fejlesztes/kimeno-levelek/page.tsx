@@ -154,7 +154,7 @@ export default async function OutboxPage({
                   })),
                 ]}
               />
-              <Button type="submit" variant="secondary">
+              <Button type="submit" variant="outline">
                 {t("apply")}
               </Button>
               <ButtonLink href={BASE_PATH} variant="ghost">

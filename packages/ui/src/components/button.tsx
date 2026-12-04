@@ -6,10 +6,11 @@ import { cn } from "../cn";
  * - `secondary`: other actions (subtle tinted fill, no border).
  * - `outline`: neutral action on busy or tinted backgrounds (hairline border).
  * - `ghost`: low-emphasis / text action, toolbar and row actions.
+ * - `ghostDanger`: the same quiet action in the danger colour (a row's or editor's *Törlés*).
  * - `destructive`: deletes or cancels something irreversibly (`danger` is the older alias).
  */
 export type ButtonVariant =
-  "primary" | "secondary" | "outline" | "ghost" | "destructive" | "danger";
+  "primary" | "secondary" | "outline" | "ghost" | "ghostDanger" | "destructive" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /*
@@ -37,6 +38,7 @@ const variants: Record<ButtonVariant, string> = {
   outline:
     "border-border bg-surface-raised text-text shadow-xs hover:border-border-strong hover:bg-surface-raised hover:shadow-card",
   ghost: "border-transparent bg-transparent text-primary hover:bg-primary-soft active:bg-press",
+  ghostDanger: "border-transparent bg-transparent text-danger hover:bg-danger-soft active:bg-press",
   destructive,
   danger: destructive,
 };

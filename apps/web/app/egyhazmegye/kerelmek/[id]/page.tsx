@@ -156,7 +156,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
               <StepButton
                 run={closeOrgTicket.bind(null, ticket.id)}
                 testId="close"
-                variant="secondary"
+                variant="outline"
               >
                 {controls("close")}
               </StepButton>

@@ -12,6 +12,13 @@ async function as(page: Page, persona: PersonaKey, path: string) {
   await page.goto(path);
 }
 
+/** The app shell's menu; opens the phone drawer when the sidebar is hidden. */
+async function portalNav(page: Page) {
+  const toggle = page.getByRole("button", { name: "Menü megnyitása" });
+  if (await toggle.isVisible()) await toggle.click();
+  return page.getByTestId("app-nav");
+}
+
 async function axe(page: Page) {
   expect(await axeSeriousOrCritical(page)).toEqual([]);
 }
@@ -27,10 +34,11 @@ test.describe("Diocesan portal (D-85)", () => {
     await expect(page.getByTestId("portal-by-parish")).toContainText("Szent Tivadar");
     await expect(page.getByTestId("scope-parish")).toHaveCount(1);
     // Sections come from can(): the admin sees all of them.
-    const nav = page.getByTestId("workspace-nav");
+    const nav = await portalNav(page);
     for (const label of ["Áttekintés", "Kérések", "Távollétek", "Jelentések", "Sablonok"]) {
       await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
+    await page.keyboard.press("Escape");
     await axe(page);
   });
 
@@ -87,7 +95,7 @@ test.describe("Diocesan portal (D-85)", () => {
   }) => {
     await as(page, "egyhazmegyeiUgyintezo", "/egyhazmegye/kerelmek");
     await expect(page.getByTestId("portal-inbox")).toContainText(WORK_QUESTION);
-    const nav = page.getByTestId("workspace-nav");
+    const nav = page.getByTestId("app-nav");
     await expect(nav.getByRole("link", { name: "Sablonok" })).toHaveCount(0);
     await expect(nav.getByRole("link", { name: /Kapcsolt/ })).toHaveCount(0);
     expect((await page.request.get("/egyhazmegye/plebaniak")).status()).toBe(404);

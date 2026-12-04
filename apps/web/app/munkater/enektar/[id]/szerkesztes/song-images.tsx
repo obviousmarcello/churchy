@@ -1083,10 +1083,9 @@ function RemoveImageButton({ image }: { image: SongImageDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: image.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

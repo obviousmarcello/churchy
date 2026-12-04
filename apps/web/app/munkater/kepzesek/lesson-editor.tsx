@@ -197,13 +197,7 @@ export function LessonEditor({
       </fieldset>
 
       <div className="border-t pt-4">
-        <Button
-          type="button"
-          variant="ghost"
-          className="text-danger"
-          onClick={onRemove}
-          disabled={disabled}
-        >
+        <Button type="button" variant="ghostDanger" onClick={onRemove} disabled={disabled}>
           <Trash2Icon />
           {t.remove}
         </Button>

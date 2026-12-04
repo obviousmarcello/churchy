@@ -1,5 +1,6 @@
-/* Chord sheet (*kotta*, music merge phase 3): Music Sheet DB's paper and mark colors, light theme
-   only (Churchy has no dark theme; their `.dark` variants are left out). */
+/* Chord sheet (*kotta*, music merge phase 3): Music Sheet DB's paper and mark colors. The sheet
+   viewer runs in the dark stage scheme (data-scheme="dark", spec §3.1), so each paper has a dim
+   variant there; the print sheet stays on white paper. */
 
 /* The paper of the chord sheet (src/app/sheet): plain or tinted, in the light
    and the dark theme. The chords have a contrast of 4.5:1 or more on the paper. */
@@ -17,6 +18,24 @@
   --sheet-muted: oklch(0.47 0.03 65);
   --sheet-chord: oklch(0.46 0.13 35);
   --sheet-rule: oklch(0.84 0.04 80);
+}
+
+/* Stage: plain paper is a neutral dark gray, tinted paper a dim warm gray. Text and chords keep
+   7:1 and 4.5:1 or more against them. */
+[data-scheme="dark"] [data-sheet-paper="white"] {
+  --sheet-bg: oklch(0.2 0 0);
+  --sheet-fg: oklch(0.94 0 0);
+  --sheet-muted: oklch(0.74 0 0);
+  --sheet-chord: oklch(0.8 0.12 45);
+  --sheet-rule: oklch(0.34 0 0);
+}
+
+[data-scheme="dark"] [data-sheet-paper="tinted"] {
+  --sheet-bg: oklch(0.22 0.014 70);
+  --sheet-fg: oklch(0.93 0.02 80);
+  --sheet-muted: oklch(0.75 0.025 75);
+  --sheet-chord: oklch(0.81 0.12 50);
+  --sheet-rule: oklch(0.36 0.03 75);
 }
 
 /* The colors of the user's marks on the sheet (src/lib/sheet-marks.ts). Not

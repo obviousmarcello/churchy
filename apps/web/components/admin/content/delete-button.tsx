@@ -48,9 +48,8 @@ export function DeleteButton({ name, onDelete, redirectTo, size = "sm" }: Delete
       closeLabel={t("close")}
       trigger={
         <Button
-          variant="ghost"
+          variant="ghostDanger"
           size={size}
-          className="text-danger hover:bg-danger-soft"
           aria-label={t("trigger", { name })}
           data-testid="delete-open"
         >

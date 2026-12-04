@@ -56,12 +56,12 @@ export interface AppShellProps {
   groups: readonly AppShellGroup[];
   /** Up to four destinations for the phone bottom bar. */
   tabs: readonly AppShellItem[];
-  /** Public site of the church. */
-  siteHref: string;
+  /** Public site of the church; `null` when the context has none (the diocesan portal). */
+  siteHref: string | null;
   children: ReactNode;
 }
 
-const HOME_HREFS = new Set(["/munkater", "/admin"]);
+const HOME_HREFS = new Set(["/munkater", "/admin", "/egyhazmegye"]);
 
 /** `/admin/hirek/uj` belongs to `/admin/hirek`; the two area homes only match themselves. */
 function isCurrent(pathname: string, href: string): boolean {
@@ -258,9 +258,11 @@ export function AppShell({
           </ul>
 
           <div className="sticky bottom-0 -mx-3 mt-auto grid gap-0.5 border-t border-border bg-surface-app px-3 pt-2 pb-4">
-            <a href={siteHref} className={cn(itemClasses, "text-muted")}>
-              {labels.viewSite}
-            </a>
+            {siteHref ? (
+              <a href={siteHref} className={cn(itemClasses, "text-muted")}>
+                {labels.viewSite}
+              </a>
+            ) : null}
             <SignOutButton
               label={labels.signOut}
               className={cn(itemClasses, "w-full cursor-pointer gap-2 text-muted [&_svg]:size-4")}

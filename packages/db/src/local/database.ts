@@ -33,17 +33,30 @@ export interface LocalDatabase extends LocalSqlRunner {
 
 const UUIDS = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
-/** A one-page PDF with a fictitious heading: the demo's PDF chart. */
+/** Hungarian double-acute letters, which WinAnsi lacks, on four codes it leaves unused. */
+const DOUBLE_ACUTE: Record<string, number> = { Ő: 0x81, ő: 0x8d, Ű: 0x8f, ű: 0x90 };
+
+/** One byte per character: WinAnsi (Latin-1 for the Hungarian letters) plus `DOUBLE_ACUTE`. */
+function pdfText(title: string): string {
+  return [...title.replace(/[()\\]/g, "")]
+    .map((ch) => {
+      const code = DOUBLE_ACUTE[ch] ?? ch.charCodeAt(0);
+      return code >= 0x20 && code <= 0xff ? String.fromCharCode(code) : "?";
+    })
+    .join("");
+}
+
+/** A one-page PDF with a fictitious heading: the demo's PDF chart, accents included. */
 function demoPdf(title: string): Uint8Array {
-  const text = title.replace(/[^\x20-\x7e]/g, "?").replace(/[()\\]/g, "");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
     "", // contents, below
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /BaseEncoding /WinAnsiEncoding " +
+      "/Differences [129 /Ohungarumlaut 141 /ohungarumlaut 143 /Uhungarumlaut 144 /uhungarumlaut] >> >>",
   ];
-  const stream = `BT /F1 24 Tf 72 760 Td (${text}) Tj ET`;
+  const stream = `BT /F1 24 Tf 72 760 Td (${pdfText(title)}) Tj ET`;
   objects[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   let pdf = "%PDF-1.4\n";
   const offsets: number[] = [];
@@ -55,7 +68,8 @@ function demoPdf(title: string): Uint8Array {
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   for (const o of offsets) pdf += `${String(o).padStart(10, "0")} 00000 n \n`;
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return new TextEncoder().encode(pdf);
+  // Every character is one byte (0–255), so string offsets are byte offsets.
+  return Uint8Array.from(pdf, (ch) => ch.charCodeAt(0));
 }
 
 /**

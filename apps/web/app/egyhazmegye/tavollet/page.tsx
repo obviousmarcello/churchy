@@ -43,7 +43,12 @@ export default async function PortalAbsencesPage() {
       {absences.length === 0 ? (
         <p data-testid="portal-absences-empty">{t("empty")}</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("title")}>
+        <div
+          className="relative overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label={t("title")}
+        >
           <table className="w-full min-w-96 text-left" data-testid="portal-absences-table">
             <caption className="sr-only">{t("title")}</caption>
             <thead>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alert, Badge, ButtonLink, type BadgeTone } from "@churchy/ui";
+import { Alert, Badge, ButtonLink, StatusPill, type StatusTone } from "@churchy/ui";
 import { AdminPage, DataTable } from "@/components/admin";
 import { MemberActiveButton } from "@/components/admin/users/member-active-button";
 import { SavedNotice } from "@/components/admin/content/list-parts";
@@ -28,9 +28,9 @@ export async function generateMetadata() {
   };
 }
 
-const STATE_TONE: Record<MemberState, BadgeTone> = {
+const STATE_TONE: Record<MemberState, StatusTone> = {
   active: "success",
-  invited: "info",
+  invited: "pending",
   inactive: "neutral",
 };
 
@@ -161,9 +161,13 @@ export default async function Page({
             cell: (m) => {
               const state = memberState(m);
               return (
-                <Badge tone={STATE_TONE[state]} data-testid="member-state" data-state={state}>
+                <StatusPill
+                  status={STATE_TONE[state]}
+                  data-testid="member-state"
+                  data-state={state}
+                >
                   {t(`states.${state}`)}
-                </Badge>
+                </StatusPill>
               );
             },
           },
@@ -178,7 +182,7 @@ export default async function Page({
               const last = isLastActiveOwner(members, m.userId);
               return (
                 <span
-                  className="flex flex-wrap items-center justify-end gap-2"
+                  className="flex items-center justify-end gap-2 whitespace-nowrap"
                   data-testid="member-row-actions"
                 >
                   <ButtonLink

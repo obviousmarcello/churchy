@@ -305,10 +305,9 @@ function RemoveLinkButton({ link }: { link: SongLinkDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: link.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

@@ -492,13 +492,7 @@ export function DeleteEventButton({
       trigger={
         menuOpen === undefined && (
           <ConfirmDialogTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-fit text-danger hover:text-danger"
-              />
-            }
+            render={<Button type="button" variant="ghostDanger" className="w-fit" />}
           >
             <Trash2Icon />
             {m.events.forms.deleteEvent}

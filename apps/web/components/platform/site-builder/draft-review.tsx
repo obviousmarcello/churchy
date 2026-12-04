@@ -308,7 +308,7 @@ export function DraftReview({
         <Button type="button" onClick={save} disabled={pending} data-testid="draft-save">
           {t("save")}
         </Button>
-        <Button type="button" variant="secondary" onClick={discard} disabled={pending}>
+        <Button type="button" variant="outline" onClick={discard} disabled={pending}>
           {t("discard")}
         </Button>
         {message ? (

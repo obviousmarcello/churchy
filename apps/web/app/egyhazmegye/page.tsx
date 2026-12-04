@@ -87,11 +87,13 @@ export default async function PortalDashboardPage() {
           {tiles.map((tile) => (
             <div
               key={tile.id}
-              className="rounded-md border border-border bg-surface-raised p-4"
+              className="rounded-card border border-border bg-surface-raised p-4"
               data-figure={tile.id}
             >
               <dt className="text-muted">{tile.label}</dt>
-              <dd className="font-heading text-fs-6 font-bold text-primary">{tile.value}</dd>
+              <dd className="font-heading text-fs-6 font-bold text-text tabular-nums">
+                {tile.value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -106,7 +108,12 @@ export default async function PortalDashboardPage() {
           <h2 id="portal-by-parish" className={H2}>
             {t("byParish")}
           </h2>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("byParish")}>
+          <div
+            className="relative overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label={t("byParish")}
+          >
             <table className="w-full min-w-96 text-left" data-testid="portal-by-parish">
               <caption className="sr-only">{t("byParish")}</caption>
               <thead>

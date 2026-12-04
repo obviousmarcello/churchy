@@ -99,51 +99,49 @@ export default async function AdminDashboardPage() {
         )}
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {data.sectionIds.has("events") ? (
-          <section aria-labelledby="dash-upcoming" data-testid="dashboard-upcoming">
-            <h2 id="dash-upcoming" className="text-fs-5 font-semibold">
-              {t("upcoming.heading")}
-            </h2>
-            <div className="mt-3">
-              <DataTable<UpcomingEvent>
-                caption={t("upcoming.caption")}
-                captionHidden
-                rows={data.upcoming}
-                rowKey={(e) => e.id}
-                empty={t("upcoming.empty")}
-                columns={[
-                  {
-                    key: "title",
-                    header: t("drafts.title"),
-                    rowHeader: true,
-                    cell: (e) => (
-                      <Link href="/admin/esemenyek" className="font-semibold text-primary">
-                        {e.title}
-                      </Link>
-                    ),
-                  },
-                  {
-                    key: "when",
-                    header: t("upcoming.when"),
-                    cell: (e) => (
-                      <>
-                        <FormattedDate value={e.date} format="monthDay" />
-                        {e.start !== null ? (
-                          <>
-                            {" "}
-                            <FormattedTime value={e.start} />
-                          </>
-                        ) : null}
-                      </>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-          </section>
-        ) : null}
-      </div>
+      {data.sectionIds.has("events") ? (
+        <section aria-labelledby="dash-upcoming" data-testid="dashboard-upcoming">
+          <h2 id="dash-upcoming" className="text-fs-5 font-semibold">
+            {t("upcoming.heading")}
+          </h2>
+          <div className="mt-3">
+            <DataTable<UpcomingEvent>
+              caption={t("upcoming.caption")}
+              captionHidden
+              rows={data.upcoming}
+              rowKey={(e) => e.id}
+              empty={t("upcoming.empty")}
+              columns={[
+                {
+                  key: "title",
+                  header: t("drafts.title"),
+                  rowHeader: true,
+                  cell: (e) => (
+                    <Link href="/admin/esemenyek" className="font-semibold text-primary">
+                      {e.title}
+                    </Link>
+                  ),
+                },
+                {
+                  key: "when",
+                  header: t("upcoming.when"),
+                  cell: (e) => (
+                    <>
+                      <FormattedDate value={e.date} format="monthDay" />
+                      {e.start !== null ? (
+                        <>
+                          {" "}
+                          <FormattedTime value={e.start} />
+                        </>
+                      ) : null}
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </div>
+        </section>
+      ) : null}
 
       {showDrafts ? (
         <section aria-labelledby="dash-drafts" data-testid="dashboard-drafts">

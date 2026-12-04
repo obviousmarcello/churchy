@@ -5,7 +5,8 @@ import { buttonClasses, cn, type ButtonSize, type ButtonVariant } from "@churchy
 // (`buttonClasses()`): their variants and sizes map onto Churchy's; base-ui's primitive stays for
 // its `render` prop (links that look like buttons).
 
-type MusicVariant = "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";
+type MusicVariant =
+  "default" | "outline" | "secondary" | "ghost" | "ghostDanger" | "destructive" | "link";
 type MusicSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
 const VARIANTS: Record<MusicVariant, ButtonVariant> = {
@@ -13,6 +14,7 @@ const VARIANTS: Record<MusicVariant, ButtonVariant> = {
   outline: "outline",
   secondary: "outline",
   ghost: "ghost",
+  ghostDanger: "ghostDanger",
   destructive: "destructive",
   link: "ghost",
 };

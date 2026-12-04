@@ -413,8 +413,7 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
               )}
               <Button
                 type="button"
-                variant="ghost"
-                className="text-danger"
+                variant="ghostDanger"
                 disabled={pending}
                 onClick={() => setDialog({ kind: "removeCourse" })}
               >

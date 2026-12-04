@@ -508,10 +508,9 @@ function RemoveScoreButton({ score }: { score: SongScoreDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: score.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

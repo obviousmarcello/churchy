@@ -14,7 +14,7 @@ export async function PortalPlaceholder({ section }: { section: "orgTemplates" |
   const title = nav(`sections.${section}`);
   return (
     <div className="flex flex-col gap-4" data-testid="portal-placeholder" data-section={section}>
-      <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+      <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">
         {title}
       </h1>
       <Alert tone="info" title={t("title")}>

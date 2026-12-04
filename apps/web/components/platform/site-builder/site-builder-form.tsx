@@ -177,7 +177,7 @@ export function SiteBuilderForm({ tenants }: { tenants: readonly TenantOption[] 
             {running ? t("form.running") : t("form.submit")}
           </Button>
           {running ? (
-            <Button type="button" variant="secondary" onClick={() => abort.current?.abort()}>
+            <Button type="button" variant="outline" onClick={() => abort.current?.abort()}>
               {t("form.cancel")}
             </Button>
           ) : null}
