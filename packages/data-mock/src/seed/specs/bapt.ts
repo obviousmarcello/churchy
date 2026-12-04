@@ -620,7 +620,7 @@ export const baptSpec: ChurchSpec = {
       lead: "Hozzon egy tálnyi ételt, és üljön le közénk.",
       paragraphs: [
         "Az ebéd célja, hogy az újonnan érkezők is bekapcsolódhassanak a közösségbe. Mindenki hozhat egy ételt, a többit mi biztosítjuk.",
-        "Kérjük, jelezze, ha allergiás valamire, hogy a nyilvántartásunkban megjelölhessük.",
+        "Jelezd, ha allergiás vagy valamire, hogy a nyilvántartásunkban megjelölhessük.",
       ],
       categories: ["Közösség"],
       daysAgo: 8,
@@ -985,7 +985,7 @@ export const baptSpec: ChurchSpec = {
         "Vasárnap az istentiszteleten az úrvacsora szolgálata is lesz.",
         "A jövő hét vasárnapján bemerítéses istentisztelet lesz — mindenkit szeretettel várunk.",
         "Szerdán a bibliaóra mellett a diakóniai délután is lesz.",
-        "A dicsőítő est előkészületei: kérjük a sütést vállalókat, jelentkezzenek az irodában.",
+        "A dicsőítő est előkészületei: ha vállalod a sütést, jelentkezz az irodában.",
         "Pénteken az ifi a szokott helyen és időben találkozik.",
       ],
       closing: "Isten áldása legyen rajtunk!",
@@ -1722,7 +1722,7 @@ export const baptSpec: ChurchSpec = {
       daysAgo: 5,
       assignee: "gazdasagi",
       messages: [
-        { by: "gazdasagi", body: "Kérjük, hozza be az eredeti számlát az irodába.", daysAgo: 4 },
+        { by: "gazdasagi", body: "Kérünk, hozd be az eredeti számlát az irodába.", daysAgo: 4 },
         { by: "zenei", body: "Megvan, csütörtökön behozom.", daysAgo: 3 },
       ],
     },
@@ -1873,7 +1873,7 @@ export const baptSpec: ChurchSpec = {
           by: "lelkipasztor",
           decision: "rejected",
           comment:
-            "A bemerítési ünnep miatt ebben az időszakban nem tudjuk engedélyezni; kérjük, válasszon másik időpontot.",
+            "A bemerítési ünnep miatt ebben az időszakban nem tudjuk engedélyezni; kérjük, válassz másik időpontot.",
           daysAgo: 8,
         },
       ],
@@ -2131,7 +2131,7 @@ export const baptSpec: ChurchSpec = {
         {
           type: "text",
           paragraphs: [
-            "Az alábbi oldalakon összefoglaltuk a legfontosabb tudnivalókat. Kérdés esetén keressék gyülekezeti irodánkat.",
+            "Az alábbi oldalakon összefoglaltuk a legfontosabb tudnivalókat. Kérdés esetén keresd a gyülekezeti irodánkat.",
           ],
         },
       ],
@@ -2144,7 +2144,7 @@ export const baptSpec: ChurchSpec = {
       section: "eletesemenyek",
       sort: 11,
       intro: [
-        "A bemerítés a hit nyilvános megvallása. Szeretettel hívjuk mindazokat, akik szeretnék megvallani hitüket.",
+        "A bemerítés a hit nyilvános megvallása. Szeretettel hívunk mindenkit, aki meg szeretné vallani a hitét.",
       ],
       steps: [
         "Jelentkezés az irodában vagy online.",
@@ -2199,7 +2199,7 @@ export const baptSpec: ChurchSpec = {
         "Gyászolóknak is ajtót nyit a gyülekezet. A temetés rendjéről az iroda készséggel tájékoztat.",
       ],
       steps: [
-        "Kérjük, hívja az irodát vagy a lelkipásztort.",
+        "Hívd az irodát vagy a lelkipásztort.",
         "A búcsúztatás időpontjának és helyszínének egyeztetése.",
         "Gyászistentisztelet az imaházban vagy a temetőben.",
       ],

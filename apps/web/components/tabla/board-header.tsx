@@ -114,6 +114,7 @@ function NavList({
           <li key={item.href + item.label} className={stacked ? undefined : "relative"}>
             <details className="group/sub">
               <summary
+                role="button"
                 aria-current={item.current ? "page" : undefined}
                 className={cn(
                   itemClass,

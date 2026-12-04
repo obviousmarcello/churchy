@@ -606,7 +606,7 @@ export const refSpec: ChurchSpec = {
       kind: "modify",
       rule: "v1000",
       type: "úrvacsorás istentisztelet",
-      note: "Úrvacsorai istentisztelet — kérjük, érkezzenek időben.",
+      note: "Úrvacsorai istentisztelet — kérjük, érkezz időben.",
       reason: "Úrvacsorai alkalom",
     },
     {
@@ -662,7 +662,7 @@ export const refSpec: ChurchSpec = {
       lead: "Az egész napos program célja, hogy jobban megismerjük egymást.",
       paragraphs: [
         "A gyülekezeti napon istentisztelet, közös ebéd és játékos délután lesz. A gyerekeknek külön program várja őket.",
-        "Kérjük, hogy a sütemények mellé hozzanak magukkal egy jó hangulatot is.",
+        "Kérjük, hogy a sütemények mellé hozz magaddal egy jó hangulatot is.",
       ],
       categories: ["Gyülekezeti élet"],
       daysAgo: 5,
@@ -684,7 +684,7 @@ export const refSpec: ChurchSpec = {
       lead: "Két nap játék, beszélgetés és bibliatanulmány középiskolásoknak.",
       paragraphs: [
         "A hétvége témája a bizalom volt. A fiatalok kiscsoportokban dolgoztak, majd közösen vacsoráztak.",
-        "A következő ifjúsági alkalom időpontját a hirdetések között találják.",
+        "A következő ifjúsági alkalom időpontját a hirdetések között találod.",
       ],
       categories: ["Ifjúság"],
       daysAgo: 11,
@@ -1046,7 +1046,7 @@ export const refSpec: ChurchSpec = {
         "Húsvéthétfőn 10 órakor ünnepi istentisztelet lesz úrvacsoraosztással.",
         "Kedden 18 órakor imaóra a gyülekezeti házban.",
         "Csütörtökön az idősek délutánján a húsvéti ünnepkörről beszélgetünk.",
-        "A beteg testvéreket a lelkipásztor a hét folyamán otthonukban keresi fel — kérjük, jelezzék a hivatalban.",
+        "A beteg testvéreket a lelkipásztor a hét folyamán otthonukban keresi fel — kérjük, jelezd a hivatalban.",
       ],
       closing: "Áldott húsvéti időt kívánunk minden kedves Testvérnek!",
     },
@@ -1101,7 +1101,7 @@ export const refSpec: ChurchSpec = {
       pdf: true,
       intro: "Kedves Testvérek! A következő hét:",
       items: [
-        "Vasárnap az istentiszteleten úrvacsorát veszünk, kérjük, érkezzenek időben.",
+        "Vasárnap az istentiszteleten úrvacsorát veszünk, kérjük, érkezz időben.",
         "Az adventi vásárra szívesen fogadunk süteményeket és kézműves ajándékokat.",
         "Szerdán a szokásos bibliaóra mellett a nőszövetség délutánja is lesz.",
         "A gyermek-istentisztelet új foglalkozássorozata hétvégén indul.",
@@ -1114,7 +1114,7 @@ export const refSpec: ChurchSpec = {
       state: "scheduled",
       intro: "Kedves Testvérek! Következő heti hirdetéseink:",
       items: [
-        "A gyülekezeti nap előkészületei: kérjük, a sütést vállalók jelentkezzenek a hivatalban.",
+        "A gyülekezeti nap előkészületei: ha vállalod a sütést, jelentkezz a hivatalban.",
         "Az adventi vásár után a bevételről a presbitérium tájékoztat.",
         "A hétfői baba-mama kör ezen a héten elmarad.",
         "A hétközi bibliaóra elmarad a lelkipásztor távolléte miatt.",
@@ -1826,7 +1826,7 @@ export const refSpec: ChurchSpec = {
       daysAgo: 5,
       assignee: "gazdasagi",
       messages: [
-        { by: "gazdasagi", body: "Kérjük, hozza be az eredeti számlát a hivatalba.", daysAgo: 4 },
+        { by: "gazdasagi", body: "Kérünk, hozd be az eredeti számlát a hivatalba.", daysAgo: 4 },
       ],
     },
     {
@@ -1904,7 +1904,7 @@ export const refSpec: ChurchSpec = {
       anonymous: true,
       subject: "Névtelen visszajelzés",
       data: {
-        feedback: "Kérjük, hogy a hirdetéseket rövidebben olvassák fel az istentiszteleten.",
+        feedback: "Kérjük, hogy a hirdetéseket rövidebben olvassátok fel az istentiszteleten.",
       },
       status: "lezart",
       daysAgo: 11,
@@ -1956,7 +1956,7 @@ export const refSpec: ChurchSpec = {
           by: "beosztott",
           decision: "rejected",
           comment:
-            "Ezen a hétvégén az ifjúsági program miatt nem tudjuk engedélyezni; kérjük, válasszon másik időpontot.",
+            "Ezen a hétvégén az ifjúsági program miatt nem tudjuk engedélyezni; kérjük, válassz másik időpontot.",
           daysAgo: 9,
         },
       ],
@@ -2156,7 +2156,7 @@ export const refSpec: ChurchSpec = {
         {
           type: "text",
           paragraphs: [
-            "Egyházközségünk Dunaliget szívében, a Kálvin téren él. Vasárnaponként istentiszteletre, hétközben bibliaórára, imaórákra és közösségi alkalmakra hívjuk Önt.",
+            "Egyházközségünk Dunaliget szívében, a Kálvin téren él. Vasárnaponként istentiszteletre, hétközben bibliaórára, imaórákra és közösségi alkalmakra hívunk téged.",
             "Szolgálataink: igehirdetés, gyermek- és ifjúsági munka, énekkar, szeretetszolgálat, presbiteri szolgálat.",
           ],
         },
@@ -2225,7 +2225,7 @@ export const refSpec: ChurchSpec = {
         {
           type: "text",
           paragraphs: [
-            "Az alábbi oldalakon összefoglaltuk a legfontosabb tudnivalókat. Kérdés esetén keressék lelkészi hivatalunkat.",
+            "Az alábbi oldalakon összefoglaltuk a legfontosabb tudnivalókat. Kérdés esetén keresd a lelkészi hivatalunkat.",
           ],
         },
       ],
@@ -2326,7 +2326,7 @@ export const refSpec: ChurchSpec = {
         "Gyászolóknak is ajtót nyit gyülekezetünk. A temetés rendjéről a hivatal készséggel tájékoztat.",
       ],
       steps: [
-        "Kérjük, hívja a hivatalt vagy a lelkipásztort.",
+        "Hívd a hivatalt vagy a lelkipásztort.",
         "A temetés időpontjának és helyszínének egyeztetése.",
         "Gyászistentisztelet a templomban vagy a temetőben.",
       ],

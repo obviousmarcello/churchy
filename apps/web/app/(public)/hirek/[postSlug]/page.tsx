@@ -83,7 +83,13 @@ export default async function NewsPostPage({ params }: { params: Params }) {
               meta={
                 <p className="font-heading text-fs-3 font-medium tracking-[0.04em] uppercase">
                   {[
-                    post.publishedAt ? <FormattedDate key="d" value={post.publishedAt} /> : null,
+                    post.publishedAt ? (
+                      <FormattedDate
+                        key="d"
+                        value={post.publishedAt}
+                        data-testid="news-published"
+                      />
+                    ) : null,
                     ...post.categories,
                   ]
                     .filter((part) => part !== null)

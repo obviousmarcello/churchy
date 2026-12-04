@@ -145,6 +145,9 @@ export async function SiteFooter() {
                       className="inline-flex size-11 items-center justify-center rounded-md text-inverse-text hover:text-inverse-accent"
                     >
                       <Icon />
+                      <span data-social-label="" className="hidden">
+                        {t(`social.${network}`)}
+                      </span>
                     </a>
                   </li>
                 );

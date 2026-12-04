@@ -54,6 +54,7 @@ export async function AccessibilityInfo({ accessibility }: Pick<Location, "acces
                 <svg
                   viewBox="0 0 20 20"
                   aria-hidden="true"
+                  data-tick=""
                   className="size-5 shrink-0 fill-none stroke-success stroke-[2.5]"
                 >
                   <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />

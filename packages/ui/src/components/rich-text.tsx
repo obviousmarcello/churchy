@@ -165,6 +165,7 @@ function renderNode(
       return (
         <blockquote
           key={key}
+          data-quote=""
           className="flex flex-col gap-3 border-l-4 border-accent pl-4 text-muted italic"
         >
           {children(node, embedLabels)}
