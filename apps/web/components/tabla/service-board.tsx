@@ -141,13 +141,19 @@ export async function ServiceBoard({
           </ol>
         )}
         {view.moreServices > 0 ? (
-          <p className="pt-2 font-heading text-fs-2 text-board-muted" data-testid="next-services-more">
+          <p
+            className="pt-2 font-heading text-fs-2 text-board-muted"
+            data-testid="next-services-more"
+          >
             {t("moreServices", { count: view.moreServices })}
           </p>
         ) : null}
 
         {week && week.days.length > 0 ? (
-          <details className="group/week mt-4 border-t border-board-rail pt-5" data-testid="board-week">
+          <details
+            className="group/week mt-4 border-t border-board-rail pt-5"
+            data-testid="board-week"
+          >
             <summary
               className={cn(
                 "inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-board-muted px-4 font-heading text-fs-3 font-semibold [&::-webkit-details-marker]:hidden",

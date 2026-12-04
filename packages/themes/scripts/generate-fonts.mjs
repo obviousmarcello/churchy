@@ -11,7 +11,13 @@ const FAMILIES = [
     weights: [500, 600, 700],
     adjust: [87.62, 114.13, 22.83],
   },
-  { name: "Literata", pkg: "literata", weights: [400, 600], serif: true, adjust: [116.13, 101.36, 26.52] },
+  {
+    name: "Literata",
+    pkg: "literata",
+    weights: [400, 600],
+    serif: true,
+    adjust: [116.13, 101.36, 26.52],
+  },
   {
     name: "Cormorant Garamond",
     pkg: "cormorant-garamond",

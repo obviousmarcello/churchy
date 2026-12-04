@@ -53,8 +53,8 @@
 
   /* Typography: board voice for headings and labels, a book face for reading. */
   --font-heading:
-    "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", system-ui, -apple-system,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body:
     "Literata", "Literata Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --fw-heading: 600;

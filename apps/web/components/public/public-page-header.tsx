@@ -55,11 +55,7 @@ export async function PublicPageHeader({
   className?: string;
   "data-testid"?: string;
 }) {
-  const [t, href, board] = await Promise.all([
-    getT("public.chrome"),
-    getSiteHref(),
-    isBoardSite(),
-  ]);
+  const [t, href, board] = await Promise.all([getT("public.chrome"), getSiteHref(), isBoardSite()]);
   const crumbs = (
     <Breadcrumbs
       label={t("breadcrumbs")}

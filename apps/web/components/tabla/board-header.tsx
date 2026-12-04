@@ -135,7 +135,11 @@ function NavList({
           </li>
         ) : (
           <li key={item.href + item.label}>
-            <a href={item.href} aria-current={item.current ? "page" : undefined} className={itemClass}>
+            <a
+              href={item.href}
+              aria-current={item.current ? "page" : undefined}
+              className={itemClass}
+            >
               {item.label}
             </a>
           </li>
