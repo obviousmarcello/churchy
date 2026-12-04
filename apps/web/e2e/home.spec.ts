@@ -8,6 +8,9 @@ import { CHURCHES, axeSeriousOrCritical, switchContext } from "./demo-helpers";
  * one screen below the hero at 360 × 740, structured data, axe.
  */
 const ORDER = ["nextServices", "announcements", "news", "events", "map"];
+// Újság (the Baptist demo): the events section is the front page and comes first, and the staff row
+// ("Akikkel találkozol") sits before the map; the hero is dropped on both redesigned themes.
+const BULLETIN_ORDER = ["events", "nextServices", "announcements", "news", "people", "map"];
 const FLOW = [CHURCHES.catholic, CHURCHES.reformed, CHURCHES.baptist] as const;
 
 const sections = (page: Page) =>
@@ -33,7 +36,9 @@ test.describe("home page", () => {
       await switchContext(page, church);
       await gotoHome(page);
       await expect(page.getByRole("heading", { level: 1, name: church }), church).toBeVisible();
-      expect(await sections(page), church).toEqual(ORDER);
+      expect(await sections(page), church).toEqual(
+        church === CHURCHES.baptist ? BULLETIN_ORDER : ORDER,
+      );
       await expect(page.getByTestId("next-services"), church).toBeVisible();
       await expect(page.locator('script[type="application/ld+json"]'), church).toHaveCount(1);
       expect(await axeSeriousOrCritical(page), church).toEqual([]);
@@ -92,7 +97,7 @@ test.describe("home page", () => {
 test.describe("home page at 360 × 740", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  test("the next-services block is fully visible within one screen below the hero (Tábla: below the masthead)", async ({
+  test("the next-services block is fully visible within one screen below the hero (Tábla: below the masthead; Újság: the service ribbon above the masthead)", async ({
     page,
   }) => {
     test.setTimeout(60_000);
@@ -102,15 +107,17 @@ test.describe("home page at 360 × 740", () => {
       await gotoHome(page);
       const box = await page.evaluate(() => {
         // Tábla sites have no hero: the board is the first section, measured from the top of main.
+        // Újság sites answer it with the service ribbon, the first element of every page.
         const hero = (
           document.querySelector("[data-hero]") ?? document.querySelector("main")!
         ).getBoundingClientRect();
         const hasHero = document.querySelector("[data-hero]") !== null;
-        const card = document
-          .querySelector('[data-testid="next-services"]')!
-          .getBoundingClientRect();
+        const ribbon = document.querySelector("[data-ribbon]");
+        const card = (
+          ribbon ?? document.querySelector('[data-testid="next-services"]')!
+        ).getBoundingClientRect();
         return {
-          heroBottom: (hasHero ? hero.bottom : hero.top) + scrollY,
+          heroBottom: ribbon ? 0 : (hasHero ? hero.bottom : hero.top) + scrollY,
           top: card.top + scrollY,
           bottom: card.bottom + scrollY,
         };

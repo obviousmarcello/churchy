@@ -34,7 +34,7 @@ test.describe("appearance: branding and themes", () => {
     await page.goto(BASE);
     const preview = page.locator('[data-testid="theme-preview"] [data-preview-theme]');
     await expect(preview).toHaveAttribute("data-preview-theme", "tabla");
-    for (const id of ["letisztult", "kozossegi", "tabla"]) {
+    for (const id of ["letisztult", "kozossegi", "ujsag", "tabla"]) {
       await page.locator(`[data-theme-option="${id}"]`).click();
       await expect(preview).toHaveAttribute("data-preview-theme", id);
       await expect(page.locator(`[data-theme-option="${id}"]`)).toHaveAttribute(
@@ -216,7 +216,7 @@ test.describe("appearance: accessibility", () => {
   test("the branding screen passes axe with each theme selected", async ({ page }) => {
     await asOwner(page);
     await page.goto(BASE);
-    for (const id of ["letisztult", "kozossegi", "tabla"]) {
+    for (const id of ["letisztult", "kozossegi", "ujsag", "tabla"]) {
       await page.locator(`[data-theme-option="${id}"]`).click();
       expect(await axeSeriousOrCritical(page), id).toEqual([]);
     }
@@ -227,7 +227,7 @@ test.describe("themes on the demo churches", () => {
   const DEFAULTS = [
     [CHURCHES.catholic, "tabla"],
     [CHURCHES.reformed, "tabla"],
-    [CHURCHES.baptist, "kozossegi"],
+    [CHURCHES.baptist, "ujsag"],
   ] as const;
 
   test("each church renders its own theme, with ő and ű in the web font, and passes axe", async ({
