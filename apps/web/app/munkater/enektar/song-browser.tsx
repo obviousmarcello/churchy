@@ -539,7 +539,8 @@ function SongList({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-2">
-                  <p className="truncate font-medium">{song.title}</p>
+                  {/* The title wins the width: tags and the last use only show from 640 px. */}
+                  <p className="min-w-0 truncate font-medium">{song.title}</p>
                   {song.tags.length > 0 && <RowTags tags={song.tags} />}
                 </div>
                 <p className="truncate text-fs-2 text-muted">
@@ -547,7 +548,7 @@ function SongList({
                 </p>
                 {snippets[song.id] && <Snippet snippet={snippets[song.id]!} />}
               </div>
-              <span className="shrink-0 text-fs-1 text-muted">
+              <span className="hidden shrink-0 text-fs-1 text-muted sm:inline">
                 {song.plays.recentEvents[0]
                   ? rich(m.songs.browser.lastPlayed, {
                       date: () => (
@@ -581,7 +582,7 @@ function RowTags({ tags }: { tags: string[] }) {
   const more = tags.length - ROW_TAGS_MAX;
 
   return (
-    <span className="flex min-w-0 shrink items-center gap-1">
+    <span className="hidden min-w-0 shrink-[2] items-center gap-1 sm:flex">
       {tags.slice(0, ROW_TAGS_MAX).map((tag) => (
         <span
           key={tag}

@@ -46,7 +46,6 @@ export function defineTemplate(key: EmailTemplateKey, spec: TemplateSpec = {}): 
     const url = hasLink ? linkOf(params, ctx.baseUrl) : null;
     return (
       <EmailFrame
-        brand={t("layout.brand")}
         preheader={t(`${key}.preheader`, values)}
         heading={t(`${key}.heading`, values)}
         paragraphs={[t(`${key}.body`, values)]}
@@ -54,7 +53,6 @@ export function defineTemplate(key: EmailTemplateKey, spec: TemplateSpec = {}): 
         quote={spec.quote?.(params, t) ?? null}
         action={url ? { label: t(`${key}.cta`, values), url } : null}
         linkFallbackLabel={t("layout.linkFallback")}
-        churchLabel={t("layout.churchLabel")}
         churchName={ctx.churchName}
         footerNotice={t("layout.footerNotice")}
       />

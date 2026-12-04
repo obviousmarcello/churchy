@@ -90,7 +90,8 @@ describe("template catalog", () => {
     expect(isEmailTemplateKey("toString")).toBe(false);
   });
 
-  it("has Hungarian copy in messages/hu.json for every template, in the formal address", () => {
+  // Informal address (tegező) everywhere, emails included (decision 2026-11-24).
+  it("has Hungarian copy in messages/hu.json for every template, in the informal address", () => {
     const email = catalog["email"] as Record<string, Record<string, Record<string, string>>>;
     for (const key of EMAIL_TEMPLATE_KEYS) {
       const [family, name] = key.split(".") as [string, string];
@@ -98,7 +99,7 @@ describe("template catalog", () => {
         const text = email[family]?.[name]?.[part];
         expect(typeof text, `email.${key}.${part}`).toBe("string");
         expect(text, `email.${key}.${part}`).not.toMatch(
-          /\b(te|neked|téged|kérlek|add meg|kattints)\b/i,
+          /(?<!\p{L})(Ön|Önt|Önnek|Öntől|Önnel|Önök|kérjük|kérelmét|ügyét|ügye|ügyében)(?!\p{L})/iu,
         );
       }
     }
@@ -148,13 +149,13 @@ describe("rendering through React Email", () => {
   it("shows the booking decision", async () => {
     const ctx = contextFor();
     const approved = await renderEmail("booking.decided", PARAMS["booking.decided"]!, ctx);
-    expect(approved.subject).toBe("Döntés született a foglalásáról: Jóváhagyva");
+    expect(approved.subject).toBe("Döntés született a foglalásodról: Jóváhagyva");
     const rejected = await renderEmail(
       "booking.decided",
       { bookingId: "bk-1", decision: "rejected", link: "/x" },
       ctx,
     );
-    expect(rejected.subject).toBe("Döntés született a foglalásáról: Elutasítva");
+    expect(rejected.subject).toBe("Döntés született a foglalásodról: Elutasítva");
   });
 
   it("renders without optional params (no time, no link)", async () => {

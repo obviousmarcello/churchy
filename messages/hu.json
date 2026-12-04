@@ -1464,10 +1464,8 @@
   },
   "email": {
     "layout": {
-      "brand": "Churchy",
-      "linkFallback": "Ha a gomb nem működik, másolja be ezt a címet a böngészőjébe:",
-      "churchLabel": "Egyházközség",
-      "footerNotice": "Ezt az üzenetet a Churchy rendszer küldte automatikusan. Kérjük, ne válaszoljon rá."
+      "linkFallback": "Ha a gomb nem működik, másold be ezt a címet a böngésződbe:",
+      "footerNotice": "Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá."
     },
     "labels": {
       "reference": "Hivatkozási szám",
@@ -1487,70 +1485,70 @@
     "request": {
       "officeNotification": {
         "subject": "Új kérelem érkezett: {reference}",
-        "preheader": "Új kérelem érkezett az irodához. A részletek az adminisztrációs felületen olvashatók.",
+        "preheader": "Új kérelem érkezett az irodához. A részleteket a Munkatérben látod.",
         "heading": "Új kérelem érkezett",
-        "body": "A weboldalon keresztül új kérelem érkezett. A tartalmát az adatvédelmi szabályok miatt nem küldjük el e-mailben; kérjük, nyissa meg a kérelmet az adminisztrációs felületen.",
+        "body": "A weboldalon keresztül új kérelem érkezett. A tartalmát adatvédelmi okból nem küldjük el e-mailben: nyisd meg a kérelmet a Munkatérben.",
         "cta": "Kérelem megnyitása",
         "pushTitle": "Új kérelem",
         "pushBody": "Új kérelem érkezett: {reference}."
       },
       "confirmation": {
-        "subject": "Kérelmét megkaptuk: {reference}",
-        "preheader": "Köszönjük, kérelmét rögzítettük. Őrizze meg a hivatkozási számot.",
-        "heading": "Köszönjük, kérelmét megkaptuk",
-        "body": "Kérelmét rögzítettük, munkatársunk hamarosan felveszi Önnel a kapcsolatot. Ha érdeklődni szeretne, kérjük, hivatkozzon az alábbi azonosítóra.",
+        "subject": "A kérelmedet megkaptuk: {reference}",
+        "preheader": "Köszönjük, a kérelmedet rögzítettük. Őrizd meg a hivatkozási számot.",
+        "heading": "Köszönjük, a kérelmedet megkaptuk",
+        "body": "A kérelmedet rögzítettük, munkatársunk hamarosan felveszi veled a kapcsolatot. Ha érdeklődnél, hivatkozz az alábbi azonosítóra.",
         "cta": "Megnyitás",
         "pushTitle": "Kérelem megérkezett",
-        "pushBody": "Kérelmét rögzítettük: {reference}."
+        "pushBody": "A kérelmedet rögzítettük: {reference}."
       }
     },
     "hr": {
       "ticketCreated": {
         "subject": "Új munkatársi ügy érkezett: {reference}",
-        "preheader": "Új ügy vár a kezelésére. A tartalma csak a Munkatérben olvasható.",
+        "preheader": "Új ügy vár a kezelésedre. A tartalma csak a Munkatérben olvasható.",
         "heading": "Új munkatársi ügy érkezett",
-        "body": "Új ügy került a kezelésére váró ügyek közé. Az ügy tartalma az adatvédelmi szabályok miatt nem szerepel az üzenetben; kérjük, nyissa meg a Munkatérben.",
+        "body": "Új ügy vár a kezelésedre. Az ügy tartalma adatvédelmi okból nem szerepel az üzenetben: nyisd meg a Munkatérben.",
         "cta": "Ügy megnyitása",
         "pushTitle": "Új munkatársi ügy",
         "pushBody": "Új ügy érkezett: {reference}."
       },
       "ticketReceived": {
-        "subject": "Ügyét rögzítettük: {reference}",
-        "preheader": "Köszönjük, a kérését megkaptuk. Az állapotát a Munkatérben követheti.",
-        "heading": "Ügyét rögzítettük",
-        "body": "Köszönjük, a kérését megkaptuk. Az ügy állapotáról a Munkatérben tájékozódhat; a tartalmát nem küldjük el e-mailben.",
+        "subject": "Az ügyedet rögzítettük: {reference}",
+        "preheader": "Köszönjük, a kérésedet megkaptuk. Az állapotát a Munkatérben követheted.",
+        "heading": "Az ügyedet rögzítettük",
+        "body": "Köszönjük, a kérésedet megkaptuk. Az ügy állapotát a Munkatérben követheted; a tartalmát nem küldjük el e-mailben.",
         "cta": "Ügy megnyitása",
         "pushTitle": "Ügy rögzítve",
-        "pushBody": "Ügyét rögzítettük: {reference}."
+        "pushBody": "Az ügyedet rögzítettük: {reference}."
       },
       "ticketUpdated": {
-        "subject": "Az ügye frissült: {reference}",
-        "preheader": "Változás történt az Ön ügyében. A részletek a Munkatérben olvashatók.",
-        "heading": "Az ügye frissült",
-        "body": "Az Ön ügyével kapcsolatban változás történt. A részleteket a Munkatérben tekintheti meg; a tartalmát nem küldjük el e-mailben.",
+        "subject": "Az ügyed frissült: {reference}",
+        "preheader": "Változás történt az ügyedben. A részleteket a Munkatérben látod.",
+        "heading": "Az ügyed frissült",
+        "body": "Az ügyeddel kapcsolatban változás történt. A részleteket a Munkatérben látod; a tartalmát nem küldjük el e-mailben.",
         "cta": "Ügy megnyitása",
-        "pushTitle": "Frissült az ügye",
-        "pushBody": "Változás történt az ügyében: {reference}."
+        "pushTitle": "Frissült az ügyed",
+        "pushBody": "Változás történt az ügyedben: {reference}."
       }
     },
     "assignment": {
       "requested": {
         "subject": "Új szolgálati beosztás: {when}",
-        "preheader": "Beosztották Önt egy szolgálatra. Kérjük, jelezze, hogy vállalja-e.",
-        "heading": "Új szolgálati beosztást kapott",
-        "body": "Beosztották Önt egy szolgálatra. Kérjük, a Munkatérben jelezze, hogy vállalja-e.",
+        "preheader": "Beosztottak egy szolgálatra. Jelezd, hogy vállalod‑e.",
+        "heading": "Új szolgálati beosztást kaptál",
+        "body": "Beosztottak egy szolgálatra. A Munkatérben jelezd, hogy vállalod‑e.",
         "cta": "Beosztás megnyitása",
         "pushTitle": "Új beosztás",
-        "pushBody": "Beosztották Önt: {when}."
+        "pushBody": "Beosztottak: {when}."
       },
       "swapRequested": {
-        "subject": "Szolgálatcserét kértek Öntől: {when}",
-        "preheader": "Egy munkatárs szeretné átadni Önnek a szolgálatát.",
-        "heading": "Szolgálatcserét kértek Öntől",
-        "body": "Egy munkatárs szeretné, ha Ön átvenné a szolgálatát. Kérjük, a Munkatérben fogadja el vagy utasítsa el a kérést.",
+        "subject": "Szolgálatcserét kértek tőled: {when}",
+        "preheader": "Egy munkatárs szeretné átadni neked a szolgálatát.",
+        "heading": "Szolgálatcserét kértek tőled",
+        "body": "Egy munkatárs szeretné, ha átvennéd a szolgálatát. A Munkatérben fogadd el vagy utasítsd el a kérést.",
         "cta": "Kérés megnyitása",
         "pushTitle": "Szolgálatcsere-kérés",
-        "pushBody": "Szolgálatcserét kértek Öntől: {when}."
+        "pushBody": "Szolgálatcserét kértek tőled: {when}."
       },
       "swapAccepted": {
         "subject": "Szolgálatcsere elfogadva: {when}",
@@ -1565,29 +1563,29 @@
     "booking": {
       "requested": {
         "subject": "Új teremfoglalási kérés",
-        "preheader": "Foglalási kérés vár a döntésére.",
+        "preheader": "Foglalási kérés vár a döntésedre.",
         "heading": "Új teremfoglalási kérés érkezett",
-        "body": "Új foglalási kérés érkezett a kezelése alá tartozó teremre. Kérjük, döntsön róla a Munkatérben.",
+        "body": "Új foglalási kérés érkezett egy általad kezelt teremre. Dönts róla a Munkatérben.",
         "cta": "Foglalás megnyitása",
         "pushTitle": "Új foglalási kérés",
-        "pushBody": "Foglalási kérés vár a döntésére."
+        "pushBody": "Foglalási kérés vár a döntésedre."
       },
       "decided": {
-        "subject": "Döntés született a foglalásáról: {decision}",
-        "preheader": "A teremfoglalási kérésével kapcsolatban döntés született.",
-        "heading": "Döntés született a foglalásáról",
-        "body": "A teremfoglalási kérésével kapcsolatban döntés született. A részleteket a Munkatérben tekintheti meg.",
+        "subject": "Döntés született a foglalásodról: {decision}",
+        "preheader": "A teremfoglalási kérésedről döntés született.",
+        "heading": "Döntés született a foglalásodról",
+        "body": "A teremfoglalási kérésedről döntés született. A részleteket a Munkatérben látod.",
         "cta": "Foglalás megnyitása",
         "pushTitle": "Döntés a foglalásról",
-        "pushBody": "A foglalási kérése: {decision}."
+        "pushBody": "A foglalási kérésed: {decision}."
       }
     },
     "plan": {
       "reviewRequested": {
         "subject": "Jóváhagyásra vár {service.article} {service.lower} terve",
-        "preheader": "Egy terv felülvizsgálatra vár a Munkatérben.",
+        "preheader": "Egy terv jóváhagyásra vár a Munkatérben.",
         "heading": "Jóváhagyásra vár {service.article} {service.lower} terve",
-        "body": "{service.article} {service.lower} terve felülvizsgálatra vár. Kérjük, tekintse át, és hagyja jóvá a Munkatérben.",
+        "body": "{service.article} {service.lower} terve jóváhagyásra vár. Nézd át, és hagyd jóvá a Munkatérben.",
         "cta": "Terv megnyitása",
         "pushTitle": "Terv vár jóváhagyásra",
         "pushBody": "Jóváhagyásra vár {service.article} {service.lower} terve."
@@ -1596,41 +1594,41 @@
         "subject": "Jóváhagyták {service.article} {service.lower} tervét",
         "preheader": "A terv jóváhagyása megtörtént.",
         "heading": "A terv jóváhagyva",
-        "body": "Jóváhagyták {service.article} {service.lower} tervét. A jóváhagyott változatot a Munkatérben találja.",
+        "body": "Jóváhagyták {service.article} {service.lower} tervét. A jóváhagyott változatot a Munkatérben találod.",
         "cta": "Terv megnyitása",
         "pushTitle": "Terv jóváhagyva",
         "pushBody": "Jóváhagyták {service.article} {service.lower} tervét."
       },
       "mention": {
-        "subject": "Megemlítették Önt {service.article} {service.lower} tervében",
-        "preheader": "Egy kolléga megemlítette Önt egy megjegyzésben.",
-        "heading": "Megemlítették Önt egy megjegyzésben",
-        "body": "Egy munkatárs megemlítette Önt {service.article} {service.lower} tervéhez fűzött megjegyzésben. A megjegyzés a Munkatérben olvasható.",
+        "subject": "Megemlítettek {service.article} {service.lower} tervében",
+        "preheader": "Egy munkatárs megemlített egy megjegyzésben.",
+        "heading": "Megemlítettek egy megjegyzésben",
+        "body": "Egy munkatárs megemlített {service.article} {service.lower} tervéhez fűzött megjegyzésben. A megjegyzést a Munkatérben olvashatod.",
         "cta": "Megjegyzés megnyitása",
-        "pushTitle": "Megemlítették",
-        "pushBody": "Megemlítették Önt {service.article} {service.lower} tervében."
+        "pushTitle": "Megemlítettek",
+        "pushBody": "Megemlítettek {service.article} {service.lower} tervében."
       }
     },
     "member": {
       "invitation": {
         "subject": "Meghívás a Churchy Munkatérbe",
-        "preheader": "Meghívást kapott a munkatérbe. A belépéshez nyissa meg az üzenetet.",
-        "heading": "Meghívást kapott a Munkatérbe",
-        "body": "Meghívást kapott a Churchy Munkatérbe, ahol a beosztásokat, a teremfoglalásokat és a szolgálati terveket kezelhetik. A belépéshez kérjük, használja az alábbi gombot.",
+        "preheader": "Meghívást kaptál a Munkatérbe. A belépéshez nyisd meg az üzenetet.",
+        "heading": "Meghívást kaptál a Munkatérbe",
+        "body": "Meghívást kaptál a Churchy Munkatérbe, ahol a beosztásokat, a teremfoglalásokat és a szolgálati terveket kezelitek. A belépéshez használd az alábbi gombot.",
         "cta": "Belépés",
         "pushTitle": "Meghívás a Munkatérbe",
-        "pushBody": "Meghívást kapott a Churchy Munkatérbe."
+        "pushBody": "Meghívást kaptál a Churchy Munkatérbe."
       }
     },
     "billing": {
       "paymentFailed": {
         "subject": "Az előfizetés díját nem sikerült levonni",
-        "preheader": "Kérjük, ellenőrizze a fizetési adatokat.",
+        "preheader": "Ellenőrizd a fizetési adatokat.",
         "heading": "A fizetés nem sikerült",
-        "body": "Az előfizetés díját nem tudtuk levonni. Kérjük, ellenőrizze a fizetési adatokat az adminisztrációs felületen, hogy a szolgáltatás megszakítás nélkül működhessen.",
+        "body": "Az előfizetés díját nem tudtuk levonni. Ellenőrizd a fizetési adatokat a Weboldal → Számlázás oldalon, hogy a szolgáltatás megszakítás nélkül működjön.",
         "cta": "Előfizetés megnyitása",
         "pushTitle": "A fizetés nem sikerült",
-        "pushBody": "Kérjük, ellenőrizze az előfizetés fizetési adatait."
+        "pushBody": "Ellenőrizd az előfizetés fizetési adatait."
       }
     },
     "contact": {
@@ -1638,7 +1636,7 @@
         "subject": "Új üzenet a honlapról: {reference}",
         "preheader": "Új üzenet érkezett a honlap kapcsolatfelvételi űrlapján.",
         "heading": "Új üzenet érkezett a honlapról",
-        "body": "A honlap kapcsolatfelvételi űrlapján új üzenet érkezett. A feladónak a megadott e-mail-címen válaszolhat.",
+        "body": "A honlap kapcsolatfelvételi űrlapján új üzenet érkezett. A feladónak a megadott e-mail-címen válaszolhatsz.",
         "cta": "Megnyitás",
         "pushTitle": "Új üzenet a honlapról",
         "pushBody": "Új üzenet érkezett: {reference}."

@@ -160,7 +160,7 @@ export function AppShell({
       <SkipLink href="#tartalom">{skipLabel}</SkipLink>
 
       {/* Phone and tablet: top bar with the church, search and the menu toggle. */}
-      <header className="sticky top-0 z-40 flex min-h-14 items-center gap-2 border-b border-border bg-surface px-(--gutter) lg:hidden">
+      <header className="sticky top-0 z-40 flex min-h-14 items-center gap-2 border-b border-border bg-surface px-(--gutter) lg:hidden print:hidden">
         <Link
           href={app.href}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 no-underline"
@@ -197,7 +197,7 @@ export function AppShell({
         />
       ) : null}
 
-      <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block">
         <nav
           ref={navRef}
           id={navId}
@@ -212,6 +212,7 @@ export function AppShell({
             "scroll-pt-32 scroll-pb-32 flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 [&>*]:shrink-0",
             "fixed inset-y-0 left-0 z-[57] w-[min(20rem,86vw)] shadow-overlay lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-auto lg:shadow-none",
             open ? "flex" : "hidden lg:flex",
+            "print:hidden",
           )}
         >
           <div className="sticky top-0 z-10 -mx-3 grid gap-3 border-b border-border bg-surface-app px-4 pt-4 pb-3">
@@ -273,7 +274,7 @@ export function AppShell({
         <main
           id="tartalom"
           tabIndex={-1}
-          className="ws-content min-w-0 px-(--gutter) pt-6 pb-28 focus:outline-none lg:px-10 lg:pt-10 lg:pb-16"
+          className="ws-content min-w-0 px-(--gutter) pt-6 pb-28 focus:outline-none lg:px-10 lg:pt-10 lg:pb-16 print:p-0"
         >
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
@@ -283,7 +284,7 @@ export function AppShell({
       {tabs.length > 0 ? (
         <nav
           aria-label={labels.tabs}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
         >
           <ul
             className="m-0 grid list-none p-0"
