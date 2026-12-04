@@ -14,6 +14,7 @@ import { getPublicSite } from "@/server/public-seo";
 import { getRequestRepositories } from "@/server/repositories";
 import { SignOutButton } from "@/components/sign-out-button";
 import { BoardHeader } from "@/components/tabla/board-header";
+import { mastheadLockup } from "@/components/tabla/lockup";
 import { isBoardSite } from "@/server/public-theme";
 import { getActor, getRequestContext } from "@/server/session";
 import { isDraftSiteBase, loginHref } from "@/lib/site-base";
@@ -114,10 +115,16 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
   if (await isBoardSite()) {
     // Tábla (theme A): the board masthead. The home page's board already shows the next service.
     const when = next ? serviceWhen(next, now) : null;
+    const parts = mastheadLockup(
+      site.tenant.name,
+      identity.shortName,
+      chrome.term("community").nom,
+    );
+    const lockup = { name: parts.first, descriptor: parts.second };
     return (
       <BoardHeader
         brand={{
-          name,
+          ...lockup,
           href: siteHref("/"),
           ...(logo
             ? {

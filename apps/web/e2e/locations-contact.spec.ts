@@ -169,7 +169,7 @@ test.describe("contact form", () => {
     await page.goto("/kapcsolat");
     const form = page.getByTestId("contact-form");
     await form.getByRole("button", { name: "Üzenet küldése" }).click();
-    await expect(form.getByRole("alert")).toContainText("Kérjük, javítsa a megjelölt mezőket.");
+    await expect(form.getByRole("alert")).toContainText("Javítsd a megjelölt mezőket.");
     await expect(form.getByLabel("Név", { exact: true })).toHaveAccessibleDescription(
       "Ez a mező kötelező.",
     );

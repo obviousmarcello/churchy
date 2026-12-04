@@ -202,7 +202,7 @@
     "map": {
       "heading": "Térkép",
       "placeholderLabel": "Térkép helye: {name}",
-      "notice": "A térkép az OpenStreetMap szolgáltatásból töltődik be. A betöltéskor böngészője kapcsolatba lép az OpenStreetMap kiszolgálóival.",
+      "notice": "A térkép az OpenStreetMap szolgáltatásból töltődik be. A betöltéskor a böngésződ kapcsolatba lép az OpenStreetMap kiszolgálóival.",
       "load": "Térkép betöltése",
       "frameTitle": "Térkép: {name}",
       "route": "Útvonaltervezés",
@@ -431,7 +431,7 @@
     "blocks": {
       "gallery": "Képgaléria",
       "fileInfo": "PDF, {kilobytes} kB",
-      "embedNotice": "A videó külső szolgáltatótól ({provider}) töltődik be. A betöltéskor böngészője kapcsolatba lép a szolgáltató kiszolgálóival.",
+      "embedNotice": "A videó külső szolgáltatótól ({provider}) töltődik be. A betöltéskor a böngésződ kapcsolatba lép a szolgáltató kiszolgálóival.",
       "embedLoad": "Videó betöltése",
       "embedFrameTitle": "Videó ({provider})",
       "imagePlaceholder": "Kép helye"
@@ -442,7 +442,7 @@
     "staff": {
       "title": "{staffSection.nom}",
       "metaTitle": "{staffSection.nom} · {church}",
-      "lead": "Lelkipásztoraink, munkatársaink és {layCouncil.article} {layCouncil.lower} tagjai. Keressék őket bizalommal.",
+      "lead": "Lelkipásztoraink, munkatársaink és {layCouncil.article} {layCouncil.lower} tagjai. Keresd őket bizalommal.",
       "groups": {
         "clergy": "Lelkipásztori szolgálat",
         "staff": "Munkatársak",
@@ -476,7 +476,7 @@
       "requestComingBody": "Addig keresd {office.article} {office.lower} munkatársait telefonon, e-mailben vagy személyesen.",
       "requestBack": "Vissza a tudnivalókhoz",
       "request": {
-        "intro": "Töltsd ki az űrlapot. {office.article} {office.lower} munkatársai a megadott elérhetőségen felveszik veled a kapcsolatot.",
+        "intro": "Töltsd ki az űrlapot, és a megadott elérhetőségen felvesszük veled a kapcsolatot.",
         "stepProgress": "{current}. lépés / {total}",
         "stepContact": "Elérhetősége",
         "stepDetails": "A bejelentés adatai",

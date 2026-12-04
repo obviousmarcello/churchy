@@ -82,14 +82,38 @@ export default async function HomePage() {
         />
       ) : null}
       {hasHero ? null : <h1 className="sr-only">{tenant.name}</h1>}
-      {homeBands(sections).map((band, i) => (
-        <BandView key={i} band={band} />
+      {(board ? boardBands(sections) : homeBands(sections)).map((band, i) => (
+        <BandView key={i} band={band} balanced={board} />
       ))}
     </PageShell>
   );
 }
 
-async function BandView({ band }: { band: Band }) {
+/**
+ * Tábla: the announcement sheet is a band of its own (the main column with its earlier Sundays),
+ * and the news and events that follow share one balanced band below it.
+ */
+function boardBands(sections: readonly HomeSection[]): Band[] {
+  const bands: Band[] = [];
+  sections.forEach((section, order) => {
+    if (
+      section.type === "announcements" ||
+      (section.type !== "news" && section.type !== "events")
+    ) {
+      bands.push({ kind: "wide", section });
+      return;
+    }
+    let band = bands.at(-1);
+    if (band?.kind !== "columns") {
+      band = { kind: "columns", left: [], right: [] };
+      bands.push(band);
+    }
+    band[section.type === "news" ? "left" : "right"].push({ section, order });
+  });
+  return bands;
+}
+
+async function BandView({ band, balanced = false }: { band: Band; balanced?: boolean }) {
   if (band.kind === "wide") return <WideSection section={band.section} />;
   // A column that is empty (e.g. no announcements section) lets the other take the full width.
   const both = band.left.length > 0 && band.right.length > 0;
@@ -98,7 +122,7 @@ async function BandView({ band }: { band: Band }) {
       <div
         className={cn(
           "grid gap-12 lg:items-start lg:gap-16",
-          both && "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
+          both && (balanced ? "lg:grid-cols-2" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"),
         )}
       >
         {[band.left, band.right].map((column, i) => (
@@ -151,6 +175,17 @@ async function WideSection({ section }: { section: HomeSection }) {
   if (site === null) return null;
   const { config } = site;
   if (section.type === "hero") return <HeroSection config={config} />;
+  if (section.type === "announcements") {
+    // Tábla's sheet band (see `boardBands`).
+    return (
+      <div
+        className="mx-auto w-full max-w-(--content-max) px-(--gutter) py-10 lg:py-14"
+        data-home-section="announcements"
+      >
+        <ColumnSection section={section} />
+      </div>
+    );
+  }
   if (section.type === "nextServices") {
     // A full-bleed strip right below the hero; it carries its own `data-home-section`.
     const [view, now, repos] = await Promise.all([

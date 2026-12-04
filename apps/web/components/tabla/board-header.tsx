@@ -15,7 +15,7 @@ export function BoardHeader({
   extra,
   labels,
 }: {
-  brand: { name: string; href: string; logo?: ReactNode };
+  brand: { name: string; descriptor: string; href: string; logo?: ReactNode };
   nav: NavItem[];
   /** The next service, linked to the schedule; omitted on the home page. */
   next?: { href: string; caption: string; time: string; when: string } | null;
@@ -24,67 +24,73 @@ export function BoardHeader({
 }) {
   return (
     <header data-board="" className="relative z-40" data-testid="board-header">
-      <div className="mx-auto flex min-h-(--header-h) w-full max-w-(--content-max) flex-wrap items-center gap-x-6 gap-y-2 border-b border-board-rail px-(--gutter) py-3 lg:flex-nowrap lg:py-4">
-        <a
-          href={brand.href}
-          data-testid="site-brand"
-          className="order-1 flex min-h-11 min-w-0 flex-1 lg:order-none items-center gap-3 text-board-text no-underline lg:flex-none"
-        >
-          {brand.logo ? <span className="shrink-0">{brand.logo}</span> : null}
-          <span className="max-w-[18ch] font-heading text-fs-4 leading-[1.05] font-bold tracking-[0.04em] text-balance uppercase lg:text-fs-5">
-            {brand.name}
-          </span>
-        </a>
-
-        {next ? (
+      <div className="mx-auto w-full max-w-(--content-max) px-(--gutter)">
+        <div className="flex min-h-(--header-h) flex-wrap items-center gap-x-6 gap-y-2 border-b border-board-rail py-3 lg:flex-nowrap lg:py-4">
           <a
-            href={next.href}
-            data-testid="header-next-service"
-            className="order-3 flex min-h-11 basis-full items-center gap-3 text-board-text no-underline lg:order-last lg:basis-auto lg:max-xl:hidden"
+            href={brand.href}
+            data-testid="site-brand"
+            className="order-1 flex min-h-11 min-w-0 flex-1 lg:order-none items-center gap-3 text-board-text no-underline lg:flex-none"
           >
-            <TimeTile time={next.time} size="sm" />
-            <span className="flex flex-col font-heading leading-tight">
-              <span className="text-fs-1 tracking-[0.06em] text-board-muted uppercase">
-                {next.caption}
-              </span>
-              <span className="text-fs-2 font-semibold">{next.when}</span>
+            {brand.logo ? <span className="shrink-0">{brand.logo}</span> : null}
+            <span
+              className="grid min-w-0 font-heading text-fs-4 leading-[1.05] font-bold tracking-[0.04em] uppercase lg:text-fs-5"
+              title={`${brand.name} ${brand.descriptor}`}
+            >
+              <span className="truncate">{brand.name}</span>
+              <span className="truncate">{brand.descriptor}</span>
             </span>
           </a>
-        ) : null}
 
-        <nav aria-label={labels.navigation} className="contents">
-          {/* Phones and tablets: one disclosure; the list opens under the bar, on the board. */}
-          <details
-            className="group/menu order-2 w-auto lg:hidden lg:order-none"
-            data-testid="board-menu"
-          >
-            <summary
-              role="button"
-              aria-label={labels.openMenu}
-              className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-board-rail px-3 font-heading text-fs-3 font-semibold text-board-text [&::-webkit-details-marker]:hidden"
+          {next ? (
+            <a
+              href={next.href}
+              data-testid="header-next-service"
+              className="order-3 flex min-h-11 basis-full items-center gap-3 text-board-text no-underline lg:order-last lg:basis-auto lg:max-xl:hidden whitespace-nowrap"
             >
-              <MenuIcon className="size-5" />
-              {labels.menu}
-            </summary>
-            <div
-              data-board=""
-              className="absolute inset-x-0 top-full border-b border-board-rail px-(--gutter) pt-2 pb-5"
+              <TimeTile time={next.time} size="sm" />
+              <span className="flex flex-col font-heading leading-tight">
+                <span className="text-fs-1 tracking-[0.06em] whitespace-nowrap text-board-muted uppercase lg:max-2xl:hidden">
+                  {next.caption}
+                </span>
+                <span className="text-fs-2 font-semibold">{next.when}</span>
+              </span>
+            </a>
+          ) : null}
+
+          <nav aria-label={labels.navigation} className="contents">
+            {/* Phones and tablets: one disclosure; the list opens under the bar, on the board. */}
+            <details
+              className="group/menu order-2 w-auto lg:hidden lg:order-none"
+              data-testid="board-menu"
             >
-              <NavList items={nav} extra={extra} stacked />
+              <summary
+                role="button"
+                aria-label={labels.openMenu}
+                className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-board-rail px-3 font-heading text-fs-3 font-semibold text-board-text [&::-webkit-details-marker]:hidden"
+              >
+                <MenuIcon className="size-5" />
+                {labels.menu}
+              </summary>
+              <div
+                data-board=""
+                className="absolute inset-x-0 top-full border-b border-board-rail px-(--gutter) pt-2 pb-5"
+              >
+                <NavList items={nav} extra={extra} stacked />
+              </div>
+            </details>
+            {/* From 1024 px: the items in a row. */}
+            <div className="hidden lg:ml-auto lg:block">
+              <NavList items={nav} extra={extra} />
             </div>
-          </details>
-          {/* From 1024 px: the items in a row. */}
-          <div className="hidden lg:ml-auto lg:block">
-            <NavList items={nav} extra={extra} />
-          </div>
-        </nav>
+          </nav>
+        </div>
       </div>
     </header>
   );
 }
 
 const itemClass =
-  "flex min-h-11 items-center font-heading font-semibold text-board-text no-underline decoration-marker decoration-2 underline-offset-[0.45em] hover:underline aria-[current=page]:underline";
+  "flex min-h-11 items-center font-heading font-semibold whitespace-nowrap text-board-text no-underline decoration-marker decoration-2 underline-offset-[0.45em] hover:underline aria-[current=page]:underline";
 
 function NavList({
   items,

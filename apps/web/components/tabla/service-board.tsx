@@ -47,6 +47,9 @@ export async function ServiceBoard({
     inProgress: t("inProgress"),
   };
   const nextId = view.next?.id ?? null;
+  // A changed service that already stands on a shown day is not listed again under Változások.
+  const shown = new Set(view.days.flatMap((day) => day.services.map((service) => service.id)));
+  const changes = view.exceptions.filter((line) => !shown.has(line.service.id));
   // Only *Ma* and *Holnap* need the date spelled out; any later day already is the date.
   const today = todayInBudapest(now);
   const tomorrow = todayInBudapest(new Date(now.getTime() + 86_400_000));
@@ -116,7 +119,7 @@ export async function ServiceBoard({
                 </BoardEntries>
               </BoardRail>
             ))}
-            {view.exceptions.length > 0 ? (
+            {changes.length > 0 ? (
               <BoardRail
                 testId="next-services-exceptions"
                 label={t("changesHeading")}
@@ -129,7 +132,7 @@ export async function ServiceBoard({
                 }
               >
                 <BoardEntries>
-                  {view.exceptions.map((line) => (
+                  {changes.map((line) => (
                     <BoardEntry
                       key={`${line.exceptionId}-${line.service.id}`}
                       service={line.service}
