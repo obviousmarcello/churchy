@@ -477,3 +477,73 @@
 [data-theme="tabla"] .board-tile:not([data-tile="cancelled"], [data-tile="added"]) {
   border-bottom: 2px solid color-mix(in oklab, var(--tile) 76%, #000);
 }
+
+/* Quotes: no side stripe; a top ink hairline and the reading face in italic. */
+[data-theme="tabla"] :is([data-block="quote"], [data-quote]) {
+  border-left: 0;
+  padding-left: 0;
+  border-top: 1px solid var(--c-text);
+  padding-top: 0.75rem;
+}
+[data-theme="tabla"] :is([data-block="quote"] blockquote, [data-quote]) {
+  font-family: var(--font-body);
+  font-style: italic;
+}
+
+/* Images: 2 px corners. The gradient church placeholder illustration is not used on the board
+   (it is also the one asset that carries a cross, which the Reformed preset does not). */
+[data-theme="tabla"] main img {
+  border-radius: 2px;
+}
+[data-theme="tabla"] main [data-block="image"]:has(img[src*="demo/templom.svg"]) {
+  display: none;
+}
+
+/* Cards on the board: the text shares one edge with the rule and heading above it. */
+[data-theme="tabla"] main .rounded-card.bg-surface-raised [data-card-body] {
+  padding-inline: 0;
+}
+
+/* Secondary buttons on the light ground: the board-control look (outlined, 3 px, Barlow). */
+[data-theme="tabla"] main :is(a, button).rounded-button.bg-primary-soft {
+  background: transparent;
+  color: var(--c-text);
+  border: 1px solid var(--c-text);
+  border-radius: 3px;
+  box-shadow: none;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+[data-theme="tabla"] main :is(a, button).rounded-button.bg-primary-soft:hover {
+  background: var(--c-surface-sunken);
+}
+
+/* Footer social links are written, not glyphs. */
+[data-theme="tabla"] footer [data-testid="footer-social"] svg {
+  display: none;
+}
+[data-theme="tabla"] footer [data-social-label] {
+  display: inline;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+[data-theme="tabla"] footer [data-testid="footer-social"] a {
+  width: auto;
+  min-width: 2.75rem;
+  padding-inline: 0.5rem;
+}
+
+/* Accessibility facts: a marker square, not a green check. */
+[data-theme="tabla"] [data-feature] [data-tick] {
+  display: none;
+}
+[data-theme="tabla"] [data-feature][data-available="true"]::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-inline: 0.35rem;
+  background: var(--marker);
+}

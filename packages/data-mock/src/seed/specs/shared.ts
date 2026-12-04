@@ -130,7 +130,7 @@ export function hrCategories(hr: string, conf: string): HrCategorySpec[] {
           "note",
           "Megjegyzés",
           false,
-          "Kérjük, ne adjon meg egészségügyi részleteket — elég a távollét ténye.",
+          "Kérjük, ne adj meg egészségügyi részleteket — elég a távollét ténye.",
         ),
       ],
       whoCanSubmit: "employees",

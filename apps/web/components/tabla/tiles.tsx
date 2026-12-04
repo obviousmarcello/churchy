@@ -159,9 +159,7 @@ export function BoardEntry({
           ) : null}
         </span>
         {service.reason ? (
-          <span className="line-clamp-1 text-fs-2 text-board-muted sm:line-clamp-2">
-            {service.reason}
-          </span>
+          <span className="text-fs-2 text-board-muted">{service.reason}</span>
         ) : null}
       </span>
     </li>

@@ -111,7 +111,7 @@ export function Card({
           </div>
         </div>
       ) : null}
-      <div className={cn("flex flex-1 flex-col gap-2", paddings[padding])}>
+      <div data-card-body="" className={cn("flex flex-1 flex-col gap-2", paddings[padding])}>
         {hasHeader ? (
           <div className="flex items-start gap-3">
             {icon ? <IconTile icon={icon} /> : null}

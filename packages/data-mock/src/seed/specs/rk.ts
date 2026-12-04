@@ -803,7 +803,7 @@ export const rkSpec: ChurchSpec = {
       lead: "Készüljünk együtt a karácsonyra: csendben, imádságban és beszélgetéssel.",
       paragraphs: [
         "Az adventi lelkinapot a plébánia nagytermében tartjuk. A nap szentmisével kezdődik, majd két elmélkedés és közös ebéd következik.",
-        "A részvétel ingyenes, az ebédhez azonban kérjük előzetes jelentkezését az irodában.",
+        "A részvétel ingyenes, az ebédhez azonban kérjük, jelentkezz előre az irodában.",
       ],
       categories: ["Lelkiség", "Advent"],
       daysAgo: 2,
@@ -833,7 +833,7 @@ export const rkSpec: ChurchSpec = {
     {
       slug: "templom-felujitas-gyujtes",
       title: "Gyűjtés a templomtorony felújítására",
-      lead: "A toronysisak javítása tavasszal kezdődhet — kérjük támogatásukat.",
+      lead: "A toronysisak javítása tavasszal kezdődhet — kérjük, támogasd.",
       paragraphs: [
         "A szakértői vélemény szerint a toronysisak ólomborítása cserére szorul. A költségvetés részleteit az irodában megtekinthetik.",
         "Adományaikat a támogatás oldalon megadott számlára vagy személyesen az irodában fogadjuk. Köszönjük nagylelkűségüket!",
@@ -847,7 +847,7 @@ export const rkSpec: ChurchSpec = {
       lead: "Az idei elsőáldozásra készülő gyermekek szüleit várjuk.",
       paragraphs: [
         "Az értekezleten ismertetjük a felkészülés menetét, az időpontokat és a gyónás rendjét.",
-        "Kérjük, hogy a gyermekek keresztlevelét addig hozzák be az irodába.",
+        "Kérjük, hogy a gyermekek keresztlevelét addig hozd be az irodába.",
       ],
       categories: ["Szentségek"],
       daysAgo: 6,
@@ -858,7 +858,7 @@ export const rkSpec: ChurchSpec = {
       lead: "Adventben szerdánként és pénteken reggel gyertyafénynél imádkozunk.",
       paragraphs: [
         "A rorate szentmisék gyertyafénynél, a templom világítása nélkül kezdődnek. A szentmise után reggelit kínálunk a plébánia nagytermében.",
-        "A pontos időpontokat a miserendben találják.",
+        "A pontos időpontokat a miserendben találod.",
       ],
       categories: ["Advent", "Miserend"],
       daysAgo: 1,
@@ -949,7 +949,7 @@ export const rkSpec: ChurchSpec = {
       title: "Elkezdődött az új hittanév",
       lead: "Hat hittancsoport indult el óvodásoktól a középiskolásokig.",
       paragraphs: [
-        "A hittanórák beosztását a plébánia irodájában és a hirdetésekben találják.",
+        "A hittanórák beosztását a plébánia irodájában és a hirdetésekben találod.",
         "Új jelentkezőket év közben is szívesen fogadunk.",
       ],
       categories: ["Gyerekeknek"],
@@ -1117,7 +1117,7 @@ export const rkSpec: ChurchSpec = {
       durationMin: 150,
       loc: "templom",
       category: "Közösség",
-      description: "Fenyőág, szalag és gyertya a plébánia adománya — a díszeket hozzák magukkal!",
+      description: "Fenyőág, szalag és gyertya a plébánia adománya — a díszeket hozd magaddal!",
       cover: true,
     },
     {
@@ -1266,7 +1266,7 @@ export const rkSpec: ChurchSpec = {
       items: [
         "Húsvéthétfőn a szentmisék a vasárnapi rend szerint lesznek.",
         "Kedden 18 órakor hálaadó szentségimádás a nagyhét szolgálattevőiért.",
-        "Pénteken a betegeket otthonukban keressük fel a húsvéti szentáldozással — kérjük, jelezzék az irodában.",
+        "Pénteken a betegeket otthonukban keressük fel a húsvéti szentáldozással — kérjük, jelezd az irodában.",
         "Fehérvasárnap az isteni irgalmasság ünnepe, délután 15 órakor irgalmasság-órát tartunk.",
       ],
       closing: "Áldott, békés húsvéti időt kívánunk minden kedves Testvérnek!",
@@ -1303,12 +1303,12 @@ export const rkSpec: ChurchSpec = {
         "Csütörtökön 17:15-től szentségimádás, 19 órakor kórusi próba.",
         "Szombaton 17 órától szentgyónás a vigíliamise előtt.",
       ],
-      closing: "Kérjük, imáikban emlékezzenek meg a betegekről és az egyedül élőkről.",
+      closing: "Kérjük, imádságban emlékezz meg a betegekről és az egyedül élőkről.",
     },
     {
       week: -1,
       state: "published",
-      intro: "Kedves Testvérek! Ezen a héten az alábbiakra hívjuk fel a figyelmüket:",
+      intro: "Kedves Testvérek! Ezen a héten az alábbiakra hívjuk fel a figyelmedet:",
       items: [
         "Vasárnap a kápolnában búcsús szentmise lesz 11 órakor, utána szeretetvendégség.",
         "A karitász e héten szombaton 10 órakor osztja a ruhaadományokat.",
@@ -1322,7 +1322,7 @@ export const rkSpec: ChurchSpec = {
       pdf: true,
       intro: "Kedves Testvérek! A következő hét eseményei:",
       items: [
-        "Jövő vasárnap a 10 órai szentmisét a püspöki látogatás miatt később ismertetett időpontban tartjuk — kérjük, kövessék a miserendet.",
+        "Jövő vasárnap a 10 órai szentmisét a püspöki látogatás miatt később ismertetett időpontban tartjuk — kérjük, kövesd a miserendet.",
         "Szombaton 15 órakor adventi koszorúkötés a templom melletti teremben.",
         "Az elsőáldozók szülői értekezlete a hét közepén lesz 18:30-kor.",
         "Hétfőn kezdődik a rorate szentmisék sorozata, részletek a plébánia honlapján.",
@@ -2064,7 +2064,7 @@ export const rkSpec: ChurchSpec = {
       daysAgo: 6,
       assignee: "gazdasagi",
       messages: [
-        { by: "gazdasagi", body: "Kérjük, juttassa be az eredeti számlát az irodába.", daysAgo: 5 },
+        { by: "gazdasagi", body: "Kérünk, juttasd be az eredeti számlát az irodába.", daysAgo: 5 },
         { by: "kantor", body: "Köszönöm, holnap behozom.", daysAgo: 4 },
       ],
     },
@@ -2190,7 +2190,7 @@ export const rkSpec: ChurchSpec = {
           by: "plebanos",
           decision: "rejected",
           comment:
-            "Ebben az időszakban a hittanosok programja miatt nem tudjuk engedélyezni; kérjük, válasszon másik időpontot.",
+            "Ebben az időszakban a hittanosok programja miatt nem tudjuk engedélyezni; kérjük, válassz másik időpontot.",
           daysAgo: 10,
         },
       ],
@@ -2518,7 +2518,7 @@ export const rkSpec: ChurchSpec = {
         {
           type: "text",
           paragraphs: [
-            "Az alábbi oldalakon összefoglaltuk a legfontosabb tudnivalókat. Kérdés esetén keressék plébániai irodánkat.",
+            "Az alábbi oldalakon összefoglaltuk a legfontosabb tudnivalókat. Kérdés esetén keresd a plébániai irodánkat.",
           ],
         },
       ],
@@ -2642,7 +2642,7 @@ export const rkSpec: ChurchSpec = {
         "Fájdalmas időszakban is mellettük állunk. A temetés rendjéről irodánk készséggel tájékoztatja.",
       ],
       steps: [
-        "Kérjük, hívja irodánkat vagy a plébániai ügyeletet.",
+        "Hívd az irodánkat vagy a plébániai ügyeletet.",
         "A temetés időpontjának és helyszínének egyeztetése.",
         "Gyászmise vagy temetési szertartás.",
       ],
@@ -2673,7 +2673,7 @@ export const rkSpec: ChurchSpec = {
       ],
       documents: ["Nincs szükség iratokra."],
       preparation: [
-        "A szentség lehetőleg tudatos állapotban a legjobb, kérjük, ne várjanak a végső időre.",
+        "A szentség lehetőleg tudatos állapotban a legjobb, kérjük, ne várj a végső időre.",
       ],
       cta: "Kérés beküldése",
       description: "A betegek kenete és a látogatás kérése.",

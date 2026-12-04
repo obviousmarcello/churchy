@@ -1,9 +1,10 @@
 import type { Announcement, ListPage } from "@churchy/contracts";
 import type { LiturgicalFamily } from "@churchy/calendar";
-import { Badge } from "@churchy/ui";
+import { Badge, Breadcrumbs } from "@churchy/ui";
 import { BoardPageTitle } from "@/components/tabla/board-header";
 import { LINK_CLASS } from "@/components/events/event-parts";
 import { getT } from "@/i18n/server";
+import { getSiteHref } from "@/server/site-base";
 import { announcementWeek, announcementsHref, archiveByYear } from "@/lib/announcements/view";
 
 /**
@@ -16,7 +17,6 @@ export async function ArchiveView({
   latestId,
   family,
   board = false,
-  church,
 }: {
   basePath: string;
   list: ListPage<Announcement>;
@@ -27,6 +27,7 @@ export async function ArchiveView({
   church?: string;
 }) {
   const t = await getT("public.announcements");
+  const [chrome, siteHref] = await Promise.all([getT("public.chrome"), getSiteHref()]);
   const groups = archiveByYear(list.items);
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
 
@@ -39,9 +40,19 @@ export async function ArchiveView({
             title={t("archiveTitle")}
             lead={t("archiveLead")}
             offset="8"
-            {...(church ? { meta: <span data-testid="announcements-church">{church}</span> } : {})}
+            crumbs={
+              <Breadcrumbs
+                label={chrome("breadcrumbs")}
+                items={[
+                  { label: chrome("home"), href: siteHref("/") },
+                  { label: t.term("announcementsSection").nom, href: basePath },
+                  { label: t("archiveTitle") },
+                ]}
+                className="print:hidden"
+              />
+            }
           />
-          <p className="mb-2 print:hidden">
+          <p className="mt-6 mb-2 print:hidden">
             <a href={basePath} className={LINK_CLASS}>
               <span aria-hidden="true">‹ </span>
               {t("toLatest")}
@@ -81,7 +92,7 @@ export async function ArchiveView({
             >
               {group.year}
             </h2>
-            <ol className="flex flex-col gap-2">
+            <ol className={board ? "grid" : "flex flex-col gap-2"}>
               {group.items.map((item) => {
                 const week = announcementWeek(item.weekSunday, family);
                 return (
@@ -89,17 +100,26 @@ export async function ArchiveView({
                     key={item.id}
                     data-testid="archive-week"
                     data-week={item.weekSunday}
-                    className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-fs-4"
+                    className={
+                      board
+                        ? "flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border py-2.5 text-fs-4"
+                        : "flex flex-wrap items-baseline gap-x-3 gap-y-1 text-fs-4"
+                    }
                   >
                     <a
                       href={announcementsHref(basePath, { week: item.weekSunday })}
                       className={LINK_CLASS}
                     >
-                      {week.liturgicalName === null
+                      {week.liturgicalName === null || board
                         ? week.dateLabel
                         : t("archiveItem", { date: week.dateLabel, day: week.liturgicalName })}
+                      {board && week.liturgicalName !== null ? (
+                        <span className="ml-3 inline-block text-fs-3 font-normal text-muted">
+                          {week.liturgicalName}
+                        </span>
+                      ) : null}
                     </a>
-                    <span className="text-fs-2 text-muted">{week.range}</span>
+                    {board ? null : <span className="text-fs-2 text-muted">{week.range}</span>}
                     {item.id === latestId ? (
                       board ? (
                         <span className="inline-flex items-center gap-1.5 font-heading text-fs-2 font-semibold">
