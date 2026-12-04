@@ -1,4 +1,5 @@
 import {
+  AAA_TEXT,
   AA_NON_TEXT,
   AA_TEXT,
   contrastRatio,
@@ -61,16 +62,33 @@ export function validateThemeConfig(config: ThemeConfig): ThemeColorIssue[] {
   const { surface } = THEMES[config.themeId];
   const issues: ThemeColorIssue[] = [];
   const { primary } = config.colors;
+  // Újság prints all text in the ink, so the ink must read as body text on paper: 7:1 (AAA).
+  const primaryMin = config.themeId === "ujsag" ? AAA_TEXT : AA_TEXT;
   const onSurface = contrastRatio(primary, surface);
   const onPrimary = contrastRatio(readableTextOn(primary), primary);
   const ratio = Math.min(onSurface, onPrimary);
-  if (ratio < AA_TEXT) {
+  if (ratio < primaryMin) {
     issues.push({
       field: "primary",
       ratio,
-      required: AA_TEXT,
-      suggestion: nearestAccessibleShade(primary, surface),
+      required: primaryMin,
+      suggestion: nearestAccessibleShade(primary, surface, primaryMin),
     });
+  }
+  // Újság: the spot colour is a mark (rules, bars, display type) on paper, so it needs 3:1 there.
+  // Written as small text it is replaced by the derived `--c-accent-text` (on paper) and, on the
+  // ribbon, by `--c-accent-on-primary` (on the ink), both derived in css.ts; no check needed.
+  if (config.themeId === "ujsag") {
+    const { accent } = config.colors;
+    const onPaper = contrastRatio(accent, surface);
+    if (onPaper < AA_NON_TEXT) {
+      issues.push({
+        field: "accent",
+        ratio: onPaper,
+        required: AA_NON_TEXT,
+        suggestion: nearestAccessibleShade(accent, surface, AA_NON_TEXT),
+      });
+    }
   }
   // Tábla: the marker rings the next time tile on the board, so it needs 3:1 against the board.
   if (config.themeId === "tabla") {

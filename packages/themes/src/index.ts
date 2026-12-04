@@ -1,10 +1,12 @@
 export * from "./types";
 export {
+  AAA_TEXT,
   AA_NON_TEXT,
   AA_TEXT,
   contrastRatio,
   isHexColor,
   meetsContrast,
+  mixHex,
   nearestAccessibleShade,
   readableTextOn,
   relativeLuminance,

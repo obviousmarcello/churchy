@@ -47,6 +47,8 @@ export function contrastRatio(a: HexColor, b: HexColor): number {
 }
 
 export const AA_TEXT = 4.5;
+/** WCAG 1.4.6 (enhanced): the ink of a two-colour theme reads as body text at 7:1. */
+export const AAA_TEXT = 7;
 /** WCAG 1.4.11: user-interface components and graphical objects. */
 export const AA_NON_TEXT = 3;
 
@@ -61,6 +63,11 @@ export function readableTextOn(
   dark: HexColor = "#1a1410",
 ) {
   return contrastRatio(light, bg) >= contrastRatio(dark, bg) ? light : dark;
+}
+
+/** `a` moved `t` (0..1) of the way towards `b`, in sRGB. */
+export function mixHex(a: HexColor, b: HexColor, t: number): HexColor {
+  return toHex(mix(parseHex(a), parseHex(b), t));
 }
 
 function mix(from: Rgb, to: Rgb, t: number): Rgb {

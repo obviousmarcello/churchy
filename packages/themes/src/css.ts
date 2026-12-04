@@ -1,4 +1,4 @@
-import { nearestAccessibleShade, readableTextOn } from "./contrast";
+import { mixHex, nearestAccessibleShade, readableTextOn } from "./contrast";
 import { FONT_PAIRINGS, RADIUS_SCALES, THEMES } from "./registry";
 import type { CssVars, ThemeId, ThemeConfig } from "./types";
 
@@ -15,14 +15,25 @@ export function themeToCssVars(config: ThemeConfig): CssVars {
   const { primary, accent } = config.colors;
   const pairing = FONT_PAIRINGS[config.fontPairing];
   const radius = RADIUS_SCALES[config.radius];
+  const bulletin = config.themeId === "ujsag";
   return {
     "--c-primary": primary,
     "--c-primary-contrast": readableTextOn(primary),
     "--c-accent": accent,
-    "--c-accent-contrast": readableTextOn(accent, "#ffffff", theme.text),
+    // Újság: the spot is a mid-light fluorescent, so text on a spot block is black, not the ink.
+    "--c-accent-contrast": readableTextOn(accent, "#ffffff", bulletin ? "#000000" : theme.text),
     "--c-accent-text": nearestAccessibleShade(accent, theme.surfaceSunken),
     // The marker written as text on the primary (Tábla's board): AA against the board.
     "--c-accent-on-primary": nearestAccessibleShade(accent, primary),
+    // Újság: all text is ink, so the secondary text follows the church's ink (never below AA).
+    ...(bulletin
+      ? {
+          "--c-muted": nearestAccessibleShade(
+            mixHex(primary, theme.surface, 0.12),
+            theme.surfaceSunken,
+          ),
+        }
+      : {}),
     "--font-heading": pairing.heading,
     "--font-body": pairing.body,
     "--radius-sm": radius.sm,
