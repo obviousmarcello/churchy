@@ -23,7 +23,8 @@ import { SITE_BASE_HEADER } from "@/lib/site-base";
 import { jsonLdScript } from "@/lib/locations";
 import { getRequestNow } from "@/server/clock";
 import { getHomeNextServices, getHomeWeek } from "@/server/public-schedule";
-import { isBoardSite } from "@/server/public-theme";
+import { publicThemeStructure } from "@/server/public-theme";
+import { BulletinHome } from "@/components/ujsag/home";
 import { ServiceBoard } from "@/components/tabla/service-board";
 import { getChurchJsonLd, getPublicSite } from "@/server/public-seo";
 import { getRequestRepositories } from "@/server/repositories";
@@ -59,7 +60,9 @@ export default async function HomePage() {
   if (site === null) notFound();
   const { config, tenant } = site;
   const [common, now] = await Promise.all([getT("common"), getRequestNow()]);
-  const [jsonLd, board] = await Promise.all([getChurchJsonLd(now), isBoardSite()]);
+  const [jsonLd, structure] = await Promise.all([getChurchJsonLd(now), publicThemeStructure()]);
+  const board = structure === "board";
+  const bulletin = structure === "bulletin";
   // Tábla (theme A): the service board is the first screen, so it has no hero and comes first.
   const sections = board
     ? [
@@ -67,7 +70,8 @@ export default async function HomePage() {
         ...config.home.filter((s) => s.type !== "hero" && s.type !== "nextServices"),
       ]
     : config.home;
-  const hasHero = sections.some((s) => s.type === "hero");
+  // Újság (theme B) has no hero either: the masthead and the front page are the first screen.
+  const hasHero = !bulletin && sections.some((s) => s.type === "hero");
 
   return (
     <PageShell
@@ -82,9 +86,13 @@ export default async function HomePage() {
         />
       ) : null}
       {hasHero ? null : <h1 className="sr-only">{tenant.name}</h1>}
-      {(board ? boardBands(sections) : homeBands(sections)).map((band, i) => (
-        <BandView key={i} band={band} balanced={board} />
-      ))}
+      {bulletin ? (
+        <BulletinHome sections={sections} />
+      ) : (
+        (board ? boardBands(sections) : homeBands(sections)).map((band, i) => (
+          <BandView key={i} band={band} balanced={board} />
+        ))
+      )}
     </PageShell>
   );
 }
@@ -195,7 +203,7 @@ async function WideSection({ section }: { section: HomeSection }) {
     ]);
     if (view === null) return null;
     const locations = await repos.locations.list(site.ctx);
-    if (await isBoardSite()) {
+    if ((await publicThemeStructure()) === "board") {
       const week = await getHomeWeek();
       return (
         <ServiceBoard

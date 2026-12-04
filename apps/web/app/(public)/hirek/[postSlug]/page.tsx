@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { richTextPlain } from "@churchy/events";
 import { ArrowLeftIcon, Card, FormattedDate, PageShell } from "@churchy/ui";
 import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
-import { isBoardSite } from "@/server/public-theme";
+import { publicThemeStructure } from "@/server/public-theme";
 import { LINK_CLASS } from "@/components/events/event-parts";
 import { NewsArticleBody } from "@/components/news/news-article";
 import { ShareLinks } from "@/components/news/share-links";
@@ -51,7 +51,8 @@ export default async function NewsPostPage({ params }: { params: Params }) {
     listRelatedNews(post),
     getSiteHref(),
   ]);
-  const board = await isBoardSite();
+  // The title set through `PublicTitle` serves both redesigned themes.
+  const board = (await publicThemeStructure()) !== "default";
   const url = `${origin}${newsPath(post)}`;
   const body = richTextPlain(post.body);
   const jsonLd = newsArticleJsonLd({

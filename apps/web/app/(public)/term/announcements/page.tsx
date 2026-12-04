@@ -18,7 +18,7 @@ import {
 import { TERM_ROUTE_HEADER, termRoutePath } from "@/lib/term-routes";
 import { getPublicAnnouncementSite } from "@/server/public-announcements";
 import { getRequestRepositories } from "@/server/repositories";
-import { isBoardSite } from "@/server/public-theme";
+import { publicThemeStructure } from "@/server/public-theme";
 import { ArchiveView } from "./archive-view";
 import { BoardWeekView } from "./board-week-view";
 import { WeekView } from "./week-view";
@@ -73,14 +73,16 @@ export default async function AnnouncementsPage({
   // Only reachable through the public term slug, never at the internal path.
   if ((await headers()).get(TERM_ROUTE_HEADER) !== "announcementsSection") notFound();
 
-  const [site, params, t, common, siteHref, board] = await Promise.all([
+  const [site, params, t, common, siteHref, structure] = await Promise.all([
     getPublicAnnouncementSite(),
     searchParams,
     getT("public.announcements"),
     getT("common"),
     getSiteHref(),
-    isBoardSite(),
+    publicThemeStructure(),
   ]);
+  // The week view and archive set in the board idiom serve both redesigned themes.
+  const board = structure !== "default";
   if (site === null || !site.config.modules.announcements) notFound();
   const { ctx, tenant, config } = site;
   const repos = await getRequestRepositories();

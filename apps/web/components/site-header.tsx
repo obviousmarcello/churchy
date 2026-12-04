@@ -15,7 +15,10 @@ import { getRequestRepositories } from "@/server/repositories";
 import { SignOutButton } from "@/components/sign-out-button";
 import { BoardHeader } from "@/components/tabla/board-header";
 import { mastheadLockup } from "@/components/tabla/lockup";
-import { isBoardSite } from "@/server/public-theme";
+import { BulletinHeader } from "@/components/ujsag/masthead";
+import { publicThemeStructure } from "@/server/public-theme";
+import { formatAddress } from "@churchy/hu";
+import { toHuAddress } from "@/lib/locations";
 import { getActor, getRequestContext } from "@/server/session";
 import { isDraftSiteBase, loginHref } from "@/lib/site-base";
 import { getSiteBase, getSiteHref } from "@/server/site-base";
@@ -112,7 +115,48 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
       : items;
   const signOut = actor.kind !== "anonymous" ? <SignOutButton label={t("signOut")} /> : null;
 
-  if (await isBoardSite()) {
+  const structure = await publicThemeStructure();
+  if (structure === "bulletin") {
+    // Újság (theme B): the service ribbon and the two-line masthead, on every page.
+    const parts = mastheadLockup(
+      site.tenant.name,
+      identity.shortName,
+      chrome.term("community").nom,
+    );
+    const { address } = site.config.contact;
+    return (
+      <BulletinHeader
+        brand={{
+          name: parts.first,
+          descriptor: parts.second,
+          address: address ? formatAddress(toHuAddress(address)) : null,
+          href: siteHref("/"),
+          ...(logo
+            ? {
+                logo: (
+                  // eslint-disable-next-line @next/next/no-img-element -- small uploaded logo, already sized
+                  <img
+                    src={logo.src}
+                    alt=""
+                    width={logo.width ?? 44}
+                    height={logo.height ?? 44}
+                    className="size-14 object-contain"
+                  />
+                ),
+              }
+            : {}),
+        }}
+        nav={navItems}
+        extra={signOut}
+        labels={{
+          navigation: t("mainNavigation"),
+          menu: chrome("menu"),
+          openMenu: t("openMenu"),
+        }}
+      />
+    );
+  }
+  if (structure === "board") {
     // Tábla (theme A): the board masthead. The home page's board already shows the next service.
     const when = next ? serviceWhen(next, now) : null;
     const parts = mastheadLockup(
