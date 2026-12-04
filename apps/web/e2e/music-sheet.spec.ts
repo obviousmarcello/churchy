@@ -75,6 +75,25 @@ test("the sheet needs its module: an unknown song says so", async ({ page }) => 
   expect(await axeSeriousOrCritical(page)).toEqual([]);
 });
 
+test("the sheet without a song asks for a choice, which is not a broken link", async ({ page }) => {
+  await asMusicLeader(page, "/munkater/kotta");
+  await expect(page.getByText("Nincs kiválasztott dal")).toBeVisible();
+  await expect(page.getByText("Ez a dal nem létezik")).toHaveCount(0);
+  expect(await axeSeriousOrCritical(page)).toEqual([]);
+});
+
+test("a loaded sheet that goes offline stays dark and says so", async ({ page, context }) => {
+  await openSheet(page);
+  await context.setOffline(true);
+  await expect(page.getByTestId("offline-bar")).toBeVisible();
+  const ground = await page.evaluate(
+    () => getComputedStyle(document.querySelector("[data-stage]")!).backgroundColor,
+  );
+  expect(ground).toBe("rgb(16, 20, 18)");
+  await context.setOffline(false);
+  await expect(page.getByTestId("offline-bar")).toHaveCount(0);
+});
+
 async function editPage(page: Page): Promise<string> {
   await asMusicLeader(page, "/munkater/enektar");
   await page

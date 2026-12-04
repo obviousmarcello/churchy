@@ -13,7 +13,7 @@ import type { DeviceType } from "./sheet-view";
 /** The short side of a phone's screen is below this, in CSS pixels. */
 const PHONE_MAX_SHORT_SIDE = 600;
 
-function readDeviceType(): DeviceType {
+export function readDeviceType(): DeviceType {
   if (!window.matchMedia("(any-pointer: coarse)").matches) return "desktop";
   return Math.min(screen.width, screen.height) < PHONE_MAX_SHORT_SIDE ? "phone" : "tablet";
 }

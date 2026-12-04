@@ -19,3 +19,16 @@
     border-color: var(--color-hairline);
   }
 }
+
+/*
+ * List and detail (`components/music/list-detail.tsx`): from `lg` the list and the open item sit
+ * side by side. Below it they are two screens: the list while nothing is open (the layout then has
+ * the `data-list-detail-root` marker), the item once one is. Without this, the item hangs under
+ * the whole list on a phone. A supporting list (the rehearsal catalog) keeps its own stacking.
+ */
+@media (max-width: 63.999rem) {
+  [data-list-detail-screens]:not(:has(> [data-list-detail-root])) > [data-list-detail-list],
+  [data-list-detail-screens]:has(> [data-list-detail-root]) > [data-list-detail-detail] {
+    display: none;
+  }
+}

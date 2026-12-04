@@ -1160,7 +1160,7 @@ export function ProjectionController({
                         noneLabel={defaultThemeLabel}
                         onChange={(themeId) => void applyTheme("event", themeId)}
                         className={SETTING_ROW}
-                        selectClassName="w-auto max-w-full min-w-0 @xl:w-full"
+                        selectClassName="min-w-0 flex-1 @xl:w-full @xl:flex-none"
                       />
                     )}
                     <label className={cn(SETTING_ROW, "text-muted")}>
@@ -1168,7 +1168,7 @@ export function ProjectionController({
                       <NativeSelect
                         value={ratioSetting}
                         onChange={(event) => setRatioSetting(event.target.value as RatioSetting)}
-                        className="w-auto @xl:w-full"
+                        className="min-w-0 flex-1 @xl:w-full @xl:flex-none"
                       >
                         <option value="auto">
                           {i18n.format(t.aspectRatioAuto, { ratio: ratioName(autoRatio) })}

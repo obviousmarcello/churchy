@@ -85,6 +85,7 @@ export function ListDetail({
       {/* The `main` landmark has the list and the item: the list is the main part of a root page, e.g. the songs. */}
       <div
         data-list-detail
+        data-list-detail-screens={supporting ? undefined : ""}
         className="flex flex-1 flex-col lg:flex-row lg:items-start lg:gap-4 lg:p-4 xl:gap-6 xl:p-6"
       >
         {open === undefined ? (

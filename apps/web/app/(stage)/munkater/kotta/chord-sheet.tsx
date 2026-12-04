@@ -92,7 +92,7 @@ export function ChordSheet({
         <h2 className="text-[1.5em] leading-tight font-bold tracking-tight">{title}</h2>
         {subtitle && <p className="text-(--sheet-muted)">{subtitle}</p>}
         {details.length > 0 && (
-          <p className="mt-[0.25em] text-[0.8em] text-(--sheet-muted)">
+          <p className="mt-[0.25em] text-[0.8em] [[data-stage]_&]:text-[max(0.8em,18px)] text-(--sheet-muted)">
             {details.join(m.common.separator)}
           </p>
         )}
@@ -192,7 +192,7 @@ function Block({
 function SectionLabel({ section, repeat }: { section: ChordProSection; repeat?: boolean }) {
   const { m } = useI18n();
   return (
-    <h3 className="mb-[0.2em] flex items-center gap-[0.35em] text-[0.75em] font-semibold tracking-wide text-(--sheet-muted) uppercase">
+    <h3 className="mb-[0.2em] flex items-center gap-[0.35em] text-[0.75em] [[data-stage]_&]:text-[max(0.75em,18px)] font-semibold tracking-wide text-(--sheet-muted) uppercase">
       {section.label}
       {repeat && (
         <>
@@ -237,7 +237,7 @@ function Line({ line, options }: { line: ChordProLine; options: DisplayOptions }
       return (
         <p
           className={cn(
-            "my-[0.2em] text-[0.85em] text-(--sheet-muted)",
+            "my-[0.2em] text-[0.85em] [[data-stage]_&]:text-[max(0.85em,18px)] text-(--sheet-muted)",
             line.style === "italic" && "italic",
             line.style === "box" && "w-fit border border-(--sheet-rule) px-[0.4em]",
             line.style === "normal" && "font-semibold",

@@ -42,6 +42,12 @@ export function EventThemeSelect({
   }
   const [, startSave] = useTransition();
   const defaultTheme = themes.find((theme) => theme.isDefault);
+  // "Alapértelmezett (Alapértelmezett)" says it twice: the standard theme is named as it is.
+  const defaultName = defaultTheme?.name ?? "";
+  const defaultOptionLabel =
+    defaultName.toLowerCase() === m.project.themes.defaultThemeName.toLowerCase()
+      ? defaultName
+      : format(t.defaultOption, { name: defaultName });
 
   function change(themeId: string | null) {
     setSelected(themeId);
@@ -73,9 +79,9 @@ export function EventThemeSelect({
         value={selected ?? ""}
         onChange={(event) => change(event.target.value || null)}
         aria-describedby={status.kind === "error" ? `${id}-error` : undefined}
-        className="w-auto max-w-full min-w-48"
+        className="w-auto max-w-full min-w-64"
       >
-        <option value="">{format(t.defaultOption, { name: defaultTheme?.name ?? "" })}</option>
+        <option value="">{defaultOptionLabel}</option>
         {themes
           .filter((theme) => !theme.isDefault)
           .map((theme) => (
