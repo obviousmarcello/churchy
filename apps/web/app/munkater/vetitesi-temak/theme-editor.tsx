@@ -43,7 +43,7 @@ import {
 } from "@/lib/music/projection/videos";
 import { toastError, toastSuccess } from "@/lib/music/toast";
 import type { ThemeInput } from "@/server/music/models/projection-themes";
-import { SlideView } from "@/app/munkater/vetites/slide-view";
+import { SlideView } from "@/app/(stage)/munkater/vetites/slide-view";
 import {
   deleteThemeAction,
   duplicateThemeAction,

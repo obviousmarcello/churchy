@@ -32,8 +32,8 @@ import {
   replaceScoreAction,
   updateScoreAction,
 } from "./file-actions-client";
-import { ScoreView } from "../../../kotta/score-view";
-import { useSheetSettings } from "../../../kotta/sheet-settings";
+import { ScoreView } from "@/app/(stage)/munkater/kotta/score-view";
+import { useSheetSettings } from "@/app/(stage)/munkater/kotta/sheet-settings";
 import { useAttachmentForm } from "./use-attachment-form";
 
 const initialState: FormState = { status: "idle", message: null, fieldErrors: {} };

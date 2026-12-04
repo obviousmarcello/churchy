@@ -33,17 +33,92 @@ export interface LocalDatabase extends LocalSqlRunner {
 
 const UUIDS = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
-/** A one-page PDF with a fictitious heading: the demo's PDF chart. */
+/** A filled note head (an ellipse of four Bezier curves) centred at (x, y), in PDF units. */
+function noteHead(x: number, y: number): string {
+  const rx = 5.2;
+  const ry = 3.8;
+  const k = 0.5523;
+  return [
+    `${x - rx} ${y} m`,
+    `${x - rx} ${y + ry * k} ${x - rx * k} ${y + ry} ${x} ${y + ry} c`,
+    `${x + rx * k} ${y + ry} ${x + rx} ${y + ry * k} ${x + rx} ${y} c`,
+    `${x + rx} ${y - ry * k} ${x + rx * k} ${y - ry} ${x} ${y - ry} c`,
+    `${x - rx * k} ${y - ry} ${x - rx} ${y - ry * k} ${x - rx} ${y} c f`,
+  ].join("\n");
+}
+
+/**
+ * A one-page PDF with a fictitious heading and a few lines of notation: the demo's PDF chart. Two
+ * staves of four bars with note heads, stems and chord symbols over the bars (all invented), so
+ * the sheet viewer, its highlighter and the stage dimming have real notation to work on.
+ */
 function demoPdf(title: string): Uint8Array {
-  const text = title.replace(/[^\x20-\x7e]/g, "?").replace(/[()\\]/g, "");
+  // Helvetica without an encoding has no accented letters: á → a, ő → o (never a "?").
+  const text = title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7e]/g, "?")
+    .replace(/[()\\]/g, "");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>",
     "", // contents, below
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
   ];
-  const stream = `BT /F1 24 Tf 72 760 Td (${text}) Tj ET`;
+  const parts: string[] = [`BT /F1 24 Tf 72 780 Td (${text}) Tj ET`, "0.1 g 0.9 w"];
+  const left = 72;
+  const right = 523;
+  const bar = (right - left) / 4;
+  // Notes as half-steps of the staff above its bottom line (0 = bottom line, 1 = first space ...).
+  const systems = [
+    {
+      top: 700,
+      chords: ["G", "C", "D7", "G"],
+      steps: [
+        [4, 4, 5, 6],
+        [4, 5, 4, 2],
+        [3, 4, 5, 3],
+        [4, 2, 2, 2],
+      ],
+    },
+    {
+      top: 560,
+      chords: ["Em", "C", "D", "G"],
+      steps: [
+        [2, 4, 6, 4],
+        [4, 5, 6, 4],
+        [3, 5, 3, 1],
+        [2, 4, 2, 2],
+      ],
+    },
+  ];
+  for (const { top, chords, steps } of systems) {
+    const gap = 9;
+    const bottom = top - gap * 4;
+    for (let line = 0; line < 5; line++) {
+      parts.push(`${left} ${bottom + line * gap} m ${right} ${bottom + line * gap} l S`);
+    }
+    for (let b = 0; b <= 4; b++) {
+      parts.push(`${left + b * bar} ${bottom} m ${left + b * bar} ${top} l S`);
+    }
+    chords.forEach((chord, b) => {
+      parts.push(`BT /F2 15 Tf ${left + b * bar + 8} ${top + 14} Td (${chord}) Tj ET`);
+    });
+    steps.forEach((bars, b) => {
+      bars.forEach((step, n) => {
+        const x = left + b * bar + 22 + n * ((bar - 30) / 4);
+        const y = bottom + (step * gap) / 2;
+        parts.push(noteHead(x, y));
+        // Stems up from the head, down for the high notes, as in a printed score.
+        if (step >= 5) parts.push(`${x - 4.6} ${y} m ${x - 4.6} ${y - 28} l S`);
+        else parts.push(`${x + 4.6} ${y} m ${x + 4.6} ${y + 28} l S`);
+      });
+    });
+  }
+  parts.push("BT /F1 11 Tf 72 90 Td (Bemutato kotta - kitalalt, csak demonstraciora.) Tj ET");
+  const stream = parts.join("\n");
   objects[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   let pdf = "%PDF-1.4\n";
   const offsets: number[] = [];

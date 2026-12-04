@@ -227,7 +227,7 @@ export function RehearsalBuilder({
         }
       />
       <div className="flex w-full flex-col gap-6 px-4 py-6 sm:px-6">
-        {/* The actions of the setlist as round buttons, as on the event page. */}
+        {/* The actions of the setlist as plain buttons. */}
         <div className="flex flex-wrap items-center gap-2">
           <ModuleGate id="sheet">
             {songRows.length > 0 ? (
@@ -238,13 +238,13 @@ export function RehearsalBuilder({
                   songRows.map((row) => row.musicalKey),
                 )}
                 transitionTypes={NAV_FORWARD}
-                className={buttonVariants({ variant: "secondary", className: "rounded-full" })}
+                className={buttonVariants({ variant: "secondary" })}
               >
                 <FileMusicIcon />
                 {m.rehearsal.page.openSheet}
               </Link>
             ) : (
-              <Button type="button" variant="secondary" className="rounded-full" disabled>
+              <Button type="button" variant="secondary" disabled>
                 <FileMusicIcon />
                 {m.rehearsal.page.openSheet}
               </Button>
@@ -255,13 +255,13 @@ export function RehearsalBuilder({
               <Link
                 href={projectionHref(null)}
                 transitionTypes={NAV_FORWARD}
-                className={buttonVariants({ variant: "secondary", className: "rounded-full" })}
+                className={buttonVariants({ variant: "secondary" })}
               >
                 <PresentationIcon />
                 {m.rehearsal.page.project}
               </Link>
             ) : (
-              <Button type="button" variant="secondary" className="rounded-full" disabled>
+              <Button type="button" variant="secondary" disabled>
                 <PresentationIcon />
                 {m.rehearsal.page.project}
               </Button>
@@ -273,15 +273,8 @@ export function RehearsalBuilder({
             items={printItems(i18n, rows, songsById)}
             labelClassName=""
             variant="secondary"
-            className="rounded-full"
           />
-          <Button
-            type="button"
-            variant="outline"
-            className="rounded-full"
-            disabled={rows.length === 0}
-            onClick={startFresh}
-          >
+          <Button type="button" variant="outline" disabled={rows.length === 0} onClick={startFresh}>
             <RotateCcwIcon />
             {m.rehearsal.page.startFresh}
           </Button>
@@ -314,7 +307,7 @@ export function RehearsalBuilder({
           {drop && rows.length > 0 && (
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded-full bg-primary"
+              className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-primary"
               style={{ top: drop.top }}
             />
           )}
@@ -343,9 +336,10 @@ export function RehearsalBuilder({
           ) : (
             <Empty
               className={cn(
-                "rounded-card border p-6 transition-colors md:p-8",
-                draggingSong && "border-primary/50 bg-primary/5",
-                drop && "border-primary bg-primary/10",
+                // A sunken empty state; the dashed edge appears only while a song is dragged: it is the drop zone.
+                "rounded-card bg-surface-sunken p-6 transition-colors md:p-8",
+                draggingSong && "border border-primary/50 bg-primary/5",
+                drop && "border border-primary bg-primary/10",
               )}
             >
               <EmptyHeader>
@@ -441,13 +435,9 @@ function SaveDialog({
 
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
-      <Dialog.Trigger
-        render={
-          <Button type="button" className="rounded-full" disabled={rows.length === 0 || !canSave} />
-        }
-      >
+      <Dialog.Trigger render={<Button type="button" disabled={rows.length === 0 || !canSave} />}>
         <SaveIcon />
-        <HeaderLabel>{m.rehearsal.saveDialog.trigger}</HeaderLabel>
+        {m.rehearsal.saveDialog.trigger}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
@@ -574,12 +564,6 @@ function SaveDialog({
       </Dialog.Portal>
     </Dialog.Root>
   );
-}
-
-// When the page is narrow, the header button shows only its icon. Screen
-// readers still read the text. The page is a container.
-function HeaderLabel({ children }: { children: React.ReactNode }) {
-  return <span className="sr-only @2xl:not-sr-only">{children}</span>;
 }
 
 function TargetOption({

@@ -311,6 +311,44 @@ const SONGS: SongSpec[] = [
     bpm: 92,
     time: "4/4",
   }),
+  // Own songs with a chord chart in the keys that read differently in Hungarian notation: the
+  // chart stores English letters (B, Bb); the sheet shows them as H and B.
+  /* 44 */ song("Esti dicséret", ["hálaadás", "este"], ["évközi"], "B", [], {
+    licence: "own",
+    composers: ["Lengyel Márton"],
+    authors: ["Kocsis Réka"],
+    bpm: 80,
+    time: "4/4",
+    lyrics:
+      "Esti dicséret száll a csendes ég felé,\nköszönjük, Uram, a mai nap fényét.\nOltalmad alatt nyugszik a világ,\nőrizz minket, míg újra reggel támad.",
+    arrangements: [
+      {
+        name: "Gitár — H-dúr",
+        key: "B",
+        structure: "V1 – R – V2 – R",
+        chordpro:
+          "{title: Esti dicséret}\n{key: B}\n[B]Esti dicséret száll a [E]csendes ég felé,\n[F#]köszönjük, Uram, a [G#m]mai nap fényét.",
+      },
+    ],
+  }),
+  /* 45 */ song("Hálás szívvel", ["hálaadás"], ["évközi"], "Bb", [], {
+    licence: "own",
+    composers: ["Lengyel Márton"],
+    authors: ["Sípos Dávid"],
+    bpm: 96,
+    time: "4/4",
+    lyrics:
+      "Hálás szívvel jövünk eléd, Urunk,\nmindazért, amit ránk árasztottál.\nÉnekünk száll, mint a reggeli fény,\nmagasztal téged minden nyelv és nép.",
+    arrangements: [
+      {
+        name: "Gitár — B-dúr",
+        key: "Bb",
+        structure: "V1 – R – V2 – R",
+        chordpro:
+          "{title: Hálás szívvel}\n{key: Bb}\n[Bb]Hálás szívvel jövünk [Eb]eléd, Urunk,\n[F]mindazért, amit [Gm]ránk árasztottál.",
+      },
+    ],
+  }),
 ];
 
 export const rkSpec: ChurchSpec = {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
+import { MusicIcon } from "lucide-react";
 
 import { Button } from "@/components/music/ui/button";
 import { NativeSelect } from "@/components/music/ui/native-select";
@@ -176,6 +177,8 @@ export function KeyButton({
           />
         }
       >
+        {/* An icon with the key: a bare letter in the toolbar reads as a stray character. */}
+        <MusicIcon aria-hidden className="size-4" />
         {fromEnglish(keys.shown, notation)}
         {changed && (
           <span aria-hidden className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />

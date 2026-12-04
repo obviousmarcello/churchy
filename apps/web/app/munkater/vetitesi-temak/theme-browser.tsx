@@ -16,7 +16,7 @@ import { useI18n } from "@/i18n/music/client";
 import { FALLBACK_LOOK, type ProjectionThemeDTO } from "@/lib/music/projection/themes";
 import { toastError } from "@/lib/music/toast";
 import { cn } from "@/lib/music/utils";
-import { projectionFontVariables } from "@/app/munkater/vetites/projection-fonts";
+import { projectionFontVariables } from "@/app/(stage)/munkater/vetites/projection-fonts";
 import { createThemeAction } from "./actions-client";
 import { lookToFields, ThemeEditor } from "./theme-editor";
 

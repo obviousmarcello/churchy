@@ -315,6 +315,45 @@ Native `<details>`: a 44 px summary row in 17 px semibold, chevron in muted that
 
 A browser-framed miniature of a church site: 8 px radius, raised shadow plus a hairline ring, a sunken bar with a 4 px address field (14 px muted text) and a status label, then the site itself, kept light and dimmed to 86 % brightness in dark mode. During a build its regions fill stage by stage from skeleton bars; at rest it is complete, with a visible "Példa" caption below it. It is the product proving itself, so it never becomes an illustration.
 
+## Stage scheme
+
+The surfaces that are used on a stage, at a music stand or on a projector desk (the projection controller `/munkater/vetites`, the projector screen and overlay under it, the chord sheet `/munkater/kotta`) are read in a dim room from arm's length or further, often with gloves or a guitar in hand. They get their own scheme on top of the product tokens: dim, low blue, large type, big targets, full-bleed.
+
+### Stage and preparation
+
+- **Stage routes** (`app/(stage)/munkater/`): `vetites/*` and `kotta`. They render with no app shell, so no menu is mounted behind them (not in the tab order, not in the accessibility tree). The layout `app/(stage)/munkater/layout.tsx` carries the same guard as the app's (anyone without a workspace section gets the no-access notice; each page still checks its module and `can()`), the music toasts and one dark `AdminScope`. The URLs are the app's own; a route group only picks the layout.
+- **Preparation pages** (`/munkater/proba`, `/vetitesi-temak`, `/keverpult`, the song list `/enektar`, the event editor) stay in the app shell in the normal light/auto scheme. They are done at a desk, with a keyboard and daylight.
+- Every stage page has its own way out: the close button of the controller and of the chord sheet, and the "Események" link of the pages that cannot open. The projector screen and the overlay have none on purpose (nobody should see a button on the wall).
+- A stage route never shows a light page, not even while it loads or when it finds nothing: the not-found and empty states sit on the stage ground.
+
+### Ground
+
+- The stage layout renders `AdminScope` with `data-scheme="dark"` and `data-stage`. The dark tokens also apply to the portal roots in `<body>` while a `[data-stage]` element is in the page (`body:has([data-stage]) > [data-base-ui-portal]` in `packages/themes/src/css/admin.css`), so dialogs, menus, popovers and drawers open dark as well, with no flash of light.
+- **One ground:** the dark surface #101412 (`--c-surface`) everywhere: toolbar, controller, empty and error states, sheet frame. Raised parts use #161b18, sunken #0b0e0c, hairlines #2a2f2d, text #e8ecea, muted #afb6b2, the accent #6ccea1. No second dark, no warm brown.
+- The projector screen and overlay are #000 by their nature (a projector shows black as no light).
+
+### Type and targets (distance reading)
+
+`app/stage.css`, scoped to `[data-stage]`:
+
+- **Captions, labels, hints and secondary lines are at least 18 px:** `--text-xs` and `--text-sm` are 1.125 rem (line height 1.4 and 1.45), `--text-base` 1.25 rem, and `--fs-1` and `--fs-2` of the product scale are 1.125 rem. Section titles keep the product scale (22 px and up).
+- **Big targets, at least 48 px:** `--control-h-sm` and `--control-h-md` are 3 rem and `--control-h-lg` 3.5 rem, so every button, select and input is 48 px or more. The setlist rows of the controller are `min-h-12`; the Bible book grid and the chapter grid are `min-h-12` with 72 px and 52 px minimum cells.
+- **Phones (360 to 412 px):** nothing scrolls sideways. The previews stack, the display settings wrap as lines, the setlist rows are full width, selects shrink to their box, the title of the controller and of the chord sheet has a row of its own.
+
+### Paper dimming
+
+The paper is the brightest thing in a dim room, so it is dimmed (`app/stage.css`):
+
+| Paper  | Before (light) | Stage       | Ink / muted / chord contrast on it |
+| ------ | -------------- | ----------- | ---------------------------------- |
+| White  | 255 255 255    | 209 209 209 | 12.3 / 6.5 / 6.5                   |
+| Tinted | 249 239 218    | 203 195 178 | 10.4 / 5.8 / 5.6                   |
+
+- Both are what `brightness(.82)` gives the light paper; the ink, muted and chord colours are darkened so the contrast stays at 4.5:1 or more (measured in OKLCH to sRGB, WCAG 2.x).
+- Pictures cannot take new colours: every `canvas` and `img` on the sheet (PDF pages, scanned scores, images) gets `filter: brightness(.82)`.
+- The highlighter marks keep their colours and multiply onto the dimmed paper.
+- The user's own choice of paper (white or tinted) stays. There is no dimming toggle yet; adding one means a sheet setting next to the paper choice.
+
 ## Do's and Don'ts
 
 ### Do:

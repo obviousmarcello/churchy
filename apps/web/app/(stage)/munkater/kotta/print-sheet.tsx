@@ -192,14 +192,14 @@ export function PrintSheet({
       {!printed && (
         <div
           role="status"
-          className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border bg-surface/95 py-1 pr-1 pl-3 text-xs text-muted shadow-sm backdrop-blur-sm"
+          className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-card border bg-surface/95 py-1 pr-1 pl-3 text-xs text-muted shadow-sm backdrop-blur-sm"
         >
           <PrinterIcon aria-hidden className="size-3.5" />
           {m.sheet.print.preparing}
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 rounded-full px-2 text-xs"
+            className="h-6 rounded-button px-2 text-xs"
             onClick={onDone}
           >
             {m.common.actions.cancel}

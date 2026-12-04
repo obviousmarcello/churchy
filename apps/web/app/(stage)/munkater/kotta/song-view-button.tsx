@@ -164,7 +164,7 @@ export function SongViewButton({
             aria-label={format(t.button, { view })}
             title={format(t.button, { view })}
             className={cn(
-              "h-8 max-w-40 min-w-8 px-2 pointer-coarse:h-9 pointer-coarse:min-w-9",
+              "h-8 max-w-64 min-w-8 px-2 pointer-coarse:h-9 pointer-coarse:min-w-9",
               className,
             )}
           />

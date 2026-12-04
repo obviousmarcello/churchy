@@ -38,7 +38,7 @@ export async function ProjectionGate({ reason }: { reason: ProjectionGateReason 
           <EmptyDescription>{content.description}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Link href="/events" className={buttonVariants({ variant: "outline" })}>
+          <Link href="/munkater/esemenyek" className={buttonVariants({ variant: "outline" })}>
             {t.goToEvents}
           </Link>
         </EmptyContent>

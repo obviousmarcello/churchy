@@ -120,7 +120,7 @@ export function ProjectionOverlay({
       {hint && (
         <p
           role="status"
-          className="absolute top-4 left-4 rounded-full bg-black/70 px-4 py-2 text-sm text-white"
+          className="absolute top-4 left-4 rounded-button bg-black/70 px-4 py-2 text-sm text-white"
         >
           {hint === "connecting" ? t.connecting : t.connected}
         </p>

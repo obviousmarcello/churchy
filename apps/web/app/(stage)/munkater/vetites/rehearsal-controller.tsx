@@ -16,7 +16,12 @@ import {
 import { useI18n } from "@/i18n/music/client";
 import type { ProjectionSource } from "@/lib/music/projection/slides";
 import type { ProjectionLook, ProjectionThemeChoice } from "@/lib/music/projection/themes";
-import { parseDraft, readDraftSnapshot, subscribeToDraft, writeDraft } from "../proba/draft";
+import {
+  parseDraft,
+  readDraftSnapshot,
+  subscribeToDraft,
+  writeDraft,
+} from "@/app/munkater/proba/draft";
 import { defaultProjectionLookAction, rehearsalSongsAction } from "./actions-client";
 import { ProjectionController, type ReorderOutcome } from "./controller";
 

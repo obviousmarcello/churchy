@@ -143,10 +143,10 @@ function ProposalCard({ proposal }: { proposal: RightsProposalDTO }) {
           {song.artist && <span className="text-sm text-muted">{song.artist}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border px-2 py-0.5">{t.songTypes[result.songType]}</span>
+          <span className="rounded-badge border px-2 py-0.5">{t.songTypes[result.songType]}</span>
           <span
             className={cn(
-              "rounded-full border px-2 py-0.5",
+              "rounded-badge border px-2 py-0.5",
               result.confidence === "high" && "border-primary text-primary",
               result.confidence === "low" && "border-danger text-danger",
             )}

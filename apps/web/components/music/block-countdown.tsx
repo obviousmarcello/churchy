@@ -105,7 +105,7 @@ export function BlockCountdownBadge({
       role="timer"
       aria-label={format(t.timerLabel, { name: block.name, status: minute })}
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+        "flex min-w-0 shrink-0 items-center gap-1 rounded-badge px-2 py-0.5 text-xs font-medium tabular-nums",
         countdown.kind === "notStarted"
           ? "bg-surface-sunken text-muted"
           : over

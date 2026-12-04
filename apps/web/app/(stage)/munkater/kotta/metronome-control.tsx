@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { ModuleGate } from "@/components/music/app-config";
-import { MixerSyncField, useMixerSync } from "../keverpult/mixer-sync";
+import { MixerSyncField, useMixerSync } from "@/app/munkater/keverpult/mixer-sync";
 import { Button } from "@/components/music/ui/button";
 import { Input } from "@/components/music/ui/input";
 import { NativeSelect } from "@/components/music/ui/native-select";

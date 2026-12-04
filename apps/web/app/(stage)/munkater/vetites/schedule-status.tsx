@@ -50,7 +50,7 @@ export function ScheduleStatus({
       role="status"
       title={format(t.hint, { time })}
       className={cn(
-        "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+        "flex shrink-0 items-center gap-1 rounded-badge px-2 py-0.5 text-xs font-medium tabular-nums",
         status.kind === "late"
           ? "bg-warning-soft text-warning"
           : status.kind === "early"

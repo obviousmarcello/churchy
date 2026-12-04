@@ -6,8 +6,8 @@ import { FileMusicIcon } from "lucide-react";
 import { PreviewEmpty, PreviewSection } from "@/components/music/preview-layout";
 import { useI18n } from "@/i18n/music/client";
 import { parseChordPro } from "@/lib/music/chordpro";
-import { ChordSheet, sheetBlocks } from "../kotta/chord-sheet";
-import { useSheetSettings } from "../kotta/sheet-settings";
+import { ChordSheet, sheetBlocks } from "@/app/(stage)/munkater/kotta/chord-sheet";
+import { useSheetSettings } from "@/app/(stage)/munkater/kotta/sheet-settings";
 
 /**
  * The chart of the song form as the chord sheet shows it: in the playing

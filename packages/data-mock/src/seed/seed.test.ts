@@ -314,6 +314,17 @@ describe("demo dataset — volumes per church (AC1)", () => {
         }
       });
 
+      it("has chord charts in the keys that read as H and B in Hungarian notation", () => {
+        // English B is the Hungarian H, English Bb the Hungarian B: the music views show both.
+        const keys = of(DS.arrangements, tid).map(
+          (a) => /\{key:\s*([^}]+)\}/.exec(a.chordpro)?.[1],
+        );
+        if (DS.tenants.find((t) => t.id === tid)?.slug === "szent-tivadar") {
+          expect(keys).toContain("B");
+          expect(keys).toContain("Bb");
+        }
+      });
+
       it("has ≥ 40 songs, arrangements and ≥ 8 service plans in mixed states", () => {
         expect(of(DS.songs, tid).length).toBeGreaterThanOrEqual(40);
         expect(of(DS.arrangements, tid).length).toBeGreaterThanOrEqual(8);

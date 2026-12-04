@@ -20,7 +20,7 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { PasteScriptureDialog } from "@/app/munkater/vetites/paste-scripture-dialog";
+import { PasteScriptureDialog } from "@/app/(stage)/munkater/vetites/paste-scripture-dialog";
 import { useAppConfig, useScriptureTranslations } from "@/components/music/app-config";
 import {
   AvatarPicker,
@@ -625,7 +625,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
         const numberOf = (title: string) => (
           <span className="flex shrink-0 items-center gap-1">
             {live && (
-              <span className="flex items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-xs font-medium text-white">
+              <span className="flex items-center gap-1 rounded-badge bg-danger px-1.5 py-0.5 text-xs font-medium text-white">
                 <RadioIcon aria-hidden className="size-3" />
                 {t.live}
               </span>
@@ -1208,7 +1208,7 @@ export function SetlistRows<Row extends SetlistRow | ItemRow>({
 
 /** The round mark of the kind of an item, before its title (also the button of `TextKindMenu`). */
 export const ITEM_ICON_CLASS =
-  "flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-text [&_svg]:size-4";
+  "flex size-8 shrink-0 items-center justify-center rounded-tile bg-surface-sunken text-text [&_svg]:size-4";
 
 /** The width of the `@2xl` container size, in rem: a narrower list wraps its rows (see `controlsClassName`). */
 const WIDE_LIST_REM = 42;
@@ -1312,13 +1312,13 @@ function LiveChangeDialog<Row>({
   );
 }
 
-/** The key of a song as a round mark, e.g. "Dm". The key of the chart has a dashed border, as the "none" option of the other pickers. */
+/** The key of a song as a small mark, e.g. "Dm". The key of the chart has a dashed border, as the "none" option of the other pickers. */
 function KeyAvatar({ name, chart, size }: { name: string; chart: boolean; size: AvatarSize }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-medium tabular-nums",
+        "inline-flex shrink-0 items-center justify-center rounded-tile font-medium tabular-nums",
         size === "md" ? "size-8 text-xs" : "size-6 text-[0.625rem]",
         chart
           ? "border border-dashed border-border-strong/50 text-muted"

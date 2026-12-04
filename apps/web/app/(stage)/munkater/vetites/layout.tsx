@@ -35,10 +35,8 @@ export default async function ProjectionLayout({ children }: { children: ReactNo
   };
   const scripture = scriptureOn ? await getScriptureConfig() : undefined;
   return (
-    <div className="fixed inset-0 z-50 overflow-auto bg-surface">
-      <MusicModulesProvider modules={modules} scripture={scripture}>
-        {children}
-      </MusicModulesProvider>
-    </div>
+    <MusicModulesProvider modules={modules} scripture={scripture}>
+      {children}
+    </MusicModulesProvider>
   );
 }
