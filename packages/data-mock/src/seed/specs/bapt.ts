@@ -628,7 +628,7 @@ export const baptSpec: ChurchSpec = {
     {
       slug: "uj-honlap",
       title: "Elindult új honlapunk",
-      lead: "Mostantól a hirdetéseket, az alkalmakat és a híreket itt is megtalálja.",
+      lead: "Mostantól a hirdetéseket, az alkalmakat és a híreket itt is megtalálod.",
       paragraphs: [
         "Az új honlapon az istentiszteleteket élőben is követheti. A hirdetéseket hetente frissítjük.",
         "Észrevételeit az irodában örömmel fogadjuk.",
