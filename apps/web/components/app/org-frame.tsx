@@ -43,6 +43,7 @@ export async function OrgFrame({ children }: { children: ReactNode }) {
         openMenu: shell("openMenu"),
         closeMenu: shell("closeMenu"),
         tabs: shell("tabs"),
+        printedOn: shell("printedOn"),
         viewSite: shell("viewSite"),
         signOut: common("signOut"),
         search: {

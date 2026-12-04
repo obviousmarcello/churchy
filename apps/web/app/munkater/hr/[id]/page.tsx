@@ -306,6 +306,7 @@ async function TicketView({
           aria-labelledby="t-actions"
           className="flex flex-col gap-3"
           data-testid="ticket-actions"
+          data-print="hide"
         >
           <h2 id="t-actions" className={H2}>
             {controls("title")}

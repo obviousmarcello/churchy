@@ -14,6 +14,8 @@ import {
 } from "@churchy/ui";
 import { SignOutButton } from "@/components/sign-out-button";
 import { CommandPalette } from "./command-palette";
+import { PrintHeader } from "./print-header";
+import "./print.css";
 
 export interface AppShellItem {
   readonly id: string;
@@ -41,6 +43,8 @@ export interface AppShellProps {
     openMenu: string;
     closeMenu: string;
     tabs: string;
+    /** Print header: "Nyomtatva:" before the date. */
+    printedOn: string;
     viewSite: string;
     signOut: string;
     search: {
@@ -160,7 +164,7 @@ export function AppShell({
   );
 
   return (
-    <AdminScope data-scheme="auto" className="min-h-dvh bg-surface text-fs-3">
+    <AdminScope data-scheme="auto" className="ws-print min-h-dvh bg-surface text-fs-3">
       <SkipLink href="#tartalom">{skipLabel}</SkipLink>
 
       {/* Phone and tablet: top bar with the church, search and the menu toggle. */}
@@ -285,6 +289,7 @@ export function AppShell({
           tabIndex={-1}
           className="ws-content min-w-0 px-(--gutter) pt-6 pb-28 focus:outline-none lg:px-10 lg:pt-10 lg:pb-16 print:p-0"
         >
+          <PrintHeader church={church.name} app={app.name} printedOn={labels.printedOn} />
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

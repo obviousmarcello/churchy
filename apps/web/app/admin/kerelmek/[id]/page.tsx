@@ -164,7 +164,7 @@ export default async function Page({ params }: { params: Params }) {
             )}
           </section>
 
-          <section aria-labelledby="request-reply-heading" className="grid gap-3">
+          <section aria-labelledby="request-reply-heading" className="grid gap-3" data-print="hide">
             <h2 id="request-reply-heading" className="text-fs-5 font-semibold">
               {t("replyHeading")}
             </h2>

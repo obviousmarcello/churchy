@@ -1,0 +1,16 @@
+Belvárosi Plébánia  ·  Churchy
+
+----------------------------------------
+
+A fizetés nem sikerült
+
+Az előfizetés díját nem tudtuk levonni. Ellenőrizd a fizetési adatokat a Weboldal → Számlázás oldalon, hogy a szolgáltatás megszakítás nélkül működjön.
+
+Előfizetés megnyitása:
+https://demo.churchy.test/munkater/x
+
+----------------------------------------
+
+Azért kaptad ezt a levelet, mert az értesítés téged érint a Munkatérben.
+Azt, hogy miről kapsz levelet, itt állíthatod: https://demo.churchy.test/munkater/ertesitesek
+Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá.

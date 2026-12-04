@@ -1,0 +1,159 @@
+/*
+ * Print of the signed-in app (Munkatér and the website admin), A4, black on white.
+ *
+ * The shell's own chrome (sidebar, top bar, bottom bar, demo chip) is already `print:hidden` in
+ * AppShell. This sheet adds what a page printed from the app still needs, once, for every screen:
+ * a head with the church's name and the date (`PrintHeader`), the page number, no controls, black
+ * text on no backgrounds (status badges keep their words and icon and gain a thin outline), and
+ * sensible breaks. Screens that have their own print view (the setlist, the music sheet, the public
+ * schedule and announcements) bring their own rules and are not affected: those are separate
+ * documents or routes.
+ */
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm;
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: Figtree, system-ui, sans-serif;
+    font-size: 9pt;
+    color: #000;
+  }
+}
+
+/* The month grid has seven columns: it gets the paper on its side. */
+@page ws-landscape {
+  size: A4 landscape;
+  margin: 12mm 12mm 14mm;
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: Figtree, system-ui, sans-serif;
+    font-size: 9pt;
+    color: #000;
+  }
+}
+
+.ws-print-header {
+  display: none;
+}
+
+@media print {
+  /* The canvas behind the shell is the page colour; paper is white. */
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .ws-print {
+    min-height: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    print-color-adjust: economy;
+  }
+
+  /* No backgrounds, no shadows, black text; hairlines stay as mid-grey rules. */
+  .ws-print *,
+  .ws-print *::before,
+  .ws-print *::after {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #000 !important;
+    border-color: #666 !important;
+  }
+
+  .ws-print .ws-print-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8mm;
+    margin: 0 0 6mm;
+    padding: 0 0 2.5mm;
+    border-bottom: 1pt solid #000 !important;
+  }
+  .ws-print .ws-print-church {
+    margin: 0;
+    font-size: 13pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ws-print .ws-print-meta {
+    margin: 0;
+    font-size: 9pt;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  /* Things that only make sense on a screen: controls, breadcrumbs, view switches, filters. */
+  .ws-print
+    .ws-content
+    :is(button, select, textarea, input, nav, [role="tablist"], [data-print="hide"]),
+  .ws-print .ws-content details:not([open]),
+  .ws-print .ws-content form:has(button[type="submit"], input[type="submit"]) {
+    display: none !important;
+  }
+
+  /* Wide content is not scrolled on paper. */
+  .ws-print .ws-content [class*="overflow-x-auto"],
+  .ws-print .ws-content [class*="overflow-auto"] {
+    overflow: visible !important;
+  }
+  .ws-print .ws-content table {
+    width: 100%;
+  }
+  .ws-print .ws-content thead {
+    display: table-header-group;
+  }
+
+  /* Breaks: a heading stays with what follows it; a row, an item or a definition stays whole. */
+  .ws-print .ws-content :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+  .ws-print .ws-content :is(li, tr, dl > div, figure, article, [data-print="keep"]) {
+    break-inside: avoid;
+  }
+
+  /* A grid item is not kept with the next one; as a flex column a heading stays with its text. */
+  .ws-print .ws-content section.grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Nothing is cut short with an ellipsis on paper. */
+  .ws-print .ws-content :is(.truncate, [class*="line-clamp"]) {
+    display: block;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  .ws-print .ws-content :is(.truncate, [class*="line-clamp"]) {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  body:has([data-testid="calendar-month"]) {
+    page: ws-landscape;
+  }
+  .ws-print [data-testid="calendar-month"] :is(td, td *, th) {
+    font-size: 8pt !important;
+    line-height: 1.25 !important;
+  }
+  .ws-print [data-testid="calendar-month"] td {
+    height: auto !important;
+    min-height: 0;
+    vertical-align: top;
+  }
+  .ws-print [data-testid="calendar-month"] td a {
+    min-height: 13mm !important;
+  }
+
+  .ws-print .ws-content a {
+    text-decoration: none;
+  }
+}

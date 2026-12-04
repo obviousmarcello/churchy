@@ -20,4 +20,5 @@ export const RequestOfficeNotification = defineTemplate("request.officeNotificat
 export const RequestConfirmation = defineTemplate("request.confirmation", {
   ...spec,
   link: false,
+  audience: "visitor",
 });

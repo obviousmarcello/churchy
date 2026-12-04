@@ -13,6 +13,7 @@ const phoneOf = (value: string | null): string | null => (value ? formatPhone(va
  */
 export const ContactMessage = defineTemplate("contact.message", {
   link: false,
+  audience: "office",
   values: (params) => ({ reference: textOf(params, "reference") ?? "" }),
   facts: (params, t) => {
     const facts: Fact[] = [

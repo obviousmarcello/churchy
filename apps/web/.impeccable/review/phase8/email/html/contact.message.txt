@@ -1,0 +1,23 @@
+Belvárosi Plébánia  ·  Churchy
+
+----------------------------------------
+
+Új üzenet érkezett a honlapról
+
+A honlap kapcsolatfelvételi űrlapján új üzenet érkezett. A feladónak a megadott e-mail-címen válaszolhatsz.
+
+Hivatkozási szám: KAP-2026-0007
+Feladó:           Minta Mária
+E-mail-cím:       minta.maria@example.test
+Telefonszám:      +36 30 123 4567
+Tárgy:            Érdeklődés
+
+Üzenet:
+Első sor.
+Második sor.
+
+----------------------------------------
+
+Azért kaptad ezt a levelet, mert a weboldal kapcsolati űrlapja az irodának szóló üzeneteket ide továbbítja.
+Azt, hogy miről kapsz levelet, itt állíthatod: https://demo.churchy.test/munkater/ertesitesek
+Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá.

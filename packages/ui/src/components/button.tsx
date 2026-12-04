@@ -25,6 +25,8 @@ const base =
   "duration-(--dur-2) ease-spring active:duration-(--dur-1) active:ease-standard " +
   "hover:translate-y-(--motion-lift-sm) active:translate-y-0 active:scale-(--motion-press) " +
   "[&_svg]:shrink-0 " +
+  // A button is an action; on paper it does nothing.
+  "print:hidden " +
   "disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:not-aria-busy:opacity-55";
 
 const destructive =

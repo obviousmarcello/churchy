@@ -1485,6 +1485,15 @@
   "email": {
     "layout": {
       "linkFallback": "Ha a gomb nem működik, másold be ezt a címet a böngésződbe:",
+      "brand": "Churchy",
+      "why": {
+        "member": "Azért kaptad ezt a levelet, mert az értesítés téged érint a Munkatérben.",
+        "office": "Azért kaptad ezt a levelet, mert a weboldal kapcsolati űrlapja az irodának szóló üzeneteket ide továbbítja.",
+        "visitor": "Azért kaptad ezt a levelet, mert a weboldalon kérelmet küldtél be.",
+        "invited": "Azért kaptad ezt a levelet, mert meghívtak a Munkatérbe."
+      },
+      "settingsText": "Azt, hogy miről kapsz levelet, itt állíthatod:",
+      "settingsLabel": "Értesítési beállítások",
       "footerNotice": "Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá."
     },
     "labels": {
@@ -3890,6 +3899,7 @@
       "closeMenu": "Menü bezárása",
       "menu": "Menü",
       "tabs": "Gyors elérés",
+      "printedOn": "Nyomtatva:",
       "viewSite": "Weboldal megtekintése",
       "websiteHome": "Áttekintés",
       "roomsBooking": "Foglalás",

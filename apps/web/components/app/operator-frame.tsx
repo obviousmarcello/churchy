@@ -66,6 +66,7 @@ export async function OperatorFrame({
         openMenu: shell("openMenu"),
         closeMenu: shell("closeMenu"),
         tabs: shell("tabs"),
+        printedOn: shell("printedOn"),
         viewSite: op("home"),
         signOut: common("signOut"),
         search: {

@@ -39,7 +39,7 @@ export default async function RoomsBoardPage({
         <p className="mt-1 text-fs-4 text-muted">{t("board.lead")}</p>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
         <div className="inline-flex overflow-hidden rounded-control border border-border-strong bg-surface-raised">
           <Link href={`?datum=${addDays(date, -1)}`} className={segmentClass} rel="prev">
             {t("board.previous")}
@@ -101,7 +101,10 @@ export default async function RoomsBoardPage({
                   </ButtonLink>
                 ) : null}
               </div>
-              <div aria-hidden="true" className="relative h-8 rounded-control bg-success-soft">
+              <div
+                aria-hidden="true"
+                className="relative h-8 rounded-control bg-success-soft print:hidden"
+              >
                 {blocks.map((b) => (
                   <span
                     key={b.occupancy.id}
@@ -116,7 +119,7 @@ export default async function RoomsBoardPage({
                   />
                 ))}
               </div>
-              <div aria-hidden="true" className="relative h-4 text-fs-1 text-muted">
+              <div aria-hidden="true" className="relative h-4 text-fs-1 text-muted print:hidden">
                 {ticks.map((tick) => (
                   <span
                     key={tick.hour}
@@ -167,7 +170,7 @@ export default async function RoomsBoardPage({
         })}
       </ul>
       <ul
-        className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-fs-2 text-muted"
+        className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-fs-2 text-muted print:hidden"
         aria-label={t("board.legend")}
       >
         {(

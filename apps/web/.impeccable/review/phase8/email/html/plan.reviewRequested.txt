@@ -1,0 +1,16 @@
+Belvárosi Plébánia  ·  Churchy
+
+----------------------------------------
+
+Jóváhagyásra vár a szentmise terve
+
+a szentmise terve jóváhagyásra vár. Nézd át, és hagyd jóvá a Munkatérben.
+
+Terv megnyitása:
+https://demo.churchy.test/munkater/x
+
+----------------------------------------
+
+Azért kaptad ezt a levelet, mert az értesítés téged érint a Munkatérben.
+Azt, hogy miről kapsz levelet, itt állíthatod: https://demo.churchy.test/munkater/ertesitesek
+Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá.
