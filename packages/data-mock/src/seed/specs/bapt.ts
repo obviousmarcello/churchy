@@ -617,7 +617,7 @@ export const baptSpec: ChurchSpec = {
     {
       slug: "gyulekezeti-ebed",
       title: "Gyülekezeti ebéd az istentisztelet után",
-      lead: "Hozzon egy tálnyi ételt, és üljön le közénk.",
+      lead: "Hozz egy tálnyi ételt, és ülj le közénk.",
       paragraphs: [
         "Az ebéd célja, hogy az újonnan érkezők is bekapcsolódhassanak a közösségbe. Mindenki hozhat egy ételt, a többit mi biztosítjuk.",
         "Jelezd, ha allergiás vagy valamire, hogy a nyilvántartásunkban megjelölhessük.",
