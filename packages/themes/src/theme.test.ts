@@ -151,8 +151,27 @@ describe("colour validation (FR-103)", () => {
   });
 });
 
+/** Tábla cuts its corners square whatever the stored radius step (redesign Phase 6). */
+const FIXED_RADIUS: ReadonlySet<string> = new Set(["tabla"]);
+
+/** Follows `var(--x)` references inside the same declaration list. */
+function resolved(decls: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(decls)) {
+    let v = value;
+    for (let i = 0; i < 5; i += 1) {
+      const m = /^var\((--[\w-]+)\)$/.exec(v);
+      if (!m || decls[m[1]!] === undefined) break;
+      v = decls[m[1]!]!;
+    }
+    out[name] = v;
+  }
+  return out;
+}
+
 describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (themeId) => {
-  const klasszikus = declarations(css(`${themeId}.css`));
+  // The theme's own token block (later rules in the file re-scope tokens inside parts).
+  const klasszikus = resolved(declarations(css(`${themeId}.css`).split("}")[0]!));
   const theme = THEMES[themeId];
   const vars = themeToCssVars(defaultThemeConfig(themeId));
   const normalise = (s: string) => s.replace(/\s*,\s*/g, ",").replace(/"/g, "'");
@@ -164,10 +183,9 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
       "--c-accent",
       "--c-accent-contrast",
       "--c-accent-text",
-      "--radius-sm",
-      "--radius-md",
-      "--radius-lg",
-      "--radius-xl",
+      ...(FIXED_RADIUS.has(themeId)
+        ? []
+        : (["--radius-sm", "--radius-md", "--radius-lg", "--radius-xl"] as const)),
     ] as const) {
       expect(klasszikus[name], name).toBe(vars[name]);
     }
@@ -208,9 +226,9 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
       expect(klasszikus[name], name).toBeDefined();
     }
     for (const name of [
-      "--radius-sm",
-      "--radius-md",
-      "--radius-lg",
+      ...(FIXED_RADIUS.has(themeId)
+        ? ["--radius-card"]
+        : ["--radius-sm", "--radius-md", "--radius-lg"]),
       "--shadow-xs",
       "--shadow-card",
       "--shadow-raised",
@@ -289,7 +307,7 @@ describe("shared stylesheet", () => {
     const fonts = css("fonts.css");
     const faces = fonts.match(/@font-face \{[^}]*\}/g) ?? [];
     const web = faces.filter((f) => f.includes("woff2"));
-    expect(web).toHaveLength(36);
+    expect(web).toHaveLength(46);
     expect(web.every((f) => /font-display: swap;/.test(f))).toBe(true);
     expect(fonts).toContain("latin-ext-600-normal.woff2");
     expect(fonts).not.toMatch(/cyrillic|greek|vietnamese/);

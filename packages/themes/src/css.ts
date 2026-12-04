@@ -21,6 +21,8 @@ export function themeToCssVars(config: ThemeConfig): CssVars {
     "--c-accent": accent,
     "--c-accent-contrast": readableTextOn(accent, "#ffffff", theme.text),
     "--c-accent-text": nearestAccessibleShade(accent, theme.surfaceSunken),
+    // The marker written as text on the primary (Tábla's board): AA against the board.
+    "--c-accent-on-primary": nearestAccessibleShade(accent, primary),
     "--font-heading": pairing.heading,
     "--font-body": pairing.body,
     "--radius-sm": radius.sm,

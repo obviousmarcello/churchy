@@ -1,5 +1,6 @@
 export * from "./types";
 export {
+  AA_NON_TEXT,
   AA_TEXT,
   contrastRatio,
   isHexColor,

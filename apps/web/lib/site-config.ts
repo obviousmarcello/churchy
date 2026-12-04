@@ -52,6 +52,7 @@ export type StoredTheme = StoredSiteConfig["theme"];
 
 /** Contract font pairings (SDD §5.2) → the pairing ids of `@churchy/themes`. */
 export const FONT_PAIRING: Record<StoredTheme["fontPairing"], FontPairingId> = {
+  board: "tabla",
   "serif-classic": "klasszikus",
   humanist: "letisztult",
   "modern-sans": "kozossegi",
@@ -89,10 +90,9 @@ export function storedThemeToConfig(theme: StoredTheme): ThemeConfig {
  */
 export function themeFromSiteTheme(theme: StoredTheme): ThemeConfig {
   const resolved = storedThemeToConfig(theme);
-  const [issue] = validateThemeConfig(resolved);
-  return issue
-    ? { ...resolved, colors: { ...resolved.colors, primary: issue.suggestion } }
-    : resolved;
+  const colors = { ...resolved.colors };
+  for (const issue of validateThemeConfig(resolved)) colors[issue.field] = issue.suggestion;
+  return { ...resolved, colors };
 }
 
 /** A church's site config: its denomination, term overrides and theme over the platform defaults. */

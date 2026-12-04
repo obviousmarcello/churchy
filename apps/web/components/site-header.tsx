@@ -13,6 +13,8 @@ import { getHomeNextServices } from "@/server/public-schedule";
 import { getPublicSite } from "@/server/public-seo";
 import { getRequestRepositories } from "@/server/repositories";
 import { SignOutButton } from "@/components/sign-out-button";
+import { BoardHeader } from "@/components/tabla/board-header";
+import { isBoardSite } from "@/server/public-theme";
 import { getActor, getRequestContext } from "@/server/session";
 import { isDraftSiteBase, loginHref } from "@/lib/site-base";
 import { getSiteBase, getSiteHref } from "@/server/site-base";
@@ -103,6 +105,51 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
     : null;
   const logo = publicImage(logoMedia);
   const next = view?.next ?? null;
+  const navItems =
+    actor.kind === "anonymous" && !isDraftSiteBase(siteBase)
+      ? [...items, { label: chrome("login"), href: loginHref(siteBase), current: false }]
+      : items;
+  const signOut = actor.kind !== "anonymous" ? <SignOutButton label={t("signOut")} /> : null;
+
+  if (await isBoardSite()) {
+    // Tábla (theme A): the board masthead. The home page's board already shows the next service.
+    const when = next ? serviceWhen(next, now) : null;
+    return (
+      <BoardHeader
+        brand={{
+          name,
+          href: siteHref("/"),
+          ...(logo
+            ? {
+                logo: (
+                  // eslint-disable-next-line @next/next/no-img-element -- small uploaded logo, already sized
+                  <img
+                    src={logo.src}
+                    alt=""
+                    width={logo.width ?? 44}
+                    height={logo.height ?? 44}
+                    className="size-11 object-contain"
+                  />
+                ),
+              }
+            : {}),
+        }}
+        nav={navItems}
+        next={
+          modules.schedule && next && when && currentHref !== "/"
+            ? {
+                href: siteHref(termRoutePath(chrome, "serviceSchedule")),
+                caption: chrome("ctaCaption"),
+                time: next.time,
+                when: when.day,
+              }
+            : null
+        }
+        extra={signOut}
+        labels={{ navigation: t("mainNavigation"), menu: chrome("menu") }}
+      />
+    );
+  }
   const cta = modules.schedule
     ? {
         href: siteHref(termRoutePath(chrome, "serviceSchedule")),
@@ -134,12 +181,8 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
           : { monogram: monogramOf(name) }),
       }}
       // Staff sign in from the church's own site; a signed-in person has the app areas instead.
-      nav={
-        actor.kind === "anonymous" && !isDraftSiteBase(siteBase)
-          ? [...items, { label: chrome("login"), href: loginHref(siteBase), current: false }]
-          : items
-      }
-      {...(actor.kind !== "anonymous" ? { extra: <SignOutButton label={t("signOut")} /> } : {})}
+      nav={navItems}
+      {...(signOut ? { extra: signOut } : {})}
       {...(cta ? { cta } : {})}
       labels={{
         navigation: t("mainNavigation"),

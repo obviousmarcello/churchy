@@ -6,6 +6,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 /** Fallback metrics measured against Arial / Times New Roman (Liberation) with fontkit. */
 const FAMILIES = [
   {
+    name: "Barlow Semi Condensed",
+    pkg: "barlow-semi-condensed",
+    weights: [500, 600, 700],
+    adjust: [87.62, 114.13, 22.83],
+  },
+  { name: "Literata", pkg: "literata", weights: [400, 600], serif: true, adjust: [116.13, 101.36, 26.52] },
+  {
     name: "Cormorant Garamond",
     pkg: "cormorant-garamond",
     weights: [500, 600, 700],

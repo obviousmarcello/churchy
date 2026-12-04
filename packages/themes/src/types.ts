@@ -1,12 +1,15 @@
-export const THEME_IDS = ["klasszikus", "letisztult", "kozossegi"] as const;
-/** The three themes of FR-104. */
+/**
+ * FR-104 themes. `tabla` (theme A, the hymn board, redesign Phase 6) is the first of the two
+ * redesigned themes; the three older ones retire once theme B ships (Phase 7).
+ */
+export const THEME_IDS = ["tabla", "klasszikus", "letisztult", "kozossegi"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export const HERO_STYLES = ["image-full", "image-split", "text-only"] as const;
 export type HeroStyle = (typeof HERO_STYLES)[number];
 
 /** Curated font pairings (FR-103). Ids match the theme that introduced them. */
-export const FONT_PAIRING_IDS = ["klasszikus", "letisztult", "kozossegi"] as const;
+export const FONT_PAIRING_IDS = ["tabla", "klasszikus", "letisztult", "kozossegi"] as const;
 export type FontPairingId = (typeof FONT_PAIRING_IDS)[number];
 
 export const RADIUS_STEPS = ["square", "soft", "round"] as const;
@@ -18,7 +21,10 @@ export type HexColor = string;
 export interface ThemeColors {
   /** Brand colour: buttons, links, header accents. Must reach 4.5:1 against the page surface. */
   primary: HexColor;
-  /** Secondary / decorative colour (gold in Klasszikus). Used for rules, fills and badges. */
+  /**
+   * Secondary / decorative colour (gold in Klasszikus, the marker in Tábla). Used for rules, fills
+   * and badges.
+   */
   accent: HexColor;
 }
 

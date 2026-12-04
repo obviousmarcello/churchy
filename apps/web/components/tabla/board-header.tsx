@@ -1,0 +1,202 @@
+import type { ReactNode } from "react";
+import { ChevronDownIcon, MenuIcon, cn, type NavItem } from "@churchy/ui";
+import { TimeTile } from "./tiles";
+
+/**
+ * Tábla masthead (theme A): the church's name as a deliberate uppercase lockup on the board,
+ * the navigation beside it, and (away from the home page, whose board already shows it) the next
+ * service as a small time tile. Menus are `<details>` disclosures, so the header works without
+ * JavaScript and sets no state of its own.
+ */
+export function BoardHeader({
+  brand,
+  nav,
+  next,
+  extra,
+  labels,
+}: {
+  brand: { name: string; href: string; logo?: ReactNode };
+  nav: NavItem[];
+  /** The next service, linked to the schedule; omitted on the home page. */
+  next?: { href: string; caption: string; time: string; when: string } | null;
+  extra?: ReactNode;
+  labels: { navigation: string; menu: string };
+}) {
+  return (
+    <header data-board="" className="relative z-40" data-testid="board-header">
+      <div className="mx-auto flex min-h-(--header-h) w-full max-w-(--content-max) flex-wrap items-center gap-x-6 gap-y-2 border-b border-board-rail px-(--gutter) py-3 lg:flex-nowrap lg:py-4">
+        <a
+          href={brand.href}
+          data-testid="site-brand"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-board-text no-underline lg:flex-none"
+        >
+          {brand.logo ? <span className="shrink-0">{brand.logo}</span> : null}
+          <span className="max-w-[18ch] font-heading text-fs-4 leading-[1.05] font-bold tracking-[0.04em] text-balance uppercase lg:text-fs-5">
+            {brand.name}
+          </span>
+        </a>
+
+        {next ? (
+          <a
+            href={next.href}
+            data-testid="header-next-service"
+            className="order-last flex min-h-11 items-center gap-3 text-board-text no-underline sm:order-none lg:order-last"
+          >
+            <TimeTile time={next.time} size="sm" />
+            <span className="flex flex-col font-heading leading-tight">
+              <span className="text-fs-1 tracking-[0.06em] text-board-muted uppercase">
+                {next.caption}
+              </span>
+              <span className="text-fs-2 font-semibold">{next.when}</span>
+            </span>
+          </a>
+        ) : null}
+
+        <nav aria-label={labels.navigation} className="contents">
+          {/* Phones and tablets: one disclosure; the list opens under the bar, on the board. */}
+          <details className="group/menu w-auto lg:hidden" data-testid="board-menu">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-board-rail px-3 font-heading text-fs-3 font-semibold text-board-text [&::-webkit-details-marker]:hidden">
+              <MenuIcon className="size-5" />
+              {labels.menu}
+            </summary>
+            <div
+              data-board=""
+              className="absolute inset-x-0 top-full border-b border-board-rail px-(--gutter) pt-2 pb-5"
+            >
+              <NavList items={nav} extra={extra} stacked />
+            </div>
+          </details>
+          {/* From 1024 px: the items in a row. */}
+          <div className="hidden lg:ml-auto lg:block">
+            <NavList items={nav} extra={extra} />
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+const itemClass =
+  "flex min-h-11 items-center font-heading font-semibold text-board-text no-underline decoration-marker decoration-2 underline-offset-[0.45em] hover:underline aria-[current=page]:underline";
+
+function NavList({
+  items,
+  extra,
+  stacked = false,
+}: {
+  items: NavItem[];
+  extra?: ReactNode;
+  stacked?: boolean;
+}) {
+  return (
+    <ul
+      className={cn(
+        stacked
+          ? "grid gap-0 divide-y divide-board-rail text-fs-4"
+          : "flex items-center gap-x-5 text-fs-3 xl:gap-x-6",
+      )}
+    >
+      {items.map((item) =>
+        item.children?.length ? (
+          <li key={item.href + item.label} className={stacked ? undefined : "relative"}>
+            <details className="group/sub">
+              <summary
+                aria-current={item.current ? "page" : undefined}
+                className={cn(
+                  itemClass,
+                  "cursor-pointer list-none justify-between gap-1 [&::-webkit-details-marker]:hidden",
+                )}
+              >
+                {item.label}
+                <ChevronDownIcon className="size-4 shrink-0 transition-transform duration-(--dur-2) group-open/sub:rotate-180" />
+              </summary>
+              <ul
+                data-board=""
+                className={cn(
+                  "grid pb-2",
+                  stacked
+                    ? "pl-4"
+                    : "absolute top-full right-0 z-10 mt-2 min-w-60 border border-board-rail px-4 py-2 shadow-overlay",
+                )}
+              >
+                {item.children.map((child) => (
+                  <li key={child.href}>
+                    <a
+                      href={child.href}
+                      aria-current={child.current ? "page" : undefined}
+                      className={cn(itemClass, "font-medium")}
+                    >
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ) : (
+          <li key={item.href + item.label}>
+            <a href={item.href} aria-current={item.current ? "page" : undefined} className={itemClass}>
+              {item.label}
+            </a>
+          </li>
+        ),
+      )}
+      {extra ? <li className={stacked ? "pt-3" : undefined}>{extra}</li> : null}
+    </ul>
+  );
+}
+
+/**
+ * Title of a sub-page on the board: breadcrumbs, the page's `h1`, lead, meta and actions. It
+ * continues the masthead's board to the window edges from inside the page's column.
+ */
+export function BoardPageTitle({
+  title,
+  lead,
+  meta,
+  actions,
+  crumbs,
+  id,
+  className,
+  testId,
+  children,
+}: {
+  title: string;
+  lead?: ReactNode;
+  meta?: ReactNode;
+  actions?: ReactNode;
+  crumbs?: ReactNode;
+  id?: string;
+  className?: string;
+  testId?: string;
+  /** More board content under the title (the schedule's week). */
+  children?: ReactNode;
+}) {
+  return (
+    <header
+      data-board="bleed"
+      data-testid={testId}
+      className={cn("-mt-10 grid gap-3 pt-6 pb-9 lg:pt-8 lg:pb-11", className)}
+    >
+      {crumbs}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="grid max-w-(--measure) min-w-0 gap-3">
+          <h1
+            id={id}
+            className="font-heading text-[clamp(2.25rem,1.55rem+2.6vw,3.5rem)] leading-[1.02] font-semibold text-balance"
+          >
+            {title}
+          </h1>
+          {lead ? (
+            <div className="max-w-[60ch] font-body text-fs-4 leading-snug text-board-muted">
+              {lead}
+            </div>
+          ) : null}
+          {meta ? <div className="flex flex-wrap items-center gap-2">{meta}</div> : null}
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+      {children}
+    </header>
+  );
+}

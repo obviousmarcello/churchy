@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Breadcrumbs, PageHeader, type BreadcrumbItem } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { getSiteHref } from "@/server/site-base";
+import { BoardPageTitle } from "@/components/tabla/board-header";
+import { isBoardSite } from "@/server/public-theme";
 
 /** Breadcrumb ancestors with their links resolved for the site's base path. */
 function linked(trail: BreadcrumbItem[], href: (path: string) => string): BreadcrumbItem[] {
@@ -53,18 +55,38 @@ export async function PublicPageHeader({
   className?: string;
   "data-testid"?: string;
 }) {
-  const [t, href] = await Promise.all([getT("public.chrome"), getSiteHref()]);
+  const [t, href, board] = await Promise.all([
+    getT("public.chrome"),
+    getSiteHref(),
+    isBoardSite(),
+  ]);
+  const crumbs = (
+    <Breadcrumbs
+      label={t("breadcrumbs")}
+      items={[{ label: t("home"), href: href("/") }, ...linked(trail, href), { label: title }]}
+      className="print:hidden"
+    />
+  );
+  if (board) {
+    // Tábla (theme A): the title continues the masthead's board.
+    return (
+      <BoardPageTitle
+        title={title}
+        crumbs={crumbs}
+        {...(lead ? { lead } : {})}
+        {...(meta ? { meta } : {})}
+        {...(actions ? { actions } : {})}
+        {...(id ? { id } : {})}
+        {...(testId ? { testId } : {})}
+        {...(className ? { className } : {})}
+      />
+    );
+  }
   return (
     <PageHeader
       variant="public"
       title={title}
-      breadcrumbs={
-        <Breadcrumbs
-          label={t("breadcrumbs")}
-          items={[{ label: t("home"), href: href("/") }, ...linked(trail, href), { label: title }]}
-          className="print:hidden"
-        />
-      }
+      breadcrumbs={crumbs}
       {...(lead ? { description: lead } : {})}
       {...(meta ? { meta } : {})}
       {...(actions ? { actions } : {})}

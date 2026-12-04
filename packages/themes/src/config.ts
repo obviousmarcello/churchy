@@ -1,4 +1,5 @@
 import {
+  AA_NON_TEXT,
   AA_TEXT,
   contrastRatio,
   isHexColor,
@@ -44,7 +45,7 @@ export function resolveThemeConfig(input: ThemeConfigInput | null | undefined = 
 }
 
 export interface ThemeColorIssue {
-  field: "primary";
+  field: "primary" | "accent";
   /** Measured contrast of the colour against its pair. */
   ratio: number;
   required: number;
@@ -70,6 +71,19 @@ export function validateThemeConfig(config: ThemeConfig): ThemeColorIssue[] {
       required: AA_TEXT,
       suggestion: nearestAccessibleShade(primary, surface),
     });
+  }
+  // Tábla: the marker rings the next time tile on the board, so it needs 3:1 against the board.
+  if (config.themeId === "tabla") {
+    const { accent } = config.colors;
+    const onBoard = contrastRatio(accent, primary);
+    if (onBoard < AA_NON_TEXT) {
+      issues.push({
+        field: "accent",
+        ratio: onBoard,
+        required: AA_NON_TEXT,
+        suggestion: nearestAccessibleShade(accent, primary, AA_NON_TEXT),
+      });
+    }
   }
   return issues;
 }
