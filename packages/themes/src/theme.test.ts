@@ -365,6 +365,20 @@ describe("design v2: shape and motion tokens", () => {
     for (const token of semantic) expect(decl[token], token).toBeDefined();
   });
 
+  it("pins every product radius in the admin scope, so no church theme reaches music controls", () => {
+    const decl = declarations(css("admin.css"));
+    for (const token of [
+      ...semantic,
+      "--radius-badge",
+      "--radius-sm",
+      "--radius-md",
+      "--radius-lg",
+    ]) {
+      expect(decl[token], token).toBeDefined();
+      expect(px(decl[token]!) || decl[token], token).not.toBe(9999);
+    }
+  });
+
   it("keeps the themes distinct and every step soft", () => {
     expect(declarations(css("kozossegi.css"))["--radius-button"]).toBe("9999px");
     const card = (step: keyof typeof RADIUS_SCALES) => px(RADIUS_SCALES[step].lg);

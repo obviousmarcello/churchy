@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AdminScope } from "@churchy/ui";
 import { AreaHome } from "@/components/area-home";
+import { OfflineBar } from "@/components/music/offline-bar";
 import { Toaster } from "@/components/music/ui/toast";
 import { MusicModuleFlags } from "@/components/music/app-config";
 import { getT } from "@/i18n/server";
@@ -27,6 +28,7 @@ export default async function StageLayout({ children }: { children: ReactNode })
     <AdminScope data-scheme="dark" data-stage="" className="min-h-dvh">
       <MusicModuleFlags modules={{ "songs.ocr": ocr }}>{children}</MusicModuleFlags>
       <Toaster />
+      <OfflineBar />
     </AdminScope>
   );
 }

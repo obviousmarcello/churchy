@@ -6136,6 +6136,8 @@
         "itemDescription": "Lehet, hogy egy eseményadmin eltávolította.",
         "noItemsTitle": "Ennek az eseménynek még nincsenek programpontjai",
         "noItemsDescription": "Az esemény programpontjait egy eseményadmin választja ki.",
+        "noChoiceTitle": "Nincs kiválasztott dal",
+        "noChoiceDescription": "Az akkordlapot az Énektárból nyithatod meg: válassz egy dalt, és nyisd meg az akkordlapját.",
         "noArrangementTitle": "Ennek a dalnak nincs változata",
         "noArrangementDescription": "Az akkordlap egy változat akkordjait mutatja.",
         "songTitle": "Ez a dal nem létezik",

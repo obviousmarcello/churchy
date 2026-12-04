@@ -60,7 +60,7 @@ export type SheetPageData = {
   scripture: ScriptureConfig;
 };
 
-export type SheetNotFound = "noArrangement" | "song" | "songs" | "session";
+export type SheetNotFound = "noChoice" | "noArrangement" | "song" | "songs" | "session";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -124,7 +124,11 @@ export async function loadSheetPage(
     const song = await getSong(firstParam(params.song) ?? "");
     // The default arrangement is first.
     const defaultArrangement = song?.arrangements[0];
-    if (!defaultArrangement) return { notFound: song ? "noArrangement" : "song" };
+    if (!defaultArrangement) {
+      // No link to a song at all is not a broken link: the sheet only asks for a choice.
+      const chosen = firstParam(params.song) !== undefined;
+      return { notFound: song ? "noArrangement" : chosen ? "song" : "noChoice" };
+    }
     arrangementIds = [defaultArrangement.id];
   }
 

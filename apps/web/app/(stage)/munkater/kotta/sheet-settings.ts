@@ -6,7 +6,8 @@ import { z } from "zod";
 import { METRONOME_MAX_SUBDIVISION } from "@/lib/music/metronome/beat-clock";
 import { MAX_LATENCY_MS } from "@/lib/music/metronome/latency-calibration";
 import { HIGHLIGHTER_COLORS, PEN_COLORS } from "@/lib/music/sheet-marks";
-import { sheetViewFields } from "@/lib/music/sheet-view";
+import { readDeviceType } from "@/lib/music/device-type";
+import { sheetViewFields, type DeviceType } from "@/lib/music/sheet-view";
 import { SCORE_SPEEDS } from "./score-player";
 
 // The settings of the chord sheet. They belong to the device (a tablet on a
@@ -23,8 +24,28 @@ export const SHEET_MIN_PAGE_EM = 22;
 export const MARK_TOOLS = ["pen", "highlighter", "text", "eraser"] as const;
 export type MarkTool = (typeof MARK_TOOLS)[number];
 
+/**
+ * The text size of a sheet that the user has not sized, in percent. The sheet is read from a
+ * distance, on a music stand or a stage, so a computer starts at 175 % (lyrics 28 px), a tablet at
+ * 150 % and a phone at 130 %. Every size stays one step of the Smaller and Larger buttons.
+ */
+export const DEFAULT_SHEET_SIZES: Record<DeviceType, number> = {
+  desktop: 175,
+  tablet: 150,
+  phone: 130,
+};
+
+function deviceDefaultSize(): number {
+  if (typeof window === "undefined") return DEFAULT_SHEET_SIZES.phone;
+  try {
+    return DEFAULT_SHEET_SIZES[readDeviceType()];
+  } catch {
+    return DEFAULT_SHEET_SIZES.phone;
+  }
+}
+
 const sheetSettingsSchema = z.object({
-  size: sheetViewFields.size.catch(100),
+  size: sheetViewFields.size.catch(() => deviceDefaultSize()),
   /** It replaces `pages`, whose stored value was mostly the old default of 1. */
   pagesOnScreen: sheetViewFields.pagesOnScreen.catch("auto"),
   /** Where a song starts when the sheet has several: on a new screen, or on the next page. */
@@ -100,7 +121,10 @@ const sheetSettingsSchema = z.object({
 
 export type SheetSettings = z.output<typeof sheetSettingsSchema>;
 
-export const DEFAULT_SHEET_SETTINGS: SheetSettings = sheetSettingsSchema.parse({});
+/** What the server and the first render use; the browser's device type follows after hydration. */
+export const DEFAULT_SHEET_SETTINGS: SheetSettings = sheetSettingsSchema.parse({
+  size: DEFAULT_SHEET_SIZES.phone,
+});
 
 const STORAGE_KEY = "sheet-settings";
 const listeners = new Set<() => void>();
@@ -150,7 +174,14 @@ export function useSheetSettings(): SheetSettings {
 }
 
 export function updateSheetSettings(changes: Partial<SheetSettings>) {
-  const raw = JSON.stringify({ ...getSnapshot(), ...changes });
+  // Only what is stored: a size the user never set keeps following the device's default.
+  let stored: object = {};
+  try {
+    stored = JSON.parse(readRaw() ?? "{}") ?? {};
+  } catch {
+    stored = {};
+  }
+  const raw = JSON.stringify({ ...stored, ...changes });
   try {
     localStorage.setItem(STORAGE_KEY, raw);
     unsavedSettings = null;

@@ -431,6 +431,17 @@ The surfaces that are used on a stage, at a music stand or on a projector desk (
 - **Big targets, at least 48 px:** `--control-h-sm` and `--control-h-md` are 3 rem and `--control-h-lg` 3.5 rem, so every button, select and input is 48 px or more. The setlist rows of the controller are `min-h-12`; the Bible book grid and the chapter grid are `min-h-12` with 72 px and 52 px minimum cells.
 - **Phones (360 to 412 px):** nothing scrolls sideways. The previews stack, the display settings wrap as lines, the setlist rows are full width, selects shrink to their box, the title of the controller and of the chord sheet has a row of its own.
 
+### Chord sheet scale
+
+- The sheet is read from a distance, so its text starts large and the size is the user's to change. A sheet the user has not sized starts at 175 % on a computer (lyrics 28 px, the meta line about 22 px), 150 % on a tablet and 130 % on a phone (`DEFAULT_SHEET_SIZES` in `kotta/sheet-settings.ts`, each one a step of the Smaller and Larger buttons). The size is stored only when the user sets it, so an unsized sheet follows the device's default.
+- On the stage scheme the meta line, the section labels and the notes of the sheet never go below 18 px, whatever the size (`max(0.8em, 18px)` in `chord-sheet.tsx`); print is unchanged.
+- The size controls, pinch zoom and the per-song size stay as they were.
+
+### Offline
+
+- A stage page that is already loaded stays as it is when the connection drops: the same dark ground, what the device already has, and a notice at the bottom (`OfflineBar`, "Nincs internetkapcsolat…") that moves the toasts above it.
+- **Known gap:** a stage route that is opened while the device is offline (a cold load) shows the browser's own error page, which is light. The service worker is push-only, with no fetch handler; an offline shell or a cache of the stage routes is a follow-up.
+
 ### Paper dimming
 
 The paper is the brightest thing in a dim room, so it is dimmed (`app/stage.css`):

@@ -75,6 +75,7 @@ function NotFound({ reason, from }: { reason: SheetNotFound; from?: string }) {
   const { m } = useI18n();
   const { notFound } = m.sheet;
   const content = {
+    noChoice: { title: notFound.noChoiceTitle, description: notFound.noChoiceDescription },
     noArrangement: {
       title: notFound.noArrangementTitle,
       description: notFound.noArrangementDescription,
