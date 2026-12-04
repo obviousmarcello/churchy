@@ -1,6 +1,7 @@
 import type { Announcement, ListPage } from "@churchy/contracts";
 import type { LiturgicalFamily } from "@churchy/calendar";
 import { Badge } from "@churchy/ui";
+import { BoardPageTitle } from "@/components/tabla/board-header";
 import { LINK_CLASS } from "@/components/events/event-parts";
 import { getT } from "@/i18n/server";
 import { announcementWeek, announcementsHref, archiveByYear } from "@/lib/announcements/view";
@@ -14,11 +15,16 @@ export async function ArchiveView({
   list,
   latestId,
   family,
+  board = false,
+  church,
 }: {
   basePath: string;
   list: ListPage<Announcement>;
   latestId: string | null;
   family: LiturgicalFamily;
+  /** Tábla: the title is on the board and the marks are written, not pills. */
+  board?: boolean;
+  church?: string;
 }) {
   const t = await getT("public.announcements");
   const groups = archiveByYear(list.items);
@@ -26,19 +32,39 @@ export async function ArchiveView({
 
   return (
     <section aria-labelledby="archive-heading" data-testid="announcements-archive">
-      <h1
-        id="archive-heading"
-        className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary print:text-[20pt]"
-      >
-        {t("archiveTitle")}
-      </h1>
-      <p className="mt-2 text-fs-3 text-muted">{t("archiveLead")}</p>
-      <p className="mt-4 print:hidden">
-        <a href={basePath} className={LINK_CLASS}>
-          <span aria-hidden="true">‹ </span>
-          {t("toLatest")}
-        </a>
-      </p>
+      {board ? (
+        <>
+          <BoardPageTitle
+            id="archive-heading"
+            title={t("archiveTitle")}
+            lead={t("archiveLead")}
+            offset="8"
+            {...(church ? { meta: <span data-testid="announcements-church">{church}</span> } : {})}
+          />
+          <p className="mb-2 print:hidden">
+            <a href={basePath} className={LINK_CLASS}>
+              <span aria-hidden="true">‹ </span>
+              {t("toLatest")}
+            </a>
+          </p>
+        </>
+      ) : (
+        <>
+          <h1
+            id="archive-heading"
+            className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary print:text-[20pt]"
+          >
+            {t("archiveTitle")}
+          </h1>
+          <p className="mt-2 text-fs-3 text-muted">{t("archiveLead")}</p>
+          <p className="mt-4 print:hidden">
+            <a href={basePath} className={LINK_CLASS}>
+              <span aria-hidden="true">‹ </span>
+              {t("toLatest")}
+            </a>
+          </p>
+        </>
+      )}
 
       {groups.length === 0 ? (
         <p className="mt-8 text-fs-4 text-muted">{t("archiveEmpty")}</p>
@@ -74,8 +100,23 @@ export async function ArchiveView({
                         : t("archiveItem", { date: week.dateLabel, day: week.liturgicalName })}
                     </a>
                     <span className="text-fs-2 text-muted">{week.range}</span>
-                    {item.id === latestId ? <Badge tone="primary">{t("latest")}</Badge> : null}
-                    {item.pdfMediaId !== null ? <Badge>{t("withPdf")}</Badge> : null}
+                    {item.id === latestId ? (
+                      board ? (
+                        <span className="inline-flex items-center gap-1.5 font-heading text-fs-2 font-semibold">
+                          <span aria-hidden="true" className="size-2 bg-marker" />
+                          {t("latest")}
+                        </span>
+                      ) : (
+                        <Badge tone="primary">{t("latest")}</Badge>
+                      )
+                    ) : null}
+                    {item.pdfMediaId !== null ? (
+                      board ? (
+                        <span className="font-heading text-fs-2 text-muted">{t("withPdf")}</span>
+                      ) : (
+                        <Badge>{t("withPdf")}</Badge>
+                      )
+                    ) : null}
                   </li>
                 );
               })}
