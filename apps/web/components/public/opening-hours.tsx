@@ -95,6 +95,7 @@ export function OpeningHours({
               tone={status.open ? "success" : "neutral"}
               dot
               data-testid={`${testId}-status`}
+              data-status-badge=""
               data-open={status.open}
             >
               {status.open ? t("openNow") : t("closedNow")}
@@ -139,7 +140,7 @@ export function OpeningHours({
                 <th scope="row" className="py-2 pr-4 pl-2 text-left font-semibold">
                   {weekdayName(row.weekday, { capitalize: true })}
                   {isToday ? (
-                    <Badge tone="primary" className="ml-2">
+                    <Badge tone="primary" className="ml-2" data-today-mark="">
                       {t("today")}
                     </Badge>
                   ) : null}
@@ -166,6 +167,7 @@ export function OpeningHours({
               return (
                 <li
                   key={`${e.from}-${e.to}`}
+                  data-hours-exception=""
                   className="rounded-control border-l-4 border-warning bg-warning-soft px-3 py-2"
                 >
                   <span className="font-semibold">

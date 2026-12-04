@@ -193,6 +193,7 @@ export async function EventsSection({ section }: { section: HomeSection }) {
               >
                 <div
                   aria-hidden="true"
+                  data-event-date=""
                   className="flex w-14 shrink-0 flex-col items-center justify-center rounded-tile bg-primary-soft py-2 text-primary"
                 >
                   <span className="font-heading text-fs-5 leading-none [font-weight:var(--fw-heading)]">

@@ -145,6 +145,7 @@ export default async function EventsListPage({ searchParams }: { searchParams: S
                       >
                         <div
                           aria-hidden="true"
+                          data-event-date=""
                           className="flex w-16 shrink-0 flex-col items-center justify-center rounded-tile bg-primary-soft py-2 text-primary"
                         >
                           <span className="font-heading text-fs-6 leading-none font-bold">

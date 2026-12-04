@@ -158,7 +158,10 @@ export default async function EventsMonthPage({ searchParams }: { searchParams: 
                     </span>
                     <FormattedDate value={date} className="md:sr-only" />
                     {isToday ? (
-                      <span className="rounded-full bg-accent px-2 text-fs-1 text-accent-contrast">
+                      <span
+                        data-today-mark=""
+                        className="rounded-full bg-accent px-2 text-fs-1 text-accent-contrast"
+                      >
                         {t("todayBadge")}
                       </span>
                     ) : null}

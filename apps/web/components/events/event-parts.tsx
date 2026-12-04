@@ -74,10 +74,15 @@ export async function OccurrenceBadges({
 }) {
   const t = await getT("public.events");
   const badges: ReactNode[] = [];
-  if (category) badges.push(<Badge key="category">{category}</Badge>);
+  if (category)
+    badges.push(
+      <Badge key="category" data-badge="category">
+        {category}
+      </Badge>,
+    );
   if (occ.isOverride) {
     badges.push(
-      <Badge key="moved" tone="warning">
+      <Badge key="moved" tone="warning" data-badge="moved">
         {t("moved")}
       </Badge>,
     );
@@ -97,7 +102,7 @@ export async function EventsHeader({ view }: { view: "list" | "month" }) {
       <PublicPageHeader title={t("title")} lead={t("lead")} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <nav aria-label={t("views")}>
-          <ul className="flex gap-1 rounded-full bg-surface-sunken p-1">
+          <ul className="flex gap-1 rounded-full bg-surface-sunken p-1" data-view-switch="">
             {views.map((v) => (
               <li key={v.key}>
                 <a

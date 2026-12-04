@@ -317,3 +317,163 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* Events: the date is a numeral over the weekday on a rail, not a filled block. */
+[data-theme="tabla"] main [data-event-date] {
+  background: transparent;
+  color: var(--c-text);
+  border-radius: 0;
+  border-top: 2px solid var(--c-text);
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0.35rem 0 0;
+  width: 3.5rem;
+}
+[data-theme="tabla"] main [data-event-date] > span:first-child {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="tabla"] main [data-event-date] > span:last-child {
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+/* The category is quiet uppercase text; a changed time is a mark and the word, not a tinted chip. */
+[data-theme="tabla"] main [data-badge="category"],
+[data-theme="tabla"] main [data-badge="moved"] {
+  background: transparent;
+  color: var(--c-muted);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme="tabla"] main [data-badge="moved"] {
+  color: var(--c-text);
+}
+[data-theme="tabla"] main [data-badge="moved"]::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--marker);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 0 70%);
+}
+
+/* Month / list switch: joined 2 px segments with an outline. */
+[data-theme="tabla"] [data-view-switch] {
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--c-text);
+  overflow: hidden;
+}
+[data-theme="tabla"] [data-view-switch] a {
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--c-text);
+}
+[data-theme="tabla"] [data-view-switch] a[aria-current="page"] {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+[data-theme="tabla"] [data-view-switch] li + li {
+  border-left: 1px solid var(--c-text);
+}
+
+/* Today is a written mark (the word beside a marker square), never a coloured chip. */
+[data-theme="tabla"] main [data-today-mark] {
+  background: transparent;
+  color: var(--c-text);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+[data-theme="tabla"] main [data-today-mark]::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--marker);
+}
+
+/* Opening hours: text and marks, not chips or tint. */
+[data-theme="tabla"] main [data-status-badge] {
+  background: transparent;
+  color: var(--c-text);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme="tabla"] main [data-status-badge] > span[aria-hidden] {
+  border-radius: 0;
+  background: var(--marker);
+}
+[data-theme="tabla"] main [data-status-badge][data-open="false"] > span[aria-hidden] {
+  background: transparent;
+  border: 2px solid currentColor;
+}
+[data-theme="tabla"] main tr[data-today] {
+  background: transparent;
+  box-shadow: inset 0 2px 0 var(--c-text);
+}
+[data-theme="tabla"] main [data-hours-exception] {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--c-text);
+  border-radius: 0;
+  padding-inline: 0;
+}
+[data-theme="tabla"] main [data-hours-exception]::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.5rem;
+  background: var(--marker);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 0 70%);
+}
+
+/* Board controls: one look, outlined board-voice buttons with 3 px corners; the current one is a tile. */
+[data-theme="tabla"] [data-board] :is(a, button, summary).rounded-button {
+  background: transparent;
+  color: var(--board-text);
+  border: 1px solid var(--board-muted);
+  border-radius: 3px;
+  box-shadow: none;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+[data-theme="tabla"] [data-board] :is(a, button, summary).rounded-button:hover {
+  background: color-mix(in oklab, var(--board-text) 10%, transparent);
+}
+[data-theme="tabla"] [data-board] :is(a, button).rounded-button[aria-current] {
+  background: var(--tile);
+  color: var(--tile-ink);
+  border-color: var(--tile);
+}
+
+/* The slot edge of a number tile: a flat 2 px darker bottom edge, inside the tile. */
+[data-theme="tabla"] .board-tile:not([data-tile="cancelled"], [data-tile="added"]) {
+  border-bottom: 2px solid color-mix(in oklab, var(--tile) 76%, #000);
+}
