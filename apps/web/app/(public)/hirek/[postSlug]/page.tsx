@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { richTextPlain } from "@churchy/events";
 import { ArrowLeftIcon, Card, FormattedDate, PageShell } from "@churchy/ui";
-import { PublicBreadcrumbs } from "@/components/public/public-page-header";
+import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
+import { isBoardSite } from "@/server/public-theme";
 import { LINK_CLASS } from "@/components/events/event-parts";
 import { NewsArticleBody } from "@/components/news/news-article";
 import { ShareLinks } from "@/components/news/share-links";
@@ -50,6 +51,7 @@ export default async function NewsPostPage({ params }: { params: Params }) {
     listRelatedNews(post),
     getSiteHref(),
   ]);
+  const board = await isBoardSite();
   const url = `${origin}${newsPath(post)}`;
   const body = richTextPlain(post.body);
   const jsonLd = newsArticleJsonLd({
@@ -71,8 +73,37 @@ export default async function NewsPostPage({ params }: { params: Params }) {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
       <article className="mx-auto flex w-full max-w-(--content-max) flex-col gap-8 px-(--gutter) pt-6 pb-16 lg:pt-8">
-        <PublicBreadcrumbs trail={[{ label: t("title"), href: NEWS_PATH }]} current={post.title} />
-        <NewsArticleBody post={post} />
+        {board ? (
+          <>
+            <PublicTitle
+              title={post.title}
+              trail={[{ label: t("title"), href: NEWS_PATH }]}
+              offset="6"
+              {...(post.lead ? { lead: post.lead } : {})}
+              meta={
+                <p className="font-heading text-fs-3 font-medium tracking-[0.04em] uppercase">
+                  {[
+                    post.publishedAt ? <FormattedDate key="d" value={post.publishedAt} /> : null,
+                    ...post.categories,
+                  ]
+                    .filter((part) => part !== null)
+                    .flatMap((part, i) => (i === 0 ? [part] : [" · ", part]))}
+                </p>
+              }
+            >
+              {null}
+            </PublicTitle>
+            <NewsArticleBody post={post} omitHeader />
+          </>
+        ) : (
+          <>
+            <PublicBreadcrumbs
+              trail={[{ label: t("title"), href: NEWS_PATH }]}
+              current={post.title}
+            />
+            <NewsArticleBody post={post} />
+          </>
+        )}
 
         <div className="flex max-w-prose flex-col gap-4 border-t border-divider pt-6">
           <ShareLinks url={url} headingId="news-share" />

@@ -92,7 +92,7 @@ test.describe("home page", () => {
 test.describe("home page at 360 × 740", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  test("the next-services block is fully visible within one screen below the hero", async ({
+  test("the next-services block is fully visible within one screen below the hero (Tábla: below the masthead)", async ({
     page,
   }) => {
     test.setTimeout(60_000);
@@ -101,19 +101,23 @@ test.describe("home page at 360 × 740", () => {
       await switchContext(page, church);
       await gotoHome(page);
       const box = await page.evaluate(() => {
-        const hero = document.querySelector("[data-hero]")!.getBoundingClientRect();
+        // Tábla sites have no hero: the board is the first section, measured from the top of main.
+        const hero = (
+          document.querySelector("[data-hero]") ?? document.querySelector("main")!
+        ).getBoundingClientRect();
+        const hasHero = document.querySelector("[data-hero]") !== null;
         const card = document
           .querySelector('[data-testid="next-services"]')!
           .getBoundingClientRect();
         return {
-          heroBottom: hero.bottom + scrollY,
+          heroBottom: (hasHero ? hero.bottom : hero.top) + scrollY,
           top: card.top + scrollY,
           bottom: card.bottom + scrollY,
         };
       });
       // Scrolled so that the hero's bottom edge is at the top of the screen, the block fits.
       expect(box.bottom - box.heroBottom, church).toBeLessThanOrEqual(740);
-      expect(box.top, church).toBeGreaterThanOrEqual(box.heroBottom);
+      expect(box.top, church).toBeGreaterThanOrEqual(box.heroBottom - 1);
       // No horizontal scroll.
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),

@@ -44,6 +44,7 @@ export async function PublicPageHeader({
   actions,
   id,
   className,
+  offset,
   "data-testid": testId,
 }: {
   title: string;
@@ -53,13 +54,11 @@ export async function PublicPageHeader({
   actions?: ReactNode;
   id?: string;
   className?: string;
+  /** Top padding step of the column on a board site (see `BoardPageTitle`). */
+  offset?: "10" | "8" | "6";
   "data-testid"?: string;
 }) {
-  const [t, href, board] = await Promise.all([
-    getT("public.chrome"),
-    getSiteHref(),
-    isBoardSite(),
-  ]);
+  const [t, href, board] = await Promise.all([getT("public.chrome"), getSiteHref(), isBoardSite()]);
   const crumbs = (
     <Breadcrumbs
       label={t("breadcrumbs")}
@@ -79,6 +78,7 @@ export async function PublicPageHeader({
         {...(id ? { id } : {})}
         {...(testId ? { testId } : {})}
         {...(className ? { className } : {})}
+        {...(offset ? { offset } : {})}
       />
     );
   }
@@ -93,6 +93,45 @@ export async function PublicPageHeader({
       {...(id ? { id } : {})}
       {...(testId ? { "data-testid": testId } : {})}
       {...(className ? { className } : {})}
+    />
+  );
+}
+
+/**
+ * A page that renders its own breadcrumbs and `h1` (`children`) keeps them as they are, except on
+ * a Tábla site, where the title continues the masthead's board: breadcrumbs, the one `h1` and an
+ * optional lead and meta line. `offset` is the top padding of the column the page puts it in.
+ */
+export async function PublicTitle({
+  title,
+  trail = [],
+  lead,
+  meta,
+  actions,
+  id,
+  offset,
+  children,
+}: {
+  title: string;
+  trail?: BreadcrumbItem[];
+  lead?: ReactNode;
+  meta?: ReactNode;
+  actions?: ReactNode;
+  id?: string;
+  offset?: "10" | "8" | "6";
+  /** The default (other themes') title block. */
+  children: ReactNode;
+}) {
+  if (!(await isBoardSite())) return <>{children}</>;
+  return (
+    <PublicPageHeader
+      title={title}
+      trail={trail}
+      {...(lead ? { lead } : {})}
+      {...(meta ? { meta } : {})}
+      {...(actions ? { actions } : {})}
+      {...(id ? { id } : {})}
+      {...(offset ? { offset } : {})}
     />
   );
 }

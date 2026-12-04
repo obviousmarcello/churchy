@@ -18,7 +18,9 @@ import {
 import { TERM_ROUTE_HEADER, termRoutePath } from "@/lib/term-routes";
 import { getPublicAnnouncementSite } from "@/server/public-announcements";
 import { getRequestRepositories } from "@/server/repositories";
+import { isBoardSite } from "@/server/public-theme";
 import { ArchiveView } from "./archive-view";
+import { BoardWeekView } from "./board-week-view";
 import { WeekView } from "./week-view";
 import "./print.css";
 import { getSiteHref } from "@/server/site-base";
@@ -71,12 +73,13 @@ export default async function AnnouncementsPage({
   // Only reachable through the public term slug, never at the internal path.
   if ((await headers()).get(TERM_ROUTE_HEADER) !== "announcementsSection") notFound();
 
-  const [site, params, t, common, siteHref] = await Promise.all([
+  const [site, params, t, common, siteHref, board] = await Promise.all([
     getPublicAnnouncementSite(),
     searchParams,
     getT("public.announcements"),
     getT("common"),
     getSiteHref(),
+    isBoardSite(),
   ]);
   if (site === null || !site.config.modules.announcements) notFound();
   const { ctx, tenant, config } = site;
@@ -93,7 +96,14 @@ export default async function AnnouncementsPage({
       repos.announcements.latest(ctx),
     ]);
     content = (
-      <ArchiveView basePath={basePath} list={list} latestId={latest?.id ?? null} family={family} />
+      <ArchiveView
+        basePath={basePath}
+        list={list}
+        latestId={latest?.id ?? null}
+        family={family}
+        board={board}
+        church={tenant.name}
+      />
     );
   } else {
     // A week given another way (`2026. 11. 12.`, a weekday) is redirected to its Sunday.
@@ -120,15 +130,28 @@ export default async function AnnouncementsPage({
             </Alert>
           </div>
         ) : null}
-        <WeekView
-          basePath={basePath}
-          ctx={ctx}
-          announcement={announcement}
-          sunday={week.kind === "week" ? week.sunday : (latest?.weekSunday ?? null)}
-          latestId={latest?.id ?? null}
-          items={all.items}
-          family={family}
-        />
+        {board ? (
+          <BoardWeekView
+            basePath={basePath}
+            ctx={ctx}
+            church={tenant.name}
+            announcement={announcement}
+            sunday={week.kind === "week" ? week.sunday : (latest?.weekSunday ?? null)}
+            latestId={latest?.id ?? null}
+            items={all.items}
+            family={family}
+          />
+        ) : (
+          <WeekView
+            basePath={basePath}
+            ctx={ctx}
+            announcement={announcement}
+            sunday={week.kind === "week" ? week.sunday : (latest?.weekSunday ?? null)}
+            latestId={latest?.id ?? null}
+            items={all.items}
+            family={family}
+          />
+        )}
       </>
     );
   }
@@ -142,12 +165,14 @@ export default async function AnnouncementsPage({
         data-print-page="announcements"
         className="mx-auto w-full max-w-(--content-max) px-(--gutter) py-8 print:max-w-none print:p-0"
       >
-        <p
-          className="text-fs-3 font-semibold text-muted print:text-[11pt]"
-          data-testid="announcements-church"
-        >
-          {tenant.name}
-        </p>
+        {board ? null : (
+          <p
+            className="text-fs-3 font-semibold text-muted print:text-[11pt]"
+            data-testid="announcements-church"
+          >
+            {tenant.name}
+          </p>
+        )}
         {content}
       </div>
     </PageShell>

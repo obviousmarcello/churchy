@@ -10,7 +10,7 @@ import { LOCATIONS_PATH, jsonLdScript, locationJsonLd, toHuAddress } from "@/lib
 import { getPublicCtx } from "@/server/public-site";
 import { getRequestRepositories } from "@/server/repositories";
 import { requirePublicModule } from "@/server/plans";
-import { PublicBreadcrumbs } from "@/components/public/public-page-header";
+import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -65,16 +65,22 @@ export default async function LocationPage({ params }: Params) {
         }}
       />
       <div className="mx-auto grid w-full max-w-(--content-max) gap-10 px-(--gutter) py-10">
-        <header className="grid gap-3">
-          <PublicBreadcrumbs
-            trail={[{ label: t("title"), href: LOCATIONS_PATH }]}
-            current={location.name}
-          />
-          <p className="text-fs-2 font-semibold text-accent-text">{t(`kind.${location.kind}`)}</p>
-          <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
-            {location.name}
-          </h1>
-        </header>
+        <PublicTitle
+          title={location.name}
+          trail={[{ label: t("title"), href: LOCATIONS_PATH }]}
+          lead={t(`kind.${location.kind}`)}
+        >
+          <header className="grid gap-3">
+            <PublicBreadcrumbs
+              trail={[{ label: t("title"), href: LOCATIONS_PATH }]}
+              current={location.name}
+            />
+            <p className="text-fs-2 font-semibold text-accent-text">{t(`kind.${location.kind}`)}</p>
+            <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+              {location.name}
+            </h1>
+          </header>
+        </PublicTitle>
 
         <div className="grid gap-10 lg:grid-cols-2">
           <section aria-labelledby="location-address" className="grid content-start gap-4">

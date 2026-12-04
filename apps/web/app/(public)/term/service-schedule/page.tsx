@@ -7,6 +7,9 @@ import { formatDateShort, todayInBudapest } from "@churchy/hu";
 import { effectiveConfig } from "@churchy/presets";
 import type { DayContextFn } from "@churchy/schedule";
 import { Alert, PageShell } from "@churchy/ui";
+import { BoardPageTitle } from "@/components/tabla/board-header";
+import { BoardScheduleWeek } from "@/components/tabla/schedule-board";
+import { isBoardSite } from "@/server/public-theme";
 import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import {
@@ -66,7 +69,7 @@ export default async function ServiceSchedulePage({
   if (request.tenantId === undefined) notFound();
   const ctx = publicCtx(request.tenantId);
   const repos = await getRequestRepositories();
-  const [tenant, allLocations, data, params, t, common, siteHref] = await Promise.all([
+  const [tenant, allLocations, data, params, t, common, siteHref, board] = await Promise.all([
     repos.tenants.current(ctx),
     repos.locations.list(ctx),
     repos.schedule.getScheduleData(ctx),
@@ -74,6 +77,7 @@ export default async function ServiceSchedulePage({
     getT("public.schedule"),
     getT("common"),
     getSiteHref(),
+    isBoardSite(),
   ]);
   if (tenant === null) notFound();
   const config = effectiveConfig({
@@ -124,50 +128,95 @@ export default async function ServiceSchedulePage({
         data-print-page="service-schedule"
         className="mx-auto w-full max-w-(--content-max) px-(--gutter) py-8 print:max-w-none print:p-0"
       >
-        <p
-          className="text-fs-3 font-semibold text-muted print:text-[11pt]"
-          data-testid="schedule-church"
-        >
-          {tenant.name}
-        </p>
-        <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary print:text-[22pt]">
-          {t.term("serviceSchedule").nom}
-        </h1>
+        {board ? (
+          <>
+            <BoardPageTitle
+              title={t.term("serviceSchedule").nom}
+              lead={<span data-testid="schedule-church">{tenant.name}</span>}
+              crumbs={null}
+              offset="8"
+              className="print:pb-2"
+            >
+              <ScheduleFilters
+                basePath={siteHref(basePath)}
+                week={week}
+                locations={allLocations}
+                location={location}
+                dateValue={
+                  dateParam.kind === "invalid"
+                    ? dateParam.raw
+                    : formatDateShort(dateParam.kind === "date" ? dateParam.date : today)
+                }
+                dateError={dateParam.kind === "invalid"}
+                board={board}
+              />
+              <BoardScheduleWeek
+                week={week}
+                days={days}
+                locations={allLocations}
+                showLocation={locations.length > 1}
+                serviceTypes={config.serviceTypes}
+                today={today}
+                now={now.getTime()}
+              />
+            </BoardPageTitle>
+            {locationSlug !== undefined && location === null ? (
+              <div className="mt-4 max-w-prose print:hidden">
+                <Alert tone="warning">
+                  <p>{t("unknownLocation")}</p>
+                </Alert>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <p
+              className="text-fs-3 font-semibold text-muted print:text-[11pt]"
+              data-testid="schedule-church"
+            >
+              {tenant.name}
+            </p>
+            <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary print:text-[22pt]">
+              {t.term("serviceSchedule").nom}
+            </h1>
 
-        <ScheduleFilters
-          basePath={siteHref(basePath)}
-          week={week}
-          locations={allLocations}
-          location={location}
-          dateValue={
-            dateParam.kind === "invalid"
-              ? dateParam.raw
-              : formatDateShort(dateParam.kind === "date" ? dateParam.date : today)
-          }
-          dateError={dateParam.kind === "invalid"}
-        />
+            <ScheduleFilters
+              basePath={siteHref(basePath)}
+              week={week}
+              locations={allLocations}
+              location={location}
+              dateValue={
+                dateParam.kind === "invalid"
+                  ? dateParam.raw
+                  : formatDateShort(dateParam.kind === "date" ? dateParam.date : today)
+              }
+              dateError={dateParam.kind === "invalid"}
+            />
 
-        {locationSlug !== undefined && location === null ? (
-          <div className="mt-4 max-w-prose print:hidden">
-            <Alert tone="warning">
-              <p>{t("unknownLocation")}</p>
-            </Alert>
-          </div>
-        ) : null}
+            {locationSlug !== undefined && location === null ? (
+              <div className="mt-4 max-w-prose print:hidden">
+                <Alert tone="warning">
+                  <p>{t("unknownLocation")}</p>
+                </Alert>
+              </div>
+            ) : null}
 
-        <WeekView
-          week={week}
-          days={days}
-          locations={allLocations}
-          showLocation={locations.length > 1}
-          serviceTypes={config.serviceTypes}
-          today={today}
-          now={now.getTime()}
-        />
+            <WeekView
+              week={week}
+              days={days}
+              locations={allLocations}
+              showLocation={locations.length > 1}
+              serviceTypes={config.serviceTypes}
+              today={today}
+              now={now.getTime()}
+            />
+          </>
+        )}
 
         <RegularSchedule
           regular={regularSchedule(locations, data, today)}
           serviceTypes={config.serviceTypes}
+          board={board}
         />
       </div>
     </PageShell>

@@ -20,7 +20,7 @@ export function BoardHeader({
   /** The next service, linked to the schedule; omitted on the home page. */
   next?: { href: string; caption: string; time: string; when: string } | null;
   extra?: ReactNode;
-  labels: { navigation: string; menu: string };
+  labels: { navigation: string; menu: string; openMenu: string };
 }) {
   return (
     <header data-board="" className="relative z-40" data-testid="board-header">
@@ -28,7 +28,7 @@ export function BoardHeader({
         <a
           href={brand.href}
           data-testid="site-brand"
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-board-text no-underline lg:flex-none"
+          className="order-1 flex min-h-11 min-w-0 flex-1 lg:order-none items-center gap-3 text-board-text no-underline lg:flex-none"
         >
           {brand.logo ? <span className="shrink-0">{brand.logo}</span> : null}
           <span className="max-w-[18ch] font-heading text-fs-4 leading-[1.05] font-bold tracking-[0.04em] text-balance uppercase lg:text-fs-5">
@@ -40,7 +40,7 @@ export function BoardHeader({
           <a
             href={next.href}
             data-testid="header-next-service"
-            className="order-last flex min-h-11 items-center gap-3 text-board-text no-underline sm:order-none lg:order-last"
+            className="order-3 flex min-h-11 basis-full items-center gap-3 text-board-text no-underline lg:order-last lg:basis-auto lg:max-xl:hidden"
           >
             <TimeTile time={next.time} size="sm" />
             <span className="flex flex-col font-heading leading-tight">
@@ -54,8 +54,15 @@ export function BoardHeader({
 
         <nav aria-label={labels.navigation} className="contents">
           {/* Phones and tablets: one disclosure; the list opens under the bar, on the board. */}
-          <details className="group/menu w-auto lg:hidden" data-testid="board-menu">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-board-rail px-3 font-heading text-fs-3 font-semibold text-board-text [&::-webkit-details-marker]:hidden">
+          <details
+            className="group/menu order-2 w-auto lg:hidden lg:order-none"
+            data-testid="board-menu"
+          >
+            <summary
+              role="button"
+              aria-label={labels.openMenu}
+              className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-board-rail px-3 font-heading text-fs-3 font-semibold text-board-text [&::-webkit-details-marker]:hidden"
+            >
               <MenuIcon className="size-5" />
               {labels.menu}
             </summary>
@@ -135,7 +142,11 @@ function NavList({
           </li>
         ) : (
           <li key={item.href + item.label}>
-            <a href={item.href} aria-current={item.current ? "page" : undefined} className={itemClass}>
+            <a
+              href={item.href}
+              aria-current={item.current ? "page" : undefined}
+              className={itemClass}
+            >
               {item.label}
             </a>
           </li>
@@ -145,6 +156,8 @@ function NavList({
     </ul>
   );
 }
+
+const OFFSET = { "10": "-mt-10", "8": "-mt-8", "6": "-mt-6 lg:-mt-8" } as const;
 
 /**
  * Title of a sub-page on the board: breadcrumbs, the page's `h1`, lead, meta and actions. It
@@ -159,9 +172,13 @@ export function BoardPageTitle({
   id,
   className,
   testId,
+  titleTestId,
+  offset = "10",
   children,
 }: {
   title: string;
+  /** The top padding (Tailwind step) of the column the title sits in, which the board cancels. */
+  offset?: "10" | "8" | "6";
   lead?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
@@ -169,20 +186,23 @@ export function BoardPageTitle({
   id?: string;
   className?: string;
   testId?: string;
+  /** Test id of the `h1`. */
+  titleTestId?: string;
   /** More board content under the title (the schedule's week). */
   children?: ReactNode;
 }) {
   return (
-    <header
+    <div
       data-board="bleed"
       data-testid={testId}
-      className={cn("-mt-10 grid gap-3 pt-6 pb-9 lg:pt-8 lg:pb-11", className)}
+      className={cn(OFFSET[offset], "grid gap-3 pt-6 pb-9 lg:pt-8 lg:pb-11", className)}
     >
       {crumbs}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="grid max-w-(--measure) min-w-0 gap-3">
           <h1
             id={id}
+            data-testid={titleTestId}
             className="font-heading text-[clamp(2.25rem,1.55rem+2.6vw,3.5rem)] leading-[1.02] font-semibold text-balance"
           >
             {title}
@@ -197,6 +217,6 @@ export function BoardPageTitle({
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
       {children}
-    </header>
+    </div>
   );
 }

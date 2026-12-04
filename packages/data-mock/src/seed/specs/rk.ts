@@ -321,7 +321,7 @@ export const rkSpec: ChurchSpec = {
     slug: "szent-tivadar",
     name: "Szent Tivadar Plébánia",
     shortName: "Szent Tivadar",
-    tagline: "Isten hozta Önt dunaligeti közösségünkben!",
+    tagline: "Isten hozott dunaligeti közösségünkben!",
     denomination: "rk",
     planKey: "teljes",
     wsTier: "m150",

@@ -7,7 +7,7 @@ import { getT } from "@/i18n/server";
 import { getTerms } from "@/i18n/terms";
 import { canonicalPagePath, isReservedPageSlug, pagePath } from "@/lib/pages/public-pages";
 import { getPublicSite, getPublishedPage, listPublishedPages } from "@/server/public-pages";
-import { PublicBreadcrumbs } from "@/components/public/public-page-header";
+import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
 
 /**
@@ -58,10 +58,12 @@ export default async function StaticPage({ params }: { params: Params }) {
         className="mx-auto flex w-full max-w-(--content-max) flex-col gap-8 px-(--gutter) py-10"
         data-testid="static-page"
       >
-        <PublicBreadcrumbs trail={[]} current={page.title} />
-        <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
-          {page.title}
-        </h1>
+        <PublicTitle title={page.title}>
+          <PublicBreadcrumbs trail={[]} current={page.title} />
+          <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+            {page.title}
+          </h1>
+        </PublicTitle>
         <PublicBlocks blocks={page.blocks} className="max-w-prose" />
       </article>
     </PageShell>

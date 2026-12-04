@@ -355,7 +355,7 @@ export const refSpec: ChurchSpec = {
     slug: "dunaligeti-reformatus",
     name: "Dunaligeti Református Egyházközség",
     shortName: "Dunaligeti Református Egyházközség",
-    tagline: "„Jöjjetek énhozzám mindnyájan…” — Isten hozta Önt gyülekezetünkben!",
+    tagline: "„Jöjjetek énhozzám mindnyájan…” — Isten hozott gyülekezetünkben!",
     denomination: "ref",
     planKey: "teljes",
     wsTier: "m150",

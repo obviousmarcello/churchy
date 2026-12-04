@@ -34,7 +34,7 @@ test.describe("message catalog, Hungarian formats and terminology", () => {
     await page.goto(SHOWCASE);
     const live = page.getByTestId("showcase-terms-live");
     await expect(live).toContainText("Következő szentmisék");
-    await expect(live).toContainText("Üdvözöljük a plébánia oldalán!");
+    await expect(live).toContainText("Üdvözlünk a plébánia oldalán!");
     await expect(live).not.toContainText("{");
   });
 

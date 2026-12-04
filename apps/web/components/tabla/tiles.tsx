@@ -35,8 +35,10 @@ export function TimeTile({
       data-tile={state}
       className={cn(
         "board-tile inline-flex shrink-0 items-center justify-center font-heading leading-none font-bold tabular-nums",
-        size === "lg" && "min-w-[5.6ch] px-2.5 pt-2 pb-1.5 text-[2.5rem] sm:text-[3.25rem]",
-        size === "md" && "min-w-[5.4ch] px-2 pt-1.5 pb-1 text-[1.75rem] sm:text-[2rem]",
+        size === "lg" &&
+          "min-w-[5.6ch] px-2.5 pt-1.5 pb-1 text-[2rem] sm:pt-2 sm:pb-1.5 sm:text-[3.25rem]",
+        size === "md" &&
+          "min-w-[5.4ch] px-2 pt-1 pb-0.5 text-[1.5rem] sm:pt-1.5 sm:pb-1 sm:text-[2rem]",
         size === "sm" && "min-w-[5.2ch] px-1.5 pt-1 pb-0.5 text-fs-5",
       )}
     >
@@ -106,11 +108,15 @@ export function BoardEntry({
       ? service.original.time
       : null;
   const typeLabel = serviceTypeLabel(service.serviceType, serviceTypes);
-  const notes = [
-    service.language !== DEFAULT_LANGUAGE ? capitalize(labels.language(service.language)) : null,
+  const notes: ReactNode[] = [
+    service.language !== DEFAULT_LANGUAGE ? (
+      <span key="language" data-badge="language">
+        {capitalize(labels.language(service.language))}
+      </span>
+    ) : null,
     next && labels.next ? labels.next : null,
     inProgress && labels.inProgress ? labels.inProgress : null,
-  ].filter((n): n is string => !!n);
+  ].filter((n): n is NonNullable<typeof n> => !!n);
 
   return (
     <li
@@ -126,13 +132,10 @@ export function BoardEntry({
       <TimeTile time={service.time} state={state} size={size} />
       <span className="grid min-w-0 gap-0.5 font-heading leading-tight">
         {badge ? (
-          <span
-            className="text-fs-2 font-semibold tracking-[0.06em] text-board-mark uppercase"
-            data-badge="exception"
-          >
-            {badge === "added" ? <span aria-hidden="true">+ </span> : null}
-            {dateLabel ? <>{dateLabel} · </> : null}
-            {labels.badge(badge)}
+          <span className="flex gap-1 text-fs-2 font-semibold tracking-[0.06em] text-board-mark uppercase">
+            {badge === "added" ? <span aria-hidden="true">+</span> : null}
+            {dateLabel ? <span>{dateLabel} ·</span> : null}
+            <span data-badge="exception">{labels.badge(badge)}</span>
           </span>
         ) : null}
         <span
@@ -147,7 +150,7 @@ export function BoardEntry({
         <span className="text-fs-2 text-board-muted">
           {place ? typeLabel : null}
           {place && notes.length > 0 ? " · " : null}
-          {notes.join(" · ")}
+          {notes.flatMap((note, i) => (i === 0 ? [note] : [" · ", note]))}
           {movedFrom ? (
             <>
               {place || notes.length > 0 ? " · " : null}
@@ -156,7 +159,9 @@ export function BoardEntry({
           ) : null}
         </span>
         {service.reason ? (
-          <span className="line-clamp-2 text-fs-2 text-board-muted">{service.reason}</span>
+          <span className="line-clamp-1 text-fs-2 text-board-muted sm:line-clamp-2">
+            {service.reason}
+          </span>
         ) : null}
       </span>
     </li>
@@ -184,9 +189,9 @@ export function BoardRail({
       data-testid={testId}
       data-date={date}
       aria-current={current ? "date" : undefined}
-      className="grid gap-3 border-t border-board-rail py-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-center sm:gap-6"
+      className="grid gap-2 border-t border-board-rail py-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-center sm:gap-6 sm:py-4"
     >
-      <div className="font-heading leading-tight">
+      <div className="flex flex-wrap items-baseline gap-x-3 font-heading leading-tight sm:block">
         <h3 className="text-fs-4 font-semibold tracking-[0.06em] uppercase">{label}</h3>
         {sub ? (
           <p className="text-fs-2 font-medium tracking-[0.04em] text-board-muted uppercase">
@@ -201,7 +206,7 @@ export function BoardRail({
 
 export function BoardEntries({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-x-8 sm:gap-y-4">
+    <ul className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-8 sm:gap-y-4">
       {children}
     </ul>
   );
@@ -249,6 +254,7 @@ export function BoardWeek({
             label={
               <>
                 {weekdayName(day.date, { capitalize: true })}
+                <span className="sr-only">, </span>
                 {isToday ? (
                   <span className="ml-2 align-[0.1em] text-fs-1 tracking-[0.08em] text-board-mark">
                     {labels.today}

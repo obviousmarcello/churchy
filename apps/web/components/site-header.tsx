@@ -146,7 +146,11 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
             : null
         }
         extra={signOut}
-        labels={{ navigation: t("mainNavigation"), menu: chrome("menu") }}
+        labels={{
+          navigation: t("mainNavigation"),
+          menu: chrome("menu"),
+          openMenu: t("openMenu"),
+        }}
       />
     );
   }
