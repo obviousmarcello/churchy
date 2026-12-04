@@ -1,0 +1,16 @@
+Belvárosi Plébánia  ·  Churchy
+
+----------------------------------------
+
+Új teremfoglalási kérés érkezett
+
+Új foglalási kérés érkezett egy általad kezelt teremre. Dönts róla a Munkatérben.
+
+Foglalás megnyitása:
+https://demo.churchy.test/munkater/x
+
+----------------------------------------
+
+Azért kaptad ezt a levelet, mert az értesítés téged érint a Munkatérben.
+Azt, hogy miről kapsz levelet, itt állíthatod: https://demo.churchy.test/munkater/ertesitesek
+Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá.

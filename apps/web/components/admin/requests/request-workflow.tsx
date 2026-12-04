@@ -55,7 +55,7 @@ export function RequestWorkflow({
 
   return (
     <div className="grid gap-8" data-testid="request-workflow">
-      <section aria-labelledby="request-status-heading" className="grid gap-3">
+      <section aria-labelledby="request-status-heading" className="grid gap-3" data-print="hide">
         <h2 id="request-status-heading" className="text-fs-5 font-semibold">
           {t("workflowHeading")}
         </h2>

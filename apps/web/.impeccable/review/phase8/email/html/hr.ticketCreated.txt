@@ -1,0 +1,19 @@
+Belvárosi Plébánia  ·  Churchy
+
+----------------------------------------
+
+Új munkatársi ügy érkezett
+
+Új ügy vár a kezelésedre. Az ügy tartalma adatvédelmi okból nem szerepel az üzenetben: nyisd meg a Munkatérben.
+
+Hivatkozási szám: HR-2026-0007
+Kategória:        Munkatársi ügy
+
+Ügy megnyitása:
+https://demo.churchy.test/munkater/hr/hr-m1
+
+----------------------------------------
+
+Azért kaptad ezt a levelet, mert az értesítés téged érint a Munkatérben.
+Azt, hogy miről kapsz levelet, itt állíthatod: https://demo.churchy.test/munkater/ertesitesek
+Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá.

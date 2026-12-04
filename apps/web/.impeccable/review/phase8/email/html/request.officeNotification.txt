@@ -1,0 +1,19 @@
+Belvárosi Plébánia  ·  Churchy
+
+----------------------------------------
+
+Új kérelem érkezett
+
+A weboldalon keresztül új kérelem érkezett. A tartalmát adatvédelmi okból nem küldjük el e-mailben: nyisd meg a kérelmet a Munkatérben.
+
+Hivatkozási szám: KER-2026-0042
+Kategória:        Lelkipásztori kérelem
+
+Kérelem megnyitása:
+https://demo.churchy.test/admin/kerelmek/req-m1
+
+----------------------------------------
+
+Azért kaptad ezt a levelet, mert az értesítés téged érint a Munkatérben.
+Azt, hogy miről kapsz levelet, itt állíthatod: https://demo.churchy.test/munkater/ertesitesek
+Ezt az üzenetet a Churchy küldte automatikusan, ne válaszolj rá.

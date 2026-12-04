@@ -162,7 +162,9 @@ describe("rendering through React Email", () => {
     const ctx = contextFor();
     const mail = await renderEmail("assignment.requested", {}, ctx);
     expect(mail.link).toBeNull();
-    expect(mail.html).not.toContain("<a ");
+    // No call to action: no button (the footer's settings link is the only link left).
+    expect(mail.html).not.toContain(`class="em-btn em-btn-cell"`);
+    expect(mail.html).not.toContain("v:roundrect");
     expect(renderPush("assignment.requested", {}, ctx).link).toBeNull();
   });
 
@@ -185,6 +187,87 @@ describe("rendering through React Email", () => {
       expect(reformed.html.toLowerCase()).not.toContain("szentmise");
       expect(reformed.text.toLowerCase()).not.toContain("szentmise");
     }
+  });
+});
+
+describe("frame", () => {
+  const params = PARAMS["hr.ticketCreated"];
+
+  it("is a 600 px table layout with inline styles and a Figtree-first system font stack", async () => {
+    const { html } = await renderEmail("hr.ticketCreated", params, contextFor());
+    expect(html).toContain("max-width:600px");
+    expect(html).toContain('role="presentation"');
+    expect(html).toMatch(/font-family:Figtree, system-ui,/);
+    expect(html).not.toMatch(/<img|url\(/);
+  });
+
+  it("is safe in dark mode: scheme meta, a dark palette and no pure black or white", async () => {
+    const { html } = await renderEmail("hr.ticketCreated", params, contextFor());
+    expect(html).toContain('<meta name="color-scheme" content="light dark"/>');
+    expect(html).toContain("prefers-color-scheme: dark");
+    expect(html.toLowerCase()).not.toMatch(/#000000|#000(?![0-9a-f])|#fff(?![0-9a-f])/);
+    // The sheet and the ink are the product's near-white and near-black.
+    expect(html).toContain("background-color:#fcfdfc");
+    expect(html).toContain("color:#131a16");
+  });
+
+  it("has one bulletproof primary button (green, 6 px radius, Outlook VML) and no pills", async () => {
+    const { html } = await renderEmail("hr.ticketCreated", params, contextFor());
+    expect(html.match(/class="em-btn em-btn-cell"/g)).toHaveLength(1);
+    expect(html).toContain("background-color:#005f3f;border-radius:6px");
+    expect(html).toContain("<!--[if mso]><v:roundrect");
+    expect(html).toContain('href="https://demo.churchy.test/munkater/hr/hr-m1"');
+    expect(html).not.toMatch(/border-radius:(999|\d{2,}px)/);
+  });
+
+  it("sets the reference number in tabular figures", async () => {
+    const { html } = await renderEmail("hr.ticketCreated", params, contextFor());
+    expect(html).toMatch(/font-variant-numeric:tabular-nums[^>]*>HR-2026-0007</);
+  });
+
+  it("explains why the message arrived and how to change notifications, by audience", async () => {
+    const ctx = contextFor();
+    const settings = "https://demo.churchy.test/munkater/ertesitesek";
+    const member = await renderEmail("hr.ticketCreated", params, ctx);
+    expect(visibleText(member.html)).toContain(ctx.t("layout.why.member"));
+    expect(member.html).toContain(`href="${settings}"`);
+    expect(member.text).toContain(settings);
+
+    const office = await renderEmail("contact.message", PARAMS["contact.message"], ctx);
+    expect(visibleText(office.html)).toContain(ctx.t("layout.why.office"));
+    expect(office.html).toContain(`href="${settings}"`);
+
+    // People without an account cannot change anything: no settings link.
+    for (const key of ["request.confirmation", "member.invitation"] as const) {
+      const mail = await renderEmail(key, PARAMS[key], ctx);
+      expect(mail.html, key).not.toContain(settings);
+      expect(mail.text, key).not.toContain(settings);
+    }
+    const visitor = await renderEmail("request.confirmation", PARAMS["request.confirmation"], ctx);
+    expect(visibleText(visitor.html)).toContain(ctx.t("layout.why.visitor"));
+  });
+
+  it("lays the plain text out cleanly: no upper-casing, aligned facts, the link once", async () => {
+    const ctx = contextFor();
+    const mail = await renderEmail("hr.ticketCreated", params, ctx);
+    const rule = "-".repeat(40);
+    expect(mail.text).toBe(
+      [
+        "Belvárosi Plébánia  ·  Churchy",
+        rule,
+        ctx.t("hr.ticketCreated.heading"),
+        ctx.t("hr.ticketCreated.body"),
+        "Hivatkozási szám: HR-2026-0007\nKategória:        Munkatársi ügy",
+        `${ctx.t("hr.ticketCreated.cta")}:\nhttps://demo.churchy.test/munkater/hr/hr-m1`,
+        rule,
+        [
+          ctx.t("layout.why.member"),
+          `${ctx.t("layout.settingsText")} https://demo.churchy.test/munkater/ertesitesek`,
+          ctx.t("layout.footerNotice"),
+        ].join("\n"),
+      ].join("\n\n") + "\n",
+    );
+    expect(mail.text.match(/munkater\/hr\/hr-m1/g)).toHaveLength(1);
   });
 });
 

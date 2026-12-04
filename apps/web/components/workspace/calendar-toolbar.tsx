@@ -63,7 +63,7 @@ export async function CalendarToolbar({
   return (
     <div className="flex flex-col gap-3" data-testid="calendar-toolbar">
       <div className="flex flex-wrap items-center gap-3">
-        <div className={groupClass}>
+        <div className={groupClass} data-print="hide">
           <Link
             href={q({ date: stepDate(effective, params.date, -1) })}
             className={segmentClass}
