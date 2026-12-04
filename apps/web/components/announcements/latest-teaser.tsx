@@ -5,7 +5,7 @@ import { announcementWeek, announcementsHref, teaserLines } from "@/lib/announce
 import { termRoutePath } from "@/lib/term-routes";
 import { getLatestAnnouncement, getPublicAnnouncementSite } from "@/server/public-announcements";
 import { getRequestRepositories } from "@/server/repositories";
-import { isBoardSite } from "@/server/public-theme";
+import { publicThemeStructure } from "@/server/public-theme";
 import { getSiteHref } from "@/server/site-base";
 
 /** Lines of the latest announcement the teaser shows. */
@@ -23,11 +23,13 @@ const EARLIER_SHOWN = 5;
 export async function LatestAnnouncementTeaser({ empty }: { empty?: ReactNode } = {}) {
   const latest = await getLatestAnnouncement();
   if (latest === null) return empty ?? null;
-  const [t, siteHref, board] = await Promise.all([
+  const [t, siteHref, structure] = await Promise.all([
     getT("public.announcements"),
     getSiteHref(),
-    isBoardSite(),
+    publicThemeStructure(),
   ]);
+  // The sheet (this Sunday's lines and the earlier Sundays) serves both redesigned themes.
+  const board = structure !== "default";
   const { announcement, file, config } = latest;
   const week = announcementWeek(announcement.weekSunday, config.calendarFamily);
   const href = siteHref(termRoutePath(t, "announcementsSection"));

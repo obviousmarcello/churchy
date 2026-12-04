@@ -1,7 +1,7 @@
 import type { Announcement, ListPage } from "@churchy/contracts";
 import type { LiturgicalFamily } from "@churchy/calendar";
 import { Badge, Breadcrumbs } from "@churchy/ui";
-import { BoardPageTitle } from "@/components/tabla/board-header";
+import { ThemedPageTitle } from "@/components/public/themed-page-title";
 import { LINK_CLASS } from "@/components/events/event-parts";
 import { getT } from "@/i18n/server";
 import { getSiteHref } from "@/server/site-base";
@@ -35,7 +35,7 @@ export async function ArchiveView({
     <section aria-labelledby="archive-heading" data-testid="announcements-archive">
       {board ? (
         <>
-          <BoardPageTitle
+          <ThemedPageTitle
             id="archive-heading"
             title={t("archiveTitle")}
             lead={t("archiveLead")}

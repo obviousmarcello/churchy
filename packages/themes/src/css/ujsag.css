@@ -1,0 +1,570 @@
+/*
+ * Újság (theme B, redesign Phase 7): the riso bulletin. The site is the congregation's own
+ * two-colour newsletter, printed on a risograph in the church office. Two inks on warm paper:
+ * ink (the church's primary; ALL text is ink) and spot (the church's accent; marks, rules, bars
+ * and large display only, never body text on paper). Where spot prints over an ink-tinted area it
+ * multiplies (the overprint, at most once per page). Square corners, heavy 3 px ink rules between
+ * sections and 1.5 px rules between list rows; no shadows, cards or gradients.
+ *
+ * --c-primary, --c-accent, their derived pairs and the fonts are written at runtime from the
+ * ThemeConfig; the values below equal the defaults in registry.ts (a unit test enforces that).
+ */
+[data-theme="ujsag"] {
+  /* Paper */
+  --c-surface: #f3efe6;
+  --c-surface-raised: #f8f5ee;
+  --c-surface-sunken: #e9e4d8;
+
+  /* Ink: every text. Secondary text is the ink pulled 12 % towards the paper (derived at runtime). */
+  --c-text: var(--c-primary);
+  --c-muted: #35427a;
+
+  /* The two inks (configurable). */
+  --c-primary: #1b2a6b;
+  --c-primary-contrast: #ffffff;
+  --c-accent: #ee2a86;
+  --c-accent-contrast: #000000;
+  --c-accent-text: #be226b;
+  --c-accent-on-primary: #f364a7;
+
+  --c-primary-hover: color-mix(in oklab, var(--c-primary) 86%, white);
+  --c-primary-soft: color-mix(in oklab, var(--c-primary) 8%, var(--c-surface));
+  --c-accent-soft: color-mix(in oklab, var(--c-accent) 14%, var(--c-surface));
+
+  /* Rules, not boxes. */
+  --c-border: color-mix(in oklab, var(--c-primary) 34%, var(--c-surface));
+  --c-border-strong: var(--c-primary);
+  --c-focus: var(--c-primary);
+
+  /* The footer closes the page with an ink band. */
+  --c-inverse: var(--c-primary);
+  --c-inverse-text: var(--c-surface);
+  --c-inverse-muted: var(--c-surface);
+  --c-inverse-accent: var(--c-accent-on-primary);
+
+  /* Status text and grounds for alerts and forms (the schedule marks state with spot capitals). */
+  --c-danger: #a1261b;
+  --c-danger-soft: #f6e4de;
+  --c-success: #2b6a3a;
+  --c-success-soft: #e3eddc;
+  --c-warning: #7a4e00;
+  --c-warning-soft: #f4e8c8;
+  --c-info: #1f5282;
+  --c-info-soft: #e1e8ea;
+
+  /* Typography: one heavy grotesque with an optical-size axis; a wide mono for facts. */
+  --font-heading:
+    "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body:
+    "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "Martian Mono", "Martian Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, Consolas,
+    monospace;
+  --fw-heading: 800;
+  --heading-tracking: -0.03em;
+  --fs-section-title: 1.875rem;
+  --fs-card-title: 1.25rem;
+  --fw-heading-sm: 700;
+
+  /* Shape: square, whatever the stored radius step (hairline softening for controls only). */
+  --radius-control: 2px;
+  --radius-button: 2px;
+  --radius-card: 0px;
+  --radius-overlay: 0px;
+  --radius-tile: 0px;
+  --radius-image: 0px;
+  --radius-badge: 0px;
+
+  /* Print has no shadows: nothing lifts, nothing glows. */
+  --shadow-xs: none;
+  --shadow-card: none;
+  --shadow-raised: none;
+  --shadow-overlay: none;
+  --shadow-primary: none;
+
+  /* A page hero, where a section still asks for one, is plain paper. */
+  --hero-bg: var(--c-surface);
+  --hero-fg: var(--c-primary);
+  --hero-ornament: transparent;
+  --hero-pattern: none;
+  --hero-pattern-size: auto;
+  --hero-pattern-position: center;
+  --hero-pattern-repeat: no-repeat;
+  --hero-pattern-opacity: 0;
+  --ornament-display: none;
+  --hero-action-bg: var(--c-primary);
+  --hero-action-fg: var(--c-primary-contrast);
+  --hero-action-hover: var(--c-primary-hover);
+  --hero-action-soft: var(--c-primary-soft);
+
+  /* The bulletin's own tokens. */
+  --paper: var(--c-surface);
+  --ink: var(--c-primary);
+  --spot: var(--c-accent);
+  --spot-text: var(--c-accent-text);
+  --spot-on-ink: var(--c-accent-on-primary);
+  --rule-heavy: 3px;
+  --rule-light: 1.5px;
+
+  /* Components shared with Tábla speak of a marker and a board; on paper these are the spot and the ink. */
+  --marker: var(--c-accent);
+  --board-text: var(--c-text);
+  --board-muted: var(--c-muted);
+  --board-rail: var(--c-border);
+  --board-mark: var(--c-accent-text);
+
+  /* No hover lift: paper does not float. */
+  --motion-lift-sm: 0px;
+  --motion-lift: 0px;
+}
+
+[data-theme="ujsag"] ::selection {
+  background: var(--c-accent);
+  color: var(--c-accent-contrast);
+}
+
+[data-theme="ujsag"] body,
+[data-theme="ujsag"] {
+  caret-color: var(--c-accent-text);
+  text-decoration-thickness: from-font;
+}
+
+/* Times and dates are the typewriter voice of the bulletin. */
+[data-theme="ujsag"] time,
+[data-theme="ujsag"] .tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Headlines: heavy display grotesque, tight. */
+[data-theme="ujsag"] h1,
+[data-theme="ujsag"] h2,
+[data-theme="ujsag"] h3 {
+  font-family: var(--font-heading);
+  letter-spacing: var(--heading-tracking);
+  text-wrap: balance;
+}
+[data-theme="ujsag"] h3,
+[data-theme="ujsag"] h4 {
+  letter-spacing: -0.015em;
+}
+
+/* Links: ink, underlined with a spot bar. */
+[data-theme="ujsag"] a:not([class]) {
+  color: var(--c-text);
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+[data-theme="ujsag"] a:not([class]):hover {
+  text-decoration-thickness: 4px;
+}
+
+/* Focus: an ink ring with a paper gap; on ink (ribbon, footer) a spot ring. */
+[data-theme="ujsag"] :focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+[data-theme="ujsag"] [data-surface="inverse"] :focus-visible,
+[data-theme="ujsag"] [data-ribbon] :focus-visible {
+  outline-color: var(--c-accent-on-primary);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Flat paper: shadows are switched off (the utilities are compiled with fixed values), boxes of the
+ * public pages become ruled columns (a 1.5 px rule above, no frame, no fill).
+ * ------------------------------------------------------------------------------------------- */
+[data-theme="ujsag"] :is(.shadow-xs, .shadow-card, .shadow-raised, .shadow-primary) {
+  --tw-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+[data-theme="ujsag"] .hover\:shadow-raised:hover {
+  --tw-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+[data-theme="ujsag"] main .rounded-card.bg-surface-raised {
+  background: transparent;
+  border-width: var(--rule-light) 0 0;
+  border-color: var(--c-text);
+  border-radius: 0;
+}
+[data-theme="ujsag"] main .rounded-card.bg-surface-raised:not(.group\/card) {
+  padding-inline: 0;
+}
+[data-theme="ujsag"] main .group\/card:hover {
+  background: var(--c-surface-sunken);
+}
+
+/* The footer closes the page as a square ink band. */
+[data-theme="ujsag"] footer[data-surface="inverse"] {
+  border-radius: 0;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * The bulletin's own parts.
+ * ------------------------------------------------------------------------------------------- */
+
+/* Mono is the voice of facts. */
+[data-theme="ujsag"] .bulletin-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* A mono fact under a short spot bar (when / time / where). */
+[data-theme="ujsag"] .bulletin-fact {
+  border-top: 3px solid var(--c-accent);
+  padding-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+/* Today / marks: a spot underline bar. */
+[data-theme="ujsag"] .bulletin-today {
+  box-shadow: inset 0 -0.38em 0 var(--c-accent);
+}
+/* The overprint: spot multiplies over an ink-tinted element (at most once per page). */
+[data-theme="ujsag"] .bulletin-overprint {
+  position: relative;
+  isolation: isolate;
+}
+[data-theme="ujsag"] .bulletin-overprint::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--c-accent);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Images are printed as a duotone: ink in the shadows, spot in the lights. */
+[data-theme="ujsag"] .bulletin-duotone {
+  position: relative;
+  isolation: isolate;
+  background: var(--c-accent);
+  overflow: hidden;
+}
+[data-theme="ujsag"] .bulletin-duotone > img,
+[data-theme="ujsag"] .bulletin-duotone > picture > img {
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+  mix-blend-mode: multiply;
+}
+[data-theme="ujsag"] .bulletin-duotone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-primary);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* The overprint (the home's one): a spot block multiplied over an ink-tinted date stamp. */
+[data-theme="ujsag"] .bulletin-stamp {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-right: 1.5rem;
+  background: color-mix(in oklab, var(--c-primary) 16%, var(--c-surface));
+  color: var(--c-primary);
+  font-family: var(--font-heading);
+  font-size: 4.5rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="ujsag"] .bulletin-stamp::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: -1.25rem;
+  bottom: -1.25rem;
+  width: 4.25rem;
+  height: 4.25rem;
+  background: var(--c-accent);
+  mix-blend-mode: multiply;
+}
+
+/* Images in pages: a duotone, ink in the shadows and spot in the lights (grayscale, a multiplied
+   spot layer, a lightened ink floor). The caption stays plain on its own paper. */
+[data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li) {
+  position: relative;
+  isolation: isolate;
+}
+[data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li) > img {
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+}
+[data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::before,
+[data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+[data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::before {
+  background: var(--c-accent);
+  mix-blend-mode: multiply;
+}
+[data-theme="ujsag"] :is([data-block="image"], [data-block="gallery"] > li)::after {
+  background: var(--c-primary);
+  mix-blend-mode: lighten;
+}
+[data-theme="ujsag"] [data-block="image"] > figcaption {
+  position: relative;
+  z-index: 2;
+  background: var(--c-surface);
+  padding-top: 0.25rem;
+}
+/* Pictures inside running text print in ink only. */
+[data-theme="ujsag"] main :is(article, .prose) img {
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+}
+
+/* The announcement sheet: numbered lines on ink rules, in the reading face. */
+[data-theme="ujsag"] .sheet-list {
+  counter-reset: sheet;
+  display: grid;
+  max-width: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+[data-theme="ujsag"] .sheet-list > li {
+  counter-increment: sheet;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-block: 0.8rem;
+  border-top: var(--rule-light) solid var(--c-text);
+}
+[data-theme="ujsag"] .sheet-list > li::before {
+  content: counter(sheet, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="ujsag"] .sheet-list > li:last-child {
+  border-bottom: var(--rule-light) solid var(--c-text);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Sub-pages: dated newspaper columns, status as mono capitals, controls in the ink outline.
+ * ------------------------------------------------------------------------------------------- */
+
+/* The date of an event: a heavy numeral over the mono weekday, on a rule. */
+[data-theme="ujsag"] main [data-event-date] {
+  background: transparent;
+  color: var(--c-text);
+  border-radius: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0;
+  width: 4.5rem;
+}
+[data-theme="ujsag"] main [data-event-date] > span:first-child {
+  font-family: var(--font-heading);
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="ujsag"] main [data-event-date] > span:last-child {
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--c-text);
+}
+
+/* The category is mono capitals; a changed time is the word in spot, never a chip. */
+[data-theme="ujsag"] main [data-badge="category"],
+[data-theme="ujsag"] main [data-badge="moved"] {
+  background: transparent;
+  color: var(--c-muted);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+[data-theme="ujsag"] main [data-badge="moved"] {
+  color: var(--c-accent-text);
+  font-weight: 600;
+}
+
+/* Month / list switch: joined segments in an ink outline. */
+[data-theme="ujsag"] [data-view-switch] {
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  border: 2px solid var(--c-text);
+  overflow: hidden;
+}
+[data-theme="ujsag"] [data-view-switch] a {
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  color: var(--c-text);
+  background: transparent;
+}
+[data-theme="ujsag"] [data-view-switch] a[aria-current="page"] {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+[data-theme="ujsag"] [data-view-switch] li + li {
+  border-left: 2px solid var(--c-text);
+}
+
+/* Today: the written word on a spot bar. */
+[data-theme="ujsag"] main [data-today-mark] {
+  background: transparent;
+  color: var(--c-text);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  box-shadow: inset 0 -0.45em 0 var(--c-accent);
+}
+
+/* Opening hours: text and marks. */
+[data-theme="ujsag"] main [data-status-badge] {
+  background: transparent;
+  color: var(--c-text);
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+[data-theme="ujsag"] main [data-status-badge] > span[aria-hidden] {
+  border-radius: 0;
+  background: var(--c-accent);
+}
+[data-theme="ujsag"] main [data-status-badge][data-open="false"] > span[aria-hidden] {
+  background: transparent;
+  border: 2px solid currentColor;
+}
+[data-theme="ujsag"] main tr[data-today] {
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--c-accent);
+}
+[data-theme="ujsag"] main [data-hours-exception] {
+  background: transparent;
+  border: 0;
+  border-top: var(--rule-light) solid var(--c-text);
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+/* Controls: standard fields in the theme's tokens, square with an ink outline. */
+[data-theme="ujsag"]
+  :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) {
+  border-radius: var(--radius-control);
+  border-width: 2px;
+  border-color: var(--c-text);
+  background-color: var(--c-surface-raised);
+}
+[data-theme="ujsag"] .rounded-button {
+  box-shadow: none;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+[data-theme="ujsag"] .rounded-button:hover {
+  box-shadow: none;
+}
+
+/* Tables: heavy head rule, light row rules; no tint. */
+[data-theme="ujsag"] main table {
+  border-collapse: collapse;
+}
+[data-theme="ujsag"] main thead {
+  background: transparent;
+}
+[data-theme="ujsag"] main thead th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-bottom: var(--rule-heavy) solid var(--c-text);
+}
+[data-theme="ujsag"] main tbody tr {
+  border-bottom: var(--rule-light) solid var(--c-text);
+}
+
+/* The schedule's week on one A4 page: two columns, compact, black on white. */
+@media print {
+  [data-theme="ujsag"] [data-print-page] .bulletin-week {
+    columns: 2;
+    column-gap: 1.5rem;
+    border: 0;
+  }
+  [data-theme="ujsag"] [data-print-page] .bulletin-week > li {
+    display: block;
+    padding-block: 3pt;
+    break-inside: avoid;
+    border-color: #000;
+  }
+  [data-theme="ujsag"] [data-print-page] .bulletin-week * {
+    font-size: 10pt;
+    min-width: 0;
+  }
+  [data-theme="ujsag"] [data-print-page] .bulletin-week [data-testid="listing-entry"] {
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+  }
+  [data-theme="ujsag"] [data-print-page] .bulletin-week h3 {
+    font-size: 11pt;
+  }
+  [data-theme="ujsag"] [data-print-page] h1 {
+    font-size: 24pt;
+    color: #000;
+  }
+  [data-theme="ujsag"] .bulletin-today {
+    box-shadow: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2pt;
+  }
+}
+
+@media print {
+  [data-theme="ujsag"] {
+    --c-surface: #ffffff;
+    --c-surface-raised: #ffffff;
+    --c-surface-sunken: #ffffff;
+    --c-primary: #000000;
+    --c-text: #000000;
+    --c-muted: #333333;
+    --c-accent: #000000;
+    --c-accent-text: #000000;
+  }
+  [data-theme="ujsag"] [data-ribbon] {
+    background: none !important;
+    color: #000 !important;
+    border-bottom: 2px solid #000;
+  }
+  [data-theme="ujsag"] .bulletin-overprint::after,
+  [data-theme="ujsag"] .bulletin-duotone::after {
+    display: none;
+  }
+}

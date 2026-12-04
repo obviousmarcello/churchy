@@ -9,7 +9,9 @@ import type { DayContextFn } from "@churchy/schedule";
 import { Alert, PageShell } from "@churchy/ui";
 import { BoardPageTitle } from "@/components/tabla/board-header";
 import { BoardScheduleWeek } from "@/components/tabla/schedule-board";
-import { isBoardSite } from "@/server/public-theme";
+import { publicThemeStructure } from "@/server/public-theme";
+import { BulletinPageTitle } from "@/components/ujsag/page-title";
+import { BulletinScheduleWeek } from "@/components/ujsag/schedule-week";
 import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import {
@@ -69,7 +71,7 @@ export default async function ServiceSchedulePage({
   if (request.tenantId === undefined) notFound();
   const ctx = publicCtx(request.tenantId);
   const repos = await getRequestRepositories();
-  const [tenant, allLocations, data, params, t, common, siteHref, board] = await Promise.all([
+  const [tenant, allLocations, data, params, t, common, siteHref, structure] = await Promise.all([
     repos.tenants.current(ctx),
     repos.locations.list(ctx),
     repos.schedule.getScheduleData(ctx),
@@ -77,9 +79,11 @@ export default async function ServiceSchedulePage({
     getT("public.schedule"),
     getT("common"),
     getSiteHref(),
-    isBoardSite(),
+    publicThemeStructure(),
   ]);
   if (tenant === null) notFound();
+  const bulletin = structure === "bulletin";
+  const board = structure === "board";
   const config = effectiveConfig({
     name: tenant.name,
     denomination: tenant.denomination,
@@ -128,7 +132,45 @@ export default async function ServiceSchedulePage({
         data-print-page="service-schedule"
         className="mx-auto w-full max-w-(--content-max) px-(--gutter) py-8 print:max-w-none print:p-0"
       >
-        {board ? (
+        {bulletin ? (
+          <>
+            <BulletinPageTitle
+              title={t.term("serviceSchedule").nom}
+              lead={<span data-testid="schedule-church">{tenant.name}</span>}
+              className="print:pb-2"
+            >
+              <ScheduleFilters
+                basePath={siteHref(basePath)}
+                week={week}
+                locations={allLocations}
+                location={location}
+                dateValue={
+                  dateParam.kind === "invalid"
+                    ? dateParam.raw
+                    : formatDateShort(dateParam.kind === "date" ? dateParam.date : today)
+                }
+                dateError={dateParam.kind === "invalid"}
+                board
+              />
+              <BulletinScheduleWeek
+                week={week}
+                days={days}
+                locations={allLocations}
+                showLocation={locations.length > 1}
+                serviceTypes={config.serviceTypes}
+                today={today}
+                now={now.getTime()}
+              />
+            </BulletinPageTitle>
+            {locationSlug !== undefined && location === null ? (
+              <div className="mt-4 max-w-prose print:hidden">
+                <Alert tone="warning">
+                  <p>{t("unknownLocation")}</p>
+                </Alert>
+              </div>
+            ) : null}
+          </>
+        ) : board ? (
           <>
             <BoardPageTitle
               title={t.term("serviceSchedule").nom}
@@ -216,7 +258,7 @@ export default async function ServiceSchedulePage({
         <RegularSchedule
           regular={regularSchedule(locations, data, today)}
           serviceTypes={config.serviceTypes}
-          board={board}
+          board={board || bulletin}
         />
       </div>
     </PageShell>

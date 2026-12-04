@@ -27,6 +27,13 @@ export const FONT_PAIRINGS: Record<FontPairingId, FontPairing> = {
     body: '"Literata", "Literata Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif',
     shipped: true,
   },
+  // Újság: one variable grotesque with an optical-size axis for headlines and reading; the mono
+  // face for facts (times, dates, places) is a theme token (`--font-mono`), not part of the pairing.
+  bulletin: {
+    heading: `"Bricolage Grotesque", "Bricolage Grotesque Fallback", ${SANS_FALLBACK}`,
+    body: `"Bricolage Grotesque", "Bricolage Grotesque Fallback", ${SANS_FALLBACK}`,
+    shipped: true,
+  },
   klasszikus: {
     heading:
       '"Cormorant Garamond", "Cormorant Garamond Fallback", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
@@ -97,6 +104,21 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     defaults: {
       colors: { primary: "#1f2a26", accent: "#e8502f" },
       fontPairing: "tabla",
+      heroStyle: "text-only",
+      radius: "square",
+    },
+  },
+  // Theme B (redesign Phase 7): the riso bulletin. Two inks on paper: ink (the church's primary, all
+  // text) and spot (the accent, marks and display only).
+  ujsag: {
+    id: "ujsag",
+    available: true,
+    surface: "#f3efe6",
+    surfaceSunken: "#e9e4d8",
+    text: "#1b2a6b",
+    defaults: {
+      colors: { primary: "#1b2a6b", accent: "#ee2a86" },
+      fontPairing: "bulletin",
       heroStyle: "text-only",
       radius: "square",
     },

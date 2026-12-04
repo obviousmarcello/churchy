@@ -151,8 +151,8 @@ describe("colour validation (FR-103)", () => {
   });
 });
 
-/** Tábla cuts its corners square whatever the stored radius step (redesign Phase 6). */
-const FIXED_RADIUS: ReadonlySet<string> = new Set(["tabla"]);
+/** Tábla and Újság cut their corners square whatever the stored radius step (redesign Phases 6, 7). */
+const FIXED_RADIUS: ReadonlySet<string> = new Set(["tabla", "ujsag"]);
 
 /** Follows `var(--x)` references inside the same declaration list. */
 function resolved(decls: Record<string, string>): Record<string, string> {
@@ -277,6 +277,58 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
   });
 });
 
+describe("Újság (theme B)", () => {
+  const config = defaultThemeConfig("ujsag");
+  const surface = THEMES.ujsag.surface;
+
+  it("prints the ink at 7:1 on paper and the spot at 3:1 as a mark", () => {
+    expect(contrastRatio(config.colors.primary, surface)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(config.colors.accent, surface)).toBeGreaterThanOrEqual(3);
+    expect(validateThemeConfig(config)).toEqual([]);
+  });
+
+  it("derives the spot's text forms: on paper, and on the ink (the ribbon)", () => {
+    const vars = themeToCssVars(config);
+    expect(
+      contrastRatio(vars["--c-accent-text"]!, THEMES.ujsag.surfaceSunken),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(vars["--c-accent-on-primary"]!, config.colors.primary),
+    ).toBeGreaterThanOrEqual(4.5);
+    // Text printed on a spot block is black, which the pink supports at AA.
+    expect(
+      contrastRatio(vars["--c-accent-contrast"]!, config.colors.accent),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("follows a custom ink: secondary text stays AA and the ink is held to 7:1", () => {
+    // A mid navy passes AA on paper but not the 7:1 the ink needs as body text.
+    const mid = resolveThemeConfig({ themeId: "ujsag", colors: { primary: "#4d5fa8" } });
+    const [issue] = validateThemeConfig(mid);
+    expect(issue?.field).toBe("primary");
+    expect(issue?.required).toBe(7);
+    expect(contrastRatio(issue!.suggestion, surface)).toBeGreaterThanOrEqual(7);
+    const darker = resolveThemeConfig({ themeId: "ujsag", colors: { primary: "#0b3d2e" } });
+    const vars = themeToCssVars(darker);
+    expect(contrastRatio(vars["--c-muted"]!, surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(vars["--c-muted"]!, THEMES.ujsag.surfaceSunken)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+
+  it("asks a pale spot colour to reach 3:1 on paper and proposes a shade", () => {
+    const pale = resolveThemeConfig({ themeId: "ujsag", colors: { accent: "#ff5aa5" } });
+    const issue = validateThemeConfig(pale).find((i) => i.field === "accent");
+    expect(issue?.required).toBe(3);
+    expect(contrastRatio(issue!.suggestion, surface)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("only the other themes keep the muted text of their stylesheet", () => {
+    expect(themeToCssVars(defaultThemeConfig("tabla"))["--c-muted"]).toBeUndefined();
+    expect(themeToCssVars(config)["--c-muted"]).toBeDefined();
+  });
+});
+
 describe("shared stylesheet", () => {
   it("meets WCAG AA in the admin variant (higher contrast)", () => {
     const admin = declarations(css("admin.css"));
@@ -307,7 +359,7 @@ describe("shared stylesheet", () => {
     const fonts = css("fonts.css");
     const faces = fonts.match(/@font-face \{[^}]*\}/g) ?? [];
     const web = faces.filter((f) => f.includes("woff2"));
-    expect(web).toHaveLength(46);
+    expect(web).toHaveLength(52);
     expect(web.every((f) => /font-display: swap;/.test(f))).toBe(true);
     expect(fonts).toContain("latin-ext-600-normal.woff2");
     expect(fonts).not.toMatch(/cyrillic|greek|vietnamese/);
@@ -319,6 +371,8 @@ describe("shared stylesheet", () => {
       "Inter",
       "Nunito",
       "Nunito Sans",
+      "Bricolage Grotesque",
+      "Martian Mono",
     ]) {
       const own = web.filter((f) => f.includes(`font-family: "${family}";`));
       expect(
@@ -326,7 +380,7 @@ describe("shared stylesheet", () => {
         family,
       ).toBe(true);
       expect(
-        own.some((f) => /-latin-\d/.test(f)),
+        own.some((f) => /-latin-(\d|opsz)/.test(f)),
         family,
       ).toBe(true);
     }

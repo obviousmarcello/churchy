@@ -45,6 +45,22 @@ const FAMILIES = [
     weights: [400, 600, 700],
     adjust: [100.29, 100.81, 35.2],
   },
+  // Újság (theme B): a variable grotesque with an optical-size axis (heavy and tight at display
+  // sizes, open at text sizes) for headlines and body, and a wide mono for facts. The variable
+  // package ships one file per subset, so the faces carry a weight range instead of one weight each.
+  {
+    name: "Bricolage Grotesque",
+    pkg: "bricolage-grotesque",
+    variable: { dir: "@fontsource-variable/bricolage-grotesque", axes: "opsz", weight: "200 800" },
+    adjust: [104.0, 89.0, 25.6],
+  },
+  {
+    name: "Martian Mono",
+    pkg: "martian-mono",
+    weights: [400, 600],
+    mono: true,
+    adjust: [116.65, 85.73, 17.15],
+  },
 ];
 
 let out = `/*
@@ -60,8 +76,31 @@ for (const f of FAMILIES) {
   const [size, asc, desc] = f.adjust;
   const local = f.serif
     ? 'local("Times New Roman"), local("Liberation Serif"), local("Times")'
-    : 'local("Arial"), local("Liberation Sans"), local("Helvetica")';
+    : f.mono
+      ? 'local("Courier New"), local("Liberation Mono"), local("Menlo")'
+      : 'local("Arial"), local("Liberation Sans"), local("Helvetica")';
   out += `\n@font-face {\n  font-family: "${f.name} Fallback";\n  src: ${local};\n  size-adjust: ${size}%;\n  ascent-override: ${asc}%;\n  descent-override: ${desc}%;\n  line-gap-override: 0%;\n}\n`;
+  if (f.variable) {
+    const { dir, axes, weight } = f.variable;
+    for (const subset of ["latin-ext", "latin"]) {
+      const css = readFileSync(
+        new URL(`../node_modules/${dir}/${axes}.css`, import.meta.url),
+        "utf8",
+      );
+      const m = css.match(
+        new RegExp(
+          `/\\* ${f.pkg}-${subset}-${axes}-normal \\*/[\\s\\S]*?unicode-range:\\s*([^;]+);`,
+        ),
+      );
+      if (!m) throw new Error(`${f.pkg} ${subset} ${axes}`);
+      const range = m[1]
+        .split(",")
+        .map((s) => s.trim())
+        .join(", ");
+      out += `\n@font-face {\n  font-family: "${f.name}";\n  font-style: normal;\n  font-weight: ${weight};\n  font-display: swap;\n  src: url("../../node_modules/${dir}/files/${f.pkg}-${subset}-${axes}-normal.woff2")\n    format("woff2-variations");\n  unicode-range: ${range};\n}\n`;
+    }
+    continue;
+  }
   for (const w of f.weights) {
     const css = readFileSync(
       new URL(`../node_modules/@fontsource/${f.pkg}/${w}.css`, import.meta.url),

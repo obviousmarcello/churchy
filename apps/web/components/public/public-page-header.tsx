@@ -3,7 +3,8 @@ import { Breadcrumbs, PageHeader, type BreadcrumbItem } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { getSiteHref } from "@/server/site-base";
 import { BoardPageTitle } from "@/components/tabla/board-header";
-import { isBoardSite } from "@/server/public-theme";
+import { BulletinPageTitle } from "@/components/ujsag/page-title";
+import { publicThemeStructure } from "@/server/public-theme";
 
 /** Breadcrumb ancestors with their links resolved for the site's base path. */
 function linked(trail: BreadcrumbItem[], href: (path: string) => string): BreadcrumbItem[] {
@@ -58,7 +59,11 @@ export async function PublicPageHeader({
   offset?: "10" | "8" | "6";
   "data-testid"?: string;
 }) {
-  const [t, href, board] = await Promise.all([getT("public.chrome"), getSiteHref(), isBoardSite()]);
+  const [t, href, structure] = await Promise.all([
+    getT("public.chrome"),
+    getSiteHref(),
+    publicThemeStructure(),
+  ]);
   const crumbs = (
     <Breadcrumbs
       label={t("breadcrumbs")}
@@ -66,7 +71,22 @@ export async function PublicPageHeader({
       className="print:hidden"
     />
   );
-  if (board) {
+  if (structure === "bulletin") {
+    // Újság (theme B): a heavy headline on a 3 px rule.
+    return (
+      <BulletinPageTitle
+        title={title}
+        crumbs={crumbs}
+        {...(lead ? { lead } : {})}
+        {...(meta ? { meta } : {})}
+        {...(actions ? { actions } : {})}
+        {...(id ? { id } : {})}
+        {...(testId ? { testId } : {})}
+        {...(className ? { className } : {})}
+      />
+    );
+  }
+  if (structure === "board") {
     // Tábla (theme A): the title continues the masthead's board.
     return (
       <BoardPageTitle
@@ -122,7 +142,7 @@ export async function PublicTitle({
   /** The default (other themes') title block. */
   children: ReactNode;
 }) {
-  if (!(await isBoardSite())) return <>{children}</>;
+  if ((await publicThemeStructure()) === "default") return <>{children}</>;
   return (
     <PublicPageHeader
       title={title}

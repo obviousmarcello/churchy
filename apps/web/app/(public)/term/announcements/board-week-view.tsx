@@ -4,7 +4,7 @@ import { Alert, ButtonLink } from "@churchy/ui";
 import { PrintButton } from "@/components/announcements/print-button";
 import { RichBody } from "@/components/announcements/rich-body";
 import { LINK_CLASS } from "@/components/events/event-parts";
-import { BoardPageTitle } from "@/components/tabla/board-header";
+import { ThemedPageTitle } from "@/components/public/themed-page-title";
 import { getT } from "@/i18n/server";
 import {
   announcementHeading,
@@ -47,7 +47,7 @@ export async function BoardWeekView({
   if (sunday === null) {
     return (
       <>
-        <BoardPageTitle title={t.term("announcementsSection").nom} lead={churchLine} offset="8" />
+        <ThemedPageTitle title={t.term("announcementsSection").nom} lead={churchLine} offset="8" />
         <p
           className="max-w-(--measure) font-body text-fs-4 text-muted"
           data-testid="announcements-empty"
@@ -69,7 +69,7 @@ export async function BoardWeekView({
 
   return (
     <article aria-labelledby="announcement-heading" data-testid="announcement" data-week={sunday}>
-      <BoardPageTitle
+      <ThemedPageTitle
         id="announcement-heading"
         titleTestId="announcement-heading"
         title={announcementHeading(sunday, family, t)}
@@ -145,7 +145,7 @@ export async function BoardWeekView({
             ) : null}
           </ul>
         </nav>
-      </BoardPageTitle>
+      </ThemedPageTitle>
 
       <div className="grid gap-12 pt-10 lg:grid-cols-[minmax(0,var(--measure))_minmax(0,1fr)] lg:gap-20 print:block print:pt-0">
         <div className="min-w-0">

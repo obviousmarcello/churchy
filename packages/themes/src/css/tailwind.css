@@ -12,6 +12,8 @@
      ThemeConfig override these defaults. */
   --font-heading: "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, serif;
   --font-body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
+  /* Facts in Újság (times, dates, places); other themes keep the platform's default mono. */
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   /* Radius scale (configurable step) and semantic radii (design v2). Utilities: rounded-sm…xl,
      rounded-control, rounded-button, rounded-card, rounded-overlay, rounded-tile, rounded-image. */
   --radius-sm: 10px;
@@ -65,6 +67,12 @@
   --color-tile: var(--tile);
   --color-tile-ink: var(--tile-ink);
   --color-marker: var(--marker);
+  /* Újság's two inks on paper (theme B): paper, ink, the spot colour and its derived text forms. */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-spot: var(--spot);
+  --color-spot-text: var(--spot-text);
+  --color-spot-on-ink: var(--spot-on-ink);
   --color-inverse-text: var(--c-inverse-text);
   --color-inverse-muted: var(--c-inverse-muted);
   --color-inverse-accent: var(--c-inverse-accent);
