@@ -34,7 +34,10 @@ import {
 } from "@/lib/music/projection/slides";
 import { MAX_PASSAGE_VERSES } from "@/lib/music/scripture/passage";
 import { referenceStyle } from "@/lib/music/scripture/reference";
-import { useScripturePassages, type ScriptureReading } from "@/app/munkater/vetites/scripture";
+import {
+  useScripturePassages,
+  type ScriptureReading,
+} from "@/app/(stage)/munkater/vetites/scripture";
 import { NoteNamesSelect, useNoteNames } from "@/components/music/note-names";
 import { invalidatePageCache, invalidatePageCacheExcept } from "@/components/music/page-cache";
 import { Button, buttonVariants } from "@/components/music/ui/button";
@@ -1492,7 +1495,8 @@ export function SheetViewer({
     // fixed header and footer. Without them it puts a light gradient there.
     // The safe area keeps the buttons away from the notch and the round corners.
     <div className="fixed inset-0 flex flex-col overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-      <header className="flex h-[calc(3rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 border-b bg-surface px-2 pt-[env(safe-area-inset-top)]">
+      {/* Phones: the title is a row of its own under the buttons, so it is not cut to a letter. */}
+      <header className="flex min-h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 flex-wrap items-center gap-1 border-b bg-surface px-2 pt-[env(safe-area-inset-top)]">
         <Link
           href={backHref}
           aria-label={m.sheet.viewer.close}
@@ -1513,7 +1517,8 @@ export function SheetViewer({
             {contentsOpen ? <PanelLeftCloseIcon /> : <PanelLeftIcon />}
           </Button>
         )}
-        <h1 className="min-w-0 flex-1 truncate px-1 text-sm font-medium">
+        <div aria-hidden className="hidden flex-1 max-md:block" />
+        <h1 className="min-w-0 flex-1 truncate px-1 text-base font-medium max-md:order-last max-md:basis-full max-md:pb-2">
           {title}
           {currentSong && (
             <span className="font-normal text-muted">

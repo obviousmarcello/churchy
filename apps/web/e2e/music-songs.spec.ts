@@ -27,7 +27,7 @@ const search = (page: Page) =>
 test.describe("Énektár (music module)", () => {
   test("list, accent-insensitive search, details and axe", async ({ page }) => {
     await as(page, "zenei", "/munkater/enektar");
-    await expect(page.getByText("1–25 (összesen 44)")).toBeVisible();
+    await expect(page.getByText("1–25 (összesen 46)")).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
 
     // Hungarian search without accents (search_key: unaccent + fold).
@@ -92,7 +92,7 @@ test.describe("Énektár (music module)", () => {
 
   test("a volunteer may read the songs, not add them", async ({ page }) => {
     await as(page, "onkentes", "/munkater/enektar");
-    await expect(page.getByText("1–25 (összesen 44)")).toBeVisible();
+    await expect(page.getByText("1–25 (összesen 46)")).toBeVisible();
     await expect(page.getByRole("link", { name: "Dal hozzáadása" })).toHaveCount(0);
     await page.goto("/munkater/enektar/uj");
     await expect(

@@ -35,9 +35,9 @@ import {
   type X32DelayEffect,
 } from "@/lib/music/mixer/x32";
 import type { MixerSettingsDTO } from "@/server/music/models/mixer-settings";
-import { Choice } from "../kotta/choice";
-import { MidiPortSelect, useMidiPort, type MidiPort } from "../kotta/midi-out";
-import { updateSheetSettings, useSheetSettings } from "../kotta/sheet-settings";
+import { Choice } from "@/app/(stage)/munkater/kotta/choice";
+import { MidiPortSelect, useMidiPort, type MidiPort } from "@/app/(stage)/munkater/kotta/midi-out";
+import { updateSheetSettings, useSheetSettings } from "@/app/(stage)/munkater/kotta/sheet-settings";
 import { mixerSettingsAction } from "./actions-client";
 
 // This device sends the tempo to the delay effects of the mixing desk, with

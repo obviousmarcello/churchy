@@ -9,7 +9,7 @@ import { NativeSelect } from "@/components/music/ui/native-select";
 import { useI18n } from "@/i18n/music/client";
 import { changedPages } from "@/lib/music/page-keys";
 import type { ProjectionThemeDTO } from "@/lib/music/projection/themes";
-import { setEventThemeAction } from "@/app/munkater/vetites/actions-client";
+import { setEventThemeAction } from "@/app/(stage)/munkater/vetites/actions-client";
 
 type Status = { kind: "idle" | "saving" } | { kind: "error"; message: string };
 

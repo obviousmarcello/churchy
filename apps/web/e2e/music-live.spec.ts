@@ -16,14 +16,22 @@ async function openSheet(page: Page) {
   await expect(page).toHaveURL(/\/munkater\/kotta\?arrangement=/);
 }
 
+// Below the `lg` breakpoint the button to start a session lives in the "more" menu of the header.
+async function openLivePopover(page: Page) {
+  const direct = page.getByRole("button", { name: /Közös alkalom/ }).first();
+  if (await direct.isVisible()) {
+    await direct.click();
+    return;
+  }
+  await page.getByRole("button", { name: "Továbbiak" }).click();
+  await page.getByRole("menuitem", { name: /Közös alkalom/ }).click();
+}
+
 test("the user starts a live session on the chord sheet, leads it and ends it", async ({
   page,
 }) => {
   await openSheet(page);
-  await page
-    .getByRole("button", { name: /Közös alkalom/ })
-    .first()
-    .click();
+  await openLivePopover(page);
   await page.getByRole("button", { name: "Közös alkalom indítása" }).click();
   await expect(page).toHaveURL(/\/munkater\/kotta\?session=/);
   await page

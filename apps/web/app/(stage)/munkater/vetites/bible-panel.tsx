@@ -443,7 +443,7 @@ function BibleBrowser({ bible, live, onClickVerse, onShowVerses, onAdd }: BibleB
       {groups.map((group) => (
         <section key={group.label} className="flex flex-col gap-1.5">
           <h3 className="text-xs font-medium text-muted">{group.label}</h3>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-1">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1">
             {group.books.map((book) => (
               <li key={book}>
                 <button
@@ -456,7 +456,7 @@ function BibleBrowser({ bible, live, onClickVerse, onShowVerses, onAdd }: BibleB
                     open(book);
                   }}
                   className={cn(
-                    "w-full truncate rounded-control border px-1 py-1.5 text-sm transition-colors outline-none hover:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50",
+                    "min-h-12 w-full truncate rounded-control border px-1 py-1.5 text-sm transition-colors outline-none hover:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50",
                     book === place.book && "border-primary bg-primary/10",
                   )}
                 >
@@ -646,7 +646,7 @@ function BibleBrowser({ bible, live, onClickVerse, onShowVerses, onAdd }: BibleB
             ) : place.chapter === null ? (
               <section className="flex flex-col gap-1.5">
                 <h3 className="text-xs font-medium text-muted">{t.chapters}</h3>
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-1">
                   {openBook.chapters.map((_, index) => (
                     <li key={index}>
                       <button
@@ -654,7 +654,7 @@ function BibleBrowser({ bible, live, onClickVerse, onShowVerses, onAdd }: BibleB
                         aria-label={format(t.chapter, { chapter: index + 1 })}
                         onClick={() => open(place.book, index + 1)}
                         className={cn(
-                          "w-full rounded-control border py-1.5 text-sm tabular-nums transition-colors outline-none hover:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50",
+                          "min-h-12 w-full rounded-control border py-1.5 text-sm tabular-nums transition-colors outline-none hover:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50",
                           liveChapters.has(index + 1) && "border-primary bg-primary/10",
                         )}
                       >

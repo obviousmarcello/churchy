@@ -117,7 +117,11 @@ export function ListDetail({
             data-list-detail-detail
             className={cn(
               // `@container`: the parts of the item fit their content to the width of the card.
-              "@container flex min-w-0 flex-1 flex-col lg:rounded-card lg:border lg:bg-surface-raised lg:text-text lg:shadow-card",
+              "@container flex min-w-0 flex-1 flex-col lg:text-text",
+              // An item (a song, an event) is an object: a hairline box. The main part of a page with a
+              // supporting list (the rehearsal setlist) is a page, not an object: no box.
+              !supporting &&
+                "lg:rounded-card lg:border lg:has-[>[data-list-detail-choose]]:border-transparent lg:has-[>[data-list-detail-choose]]:bg-surface-sunken",
               // The card stays in view while the list scrolls.
               primary
                 ? "lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:w-96 lg:flex-none lg:overflow-y-auto xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:w-[28rem]"
@@ -234,7 +238,7 @@ function Nav({
               }
               className={cn(
                 "flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-fs-2 font-medium outline-none transition-colors select-none hover:bg-hover hover:text-text focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
-                "lg:rounded-full lg:py-2.5 lg:text-muted",
+                "lg:rounded-button lg:py-2.5 lg:text-muted",
                 "lg:aria-[current]:bg-surface-sunken lg:aria-[current]:text-text",
                 "[&_svg]:size-4 [&_svg]:shrink-0",
               )}

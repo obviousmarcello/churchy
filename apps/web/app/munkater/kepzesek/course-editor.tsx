@@ -60,7 +60,7 @@ import {
   unpublishAction,
   type CourseIssue,
 } from "./actions-client";
-import { useSetlistDrag } from "../vetites/setlist-drag";
+import { useSetlistDrag } from "@/app/(stage)/munkater/vetites/setlist-drag";
 import { ChoiceDialog, type Choice } from "./choice-dialog";
 import { CourseCoverPicker } from "./course-cover-picker";
 import { CourseCoverView } from "./course-icons";

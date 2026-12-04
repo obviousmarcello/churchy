@@ -10,7 +10,7 @@ import type { LiveState } from "@/lib/music/live/protocol";
 import { chartTempo, mixerTempoOf } from "@/lib/music/mixer/chart-tempo";
 import type { ProjectionSource } from "@/lib/music/projection/slides";
 import { cn } from "@/lib/music/utils";
-import { MixerSyncField, mixerSyncHealth, useMixerSync } from "../keverpult/mixer-sync";
+import { MixerSyncField, mixerSyncHealth, useMixerSync } from "@/app/munkater/keverpult/mixer-sync";
 import { updateSheetSettings } from "../kotta/sheet-settings";
 
 const LIGHT_CLASS = {

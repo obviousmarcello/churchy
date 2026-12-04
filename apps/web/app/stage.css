@@ -1,0 +1,51 @@
+/*
+ * Stage scheme (DESIGN.md "Stage scheme"): projection controller, projector screen, overlay and the
+ * chord sheet (`app/(stage)/munkater`). Their layout renders `AdminScope` with `data-scheme="dark"`
+ * and `data-stage` (the dim green-tinted dark tokens of `packages/themes/src/css/admin.css`, ground
+ * `--c-surface` #101412). Everything here is scoped to `[data-stage]`, so the preparation pages
+ * (próba, témák, keverpult) in the app shell are unchanged.
+ */
+
+[data-stage] {
+  /* Distance reading: captions, labels and secondary lines never go below 18 px. */
+  --text-xs: 1.125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 1.125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.25rem;
+  --text-base--line-height: 1.45;
+  --fs-1: 1.125rem;
+  --fs-2: 1.125rem;
+  /* Big targets: every control is at least 48 px, with gloves, on a music stand, in the dark. */
+  --control-h-sm: 3rem;
+  --control-h-md: 3rem;
+  --control-h-lg: 3.5rem;
+}
+
+/*
+ * Paper dimming. The paper of the chord sheet and the pages of PDF files and images are the
+ * brightest thing in a dim room. Both papers are pulled down to the colour that `brightness(.82)`
+ * gives them (white 255 → 209, tinted 249 239 218 → 203 195 178), the
+ * ink and the chords stay at 4.5:1 or more on them (the numbers are in DESIGN.md).
+ */
+[data-stage] [data-sheet-paper="white"] {
+  --sheet-bg: oklch(0.86 0 0);
+  --sheet-fg: oklch(0.18 0 0);
+  --sheet-muted: oklch(0.38 0 0);
+  --sheet-chord: oklch(0.4 0.15 30);
+  --sheet-rule: oklch(0.74 0 0);
+}
+
+[data-stage] [data-sheet-paper="tinted"] {
+  --sheet-bg: oklch(0.82 0.025 86);
+  --sheet-fg: oklch(0.2 0.025 60);
+  --sheet-muted: oklch(0.38 0.03 65);
+  --sheet-chord: oklch(0.4 0.13 35);
+  --sheet-rule: oklch(0.68 0.04 80);
+}
+
+/* Pages that are pictures (PDF canvases, scans) cannot take new colours: they are dimmed. */
+[data-stage] [data-sheet-paper] canvas,
+[data-stage] [data-sheet-paper] img {
+  filter: brightness(0.82);
+}

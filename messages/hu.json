@@ -7384,6 +7384,7 @@
         "useEventTheme": "Esemény témája ({name})",
         "useArrangementTheme": "Változat témája ({name})",
         "useDefaultTheme": "Alapértelmezett ({name})",
+        "defaultThemeName": "Alapértelmezett",
         "saveFailed": "A téma nem mentődött el. Ellenőrizd a kapcsolatot, és próbáld újra.",
         "pptxFontNote": "A PowerPoint csak akkor mutatja a témák betűtípusait, ha azok telepítve vannak a számítógépen."
       },

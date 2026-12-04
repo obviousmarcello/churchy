@@ -45,19 +45,14 @@ export function SheetView({
   if ("notFound" in result) return <NotFound reason={result.notFound} from={from} />;
   if (!hydrated) {
     return (
-      <div
-        data-ui="admin"
-        data-scheme="dark"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-surface text-text"
-      >
+      <div className="fixed inset-0 flex items-center justify-center bg-surface">
         <p className="text-fs-2 text-muted">{m.sheet.page.loading}</p>
       </div>
     );
   }
   const { viewerKey, title, songs, canEditSongs, backHref, modules, scripture } = result.data;
   return (
-    // Stage scheme (spec §3.1): sheet music is read in a dim church or on stage.
-    <div data-ui="admin" data-scheme="dark" className="fixed inset-0 z-50 bg-surface text-text">
+    <div className="fixed inset-0 bg-surface">
       <MusicModulesProvider modules={modules} scripture={scripture}>
         <SheetViewer
           key={viewerKey}
@@ -91,7 +86,7 @@ function NotFound({ reason, from }: { reason: SheetNotFound; from?: string }) {
   const backHref = from ? safeNextPath(from) : "/munkater/enektar";
 
   return (
-    <div className="flex flex-1 items-center justify-center p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-surface p-4">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">

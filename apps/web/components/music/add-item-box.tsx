@@ -149,9 +149,9 @@ export function AddItemBox({
         autoHighlight
         openOnInputClick
       >
-        {/* A round field with a plus, and round buttons next to it, as the other actions of the items. */}
-        <div className="flex gap-2 [&>button]:rounded-full [&>div>button]:rounded-full">
-          <div className="relative min-w-0 flex-1">
+        {/* A field with a plus, and buttons next to it. */}
+        <div className="flex flex-wrap gap-2">
+          <div className="relative min-w-[12rem] flex-1">
             <PlusIcon
               aria-hidden
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
@@ -161,9 +161,7 @@ export function AddItemBox({
               placeholder={placeholder ?? t.addPlaceholder}
               maxLength={EVENT_ITEM_TITLE_MAX_LENGTH}
               autoFocus={autoFocus}
-              render={
-                <Input className="rounded-full border-transparent bg-surface-sunken pl-9 dark:bg-surface-sunken" />
-              }
+              render={<Input className="pl-9" />}
             />
           </div>
           {inputAction?.(title)}

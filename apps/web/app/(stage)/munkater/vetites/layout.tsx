@@ -35,16 +35,8 @@ export default async function ProjectionLayout({ children }: { children: ReactNo
   };
   const scripture = scriptureOn ? await getScriptureConfig() : undefined;
   return (
-    // Stage scheme (spec §3.1): the controller, the projector screen and their empty states are used
-    // in a dim church, so none of them may flash a light page.
-    <div
-      data-ui="admin"
-      data-scheme="dark"
-      className="fixed inset-0 z-50 overflow-auto bg-surface text-text"
-    >
-      <MusicModulesProvider modules={modules} scripture={scripture}>
-        {children}
-      </MusicModulesProvider>
-    </div>
+    <MusicModulesProvider modules={modules} scripture={scripture}>
+      {children}
+    </MusicModulesProvider>
   );
 }

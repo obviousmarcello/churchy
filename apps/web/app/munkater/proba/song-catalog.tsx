@@ -72,7 +72,7 @@ export function SongCatalog({
           placeholder={t.search}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="rounded-full border-transparent bg-surface-sunken/60 pl-9 dark:bg-surface-sunken/60"
+          className="pl-9"
         />
       </div>
       {/* The reason of the disabled "+" buttons and drags: visible, and the description of each button. */}
@@ -123,7 +123,7 @@ export function SongCatalog({
                   onDragEnd={() => onDragChange(false)}
                   style={{ height: ROW_PX }}
                   className={cn(
-                    "group/song flex items-center gap-2 rounded-card pr-1.5 pl-1 transition-colors hover:bg-surface-sunken/60",
+                    "group/song flex items-center gap-2 border-b pr-1.5 pl-1 transition-colors hover:bg-surface-sunken/60",
                     !full && "cursor-grab active:cursor-grabbing",
                   )}
                 >
@@ -149,7 +149,7 @@ export function SongCatalog({
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    className="shrink-0 rounded-full"
+                    className="shrink-0"
                     disabled={full}
                     aria-label={format(t.add, { title: song.title })}
                     aria-describedby={full ? fullId : undefined}

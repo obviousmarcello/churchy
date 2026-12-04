@@ -211,7 +211,7 @@ export function ProjectionScreen({ channel: config }: { channel: ProjectionChann
           }}
           aria-keyshortcuts="F"
           className={cn(
-            "absolute right-4 bottom-4 flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm text-white transition-opacity hover:bg-white/25 focus-visible:ring-3 focus-visible:ring-white/50 focus-visible:outline-none",
+            "absolute right-4 bottom-4 flex items-center gap-2 rounded-button bg-white/15 px-4 py-2 text-sm text-white transition-opacity hover:bg-white/25 focus-visible:ring-3 focus-visible:ring-white/50 focus-visible:outline-none",
             !pointerActive && "pointer-events-none opacity-0",
           )}
         >

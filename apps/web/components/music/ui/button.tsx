@@ -35,15 +35,36 @@ export interface ButtonVariantProps {
   className?: string;
 }
 
+// Music Sheet DB merged classes with `tailwind-merge`; Churchy's `cn()` only joins them, so a
+// utility in `className` that the base classes also set would fight them, and the later rule in
+// the stylesheet wins. The base classes that a caller's class replaces are left out instead:
+// `hidden` (the base is `inline-flex`), `absolute`, `fixed` and `sticky` (the base is `relative`)
+// and any `rounded-*` (the base is `rounded-button`).
+const REPLACES: [caller: RegExp, base: RegExp][] = [
+  [/(^|\s)hidden(\s|$)/, /(^|\s)inline-flex(?=\s|$)/],
+  [/(^|\s)(absolute|fixed|sticky)(\s|$)/, /(^|\s)relative(?=\s|$)/],
+  [/(^|\s)rounded(-\S+)?(\s|$)/, /(^|\s)rounded-button(?=\s|$)/],
+];
+
+function withoutOverridden(base: string, className: string | undefined): string {
+  if (!className) return base;
+  return REPLACES.reduce(
+    (classes, [caller, replaced]) =>
+      caller.test(className) ? classes.replace(replaced, "") : classes,
+    base,
+  );
+}
+
 /** The classes of a button, e.g. for a link that looks like one. */
 function buttonVariants({ variant, size, className }: ButtonVariantProps = {}) {
   const s = size ?? "default";
+  const base = buttonClasses({
+    variant: VARIANTS[variant ?? "default"],
+    size: SIZES[s],
+    iconOnly: s.startsWith("icon"),
+  });
   return cn(
-    buttonClasses({
-      variant: VARIANTS[variant ?? "default"],
-      size: SIZES[s],
-      iconOnly: s.startsWith("icon"),
-    }),
+    withoutOverridden(base, className),
     variant === "link" && "underline-offset-4 hover:underline",
     className,
   );

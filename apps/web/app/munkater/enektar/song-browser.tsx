@@ -306,7 +306,7 @@ export function SongBrowser({
                 {canEditSongs && (
                   <Link
                     href="/munkater/enektar/jogi-javaslatok"
-                    className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+                    className={buttonVariants({ variant: "outline" })}
                     aria-label={
                       rightsProposals > 0
                         ? plural(m.songRights.songsLink, rightsProposals)

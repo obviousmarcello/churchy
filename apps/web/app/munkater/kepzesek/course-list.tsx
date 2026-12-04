@@ -26,7 +26,7 @@ import { daysUntilDelete, type CourseSummaryDTO, type RemovedCourseDTO } from "@
 import { toastError, toastSuccess } from "@/lib/music/toast";
 import { cn } from "@/lib/music/utils";
 import { restoreCourseAction, setCourseOrderAction } from "./actions-client";
-import { useSetlistDrag } from "../vetites/setlist-drag";
+import { useSetlistDrag } from "@/app/(stage)/munkater/vetites/setlist-drag";
 import { CourseCoverView } from "./course-icons";
 import { CourseLabels } from "./course-labels";
 import { DragHandle } from "./drag-handle";

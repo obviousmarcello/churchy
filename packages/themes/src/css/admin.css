@@ -82,7 +82,11 @@
   --lh-body: 1.55;
 }
 
-[data-ui="admin"][data-scheme="dark"] {
+[data-ui="admin"][data-scheme="dark"],
+/* The stage routes (`data-stage`, apps/web/app/stage.css): dialogs, menus and drawers portal into
+   <body>, outside the scope, and must be dark as well. Only the portal roots take the tokens, so
+   nothing else in <body> (the demo chip) changes colour when a stage page streams in. */
+body:has([data-stage]) > [data-base-ui-portal] {
   color-scheme: dark;
   --c-surface: #101412;
   --c-surface-raised: #161b18;

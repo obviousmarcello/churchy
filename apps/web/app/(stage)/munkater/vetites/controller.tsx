@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { formatDecimal } from "@churchy/hu";
 import {
   BookOpenIcon,
   CheckIcon,
@@ -325,6 +326,13 @@ export function ProjectionController({
   // The look of the event, e.g. for the end of the setlist.
   const eventLook = resolveLook(themes.themes, null, themes.eventThemeId);
   /** The "none" option of the theme of an item: the theme of its arrangement, else of the event. */
+  // "Alapértelmezett (Alapértelmezett)" says it twice, and was cut off in the select: the name of
+  // the standard theme is the label as it is.
+  const defaultThemeName = themes.themes.find((theme) => theme.isDefault)?.name ?? "";
+  const defaultThemeLabel =
+    defaultThemeName.toLowerCase() === m.project.themes.defaultThemeName.toLowerCase()
+      ? defaultThemeName
+      : format(m.project.themes.useDefaultTheme, { name: defaultThemeName });
   const inheritedThemeLabel = (source: ProjectionSource | undefined) => {
     const arrangementTheme = themes.themes.find((theme) => theme.id === arrangementThemeId(source));
     return arrangementTheme
@@ -951,7 +959,7 @@ export function ProjectionController({
 
   return (
     <div className={cn("flex h-dvh flex-col bg-surface", projectionFontVariables)}>
-      <header className="flex items-center gap-2 border-b px-2 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-3">
+      <header className="flex flex-wrap items-center gap-2 border-b px-2 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex-nowrap sm:px-3">
         <Link
           href={backHref}
           aria-label={m.project.page.close}
@@ -960,7 +968,10 @@ export function ProjectionController({
         >
           <XIcon />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate font-heading text-fs-5 font-bold">{title}</h1>
+        {/* Phones: the title has the row of the close button; the actions wrap to the next row. */}
+        <h1 className="min-w-0 flex-1 truncate font-heading text-fs-5 font-bold max-sm:basis-[calc(100%-4rem)]">
+          {title}
+        </h1>
         {schedule && liveBlock && countdownOn && (
           <BlockCountdownBadge
             block={liveBlock}
@@ -1069,7 +1080,7 @@ export function ProjectionController({
             <div
               style={{ "--setlist-width": setlistLayout.column } as React.CSSProperties}
               className={cn(
-                "grid min-h-0 flex-1 lg:grid-cols-[var(--setlist-width)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]",
+                "grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[var(--setlist-width)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]",
                 editMode ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[auto_auto_minmax(0,1fr)]",
               )}
             >
@@ -1146,12 +1157,10 @@ export function ProjectionController({
                         label={m.project.themes.eventTheme}
                         themes={themes.themes.filter((theme) => !theme.isDefault)}
                         value={themes.eventThemeId}
-                        noneLabel={format(m.project.themes.useDefaultTheme, {
-                          name: themes.themes.find((theme) => theme.isDefault)?.name ?? "",
-                        })}
+                        noneLabel={defaultThemeLabel}
                         onChange={(themeId) => void applyTheme("event", themeId)}
                         className={SETTING_ROW}
-                        selectClassName="w-auto max-w-48 @xl:w-full @xl:max-w-none"
+                        selectClassName="w-auto max-w-full min-w-0 @xl:w-full"
                       />
                     )}
                     <label className={cn(SETTING_ROW, "text-muted")}>
@@ -1262,7 +1271,7 @@ export function ProjectionController({
                     <ol
                       ref={listRef}
                       className={cn(
-                        "flex gap-2 overflow-x-auto p-3 lg:flex-col lg:gap-1 lg:overflow-x-visible",
+                        "flex flex-wrap gap-2 p-3 lg:flex-col lg:flex-nowrap lg:gap-1",
                         drag.dragKey !== null && "cursor-grabbing select-none",
                       )}
                     >
@@ -1283,7 +1292,7 @@ export function ProjectionController({
                         return (
                           <Fragment key={item.key}>
                             {blockHeader && schedule && (
-                              <li className="flex w-44 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-card border-l-4 border-l-primary/40 bg-surface-sunken px-2.5 py-1.5 lg:mt-1 lg:w-auto lg:shrink">
+                              <li className="flex w-44 shrink-0 flex-wrap items-center max-sm:w-full gap-x-2 gap-y-1 rounded-card border-l-4 border-l-primary/40 bg-surface-sunken px-2.5 py-1.5 lg:mt-1 lg:w-auto lg:shrink">
                                 <BlockHeader
                                   block={blockHeader}
                                   status={
@@ -1340,7 +1349,7 @@ export function ProjectionController({
                             <li
                               data-setlist-item
                               className={cn(
-                                "relative shrink-0 lg:shrink",
+                                "relative shrink-0 max-sm:w-full lg:shrink",
                                 inBlock && "lg:border-l-4 lg:border-l-primary/40 lg:pl-1",
                                 drag.dragKey === item.key &&
                                   "z-10 rounded-card bg-surface shadow-md",
@@ -1386,7 +1395,7 @@ export function ProjectionController({
                                 onClick={() => setSelectedKey(item.key)}
                                 className={cn(
                                   // Narrow: the same height in the row, also with the details of a song under its title.
-                                  "flex h-full w-44 items-center gap-2 rounded-card border px-2.5 py-2 text-left text-sm transition-colors hover:bg-surface-sunken lg:h-auto lg:w-full",
+                                  "flex h-full min-h-12 w-44 items-center gap-2 rounded-card border px-2.5 py-2 text-left text-sm transition-colors hover:bg-surface-sunken max-sm:w-full lg:h-auto lg:w-full",
                                   movable && "pl-7",
                                   quick && "border-dashed",
                                   removable && "pr-9",
@@ -1989,7 +1998,7 @@ function Preview({
 
   return (
     <figure className="flex min-w-0 flex-col gap-1">
-      <figcaption className="flex items-center gap-2 text-xs font-medium text-muted">
+      <figcaption className="flex items-center gap-2 text-sm font-medium text-muted">
         {label}
         {modeLabel && (
           <span className="rounded bg-inverse px-1.5 py-0.5 text-[0.7rem] text-inverse-text">
@@ -2411,7 +2420,7 @@ function ThemeSelect({
   noneLabel,
   onChange,
   className,
-  selectClassName = "w-auto max-w-48",
+  selectClassName = "w-auto max-w-full min-w-0 max-sm:w-full",
 }: {
   label: string;
   ariaLabel?: string;
@@ -2423,7 +2432,12 @@ function ThemeSelect({
   selectClassName?: string;
 }) {
   return (
-    <label className={cn("flex items-center gap-2 text-sm text-muted", className)}>
+    <label
+      className={cn(
+        "flex items-center gap-2 text-sm text-muted max-sm:flex-col max-sm:items-stretch",
+        className,
+      )}
+    >
       <span className="whitespace-nowrap">{label}</span>
       <NativeSelect
         aria-label={ariaLabel}
@@ -2501,10 +2515,10 @@ function inOrder(items: ProjectionItem[], keys: string[] | null): ProjectionItem
 const RATIOS = { "16:9": 16 / 9, "16:10": 16 / 10, "4:3": 4 / 3 };
 type RatioSetting = "auto" | keyof typeof RATIOS;
 
-/** E.g. "16:9" for the ratio of a known shape, else "1.85:1". */
+/** E.g. "16:9" for the ratio of a known shape, else "1,85:1" (decimal comma). */
 function ratioName(ratio: number): string {
   const known = Object.entries(RATIOS).find(([, value]) => Math.abs(value - ratio) < 0.02);
-  return known ? known[0] : `${ratio.toFixed(2)}:1`;
+  return known ? known[0] : `${formatDecimal(ratio, { fractionDigits: 2 })}:1`;
 }
 
 // The quick items of each projection, for this tab only: `sessionStorage`.

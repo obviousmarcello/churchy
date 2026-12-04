@@ -66,6 +66,9 @@ export {
 
 export { formatHuf } from "./money";
 
+export { formatDecimal } from "./number";
+export type { DecimalOptions } from "./number";
+
 export { slugify } from "./slug";
 
 export { article, leadingNumberWord, withArticle } from "./article";

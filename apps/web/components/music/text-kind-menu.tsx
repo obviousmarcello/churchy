@@ -47,7 +47,7 @@ export function TextKindMenu({
         aria-label={format(t.label, { title })}
         title={t.hint}
         // The round mark of an item, as `ITEM_ICON_CLASS` of `setlist-rows.tsx`.
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-text outline-none hover:bg-surface-sunken/70 focus-visible:ring-[3px] focus-visible:ring-focus/50 data-popup-open:ring-2 data-popup-open:ring-focus/40"
+        className="flex size-8 shrink-0 items-center justify-center rounded-tile bg-surface-sunken text-text outline-none hover:bg-surface-sunken/70 focus-visible:ring-[3px] focus-visible:ring-focus/50 data-popup-open:ring-2 data-popup-open:ring-focus/40"
       >
         <Icon aria-hidden className="size-4" />
       </Menu.Trigger>

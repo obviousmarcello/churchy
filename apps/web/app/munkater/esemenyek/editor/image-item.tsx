@@ -33,9 +33,9 @@ import { changedPages } from "@/lib/music/page-keys";
 import type { EventImageDTO } from "@/lib/music/projection/images";
 import type { ProjectionLook } from "@/lib/music/projection/themes";
 import { cn } from "@/lib/music/utils";
-import { ImageAdjustDialog } from "@/app/munkater/vetites/image-adjust-dialog";
-import { projectionFontVariables } from "@/app/munkater/vetites/projection-fonts";
-import { SlideView } from "@/app/munkater/vetites/slide-view";
+import { ImageAdjustDialog } from "@/app/(stage)/munkater/vetites/image-adjust-dialog";
+import { projectionFontVariables } from "@/app/(stage)/munkater/vetites/projection-fonts";
+import { SlideView } from "@/app/(stage)/munkater/vetites/slide-view";
 import { moveEventImagesAction, removeEventImageAction } from "./image-actions-client";
 import type { UploadProgress } from "./event-image-upload";
 
