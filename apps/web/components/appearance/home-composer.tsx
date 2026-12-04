@@ -304,8 +304,10 @@ function HomePreview({
 }) {
   const t = useT("admin.appearance.home");
   const bands = useMemo(() => homeBands(sections), [sections]);
-  const block =
-    "grid min-h-12 place-items-center rounded-md border border-border bg-surface-raised px-3 py-2 text-center text-fs-2 font-semibold";
+  const shape =
+    "grid min-h-12 place-items-center rounded-md border border-border px-3 py-2 text-center text-fs-2 font-semibold";
+  // One background per block: cn() does not merge classes, so the hero must not also get raised.
+  const block = cn(shape, "bg-surface-raised");
   return (
     <figure className="m-0 lg:sticky lg:top-6" data-testid="home-preview">
       <figcaption className="mb-2 text-fs-2 font-semibold">{t("previewCaption")}</figcaption>
@@ -321,10 +323,11 @@ function HomePreview({
             <span
               key={band.section.id}
               data-preview-section={band.section.type}
-              className={cn(
-                block,
-                band.section.type === "hero" && "min-h-24 bg-inverse text-inverse-text",
-              )}
+              className={
+                band.section.type === "hero"
+                  ? cn(shape, "min-h-24 bg-inverse text-inverse-text")
+                  : block
+              }
             >
               {t(`types.${band.section.type}`)}
             </span>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Alert } from "@churchy/ui";
 import { ticketStats } from "@churchy/hr";
 import { can } from "@churchy/policy";
+import { DataTable } from "@/components/admin";
 import { getT } from "@/i18n/server";
 import { getOrgHrEnv } from "@/server/org-hr";
 
@@ -73,56 +74,60 @@ export default async function PortalReportsPage() {
           <p>{t("emptyBody")}</p>
         </Alert>
       ) : (
-        <div
-          className="relative overflow-x-auto"
-          tabIndex={0}
-          role="region"
-          aria-label={t("title")}
-        >
-          <table className="w-full min-w-[40rem] text-left" data-testid="portal-reports-table">
-            <caption className="sr-only">{t("title")}</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colParish")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colOpen")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colOverdue")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colSla")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colMedian")}
-                </th>
-                <th scope="col" className="py-1">
-                  {t("colDays")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.parish.tenantId} className="border-t border-border">
-                  <th scope="row" className="py-1 pr-3 font-normal">
-                    {r.parish.name}
-                  </th>
-                  <td className="py-1 pr-3">{r.open}</td>
-                  <td className="py-1 pr-3">{r.overdue}</td>
-                  <td className="py-1 pr-3">
-                    {r.closed === 0 ? "–" : t("slaMet", { met: r.metOnTime, closed: r.closed })}
-                  </td>
-                  <td className="py-1 pr-3">
-                    {r.median === null ? "–" : t("hours", { count: Math.round(r.median / 60) })}
-                  </td>
-                  <td className="py-1">{r.days}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={t("title")}
+          captionHidden
+          testId="portal-reports-table"
+          rows={rows}
+          rowKey={(r) => r.parish.tenantId}
+          empty={t("emptyBody")}
+          columns={[
+            {
+              key: "parish",
+              header: t("colParish"),
+              rowHeader: true,
+              cell: (r) => r.parish.name,
+            },
+            {
+              key: "open",
+              header: t("colOpen"),
+              align: "end",
+              cell: (r) => <span className="tabular-nums">{r.open}</span>,
+            },
+            {
+              key: "overdue",
+              header: t("colOverdue"),
+              align: "end",
+              cell: (r) => <span className="tabular-nums">{r.overdue}</span>,
+            },
+            {
+              key: "sla",
+              header: t("colSla"),
+              align: "end",
+              cell: (r) => (
+                <span className="tabular-nums">
+                  {r.closed === 0 ? "–" : t("slaMet", { met: r.metOnTime, closed: r.closed })}
+                </span>
+              ),
+            },
+            {
+              key: "median",
+              header: t("colMedian"),
+              align: "end",
+              cell: (r) => (
+                <span className="tabular-nums">
+                  {r.median === null ? "–" : t("hours", { count: Math.round(r.median / 60) })}
+                </span>
+              ),
+            },
+            {
+              key: "days",
+              header: t("colDays"),
+              align: "end",
+              cell: (r) => <span className="tabular-nums">{r.days}</span>,
+            },
+          ]}
+        />
       )}
       <p className="text-muted">{t("note")}</p>
     </div>

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { TicketStatus } from "@churchy/hr";
 import { TicketRow } from "@/components/hr/badges";
-import { ScopePanel } from "@/components/portal/scope-panel";
 import { getT } from "@/i18n/server";
 import { getOrgHrEnv, reachableParishes } from "@/server/org-hr";
 
@@ -117,8 +116,6 @@ export default async function PortalRequestsPage({
           </ul>
         )}
       </section>
-
-      <ScopePanel env={env} />
     </div>
   );
 }

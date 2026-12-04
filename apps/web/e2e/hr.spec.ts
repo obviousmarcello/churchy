@@ -16,7 +16,10 @@ test.describe("HR requests (D-71, D-72)", () => {
     await as(page, "hr", "/munkater/hr");
     await expect(page.getByTestId("hr-dashboard")).toBeVisible();
     await expect(page.getByTestId("hr-inbox").getByTestId("ticket-row").first()).toBeVisible();
-    await expect(page.getByTestId("sla-badge").first()).toBeVisible();
+    // On-time tickets stay quiet in the list; the SLA badge is always on the detail page.
+    await page.getByTestId("hr-inbox").getByTestId("ticket-row").first().getByRole("link").click();
+    await expect(page.getByTestId("sla-badge")).toBeVisible();
+    await page.goBack();
     // Confidential titles never show in the handler inbox.
     await expect(page.getByTestId("hr-inbox")).not.toContainText("Bizalmas bejelentés");
     await axe(page);

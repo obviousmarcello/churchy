@@ -1063,7 +1063,7 @@
         "title": "Admin változat",
         "lead": "Nagy kontrasztú, 17 px-es alapbetűvel és legalább 44 px-es kattintási felületekkel (SDD 11.2).",
         "heading": "Heti hirdetés",
-        "stepLabel": "1. lépés: válassza ki a hetet",
+        "stepLabel": "1. lépés: válaszd ki a hetet",
         "weekLabel": "Hét",
         "weekHelp": "Alapértelmezetten a következő vasárnap.",
         "weekValue": "2026-11-15",
@@ -1082,7 +1082,7 @@
         "tab1": "Szerkesztés",
         "tab2": "Előnézet",
         "panel1": "Itt szerkesztheted a hirdetés szövegét.",
-        "panel2": "Itt látja, hogyan jelenik meg a látogatóknak.",
+        "panel2": "Itt látod, hogyan jelenik meg a látogatóknak.",
         "alertTitle": "Nem mentett változtatások",
         "alertBody": "Ha elhagyja az oldalt, a módosítások elvesznek.",
         "linksLabel": "Admin menü",
@@ -1407,7 +1407,7 @@
         "deleteText": "Törlés",
         "deleteAria": "Törlés: {filename}",
         "deleteTitle": "Fájl törlése",
-        "deleteConfirm": "Biztosan törli a(z) {filename} fájlt? A művelet nem vonható vissza.",
+        "deleteConfirm": "Biztosan törlöd ezt a fájlt: {filename}? A művelet nem vonható vissza.",
         "deleteAction": "Törlés",
         "deleted": "A fájl törölve.",
         "cancel": "Mégse",
@@ -1433,7 +1433,7 @@
       "previewTitle": "Megjelenés a nyilvános oldalon",
       "jsonTitle": "Tárolt szerkezet (JSON)",
       "embedFrameTitle": "{provider} beágyazás",
-      "embedNotice": "A tartalom betöltésekor kapcsolat jön létre a(z) {provider} szolgáltatóval.",
+      "embedNotice": "A tartalom betöltésekor kapcsolat jön létre ezzel a szolgáltatóval: {provider}.",
       "embedLoad": "Betöltés",
       "toolbar": "Szövegformázás",
       "bold": "Félkövér",
@@ -8545,7 +8545,7 @@
     },
     "scope": {
       "title": "A hatóköröd",
-      "lead": "Csak azok a kategóriák látszanak, amelyeket a {community.nom} átruházott, és amelyekhez jogosultságod van. A bizalmas ügyek ebben a portálban nem jelennek meg.",
+      "lead": "Csak azok a kategóriák látszanak, amelyeket a {community.lower} átruházott, és amelyekhez jogosultságod van. A bizalmas ügyek ebben a portálban nem jelennek meg.",
       "categories": "Látható kategóriák:",
       "noneTitle": "Még nincs látható ügy",
       "noneBody": "Jelenleg egyetlen kapcsolt {community.lower} egyetlen kategóriájához sincs hozzáférésed."
@@ -8565,10 +8565,11 @@
       "colOpen": "Nyitott",
       "colOverdue": "Határidőn túl",
       "colTotal": "Összes",
-      "overdueList": "Határidőn túli ügyek",
-      "noOverdue": "Nincs határidőn túli ügy.",
       "emptyTitle": "Még nincs látható ügy",
-      "emptyBody": "Amint egy {community.lower} összekapcsolódik az egyházmegyével és HR-kategóriákat delegál, az ügyei itt jelennek meg."
+      "emptyBody": "Amint egy {community.lower} összekapcsolódik az egyházmegyével és HR-kategóriákat delegál, az ügyei itt jelennek meg.",
+      "new": "Új",
+      "worklist": "Teendők",
+      "worklistEmpty": "Nincs határidőn túli, jóváhagyásra váró vagy új ügy."
     },
     "requests": {
       "title": "Kérések",
@@ -8587,7 +8588,7 @@
       "requesterPosition": "Kérelmező beosztása: {position}",
       "requesterUnknown": "Kérelmező: a {community.lower} munkatársa",
       "scopeTitle": "Hatókör",
-      "scopeBody": "Ezt az ügyet azért látja, mert a(z) {parish} a(z) „{category}” kategóriát átruházta az egyházmegyére. Minden megnyitás és művelet bekerül a {community.lower} naplójába.",
+      "scopeBody": "Ezt az ügyet azért látod, mert ez a {community.lower} átruházta az egyházmegyére: {parish}. Kategória: „{category}”. Minden megnyitás és művelet bekerül a {community.lower} naplójába.",
       "approvalAtParish": "A jóváhagyási lépéseket a {community.lower} végzi.",
       "authorOrg": "Egyházmegye",
       "authorRequester": "Kérelmező",
@@ -8597,18 +8598,18 @@
       "title": "Kapcsolt {community.plural}",
       "lead": "A kapcsolat állapota és a delegált HR-kategóriák {community.plural} szerint.",
       "rulesTitle": "A kapcsolódás szabályai",
-      "rulesBody": "A kapcsolat akkor lép életbe, ha a {community.nom} tulajdonosa és az egyházmegye is jóváhagyta. Bármelyik fél megszüntetheti, a hozzáférés ilyenkor azonnal megszűnik. A delegált kategóriákról a {community.nom} dönt.",
+      "rulesBody": "A kapcsolat akkor lép életbe, ha a {community.lower} tulajdonosa és az egyházmegye is jóváhagyta. Bármelyik fél megszüntetheti, a hozzáférés ilyenkor azonnal megszűnik. A delegált kategóriákról a {community.lower} dönt.",
       "status": {
         "active": "Aktív",
         "requested": "Kérelem folyamatban",
         "revoked": "Megszüntetve",
         "none": "Nincs kapcsolat"
       },
-      "waitsForParish": "A {community.nom} jóváhagyására vár.",
+      "waitsForParish": "A {community.lower} jóváhagyására vár.",
       "waitsForOrg": "A te jóváhagyásodra vár.",
       "delegated": "Delegált kategóriák",
       "delegatedNone": "Nincs delegált, nem bizalmas kategória.",
-      "delegatedNote": "A {community.nom} további kategóriái itt nem láthatók és nem számítanak bele az összesítésekbe.",
+      "delegatedNote": "A {community.lower} további kategóriái itt nem láthatók, és nem számítanak bele az összesítésekbe.",
       "request": "Kapcsolat kérése",
       "approve": "Jóváhagyás",
       "revoke": "Kapcsolat megszüntetése",
@@ -8637,12 +8638,12 @@
       "colDays": "Jóváhagyott távollét (munkanap)",
       "slaMet": "{met} / {closed}",
       "hours": "{count} óra",
-      "note": "A havi bérszámfejtési CSV és a szabadságegyenlegek a sablonokkal együtt egy későbbi lépésben érkeznek."
+      "note": "Bérszámfejtési CSV és szabadságegyenleg-export még nem érhető el."
     },
     "placeholder": {
-      "title": "Hamarosan",
-      "orgTemplates": "A HR-kategóriasablonok verziózott kezelése egy későbbi fejlesztési lépésben érkezik.",
-      "orgMembers": "A portál munkatársainak és hatókörüknek kezelése egy későbbi fejlesztési lépésben érkezik."
+      "title": "Még nem érhető el",
+      "orgTemplates": "Itt kezelheted majd a HR-kategóriák sablonjait és azok változatait, amelyeket a kapcsolt {community.plural} átvehetnek.",
+      "orgMembers": "Itt kezelheted majd a portál munkatársait és azt, hogy ki milyen kategóriákhoz és {community.plural} ügyeihez fér hozzá."
     }
   }
 }

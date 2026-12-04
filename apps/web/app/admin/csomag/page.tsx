@@ -276,9 +276,12 @@ export default async function Page() {
               data-entitled={r.entitled}
             >
               <span>{t(`modules.website.${r.key}`)}</span>
-              <StatusPill status={r.entitled ? "success" : "warning"}>
-                {r.entitled ? t("modules.available") : t("modules.locked")}
-              </StatusPill>
+              {/* Only the exceptions get a pill; "available" is the default and read out only. */}
+              {r.entitled ? (
+                <span className="sr-only">{t("modules.available")}</span>
+              ) : (
+                <StatusPill status="warning">{t("modules.locked")}</StatusPill>
+              )}
             </li>
           ))}
           {wsRows.map((r) => (
@@ -288,9 +291,12 @@ export default async function Page() {
               data-entitled={r.entitled}
             >
               <span>{t(`modules.workspace.${workspaceModuleId(r.key)}`)}</span>
-              <StatusPill status={r.entitled ? "success" : "warning"}>
-                {r.entitled ? t("modules.available") : t("modules.locked")}
-              </StatusPill>
+              {/* Only the exceptions get a pill; "available" is the default and read out only. */}
+              {r.entitled ? (
+                <span className="sr-only">{t("modules.available")}</span>
+              ) : (
+                <StatusPill status="warning">{t("modules.locked")}</StatusPill>
+              )}
             </li>
           ))}
         </ul>

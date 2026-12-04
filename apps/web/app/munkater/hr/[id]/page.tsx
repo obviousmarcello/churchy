@@ -160,7 +160,7 @@ async function TicketView({
       data-reference={ticket.reference}
     >
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-fs-3 text-muted" data-testid="ticket-reference">
+        <p className="text-fs-3 text-muted tabular-nums" data-testid="ticket-reference">
           {ticket.reference}
         </p>
         <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">

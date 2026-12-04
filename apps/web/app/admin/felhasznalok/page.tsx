@@ -182,7 +182,7 @@ export default async function Page({
               const last = isLastActiveOwner(members, m.userId);
               return (
                 <span
-                  className="flex items-center justify-end gap-2 whitespace-nowrap"
+                  className="flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:whitespace-nowrap"
                   data-testid="member-row-actions"
                 >
                   <ButtonLink

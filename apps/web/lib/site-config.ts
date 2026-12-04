@@ -113,15 +113,18 @@ export function siteConfigForTenant(tenant: Tenant): SiteConfig {
 
 /**
  * The diocese context (SDD §25.7) has no church and no public site of its own: it renders with
- * the neutral *Általános keresztény* preset (no denomination's words, e.g. no *szentmise*), the
- * platform theme and the organization's name.
+ * the platform theme, the organization's name and the organization's own denomination preset, so
+ * a Catholic diocese speaks of *plébániák* (redesign Phase 5, 2026-12-04; SDD §25.7 said the
+ * neutral preset). Without an organization it falls back to the neutral *Általános keresztény*.
  */
-export function siteConfigForOrganization(org: Pick<Organization, "name"> | null): SiteConfig {
+export function siteConfigForOrganization(
+  org: Pick<Organization, "name" | "denomination"> | null,
+): SiteConfig {
   return {
     tenantId: null,
     name: org?.name ?? FALLBACK_SITE_CONFIG.name,
     theme: defaultThemeConfig("klasszikus"),
-    denomination: "general",
+    denomination: org?.denomination ?? "general",
     terminology: {},
   };
 }

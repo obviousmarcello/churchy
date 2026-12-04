@@ -69,17 +69,19 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         </Link>
       </p>
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-fs-3 text-muted" data-testid="ticket-reference">
+        <p className="text-fs-3 text-muted tabular-nums" data-testid="ticket-reference">
           {ticket.reference}
         </p>
         <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
           {ticket.subject}
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <StatusBadge status={ticket.status} />
           <SlaBadge sla={sla} />
-          <Badge data-testid="ticket-parish">{parish}</Badge>
-          <Badge>{category.name}</Badge>
+          <span data-testid="ticket-parish" className="font-medium">
+            {parish}
+          </span>
+          <span className="text-muted">{category.name}</span>
           {handed ? <Badge tone="neutral">{t("readOnly")}</Badge> : null}
         </div>
         <p className="text-muted">

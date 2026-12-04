@@ -131,7 +131,8 @@ export function AppShell({
   const churchMark = (
     <span
       aria-hidden="true"
-      className="grid size-8 shrink-0 place-items-center rounded-control text-fs-2 font-bold"
+      // The hairline keeps a dark tile (e.g. the diocese's ink one) visible on the dark sidebar.
+      className="grid size-8 shrink-0 place-items-center rounded-control text-fs-2 font-bold ring-1 ring-border ring-inset"
       style={{ backgroundColor: church.color, color: church.textColor }}
     >
       {church.monogram}
@@ -219,7 +220,10 @@ export function AppShell({
             <Link href={app.href} className="flex min-h-11 items-center gap-2.5 no-underline">
               {churchMark}
               <span className="grid min-w-0 leading-tight">
-                <span className="truncate text-fs-3 font-semibold text-text">{church.name}</span>
+                {/* Long names get a deliberate two-line lockup, never a mid-word ellipsis. */}
+                <span className="line-clamp-2 text-fs-3 font-semibold text-balance text-text">
+                  {church.name}
+                </span>
                 <span className="text-fs-1 text-muted">{app.name}</span>
               </span>
             </Link>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { FormattedDate } from "@churchy/ui";
 import { addDays } from "@churchy/hu";
 import { can } from "@churchy/policy";
+import { DataTable } from "@/components/admin";
 import { getT } from "@/i18n/server";
 import { getOrgHrEnv, profileKey } from "@/server/org-hr";
 
@@ -43,35 +44,42 @@ export default async function PortalAbsencesPage() {
       {absences.length === 0 ? (
         <p data-testid="portal-absences-empty">{t("empty")}</p>
       ) : (
-        <div
-          className="relative overflow-x-auto"
-          tabIndex={0}
-          role="region"
-          aria-label={t("title")}
-        >
-          <table className="w-full min-w-96 text-left" data-testid="portal-absences-table">
-            <caption className="sr-only">{t("title")}</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colParish")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colPosition")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colPeriod")}
-                </th>
-                <th scope="col" className="py-1">
-                  {t("colReason")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {absences.map((a) => {
+        <DataTable
+          caption={t("title")}
+          captionHidden
+          testId="portal-absences-table"
+          rows={absences}
+          rowKey={(a) => a.id}
+          empty={t("empty")}
+          columns={[
+            {
+              key: "parish",
+              header: t("colParish"),
+              rowHeader: true,
+              cell: (a) => parishName.get(a.tenantId),
+            },
+            {
+              key: "position",
+              header: t("colPosition"),
+              cell: (a) => env.profiles.get(profileKey(a.tenantId, a.personId))?.position ?? "–",
+            },
+            {
+              key: "period",
+              header: t("colPeriod"),
+              cell: (a) => (
+                <span className="whitespace-nowrap">
+                  <FormattedDate format="monthDay" value={a.startDate} /> –{" "}
+                  <FormattedDate format="monthDay" value={a.endDate} />
+                </span>
+              ),
+            },
+            {
+              key: "reason",
+              header: t("colReason"),
+              // The reason only where the policy shows it; otherwise a quiet "away".
+              cell: (a) => {
                 const row = a.ticketId === null ? undefined : tickets.get(a.ticketId);
-                const reason =
-                  row !== undefined &&
+                return row !== undefined &&
                   can(env.actor, "hr.absence.viewDetails", {
                     tenantId: a.tenantId,
                     category: {
@@ -79,26 +87,15 @@ export default async function PortalAbsencesPage() {
                       key: row.category.key,
                       confidential: row.category.confidential,
                     },
-                  })
-                    ? row.category.name
-                    : t("away");
-                return (
-                  <tr key={a.id} className="border-t border-border">
-                    <td className="py-1 pr-3">{parishName.get(a.tenantId)}</td>
-                    <td className="py-1 pr-3">
-                      {env.profiles.get(profileKey(a.tenantId, a.personId))?.position ?? "–"}
-                    </td>
-                    <td className="py-1 pr-3">
-                      <FormattedDate format="short" value={a.startDate} /> –{" "}
-                      <FormattedDate format="short" value={a.endDate} />
-                    </td>
-                    <td className="py-1">{reason}</td>
-                  </tr>
+                  }) ? (
+                  row.category.name
+                ) : (
+                  <span className="text-muted">{t("away")}</span>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+            },
+          ]}
+        />
       )}
     </div>
   );
