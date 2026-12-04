@@ -14,7 +14,8 @@ export const PLATFORM_DB_ALLOW_LIST = [
   /^apps\/web\/(proxy|middleware)\.ts$/, // host resolution
   /^apps\/web\/lib\/host-resolution(\.[a-z-]+)*\.ts$/,
   /^apps\/web\/server\/host-resolution(\.[a-z-]+)*\.ts$/,
-  /^apps\/web\/app\/\(platform\)\//, // platform console
+  /^apps\/web\/app\/\(platform\)\//, // platform pages: landing, sign-in
+  /^apps\/web\/app\/platform\//, // platform console (operator site builder)
 ];
 
 const TARGET = /(^|\/)(platform-db)(\/|$)/;

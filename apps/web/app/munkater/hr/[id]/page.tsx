@@ -128,6 +128,11 @@ async function TicketView({
   );
   const handed = ticket.handover !== null;
   const canAct = access.handle && !handed;
+  // The "Teendők" block only appears when it has something in it.
+  const canStartApproval = ticket.status === "folyamatban" && category.approvalChain.length > 0;
+  const canCloseStep = ["folyamatban", "jovahagyva", "elutasitva"].includes(ticket.status);
+  const hasSteps = canAct && (ticket.status === "uj" || canStartApproval || canCloseStep);
+  const showHandover = canAct && ticket.confidential && ticket.status !== "lezart";
 
   // Status history, derived from what happened to the ticket.
   const history = [
@@ -298,7 +303,7 @@ async function TicketView({
         </section>
       ) : null}
 
-      {route !== null || canAct ? (
+      {route !== null || hasSteps || showHandover ? (
         <section
           aria-labelledby="t-actions"
           className="flex flex-col gap-3"
@@ -312,19 +317,19 @@ async function TicketView({
               decide={(route === "manager" ? decideAsManager : decideAsHr).bind(null, ticket.id)}
             />
           ) : null}
-          {canAct ? (
+          {hasSteps ? (
             <div className="flex flex-wrap gap-2">
               {ticket.status === "uj" ? (
                 <StepButton run={takeTicket.bind(null, ticket.id)} testId="take">
                   {controls("take")}
                 </StepButton>
               ) : null}
-              {ticket.status === "folyamatban" && category.approvalChain.length > 0 ? (
+              {canStartApproval ? (
                 <StepButton run={startApproval.bind(null, ticket.id)} testId="start-approval">
                   {controls("startApproval")}
                 </StepButton>
               ) : null}
-              {["folyamatban", "jovahagyva", "elutasitva"].includes(ticket.status) ? (
+              {canCloseStep ? (
                 <StepButton
                   run={closeTicket.bind(null, ticket.id)}
                   testId="close"
@@ -335,9 +340,7 @@ async function TicketView({
               ) : null}
             </div>
           ) : null}
-          {canAct && ticket.confidential && ticket.status !== "lezart" ? (
-            <HandoverForm action={handOverTicket.bind(null, ticket.id)} />
-          ) : null}
+          {showHandover ? <HandoverForm action={handOverTicket.bind(null, ticket.id)} /> : null}
         </section>
       ) : null}
 

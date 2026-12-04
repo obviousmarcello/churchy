@@ -96,7 +96,7 @@ describe("<OpeningHours>", () => {
     expect(screen.getByTestId("opening-hours-status")).toHaveTextContent("Most zárva");
     expect(todayRow()).toHaveTextContent("Zárva");
     expect(screen.getByTestId("opening-hours-next")).toHaveTextContent(
-      "Legközelebb: hétfő, jan. 4., 09:00",
+      "Legközelebb: jan. 4., hétfő, 09:00",
     );
   });
 

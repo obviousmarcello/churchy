@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { cn } from "../cn";
 import { Badge } from "./badge";
-import { Button } from "./button";
+import { Button, buttonClasses } from "./button";
 import { Dialog, DialogClose } from "./dialog";
 import { Checkbox, Input, Textarea } from "./fields";
 
@@ -49,6 +49,10 @@ export interface MediaLibraryLabels {
   usageMeterLabel: string;
   uploadTitle: string;
   fileLabel: string;
+  /** Text of the button that opens the file dialog (the native input is visually hidden). */
+  fileChoose: string;
+  /** Shown beside the button until a file is chosen. */
+  fileNone: string;
   fileHelp: string;
   fileRequired: string;
   altLabel: string;
@@ -165,6 +169,8 @@ function UploadForm({
 }) {
   const fileId = useId();
   const fileHelpId = `${fileId}-help`;
+  const fileNameId = `${fileId}-name`;
+  const fileLabelId = `${fileId}-label`;
   const fileErrId = `${fileId}-err`;
   const formRef = useRef<HTMLFormElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -243,21 +249,40 @@ function UploadForm({
         {labels.uploadTitle}
       </h3>
       <div className="grid gap-1.5">
-        <label htmlFor={fileId} className="text-fs-3 font-semibold">
+        <span id={fileLabelId} className="text-fs-3 font-semibold">
           {labels.fileLabel}
-        </label>
-        <input
-          id={fileId}
-          type="file"
-          accept="image/*,application/pdf,audio/*"
-          aria-describedby={[errors.file ? fileErrId : null, fileHelpId].filter(Boolean).join(" ")}
-          aria-invalid={errors.file ? true : undefined}
-          onChange={(e) => {
-            setFile(e.target.files?.[0] ?? null);
-            setErrors((prev) => ({ ...prev, file: undefined }));
-          }}
-          className="block min-h-(--control-h-md) w-full rounded-md border-2 border-border-strong bg-surface-raised p-2 text-fs-3 file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-4 file:py-2 file:font-semibold file:text-primary-contrast"
-        />
+        </span>
+        {/* The native input stays in the page (keyboard, screen readers) but is visually hidden:
+            its own text is in the browser's language, so a labelled button stands in for it. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            id={fileId}
+            type="file"
+            accept="image/*,application/pdf,audio/*"
+            aria-labelledby={fileLabelId}
+            aria-describedby={[errors.file ? fileErrId : null, fileNameId, fileHelpId]
+              .filter(Boolean)
+              .join(" ")}
+            aria-invalid={errors.file ? true : undefined}
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setErrors((prev) => ({ ...prev, file: undefined }));
+            }}
+            className="peer sr-only"
+          />
+          <label
+            htmlFor={fileId}
+            className={cn(
+              buttonClasses({ variant: "outline" }),
+              "peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-focus-visible:outline-solid",
+            )}
+          >
+            {labels.fileChoose}
+          </label>
+          <span id={fileNameId} className="min-w-0 text-fs-3 break-all text-muted">
+            {file?.name ?? labels.fileNone}
+          </span>
+        </div>
         {errors.file ? (
           <p id={fileErrId} className="text-fs-2 font-semibold text-danger">
             {errors.file}

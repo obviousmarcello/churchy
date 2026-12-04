@@ -58,6 +58,8 @@ export interface AppShellProps {
   tabs: readonly AppShellItem[];
   /** Public site of the church; `null` when the context has none (the diocesan portal). */
   siteHref: string | null;
+  /** Show *Kilépés* (default). Hidden where nobody is signed in, e.g. the demo's developer tools. */
+  showSignOut?: boolean;
   children: ReactNode;
 }
 
@@ -90,6 +92,7 @@ export function AppShell({
   groups,
   tabs,
   siteHref,
+  showSignOut = true,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -268,10 +271,12 @@ export function AppShell({
                 {labels.viewSite}
               </a>
             ) : null}
-            <SignOutButton
-              label={labels.signOut}
-              className={cn(itemClasses, "w-full cursor-pointer gap-2 text-muted [&_svg]:size-4")}
-            />
+            {showSignOut ? (
+              <SignOutButton
+                label={labels.signOut}
+                className={cn(itemClasses, "w-full cursor-pointer gap-2 text-muted [&_svg]:size-4")}
+              />
+            ) : null}
           </div>
         </nav>
 

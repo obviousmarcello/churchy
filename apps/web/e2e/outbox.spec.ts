@@ -37,6 +37,10 @@ test("is not indexable and starts empty", async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByRole("heading", { level: 1, name: "Kimenő levelek" })).toBeVisible();
   await expect(page.getByText("Még nem keletkezett kimenő üzenet.")).toBeVisible();
+  // Tegező copy, one quiet frame-level marker instead of an alert on the page.
+  await expect(page.getByText("Végezz el egy műveletet")).toBeVisible();
+  await expect(page.getByTestId("dev-marker")).toContainText("Fejlesztői oldal");
+  await expect(page.locator('nav[aria-label="Üzemeltetői menü"]')).toBeAttached();
 });
 
 test("a mock action in another tab appears in the viewer within 1 s", async ({ page, context }) => {

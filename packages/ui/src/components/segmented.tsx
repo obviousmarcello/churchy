@@ -105,3 +105,58 @@ export function SegmentedControl({
     </div>
   );
 }
+
+export interface SegmentedNavItem {
+  label: string;
+  href: string;
+  /** The segment of the page that is showing. */
+  current?: boolean;
+}
+
+export interface SegmentedNavProps {
+  /** Accessible name of the navigation ("Szűrés állapot szerint"). */
+  label: string;
+  items: readonly SegmentedNavItem[];
+  className?: string;
+  "data-testid"?: string;
+}
+
+/**
+ * One joined group of links that filter or switch a view by URL (`?allapot=…`): a hairline frame,
+ * hairline dividers, and the current segment in the soft primary fill, so a row of filters has no
+ * solid primary of its own. Plain anchors (works without JavaScript, the server reads the query).
+ * For 2–6 client-side choices use `SegmentedControl`; a long group scrolls inside its frame.
+ */
+export function SegmentedNav({
+  label,
+  items,
+  className,
+  "data-testid": testId,
+}: SegmentedNavProps) {
+  return (
+    <nav
+      aria-label={label}
+      data-testid={testId}
+      className={cn("max-w-full overflow-x-auto", className)}
+    >
+      <ul className="m-0 inline-flex list-none divide-x divide-border overflow-hidden rounded-button border border-border bg-surface-raised p-0">
+        {items.map((item) => (
+          <li key={item.href} className="flex">
+            <a
+              href={item.href}
+              aria-current={item.current ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-(--control-h-md) items-center px-4 text-fs-3 font-medium whitespace-nowrap text-text no-underline",
+                "transition-colors duration-(--dur-2) hover:bg-hover",
+                "aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary",
+                "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid",
+              )}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

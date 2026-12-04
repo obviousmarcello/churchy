@@ -55,6 +55,14 @@ test.describe("site builder (operators)", () => {
     await becomeOperator(page);
     await page.goto("/platform/webhely-epito");
     await expect(page.getByRole("heading", { level: 1, name: "Weboldal-építő" })).toBeVisible();
+    // The operator frame, not the marketing header: no landing anchors, a menu with the tools.
+    await expect(page.getByRole("link", { name: "Hogyan működik" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Belépés", exact: true })).toHaveCount(0);
+    await expect(
+      page
+        .locator('nav[aria-label="Üzemeltetői menü"]')
+        .getByRole("link", { name: "Kimenő levelek", includeHidden: true }),
+    ).toBeAttached();
     await expect(page.getByTestId("site-builder-demo-notice")).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
 

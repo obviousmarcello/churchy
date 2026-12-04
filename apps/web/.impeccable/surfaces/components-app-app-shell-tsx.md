@@ -2,7 +2,7 @@
 version: 1
 slug: "components-app-app-shell-tsx"
 primary_target: "components/app/app-shell.tsx"
-related_targets: ["components/app/app-frame.tsx","components/app/command-palette.tsx","app/munkater/page.tsx","app/munkater/layout.tsx","app/admin/layout.tsx"]
+related_targets: ["components/app/app-frame.tsx","components/app/command-palette.tsx","app/munkater/page.tsx","app/munkater/layout.tsx","app/admin/layout.tsx","components/app/org-frame.tsx","components/app/operator-frame.tsx"]
 ---
 
 # Munkatér app shell (`/munkater/*`, `/admin/*`)
@@ -12,7 +12,8 @@ Mode: Operate. Phase 2 of `.scratch/redesign/spec.md`: one signed-in app (owner 
 - **Audience:** staff at the office PC, volunteers (14–80) on phones a few times a month, editors aged 55+.
 - **Task:** reach today's work and any permitted section in one or two moves; answer assignments in one tap.
 - **Constraints:** sections come only from `filterNav()`/`can()` and module switches; URLs unchanged (`/admin/*`, `/munkater/*`); every control ≥ 44 px; strings in `messages/hu.json`; test hooks `data-section`, `data-nav-item`, `area-sections` kept.
-- **Untouched:** page content beyond the daily screens (Phases 3–4), the diocese portal (Phase 5), the church public sites.
+- **Also covered (Phase 5):** the diocese portal (`components/app/org-frame.tsx`) and the operator frame for the platform console and dev tools (`components/app/operator-frame.tsx`) run on this shell unchanged; see `app-egyhazmegye-page-tsx.md` and `components-app-operator-frame-tsx.md`. The shell only gained an optional `showSignOut` for contexts with no signed-in actor.
+- **Untouched:** page content beyond the daily screens (Phases 3–4), the church public sites.
 
 ## Direction contract
 
@@ -24,6 +25,6 @@ STORY: A volunteer opens the app on a phone, sees *Ma* with what needs their ans
 
 FIRST VIEWPORT: Desktop: 264 px sidebar on #f5f8f6 (church tile + name + "Munkatér", the "Ugrás… ⌘K" field, unheaded block Ma/Naptár/Foglalás/Értesítések, then headed groups Liturgia és zene, Emberek, Ügyintézés, Weboldal, Beállítások, with "Weboldal megtekintése" and Kilépés at the foot); content column up to 72rem with a 32 px bold title, muted date or lead, page actions right-aligned. Phone: 56 px top bar (church tile and name, search, menu) and a bottom bar with up to four places.
 
-FORM: canon (standing exit, product world inherited from Phase 1); seed: a013851ea0ae76fc.
+FORM: canon (standing exit, product world inherited from Phase 1); seed:a013851ea0ae76fc.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { FormattedDate } from "@churchy/ui";
+import { FormattedDateRange } from "@churchy/ui";
 import { addDays } from "@churchy/hu";
 import { can } from "@churchy/policy";
 import { DataTable } from "@/components/admin";
@@ -34,6 +34,26 @@ export default async function PortalAbsencesPage() {
     })
   ).filter((a) => can(env.actor, "hr.absence.viewCalendar", { tenantId: a.tenantId }));
   const tickets = new Map(env.rows.map((r) => [r.ticket.id, r]));
+  // The reason only where the policy shows it. When no row has one, the column is left out: a
+  // column that reads "Távol" in every row says nothing.
+  const reasons = new Map(
+    absences.map((a) => {
+      const row = a.ticketId === null ? undefined : tickets.get(a.ticketId);
+      const reason =
+        row !== undefined &&
+        can(env.actor, "hr.absence.viewDetails", {
+          tenantId: a.tenantId,
+          category: {
+            id: row.category.id,
+            key: row.category.key,
+            confidential: row.category.confidential,
+          },
+        })
+          ? row.category.name
+          : null;
+      return [a.id, reason] as const;
+    }),
+  );
 
   return (
     <div className="flex flex-col gap-6" data-testid="portal-absences">
@@ -67,33 +87,22 @@ export default async function PortalAbsencesPage() {
               key: "period",
               header: t("colPeriod"),
               cell: (a) => (
-                <span className="whitespace-nowrap">
-                  <FormattedDate format="monthDay" value={a.startDate} /> –{" "}
-                  <FormattedDate format="monthDay" value={a.endDate} />
-                </span>
+                <FormattedDateRange
+                  start={a.startDate}
+                  end={a.endDate}
+                  className="whitespace-nowrap"
+                />
               ),
             },
-            {
-              key: "reason",
-              header: t("colReason"),
-              // The reason only where the policy shows it; otherwise a quiet "away".
-              cell: (a) => {
-                const row = a.ticketId === null ? undefined : tickets.get(a.ticketId);
-                return row !== undefined &&
-                  can(env.actor, "hr.absence.viewDetails", {
-                    tenantId: a.tenantId,
-                    category: {
-                      id: row.category.id,
-                      key: row.category.key,
-                      confidential: row.category.confidential,
-                    },
-                  }) ? (
-                  row.category.name
-                ) : (
-                  <span className="text-muted">{t("away")}</span>
-                );
-              },
-            },
+            ...([...reasons.values()].some((r) => r !== null)
+              ? [
+                  {
+                    key: "reason",
+                    header: t("colReason"),
+                    cell: (a: (typeof absences)[number]) => reasons.get(a.id) ?? null,
+                  },
+                ]
+              : []),
           ]}
         />
       )}

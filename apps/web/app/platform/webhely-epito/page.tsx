@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Alert } from "@churchy/ui";
+import { AdminHeader } from "@/components/admin/admin-page";
 import { SiteBuilderForm } from "@/components/platform/site-builder/site-builder-form";
 import { getT } from "@/i18n/server";
 import { canServer } from "@/lib/permissions/server";
@@ -21,11 +22,8 @@ export default async function SiteBuilderPage() {
   const mode = siteBuilderMode();
   const tenants = await tenantOptionsFor(mode);
   return (
-    <div className="mx-auto grid w-full max-w-(--content-max) gap-6 px-(--gutter) py-10">
-      <header>
-        <h1 className="m-0 font-heading text-fs-7 font-bold text-primary">{t("title")}</h1>
-        <p className="mt-3 max-w-prose text-fs-4 text-muted">{t("lead")}</p>
-      </header>
+    <div className="grid gap-6">
+      <AdminHeader title={t("title")} lead={t("lead")} />
       {mode === "demo" ? (
         <Alert tone="info" title={t("notice.demoTitle")} data-testid="site-builder-demo-notice">
           <p>{t("notice.demoBody")}</p>

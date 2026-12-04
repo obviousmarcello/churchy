@@ -286,15 +286,16 @@ export function formatMonthDay(input: DateInput, options: MonthDayOptions = {}):
 
 /** Options for {@link formatRelativeDay}. */
 export interface RelativeDayOptions {
-  /** Lower-case the result (`ma`, `szombat, nov. 15.`). Default `false` (headings: `Ma`). */
+  /** Lower-case the result (`ma`, `holnap`). Default `false` (headings: `Ma`). Dates read lower-case either way. */
   lowercase?: boolean;
 }
 
 /**
  * Relative label for a day compared to an explicit "now" (evaluated in Budapest time):
- * `Ma`, `Holnap`, `Tegnap`, otherwise weekday and short date.
+ * `Ma`, `Holnap`, `Tegnap`, otherwise the short date first and the weekday after it in lower case,
+ * the Hungarian order.
  *
- * @example formatRelativeDay("2026-11-15", "2026-11-12T10:00:00+01:00") // "Szombat, nov. 15."
+ * @example formatRelativeDay("2026-11-14", "2026-11-12T10:00:00+01:00") // "nov. 14., szombat"
  */
 export function formatRelativeDay(
   date: DateInput,
@@ -306,7 +307,7 @@ export function formatRelativeDay(
   if (diff === 0) label = "Ma";
   else if (diff === 1) label = "Holnap";
   else if (diff === -1) label = "Tegnap";
-  else label = `${weekdayName(date, { capitalize: true })}, ${formatMonthDay(date)}`;
+  else return `${formatMonthDay(date)}, ${weekdayName(date)}`;
   return options.lowercase ? label.charAt(0).toLocaleLowerCase("hu") + label.slice(1) : label;
 }
 
