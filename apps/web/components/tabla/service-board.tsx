@@ -1,7 +1,7 @@
 import type { Location } from "@churchy/contracts";
 import type { ScheduleDay, Service } from "@churchy/schedule";
 import { ArrowRightIcon, FormattedDate, cn } from "@churchy/ui";
-import { weekdayName } from "@churchy/hu";
+import { todayInBudapest, weekdayName } from "@churchy/hu";
 import { getT } from "@/i18n/server";
 import type { NextServicesView } from "@/lib/home/next-services";
 import { languageName, type ServiceTypeOption } from "@/lib/service-schedule/view";
@@ -47,6 +47,9 @@ export async function ServiceBoard({
     inProgress: t("inProgress"),
   };
   const nextId = view.next?.id ?? null;
+  // Only *Ma* and *Holnap* need the date spelled out; any later day already is the date.
+  const today = todayInBudapest(now);
+  const tomorrow = todayInBudapest(new Date(now.getTime() + 86_400_000));
 
   return (
     <section
@@ -55,11 +58,11 @@ export async function ServiceBoard({
       data-testid="next-services"
       data-home-section="nextServices"
     >
-      <div className="mx-auto w-full max-w-(--content-max) px-(--gutter) pt-7 pb-10 lg:pt-10 lg:pb-14">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-5">
+      <div className="mx-auto w-full max-w-(--content-max) px-(--gutter) pt-4 pb-4 sm:pt-7 sm:pb-10 lg:pt-10 lg:pb-14">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 pb-2 sm:gap-y-3 sm:pb-5">
           <h2
             id="home-next-services"
-            className="font-heading text-[clamp(2.25rem,1.55rem+2.6vw,3.5rem)] leading-[1.02] font-semibold text-balance"
+            className="font-heading text-[clamp(1.875rem,1.3rem+2.6vw,3.5rem)] leading-[1.02] font-semibold text-balance"
           >
             {t("nextServices")}
           </h2>
@@ -89,9 +92,11 @@ export async function ServiceBoard({
                 testId="next-services-day"
                 label={<FormattedDate value={day.date} format="relative" now={now} />}
                 sub={
-                  <>
-                    {weekdayName(day.date)}, <FormattedDate value={day.date} format="monthDay" />
-                  </>
+                  day.date === today || day.date === tomorrow ? (
+                    <>
+                      {weekdayName(day.date)}, <FormattedDate value={day.date} format="monthDay" />
+                    </>
+                  ) : null
                 }
               >
                 <BoardEntries>
@@ -151,7 +156,7 @@ export async function ServiceBoard({
 
         {week && week.days.length > 0 ? (
           <details
-            className="group/week mt-4 border-t border-board-rail pt-5"
+            className="group/week mt-2 border-t border-board-rail pt-3 sm:mt-4 sm:pt-5"
             data-testid="board-week"
           >
             <summary

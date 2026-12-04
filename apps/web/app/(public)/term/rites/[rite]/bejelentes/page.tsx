@@ -13,7 +13,7 @@ import { getPublicCtx } from "@/server/public-site";
 import { getRequestRepositories } from "@/server/repositories";
 import { renderStamp } from "@/server/request-limiter";
 import { submitRequest } from "./actions";
-import { PublicBreadcrumbs } from "@/components/public/public-page-header";
+import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
 
 /**
@@ -67,16 +67,24 @@ export default async function RiteRequestPage({ params }: { params: Params }) {
         className="mx-auto flex w-full max-w-(--content-max) flex-col gap-8 px-(--gutter) py-10"
         data-testid="rite-request"
       >
-        <PublicBreadcrumbs
+        <PublicTitle
+          title={t("requestTitle", { rite: rite.forms.nom })}
           trail={[
             { label: t("title"), href: ritesPath(t) },
             { label: rite.forms.nom, href: ritePath(t, rite.key) },
           ]}
-          current={t("requestTitle", { rite: rite.forms.nom })}
-        />
-        <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
-          {t("requestTitle", { rite: rite.forms.nom })}
-        </h1>
+        >
+          <PublicBreadcrumbs
+            trail={[
+              { label: t("title"), href: ritesPath(t) },
+              { label: rite.forms.nom, href: ritePath(t, rite.key) },
+            ]}
+            current={t("requestTitle", { rite: rite.forms.nom })}
+          />
+          <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+            {t("requestTitle", { rite: rite.forms.nom })}
+          </h1>
+        </PublicTitle>
         {form === null || !form.active ? (
           <>
             <Alert tone="info" title={t("requestComingTitle")} className="max-w-prose">
