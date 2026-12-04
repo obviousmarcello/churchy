@@ -127,7 +127,7 @@ export function HomeComposer({
                       {t("down")}
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="ghostDanger"
                       size="sm"
                       aria-label={t("remove", { name })}
                       onClick={() => {

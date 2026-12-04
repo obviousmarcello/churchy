@@ -148,9 +148,7 @@ export default async function Page({
               ) : (
                 <span className="flex flex-wrap gap-1">
                   {m.wsRoles.map((r) => (
-                    <Badge key={r} tone="info">
-                      {t(`wsRoles.${r}`)}
-                    </Badge>
+                    <Badge key={r}>{t(`wsRoles.${r}`)}</Badge>
                   ))}
                 </span>
               ),

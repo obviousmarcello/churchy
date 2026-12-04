@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { formatDateLong } from "@churchy/hu";
 import { FormattedDate } from "@churchy/ui";
 import { AdminPage } from "@/components/admin";
 import { PreviewFrame } from "@/components/admin/content/preview-frame";
@@ -25,12 +26,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (row === null) notFound();
   return (
     <PreviewFrame
-      title={row.weekSunday}
+      title={formatDateLong(row.weekSunday)}
       section="announcements"
       editHref={`/admin/hirdetesek/${id}`}
       breadcrumbs={[
         { label: title, href: "/admin/hirdetesek" },
-        { label: row.weekSunday, href: `/admin/hirdetesek/${id}` },
+        { label: formatDateLong(row.weekSunday), href: `/admin/hirdetesek/${id}` },
         { label: preview("title") },
       ]}
     >

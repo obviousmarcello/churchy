@@ -27,6 +27,8 @@ export interface PublishPanelProps {
   liveHref?: string;
   onPublish: (local: string | null) => Outcome;
   onUnpublish: () => Outcome;
+  /** The form next to the panel carries the primary "publish" action: no second one here. */
+  publishInForm?: boolean;
   /** Events only: mark as cancelled. */
   onCancel?: () => Outcome;
   testId?: string;
@@ -97,7 +99,7 @@ export function PublishPanel(props: PublishPanelProps) {
       {props.canPublish ? (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
           <div className="flex flex-wrap gap-3">
-            {state !== "published" && state !== "expired" ? (
+            {state !== "published" && state !== "expired" && !props.publishInForm ? (
               <Button
                 variant="outline"
                 disabled={busy}

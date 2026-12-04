@@ -344,7 +344,12 @@ function LinkRow({
             {t("unnest")}
           </Button>
         ) : null}
-        <Button variant="ghost" size="sm" aria-label={t("remove", { name })} onClick={onRemove}>
+        <Button
+          variant="ghostDanger"
+          size="sm"
+          aria-label={t("remove", { name })}
+          onClick={onRemove}
+        >
           {t("removeShort")}
         </Button>
       </div>

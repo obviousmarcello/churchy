@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDateLong } from "@churchy/hu";
 import { ButtonLink, FormattedDate } from "@churchy/ui";
 import { AdminPage, DataTable } from "@/components/admin";
 import { DeleteButton } from "@/components/admin/content/delete-button";
@@ -86,11 +87,14 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
                   href={`/admin/hirdetesek/${a.id}`}
                   variant="outline"
                   size="sm"
-                  aria-label={list("editItem", { name: a.weekSunday })}
+                  aria-label={list("editItem", { name: formatDateLong(a.weekSunday) })}
                 >
                   {list("edit")}
                 </ButtonLink>
-                <DeleteButton name={a.weekSunday} onDelete={deleteAnnouncement.bind(null, a.id)} />
+                <DeleteButton
+                  name={formatDateLong(a.weekSunday)}
+                  onDelete={deleteAnnouncement.bind(null, a.id)}
+                />
               </span>
             ),
           },

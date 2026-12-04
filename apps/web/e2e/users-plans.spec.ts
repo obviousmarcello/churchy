@@ -144,7 +144,7 @@ test.describe("Csomag (D-87)", () => {
   }) => {
     await as(page, "tulajdonos", "/admin/csomag", CHURCHES.reformed);
     await expect(page.getByTestId("plan-website-name")).toHaveText("Teljes");
-    await page.getByRole("button", { name: "Váltás a(z) Ingyenes csomagra" }).click();
+    await page.getByRole("button", { name: "Váltás: Ingyenes csomag" }).click();
     await expect(page.getByText("Nem törlődik tartalom")).toBeVisible();
     await page.getByTestId("plan-change-confirm").click();
     await expect(page.getByTestId("plan-website-name")).toHaveText("Ingyenes");
@@ -158,7 +158,7 @@ test.describe("Csomag (D-87)", () => {
 
     // And back up again.
     await page.goto("/admin/csomag");
-    await page.getByRole("button", { name: "Váltás a(z) Teljes csomagra" }).click();
+    await page.getByRole("button", { name: "Váltás: Teljes csomag" }).click();
     await page.getByTestId("plan-change-confirm").click();
     await expect(page.getByTestId("plan-website-name")).toHaveText("Teljes");
   });

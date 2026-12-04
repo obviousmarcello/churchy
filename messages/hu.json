@@ -1686,7 +1686,7 @@
         "none": "Nincs teendő: minden rendben.",
         "announcement": {
           "title": "Még nincs hirdetés a közelgő vasárnapra",
-          "body": "A hirdetés a(z) {date} vasárnapra még nincs közzétéve.",
+          "body": "Erre a vasárnapra még nincs közzétéve hirdetés: {date}.",
           "action": "Hirdetés írása"
         },
         "holidays": {
@@ -1860,7 +1860,7 @@
       },
       "delete": {
         "title": "Törlés megerősítése",
-        "question": "Biztosan törlöd a(z) „{name}” elemet?",
+        "question": "Biztosan törlöd ezt: „{name}”?",
         "warning": "A törlés nem vonható vissza.",
         "button": "Törlés",
         "trigger": "Törlés: {name}",
@@ -1967,6 +1967,7 @@
         "existing": "Erre a hétre már van hirdetés, ezt szerkesztheted.",
         "saveDraft": "Mentés piszkozatként",
         "publish": "Közzététel",
+        "publishHelp": "A Közzététel menti a szöveget, és azonnal ki is teszi a weboldalra. A Mentés csak elmenti.",
         "fields": {
           "weekSunday": "Vasárnap",
           "weekHelp": "Alapértelmezés: a közelgő vasárnap.",
@@ -2333,7 +2334,7 @@
         "moveUp": "Fel: {name}",
         "moveDown": "Le: {name}",
         "remove": "Eltávolítás: {name}",
-        "moved": "{name}: {position}. hely a(z) {total} közül.",
+        "moved": "{name}: {position}. hely, összesen {total}.",
         "added": "{name} hozzáadva.",
         "removed": "{name} eltávolítva.",
         "addLabel": "Új rész hozzáadása",
@@ -3578,20 +3579,20 @@
       "limits": {
         "title": "Keretek",
         "storage": "Tárhely",
-        "storageUsed": "{used} GB a(z) {cap} GB-ból",
+        "storageUsed": "{cap} GB-ból {used} GB foglalt",
         "storageAlert": {
           "warning": "A tárhely 90%-a betelt. Hamarosan nem tölthetsz fel újabb fájlt.",
           "full": "A tárhely betelt, új fájl feltöltése le van tiltva. A meglévő tartalom megmarad."
         },
         "editors": "Szerkesztők",
-        "editorsUsed": "{used} szerkesztő a(z) {cap} főből",
+        "editorsUsed": "{cap} főből {used} szerkesztő",
         "editorsUnlimited": "{used} szerkesztő, korlátlan keretből",
         "editorsAlert": {
           "warning": "A szerkesztők keretének 90%-a betelt.",
           "full": "A szerkesztők kerete betelt, újabb szerkesztő nem hívható meg."
         },
         "workspaceUsers": "Munkatér-felhasználók",
-        "workspaceUsed": "{used} aktív felhasználó a(z) {cap} főből",
+        "workspaceUsed": "{cap} főből {used} aktív felhasználó",
         "workspaceAlert": {
           "warning": "A munkatér-felhasználók keretének 90%-a betelt.",
           "full": "A munkatér-felhasználók kerete betelt, újabb munkatér-felhasználó nem hívható meg."
@@ -3709,16 +3710,16 @@
         "demoNote": "Bemutató: a váltás azonnal érvénybe lép, fizetés nélkül. Éles működésben a fizetés visszaigazolása után, legfeljebb egy percen belül.",
         "upgrade": {
           "button": "Váltás",
-          "trigger": "Váltás a(z) {plan} csomagra",
+          "trigger": "Váltás: {plan} csomag",
           "title": "Váltás: {plan}",
-          "question": "Átváltasz a(z) {plan} csomagra?",
+          "question": "Átváltasz erre a csomagra: {plan}?",
           "body": "A csomag új lehetőségei azonnal elérhetők lesznek."
         },
         "downgrade": {
           "button": "Váltás",
-          "trigger": "Váltás a(z) {plan} csomagra",
+          "trigger": "Váltás: {plan} csomag",
           "title": "Váltás: {plan}",
-          "question": "Átváltasz a(z) {plan} csomagra?",
+          "question": "Átváltasz erre a csomagra: {plan}?",
           "body": "Nem törlődik tartalom. A csomagban nem szereplő modulok elrejtésre kerülnek, a saját webcím a semleges címre irányít át, és a keret felett nem tölthető fel új fájl."
         }
       }

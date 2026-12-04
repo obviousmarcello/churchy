@@ -255,7 +255,7 @@ export function FormBuilder({ action, values, fields, keyLocked, cancelHref }: F
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="ghostDanger"
                       size="sm"
                       aria-label={t("fields.remove", { label: name })}
                       onClick={() => setDrafts((list) => list.filter((_, i) => i !== index))}

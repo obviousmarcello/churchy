@@ -261,9 +261,9 @@ Tinted neutrals plus one accent: a quiet green-grey field where a single deep gr
 
 **The Seven-to-One Rule.** Every text pair in light and dark reaches 7:1; control borders reach 3:1. A new neutral or semantic value ships only with both measured.
 
-**The Opt-In Dark Rule.** Dark mode exists only where a surface sets `data-scheme="auto"` (follows the device) or `data-scheme="dark"` on its `AdminScope`. A surface that has not been reviewed in dark stays light.
+**The Opt-In Dark Rule.** Dark mode exists only where a surface sets `data-scheme="auto"` (follows the device) or `data-scheme="dark"` on its `AdminScope`. The app shell and platform pages set it; a standalone surface outside them stays light until its dark look has been reviewed.
 
-**The Light-Until-Verified Rule.** Munkatér is light-only until Phases 3 and 4 have verified every page in dark: its `AdminScope` carries no `data-scheme`. The platform pages already follow the device with `data-scheme="auto"`.
+**The Dark-Follows-The-Device Rule.** The signed-in app follows the device's colour scheme: the app shell's `AdminScope` carries `data-scheme="auto"` for Weboldal (`/admin`) and Munkatér (`/munkater`) alike, as do the platform pages. This was verified on full-page dark captures of both (Phase 3 for Weboldal, Phase 4 for Munkatér), so a new screen inherits dark mode and ships only with its own dark capture checked. Church previews are the exception inside dark: they picture the public site, so they keep the church's light theme, dimmed to 86 % (`data-site-miniature`).
 
 **The Church Tile Rule.** Inside Munkatér the church's own primary colour appears in exactly one place: the 32 px monogram tile (6 px radius, 15 px bold initials) beside the church name. Its text colour is chosen by contrast (`readableTextOn(color, "#ffffff", "#131a16")`), never fixed. The church colour never tints navigation, buttons or current state; those stay Parish Green.
 
@@ -410,7 +410,7 @@ A browser-framed miniature of a church site: 8 px radius, raised shadow plus a h
 
 ### Do:
 
-- **Do** scope every product surface with `AdminScope` (`data-ui="admin"`) and set `data-scheme="auto"` only once its dark look has been reviewed.
+- **Do** scope every product surface with `AdminScope` (`data-ui="admin"`); the app shell sets `data-scheme="auto"`, so check every new screen in dark as well as light.
 - **Do** keep the accent to actions, current state, links and focus; one primary button per view.
 - **Do** group with whitespace, 1 px hairlines (#dce1de) and the canvas band (#f5f8f6); use a card only for a real object.
 - **Do** keep every control at least 44 px tall and keep the 3 px green focus outline at 2 px offset.
