@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTime, formatTimeRange, toCivilTime } from "./index";
+import { formatDateTime, formatTime, formatTimeRange, toCivilTime } from "./index";
 
 describe("formatTime", () => {
   it("formats 24-hour clock times", () => {
@@ -54,5 +54,12 @@ describe("formatTimeRange / toCivilTime", () => {
   it("resolves inputs to parts", () => {
     expect(toCivilTime("18:30")).toEqual({ hour: 18, minute: 30 });
     expect(toCivilTime("2026-11-12T17:30:00Z")).toEqual({ hour: 18, minute: 30 });
+  });
+});
+
+describe("formatDateTime", () => {
+  it("gives short date and time in Budapest time", () => {
+    expect(formatDateTime("2026-12-23T09:40:00+01:00")).toBe("dec. 23., 09:40");
+    expect(formatDateTime(new Date("2026-06-30T22:30:00Z"))).toBe("júl. 1., 00:30");
   });
 });

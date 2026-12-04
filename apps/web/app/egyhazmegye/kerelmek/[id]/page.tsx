@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, Badge, FormattedDate, FormattedDateRange, FormattedTime } from "@churchy/ui";
+import { Alert, Badge, FormattedDate, FormattedDateRange, FormattedDateTime } from "@churchy/ui";
 import { canTransition } from "@churchy/hr";
 import { can } from "@churchy/policy";
 import { SlaBadge, StatusBadge } from "@/components/hr/badges";
@@ -97,8 +97,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
           {sla.dueAt !== null ? (
             <>
               {" · "}
-              {detail("due")} <FormattedDate format="short" value={sla.dueAt} />{" "}
-              <FormattedTime value={sla.dueAt} />
+              {detail("due")} <FormattedDateTime value={sla.dueAt} />
             </>
           ) : null}
         </p>
@@ -191,8 +190,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
               <p className="flex flex-wrap items-center gap-2 text-muted">
                 <strong className="text-text">{author(m.authorPersonId)}</strong>
                 <span>
-                  <FormattedDate format="short" value={m.createdAt} />{" "}
-                  <FormattedTime value={m.createdAt} />
+                  <FormattedDateTime value={m.createdAt} />
                 </span>
                 {m.internal ? (
                   <Badge tone="warning" data-testid="internal-note">

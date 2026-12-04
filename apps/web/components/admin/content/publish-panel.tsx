@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Alert, Badge, Button, ButtonLink, type BadgeTone } from "@churchy/ui";
+import { Alert, Button, ButtonLink, StatusPill, type StatusTone } from "@churchy/ui";
 import { FormField } from "@/components/admin/form-field";
 import { useT } from "@/i18n/client";
 import type { ItemOutcome } from "@/server/content-save";
@@ -34,9 +34,9 @@ export interface PublishPanelProps {
   testId?: string;
 }
 
-const tone: Record<PanelState, BadgeTone> = {
+const tone: Record<PanelState, StatusTone> = {
   draft: "neutral",
-  scheduled: "info",
+  scheduled: "pending",
   published: "success",
   expired: "warning",
   cancelled: "danger",
@@ -79,9 +79,9 @@ export function PublishPanel(props: PublishPanelProps) {
         {t("heading")}
       </h2>
       <p className="flex flex-wrap items-center gap-3">
-        <Badge tone={tone[state]} data-testid="publish-state">
+        <StatusPill status={tone[state]} data-testid="publish-state">
           {props.stateLabel}
-        </Badge>
+        </StatusPill>
         {props.detail ? <span className="text-muted">{props.detail}</span> : null}
       </p>
 

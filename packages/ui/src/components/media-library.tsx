@@ -607,7 +607,8 @@ export function MediaLibrary({
                       <Button
                         type="button"
                         size="sm"
-                        variant="secondary"
+                        variant="ghost"
+                        className="-ms-4"
                         aria-label={labels.editAria(item.filename)}
                         onClick={() => setEditing(item)}
                       >
@@ -616,7 +617,7 @@ export function MediaLibrary({
                       <Button
                         type="button"
                         size="sm"
-                        variant="ghost"
+                        variant="ghostDanger"
                         aria-label={labels.deleteAria(item.filename)}
                         onClick={() => setDeleting(item)}
                       >

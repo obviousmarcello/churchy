@@ -42,7 +42,7 @@ export {
 } from "./date";
 export type { CapitalizeOptions, MonthDayOptions, RelativeDayOptions } from "./date";
 
-export { formatTime, formatTimeRange, toCivilTime } from "./time";
+export { formatDateTime, formatTime, formatTimeRange, toCivilTime } from "./time";
 export type { TimeOptions } from "./time";
 
 export { formatPersonName } from "./name";

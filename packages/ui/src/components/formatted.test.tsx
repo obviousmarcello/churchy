@@ -5,6 +5,7 @@ import {
   BankAccount,
   FormattedDate,
   FormattedDateRange,
+  FormattedDateTime,
   FormattedTime,
   PersonName,
   Phone,
@@ -133,5 +134,14 @@ describe("FormattedDateRange", () => {
   it("shows both years across a year end", () => {
     render(<FormattedDateRange start="2026-12-28" end="2027-01-03" />);
     expect(screen.getByText("2026. dec. 28. – 2027. jan. 3.")).toBeInTheDocument();
+  });
+});
+
+describe("FormattedDateTime", () => {
+  it("renders the short timestamp in Budapest time inside <time>", () => {
+    render(<FormattedDateTime value="2026-12-23T08:40:00Z" data-testid="t" />);
+    const el = screen.getByTestId("t");
+    expect(el).toHaveTextContent("dec. 23., 09:40");
+    expect(el.tagName).toBe("TIME");
   });
 });

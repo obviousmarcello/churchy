@@ -107,7 +107,7 @@ export default async function OutboxPage({
             <Button
               type="submit"
               variant="ghostDanger"
-              className="justify-self-start"
+              className="-ms-(--control-px) justify-self-start"
               data-testid="outbox-clear"
             >
               {t("clear")}
@@ -144,10 +144,10 @@ export default async function OutboxPage({
             <Button type="submit" variant="outline">
               {t("apply")}
             </Button>
-            <ButtonLink href={BASE_PATH} variant="ghost">
-              {t("resetFilters")}
-            </ButtonLink>
           </form>
+          <ButtonLink href={BASE_PATH} variant="ghost" className="mt-3 -ms-(--control-px)">
+            {t("resetFilters")}
+          </ButtonLink>
         </section>
 
         <div className="mt-10 grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">

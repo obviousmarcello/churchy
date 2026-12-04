@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Alert, Badge, FormattedDate, FormattedTime } from "@churchy/ui";
+import { Alert, Badge, FormattedDate, FormattedDateRange, FormattedDateTime } from "@churchy/ui";
 import { slaStatus } from "@churchy/hr";
 import type { HrCategory, HrTicket } from "@churchy/contracts";
 import { SlaBadge, StatusBadge } from "@/components/hr/badges";
@@ -185,8 +185,7 @@ async function TicketView({
           {sla.dueAt !== null ? (
             <>
               {" · "}
-              {t("due")} <FormattedDate format="short" value={sla.dueAt} />{" "}
-              <FormattedTime value={sla.dueAt} />
+              {t("due")} <FormattedDateTime value={sla.dueAt} />
             </>
           ) : null}
         </p>
@@ -228,8 +227,7 @@ async function TicketView({
             <div className="contents" data-testid="ticket-absence">
               <dt className="font-bold">{t("absence")}</dt>
               <dd>
-                <FormattedDate format="short" value={absence.startDate} /> –{" "}
-                <FormattedDate format="short" value={absence.endDate} />{" "}
+                <FormattedDateRange start={absence.startDate} end={absence.endDate} />{" "}
                 {t("workingDays", { count: absence.workingDays })}
                 {absence.status === "approved" ? (
                   <Badge tone="success" className="ml-2">
@@ -368,7 +366,7 @@ async function TicketView({
                     ? t("anonymousAuthor")
                     : personLabel(env, m.authorPersonId)}
                 </strong>
-                <FormattedDate format="relative" value={m.createdAt} now={env.now} />
+                <FormattedDateTime value={m.createdAt} />
                 {m.internal ? (
                   <Badge tone="warning" data-testid="internal-note">
                     {t("internalNote")}
@@ -404,8 +402,7 @@ async function TicketView({
         <ol className="flex flex-col gap-1">
           {history.map((h, i) => (
             <li key={i}>
-              <FormattedDate format="short" value={h.at} /> <FormattedTime value={h.at} /> —{" "}
-              {h.text}
+              <FormattedDateTime value={h.at} /> — {h.text}
             </li>
           ))}
         </ol>
@@ -420,8 +417,7 @@ async function TicketView({
           <ul>
             {reads.map((r) => (
               <li key={r.id}>
-                <FormattedDate format="short" value={r.at} /> <FormattedTime value={r.at} /> —{" "}
-                {personLabel(env, r.personId)}: {r.reason}
+                <FormattedDateTime value={r.at} /> — {personLabel(env, r.personId)}: {r.reason}
               </li>
             ))}
           </ul>

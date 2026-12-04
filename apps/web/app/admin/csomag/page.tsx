@@ -79,9 +79,13 @@ export default async function Page() {
         data-testid="plan-card"
         data-current={isCurrent}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-fs-5 font-semibold">{plan.name}</h3>
-          {isCurrent ? <StatusPill status="success">{t("catalog.current")}</StatusPill> : null}
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="min-w-0 text-fs-5 font-semibold">{plan.name}</h3>
+          {isCurrent ? (
+            <StatusPill status="success" className="shrink-0 whitespace-nowrap">
+              {t("catalog.current")}
+            </StatusPill>
+          ) : null}
         </div>
         <p>
           <span className="text-fs-5 font-bold">{formatHuf(plan.priceMonthly)}</span>{" "}

@@ -1,5 +1,5 @@
-import { budapestWallClock, parseIsoTime, toInstant } from "./date";
-import type { CivilTime, TimeInput } from "./types";
+import { budapestWallClock, formatMonthDay, parseIsoTime, toInstant } from "./date";
+import type { CivilTime, IsoDateTime, TimeInput } from "./types";
 
 const TIME_ONLY_RE = /^\d{2}:\d{2}(?::\d{2})?$/;
 
@@ -50,4 +50,15 @@ export function formatTimeRange(
   options: TimeOptions = {},
 ): string {
   return `${formatTime(start, options)}–${formatTime(end, options)}`;
+}
+
+/**
+ * A moment as short date and time in Budapest time: the house format for timestamps.
+ *
+ * @example formatDateTime("2026-12-23T09:40:00+01:00") // "dec. 23., 09:40"
+ */
+export function formatDateTime(instant: IsoDateTime | Date): string {
+  const wall = budapestWallClock(toInstant(instant));
+  const day = `${wall.year}-${pad2(wall.month)}-${pad2(wall.day)}`;
+  return `${formatMonthDay(day)}, ${pad2(wall.hour)}:${pad2(wall.minute)}`;
 }

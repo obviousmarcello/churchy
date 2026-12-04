@@ -4,6 +4,7 @@ import {
   formatAddress,
   formatBankAccount,
   formatDateLong,
+  formatDateTime,
   formatDateRange,
   formatDateShort,
   formatIban,
@@ -104,6 +105,17 @@ export function FormattedDateRange({ start, end, ...rest }: FormattedDateRangePr
     <span data-start={toIsoDateString(start)} data-end={toIsoDateString(end)} {...rest}>
       {formatDateRange(start, end)}
     </span>
+  );
+}
+
+export type FormattedDateTimeProps = SpanProps & { value: IsoDateTime | Date };
+
+/** A timestamp as `<time>`: short date, comma, time (`dec. 23., 09:40`), in Budapest time. */
+export function FormattedDateTime({ value, ...rest }: FormattedDateTimeProps) {
+  return (
+    <time dateTime={new Date(value).toISOString()} {...rest}>
+      {formatDateTime(value)}
+    </time>
   );
 }
 
