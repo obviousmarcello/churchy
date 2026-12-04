@@ -43,7 +43,7 @@ export function ReplyForm({ eventId, reply }: { eventId: string; reply: Voluntee
         aria-describedby={`${id}-description`}
         className="flex flex-wrap items-center gap-x-3 gap-y-2"
       >
-        <span id={`${id}-title`} className="text-sm font-medium">
+        <span id={`${id}-title`} className="text-fs-2 font-medium">
           {m.events.replyForm.title}
         </span>
         <span id={`${id}-description`} className="sr-only">
@@ -67,7 +67,7 @@ export function ReplyForm({ eventId, reply }: { eventId: string; reply: Voluntee
         ))}
       </form>
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message}
         </p>
       )}

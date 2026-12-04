@@ -36,11 +36,11 @@ describe("resolveSiteConfig (via the repository interfaces)", () => {
     expect((await serviceSchedule({ tenantId: baptist.id })).slug).toBe("alkalmaink");
   });
 
-  it("the diocese gets the neutral preset and the organization's name", async () => {
+  it("the diocese gets its own denomination preset and the organization's name", async () => {
     const config = await resolveSiteConfig(repos, { orgId: diocese.id });
-    expect(config).toMatchObject({ tenantId: null, denomination: "general" });
+    expect(config).toMatchObject({ tenantId: null, denomination: "rk" });
     expect(diocese.name).toContain(config.name);
-    expect(termsForSiteConfig(config).term("service").lower).not.toContain("mise");
+    expect(termsForSiteConfig(config).term("service").lower).toContain("mise");
   });
 
   it("an unknown tenant falls back to the Catholic default", async () => {
@@ -105,7 +105,7 @@ describe("siteConfigForRequest (the proxy's view of the request)", () => {
         [DEMO_SELECTION_COOKIE]: encodeSelection({ persona: "latogato", contextId: diocese.id }),
       }),
     );
-    expect(config).toMatchObject({ tenantId: null, denomination: "general" });
+    expect(config).toMatchObject({ tenantId: null, denomination: "rk" });
   });
 
   it("uses the default church without a selection or with a forged one", async () => {

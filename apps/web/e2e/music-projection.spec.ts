@@ -57,7 +57,11 @@ test("the controller shows the setlist of an event and puts a slide on the scree
 
 test("the projection of an unknown event says so", async ({ page }) => {
   await asMusicLeader(page, "/munkater/vetites?event=00000000-0000-4000-8000-00000000dead");
-  await expect(page.getByText("Nincs hozzáférésed ehhez a kivetítéshez")).toBeVisible();
+  // Only the visible copy: while streaming, Next.js briefly holds a hidden one (the stage routes
+  // have no app shell, so there is no content landmark to scope to).
+  await expect(
+    page.getByText("Nincs hozzáférésed ehhez a kivetítéshez").filter({ visible: true }),
+  ).toHaveCount(1);
   expect(await axeSeriousOrCritical(page)).toEqual([]);
 });
 

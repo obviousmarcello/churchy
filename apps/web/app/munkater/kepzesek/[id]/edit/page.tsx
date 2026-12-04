@@ -35,7 +35,7 @@ export default async function CourseEditPage({ params }: { params: Promise<{ id:
               title={m.courses.editor.title}
               back={{ href: "/munkater/kepzesek", label: m.common.nav.courses }}
             />
-            <p className="px-4 py-6 text-sm text-muted sm:px-6">{m.courses.page.loading}</p>
+            <p className="px-4 py-6 text-fs-2 text-muted sm:px-6">{m.courses.page.loading}</p>
           </>
         }
       >

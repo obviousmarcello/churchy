@@ -28,6 +28,8 @@ export function useMediaLabels(): MediaLibraryLabels {
       usageMeterLabel: t("usageMeterLabel"),
       uploadTitle: t("uploadTitle"),
       fileLabel: t("fileLabel"),
+      fileChoose: t("fileChoose"),
+      fileNone: t("fileNone"),
       fileHelp: t("fileHelp"),
       fileRequired: t("fileRequired"),
       altLabel: t("altLabel"),

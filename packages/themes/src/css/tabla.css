@@ -1,0 +1,319 @@
+/*
+ * Tábla (theme A, redesign Phase 6): the hymn board. Service times are set like hymn numbers, as
+ * pale slot tiles on a flat painted board. Four colours carry everything: the board (the church's
+ * primary), the tile (the page surface), ink (text) and the marker (the church's accent). Flat
+ * paint: no textures, no glows, almost no shadows. Corners are small and fixed (the radius step is
+ * not offered for this theme: a number tile is cut square).
+ *
+ * --c-primary, --c-accent, their pairs and the fonts are written at runtime from the ThemeConfig;
+ * the values below equal the defaults in registry.ts (a unit test enforces that).
+ */
+[data-theme="tabla"] {
+  /* Surfaces: the tile white is the page. */
+  --c-surface: #f7f6f2;
+  --c-surface-raised: #fbfbf9;
+  --c-surface-sunken: #ecebe5;
+
+  /* Ink */
+  --c-text: #16181a;
+  --c-muted: #4a4f52;
+
+  /* Brand (configurable): the board and the marker. */
+  --c-primary: #1f2a26;
+  --c-primary-contrast: #ffffff;
+  --c-accent: #e8502f;
+  --c-accent-contrast: #16181a;
+  --c-accent-text: #ba4026;
+  --c-accent-on-primary: #eb6346;
+
+  --c-primary-hover: color-mix(in oklab, var(--c-primary) 84%, white);
+  --c-primary-soft: color-mix(in oklab, var(--c-primary) 7%, var(--c-surface-raised));
+  --c-accent-soft: color-mix(in oklab, var(--c-accent) 12%, var(--c-surface-raised));
+
+  /* Lines: rails, not boxes. */
+  --c-border: #d9d8d0;
+  --c-border-strong: #7b7f80;
+  --c-focus: #1b4f9c;
+
+  /* The footer closes the page with the board again. */
+  --c-inverse: var(--c-primary);
+  --c-inverse-text: var(--c-primary-contrast);
+  --c-inverse-muted: var(--c-primary-contrast);
+  --c-inverse-accent: var(--c-primary-contrast);
+
+  /* Status: text and borders on the -soft grounds; the schedule marks state with shapes first. */
+  --c-danger: #a1261b;
+  --c-danger-soft: #f8e7e3;
+  --c-success: #2b6a3a;
+  --c-success-soft: #e6f1e7;
+  --c-warning: #7a4e00;
+  --c-warning-soft: #f7eed6;
+  --c-info: #1f5282;
+  --c-info-soft: #e5edf5;
+
+  /* Typography: board voice for headings and labels, a book face for reading. */
+  --font-heading:
+    "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body:
+    "Literata", "Literata Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --fw-heading: 600;
+  --heading-tracking: 0;
+  --fs-section-title: 1.625rem;
+  --fs-card-title: 1.25rem;
+  --fw-heading-sm: 600;
+
+  /* Shape: fixed small corners whatever the stored radius step. */
+  /* --radius-sm…xl (the stored step) stay inline but nothing here reads them. */
+  --radius-control: 3px;
+  --radius-button: 3px;
+  --radius-card: 4px;
+  --radius-overlay: 4px;
+  --radius-tile: 2px;
+  --radius-image: 2px;
+  --radius-badge: 2px;
+
+  /* Flat paint: hairlines instead of elevation; only overlays lift. */
+  --shadow-xs: none;
+  --shadow-card: none;
+  --shadow-raised: 0 1px 2px rgb(22 24 26 / 0.08);
+  --shadow-overlay: 0 10px 28px -8px rgb(22 24 26 / 0.28);
+  --shadow-primary: none;
+
+  /* A page hero, where a section still asks for one, is a band of board. */
+  --hero-bg: var(--c-primary);
+  --hero-fg: var(--c-primary-contrast);
+  --hero-ornament: transparent;
+  --hero-pattern: none;
+  --hero-pattern-size: auto;
+  --hero-pattern-position: center;
+  --hero-pattern-repeat: no-repeat;
+  --hero-pattern-opacity: 0;
+  --ornament-display: none;
+  --hero-action-bg: var(--c-primary-contrast);
+  --hero-action-fg: var(--c-primary);
+  --hero-action-hover: color-mix(in oklab, var(--c-primary-contrast) 88%, black);
+  --hero-action-soft: color-mix(in oklab, var(--c-primary-contrast) 14%, transparent);
+
+  /* The board's own tokens. */
+  --board: var(--c-primary);
+  --board-text: var(--c-primary-contrast);
+  --board-muted: color-mix(in oklab, var(--c-primary-contrast) 76%, var(--c-primary));
+  --board-rail: color-mix(in oklab, var(--c-primary-contrast) 22%, var(--c-primary));
+  --tile: var(--c-surface);
+  --tile-ink: var(--c-text);
+  --marker: var(--c-accent);
+  --board-mark: var(--c-accent-on-primary);
+
+  /* No hover lift in this theme: tiles do not float. */
+  --motion-lift-sm: 0px;
+  --motion-lift: 0px;
+}
+
+[data-theme="tabla"] ::selection {
+  background: color-mix(in oklab, var(--c-accent) 30%, var(--c-surface));
+  color: var(--c-text);
+}
+
+[data-theme="tabla"] body,
+[data-theme="tabla"] {
+  caret-color: var(--c-accent-text);
+  text-decoration-thickness: from-font;
+}
+
+/* Times and dates line up like tiles everywhere. */
+[data-theme="tabla"] time,
+[data-theme="tabla"] .tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Page and section headings speak in the board voice: semi-condensed, upright, no ornament. */
+[data-theme="tabla"] h1,
+[data-theme="tabla"] h2,
+[data-theme="tabla"] h3 {
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+
+/*
+ * Inside the board the page's roles turn around: text is board text, controls are tiles. The
+ * board colours above are computed on the theme scope, so they keep the church's colours here.
+ */
+[data-theme="tabla"] [data-board] {
+  background-color: var(--board);
+  color: var(--board-text);
+  --c-text: var(--board-text);
+  --c-muted: var(--board-muted);
+  --c-border: var(--board-rail);
+  --c-border-strong: var(--board-muted);
+  --c-hairline: var(--board-rail);
+  --c-divider: var(--board-rail);
+  --c-primary: var(--tile);
+  --c-primary-contrast: var(--tile-ink);
+  --c-primary-hover: color-mix(in oklab, var(--tile) 86%, var(--board));
+  --c-primary-soft: color-mix(in oklab, var(--board-text) 10%, var(--board));
+  --c-surface-raised: color-mix(in oklab, var(--board-text) 8%, var(--board));
+  --c-surface-sunken: color-mix(in oklab, var(--board-text) 6%, var(--board));
+  --c-hover: color-mix(in oklab, var(--board-text) 10%, transparent);
+  --c-press: color-mix(in oklab, var(--board-text) 16%, transparent);
+  --c-accent-text: var(--board-mark);
+  --c-danger: color-mix(in oklab, #ff6b57 40%, var(--board-text));
+  --c-danger-soft: color-mix(in oklab, #ff6b57 16%, var(--board));
+  --c-focus: var(--board-text);
+}
+
+/* The board reaches the window edges from inside a centred column, without overflowing it. */
+[data-theme="tabla"] [data-board="bleed"] {
+  box-shadow: 0 0 0 100vmax var(--board);
+  clip-path: inset(0 -100vmax);
+}
+
+/* Number tiles: matt pale slots on the board. */
+[data-theme="tabla"] .board-tile {
+  background: var(--tile);
+  color: var(--tile-ink);
+  border-radius: var(--radius-tile);
+  border: 1px solid transparent;
+}
+[data-theme="tabla"] .board-tile[data-tile="next"] {
+  outline: 3px solid var(--marker);
+  outline-offset: 3px;
+}
+[data-theme="tabla"] .board-tile[data-tile="cancelled"] {
+  background: transparent;
+  color: var(--board-text);
+  border-color: var(--board-muted);
+}
+[data-theme="tabla"] .board-tile[data-tile="cancelled"] s {
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 0.09em;
+}
+[data-theme="tabla"] .board-tile[data-tile="modified"] {
+  clip-path: polygon(0 0, calc(100% - 0.7rem) 0, 100% 0.7rem, 100% 100%, 0 100%);
+}
+[data-theme="tabla"] .board-tile[data-tile="added"] {
+  border: 3px double var(--marker);
+}
+
+@media print {
+  [data-theme="tabla"] [data-board] {
+    background: none !important;
+    box-shadow: none !important;
+    clip-path: none !important;
+    --board: #ffffff;
+    --board-text: #000000;
+    --board-muted: #333333;
+    --board-rail: #999999;
+    --board-mark: #000000;
+    color: #000;
+  }
+  [data-theme="tabla"] .board-tile {
+    border-color: #000;
+  }
+}
+
+/*
+ * Flat paint on the light ground. The shadow utilities are compiled with fixed values, so they are
+ * switched off here; boxes of the public pages become ruled sections (a rule above, no frame, no
+ * fill) so that lists read as rails, not as cards.
+ */
+[data-theme="tabla"] :is(.shadow-xs, .shadow-card, .shadow-raised, .shadow-primary) {
+  --tw-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+[data-theme="tabla"] .hover\:shadow-raised:hover {
+  --tw-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+[data-theme="tabla"] main .rounded-card.bg-surface-raised {
+  background: transparent;
+  border-width: 1px 0 0;
+  border-color: var(--c-text);
+  border-radius: 0;
+}
+[data-theme="tabla"] main .rounded-card.bg-surface-raised:not(.group\/card) {
+  padding-inline: 0;
+}
+[data-theme="tabla"] main .group\/card:hover {
+  background: var(--c-surface-sunken);
+}
+
+/* The footer closes the page as a square board. */
+[data-theme="tabla"] footer[data-surface="inverse"] {
+  border-radius: 0;
+}
+
+/* The announcement sheet: numbered lines on hairline rails, in the reading face. */
+[data-theme="tabla"] .sheet-list {
+  counter-reset: sheet;
+  display: grid;
+  max-width: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+[data-theme="tabla"] .sheet-list > li {
+  counter-increment: sheet;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid color-mix(in oklab, var(--c-text) 24%, var(--c-surface));
+}
+[data-theme="tabla"] .sheet-list > li::before {
+  content: counter(sheet);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="tabla"] .sheet-list > li:last-child {
+  border-bottom: 1px solid color-mix(in oklab, var(--c-text) 24%, var(--c-surface));
+}
+
+/* The schedule's week on one A4 page: compact tiles, black on white. */
+@media print {
+  [data-theme="tabla"] [data-print-page] .board-tile {
+    min-width: 0;
+    padding: 1pt 4pt;
+    font-size: 12pt;
+    border-color: #000;
+    outline: none;
+  }
+  [data-theme="tabla"] [data-print-page] .board-tile[data-tile="next"] {
+    outline: none;
+  }
+  [data-theme="tabla"] [data-print-page] .board-week > li {
+    padding-block: 3pt;
+    break-inside: avoid;
+    border-color: #999;
+  }
+  [data-theme="tabla"] [data-print-page] .board-week * {
+    font-size: 10pt;
+    min-width: 0;
+  }
+  [data-theme="tabla"] [data-print-page] .board-week .board-tile {
+    font-size: 12pt;
+  }
+  [data-theme="tabla"] [data-print-page] .board-week h3 {
+    font-size: 10pt;
+  }
+  [data-theme="tabla"] [data-print-page] h1 {
+    font-size: 22pt;
+    color: #000;
+  }
+}
+
+/* No kicker above a card's title: its category line sits under it, as a quiet label. */
+[data-theme="tabla"] main .group\/card .min-w-0.flex-1:has(> p.text-accent-text) {
+  display: flex;
+  flex-direction: column-reverse;
+}
+[data-theme="tabla"] main .group\/card .min-w-0.flex-1 > p.text-accent-text {
+  margin: 0.375rem 0 0;
+  color: var(--c-muted);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

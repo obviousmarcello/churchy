@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       breadcrumbs={[{ label: title }]}
       testId="admin-requests"
       actions={
-        <ButtonLink href="/admin/kerelmek/urlapok" variant="secondary">
+        <ButtonLink href="/admin/kerelmek/urlapok" variant="outline">
           {t("formsButton")}
         </ButtonLink>
       }
@@ -67,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           <li key={s}>
             <Link
               href={`/admin/kerelmek?allapot=${s}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-border-strong px-4 font-semibold text-primary"
+              className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-semibold text-primary"
               data-testid={`summary-${s}`}
             >
               {status(s)}
@@ -120,7 +120,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         />
         <DateInput name="tol" label={t("filters.from")} defaultValue={filters.from} />
         <DateInput name="ig" label={t("filters.to")} defaultValue={filters.to} />
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="outline">
           {t("filters.apply")}
         </Button>
         {isFiltered(filters) ? (

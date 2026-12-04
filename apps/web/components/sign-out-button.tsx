@@ -6,13 +6,13 @@ import { signOut } from "@/server/demo-actions";
  * the landing page. Used in the admin frame and in the header of the workspace and the diocesan
  * portal; works without JavaScript.
  */
-export function SignOutButton({ label }: { label: string }) {
+export function SignOutButton({ label, className }: { label: string; className?: string }) {
   return (
     <form action={signOut} className="contents">
       <button
         type="submit"
         data-testid="sign-out"
-        className={buttonClasses({ variant: "ghost", size: "sm" })}
+        className={className ?? buttonClasses({ variant: "ghost", size: "sm" })}
       >
         <LogOutIcon />
         {label}

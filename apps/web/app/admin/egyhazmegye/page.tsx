@@ -80,7 +80,7 @@ export default async function Page() {
                 data-status={link.status}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-heading text-fs-4 font-bold text-primary">{t("diocese")}</h2>
+                  <h2 className="text-fs-4 font-semibold">{t("diocese")}</h2>
                   <Badge tone={TONE[link.status]} data-testid="link-status">
                     {t(`status.${link.status}`)}
                   </Badge>
@@ -113,7 +113,7 @@ export default async function Page() {
                   <StepButton
                     run={revokeOrgLink.bind(null, link.id)}
                     testId="link-revoke"
-                    variant="secondary"
+                    variant="outline"
                   >
                     {link.status === "active"
                       ? t("revoke")

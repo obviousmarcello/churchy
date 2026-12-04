@@ -47,7 +47,7 @@ export default async function PdfPage({ params, searchParams }: PageArgs) {
           fallback={
             <>
               <PageHeader title={m.songs.pdfView.title} />
-              <p className="px-4 py-6 text-sm text-muted sm:px-6">{m.songs.pdfView.loading}</p>
+              <p className="px-4 py-6 text-fs-2 text-muted sm:px-6">{m.songs.pdfView.loading}</p>
             </>
           }
         >

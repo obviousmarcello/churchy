@@ -350,11 +350,11 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
         }
       />
 
-      <div className="flex w-full max-w-6xl flex-col px-4 py-6 sm:px-6">
+      <div className="flex w-full max-w-6xl flex-col">
         {/* One card: the state and the actions of the course on top, the editor below. */}
         <div className="flex flex-col rounded-card border bg-surface-raised">
           <div className="flex flex-col gap-3 border-b p-4 sm:px-6">
-            <p className="text-sm">
+            <p className="text-fs-2">
               <span className="font-medium">{state}</span>
               {changes && (
                 <>
@@ -413,8 +413,7 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
               )}
               <Button
                 type="button"
-                variant="ghost"
-                className="text-danger"
+                variant="ghostDanger"
                 disabled={pending}
                 onClick={() => setDialog({ kind: "removeCourse" })}
               >
@@ -423,7 +422,7 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
               </Button>
             </div>
             {doc.lessons.length === 0 && (
-              <p className="text-sm text-muted">{t.publishNeedsLesson}</p>
+              <p className="text-fs-2 text-muted">{t.publishNeedsLesson}</p>
             )}
           </div>
 
@@ -431,7 +430,7 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
             {course.areasLost && doc.areaIds.length === 0 && (
               <p
                 role="status"
-                className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning"
+                className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft px-3 py-2 text-fs-2 text-warning"
               >
                 <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
                 {t.areasLost}
@@ -505,8 +504,8 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
                   </Field>
 
                   <fieldset className="flex flex-col gap-2">
-                    <legend className="mb-1 text-sm leading-none font-medium">{t.areas}</legend>
-                    <p className="text-sm text-muted">
+                    <legend className="mb-1 text-fs-2 leading-none font-medium">{t.areas}</legend>
+                    <p className="text-fs-2 text-muted">
                       {course.editableAreaIds === "all"
                         ? format(t.areasHint, { root: rootName })
                         : t.areasLeaderHint}
@@ -530,9 +529,11 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
                         );
                       })}
                     </div>
-                    {areaOptions.length === 0 && <p className="text-sm text-muted">{t.noAreas}</p>}
+                    {areaOptions.length === 0 && (
+                      <p className="text-fs-2 text-muted">{t.noAreas}</p>
+                    )}
                     {errors("areaIds") && (
-                      <p className="text-sm text-danger">{errors("areaIds")!.join(" ")}</p>
+                      <p className="text-fs-2 text-danger">{errors("areaIds")!.join(" ")}</p>
                     )}
                   </fieldset>
                 </section>
@@ -543,7 +544,7 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
                     description={plural(t.lessonCount, doc.lessons.length)}
                   />
                   {errors("lessons") && (
-                    <p className="text-sm text-danger">{errors("lessons")!.join(" ")}</p>
+                    <p className="text-fs-2 text-danger">{errors("lessons")!.join(" ")}</p>
                   )}
                   {doc.lessons.length === 0 || !selected ? (
                     <Empty className="border">
@@ -595,9 +596,9 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
                                 type="button"
                                 onClick={() => setSelectedId(lesson.id)}
                                 aria-current={lesson.id === selected.id ? "true" : undefined}
-                                className="flex min-w-0 flex-1 items-baseline gap-2 px-3 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset"
+                                className="flex min-w-0 flex-1 items-baseline gap-2 px-3 py-2 text-left text-fs-2 outline-none focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset"
                               >
-                                <span className="w-5 shrink-0 text-right text-xs text-muted tabular-nums">
+                                <span className="w-5 shrink-0 text-right text-fs-1 text-muted tabular-nums">
                                   {index + 1}.
                                 </span>
                                 <span
@@ -615,7 +616,9 @@ export function CourseEditor({ course }: { course: CourseEditorDTO }) {
                                   />
                                 )}
                                 {!storedIds.has(lesson.id) && (
-                                  <span className="shrink-0 text-xs text-muted">{t.newLabel}</span>
+                                  <span className="shrink-0 text-fs-1 text-muted">
+                                    {t.newLabel}
+                                  </span>
                                 )}
                               </button>
                             </li>
@@ -785,8 +788,8 @@ function RemovedLessons({
           {lessons.map((lesson) => (
             <li key={lesson.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-sm font-medium">{lesson.title}</span>
-                <span className="text-xs text-muted">
+                <span className="truncate text-fs-2 font-medium">{lesson.title}</span>
+                <span className="text-fs-1 text-muted">
                   <LocalDateTime date={lesson.removedAt} options={{ dateStyle: "medium" }} />
                   {m.common.separator}
                   {plural(t.daysLeft, daysUntilDelete(lesson.removedAt, now))}
@@ -835,7 +838,7 @@ function Preview({
 
   return (
     <section className="flex flex-col gap-6" aria-label={t.preview} lang={doc.language}>
-      <p className="rounded-card border border-dashed px-3 py-2 text-sm text-muted">
+      <p className="rounded-card border border-dashed px-3 py-2 text-fs-2 text-muted">
         {t.previewNotice}
       </p>
       <div className="flex flex-col gap-3">
@@ -872,11 +875,11 @@ function Preview({
                   onClick={() => onSelect(item.id)}
                   aria-current={item.id === lesson.id ? "true" : undefined}
                   className={cn(
-                    "flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm outline-none hover:bg-surface-sunken/60 focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
+                    "flex w-full items-baseline gap-2 px-3 py-2 text-left text-fs-2 outline-none hover:bg-surface-sunken/60 focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
                     item.id === lesson.id && "bg-surface-sunken font-medium",
                   )}
                 >
-                  <span className="w-5 shrink-0 text-right text-xs text-muted tabular-nums">
+                  <span className="w-5 shrink-0 text-right text-fs-1 text-muted tabular-nums">
                     {index + 1}.
                   </span>
                   <span className="min-w-0 flex-1">{item.title || t.untitledLesson}</span>

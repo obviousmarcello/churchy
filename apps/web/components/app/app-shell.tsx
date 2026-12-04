@@ -56,12 +56,14 @@ export interface AppShellProps {
   groups: readonly AppShellGroup[];
   /** Up to four destinations for the phone bottom bar. */
   tabs: readonly AppShellItem[];
-  /** Public site of the church. */
-  siteHref: string;
+  /** Public site of the church; `null` when the context has none (the diocesan portal). */
+  siteHref: string | null;
+  /** Show *Kilépés* (default). Hidden where nobody is signed in, e.g. the demo's developer tools. */
+  showSignOut?: boolean;
   children: ReactNode;
 }
 
-const HOME_HREFS = new Set(["/munkater", "/admin"]);
+const HOME_HREFS = new Set(["/munkater", "/admin", "/egyhazmegye"]);
 
 /** `/admin/hirek/uj` belongs to `/admin/hirek`; the two area homes only match themselves. */
 function isCurrent(pathname: string, href: string): boolean {
@@ -90,6 +92,7 @@ export function AppShell({
   groups,
   tabs,
   siteHref,
+  showSignOut = true,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -97,6 +100,14 @@ export function AppShell({
   const [searching, setSearching] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navId = useId();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Keep the current place visible in a long sidebar (and in the drawer when it opens).
+  useEffect(() => {
+    navRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pathname, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -123,7 +134,8 @@ export function AppShell({
   const churchMark = (
     <span
       aria-hidden="true"
-      className="grid size-8 shrink-0 place-items-center rounded-control text-fs-2 font-bold"
+      // The hairline keeps a dark tile (e.g. the diocese's ink one) visible on the dark sidebar.
+      className="grid size-8 shrink-0 place-items-center rounded-control text-fs-2 font-bold ring-1 ring-border ring-inset"
       style={{ backgroundColor: church.color, color: church.textColor }}
     >
       {church.monogram}
@@ -148,11 +160,11 @@ export function AppShell({
   );
 
   return (
-    <AdminScope className="min-h-dvh bg-surface text-fs-3">
+    <AdminScope data-scheme="auto" className="min-h-dvh bg-surface text-fs-3">
       <SkipLink href="#tartalom">{skipLabel}</SkipLink>
 
       {/* Phone and tablet: top bar with the church, search and the menu toggle. */}
-      <header className="sticky top-0 z-40 flex min-h-14 items-center gap-2 border-b border-border bg-surface px-(--gutter) lg:hidden">
+      <header className="sticky top-0 z-40 flex min-h-14 items-center gap-2 border-b border-border bg-surface px-(--gutter) lg:hidden print:hidden">
         <Link
           href={app.href}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 no-underline"
@@ -189,8 +201,9 @@ export function AppShell({
         />
       ) : null}
 
-      <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block">
         <nav
+          ref={navRef}
           id={navId}
           aria-label={labels.navigation}
           data-testid="app-nav"
@@ -199,23 +212,28 @@ export function AppShell({
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
           className={cn(
-            "flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 py-4 [&>*]:shrink-0",
+            // Scroll padding keeps a scrolled-to item clear of the pinned head and foot.
+            "scroll-pt-32 scroll-pb-32 flex-col gap-5 overflow-y-auto border-r border-border bg-surface-app px-3 [&>*]:shrink-0",
             "fixed inset-y-0 left-0 z-[57] w-[min(20rem,86vw)] shadow-overlay lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-auto lg:shadow-none",
             open ? "flex" : "hidden lg:flex",
+            "print:hidden",
           )}
         >
-          <div className="grid gap-3 px-1">
+          <div className="sticky top-0 z-10 -mx-3 grid gap-3 border-b border-border bg-surface-app px-4 pt-4 pb-3">
             <Link href={app.href} className="flex min-h-11 items-center gap-2.5 no-underline">
               {churchMark}
               <span className="grid min-w-0 leading-tight">
-                <span className="truncate text-fs-3 font-semibold text-text">{church.name}</span>
+                {/* Long names get a deliberate two-line lockup, never a mid-word ellipsis. */}
+                <span className="line-clamp-2 text-fs-3 font-semibold text-balance text-text">
+                  {church.name}
+                </span>
                 <span className="text-fs-1 text-muted">{app.name}</span>
               </span>
             </Link>
             {searchButton("hidden lg:flex")}
           </div>
 
-          <ul data-testid="app-sections" className="order-2 m-0 grid list-none gap-5 p-0">
+          <ul data-testid="app-sections" className="m-0 grid list-none gap-5 p-0">
             {groups.map((group) => (
               <li key={group.id}>
                 <section aria-labelledby={group.label ? `${navId}-${group.id}` : undefined}>
@@ -229,10 +247,7 @@ export function AppShell({
                   ) : null}
                   <ul className="m-0 grid list-none gap-0.5 p-0">
                     {group.items.map((item) => (
-                      <li
-                        key={item.id}
-                        data-section={item.area === "workspace" ? item.id : undefined}
-                      >
+                      <li key={item.id} data-section={item.id}>
                         <Link
                           href={item.href}
                           transitionTypes={pageTransitionTypes}
@@ -250,20 +265,25 @@ export function AppShell({
             ))}
           </ul>
 
-          <div className="order-1 grid gap-1 border-b border-border pb-3 lg:sticky lg:bottom-0 lg:order-3 lg:-mx-3 lg:-mb-4 lg:mt-auto lg:border-t lg:border-b-0 lg:bg-surface-app lg:px-4 lg:pt-3 lg:pb-4">
-            <a href={siteHref} className={cn(itemClasses, "px-2 text-muted")}>
-              {labels.viewSite}
-            </a>
-            <div className="[&_button]:w-full [&_button]:justify-start">
-              <SignOutButton label={labels.signOut} />
-            </div>
+          <div className="sticky bottom-0 -mx-3 mt-auto grid gap-0.5 border-t border-border bg-surface-app px-3 pt-2 pb-4">
+            {siteHref ? (
+              <a href={siteHref} className={cn(itemClasses, "text-muted")}>
+                {labels.viewSite}
+              </a>
+            ) : null}
+            {showSignOut ? (
+              <SignOutButton
+                label={labels.signOut}
+                className={cn(itemClasses, "w-full cursor-pointer gap-2 text-muted [&_svg]:size-4")}
+              />
+            ) : null}
           </div>
         </nav>
 
         <main
           id="tartalom"
           tabIndex={-1}
-          className="ws-content min-w-0 px-(--gutter) pt-6 pb-28 focus:outline-none lg:px-10 lg:pt-10 lg:pb-16"
+          className="ws-content min-w-0 px-(--gutter) pt-6 pb-28 focus:outline-none lg:px-10 lg:pt-10 lg:pb-16 print:p-0"
         >
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
@@ -273,7 +293,7 @@ export function AppShell({
       {tabs.length > 0 ? (
         <nav
           aria-label={labels.tabs}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
         >
           <ul
             className="m-0 grid list-none p-0"

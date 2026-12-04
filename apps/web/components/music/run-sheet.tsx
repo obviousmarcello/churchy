@@ -21,7 +21,7 @@ export function PlannedStart({ start, className }: { start: number; className?: 
   const { m } = useI18n();
 
   return (
-    <span className={cn("text-sm whitespace-nowrap text-muted tabular-nums", className)}>
+    <span className={cn("text-fs-2 whitespace-nowrap text-muted tabular-nums", className)}>
       <span className="sr-only">{m.events.runSheet.startPrefix}</span>
       <LocalDateTime date={new Date(start).toISOString()} options={TIME_OF_DAY} />
     </span>
@@ -33,7 +33,7 @@ export function PlannedDuration({ seconds, className }: { seconds: number; class
   const { m } = useI18n();
 
   return (
-    <span className={cn("text-sm text-muted tabular-nums", className)}>
+    <span className={cn("text-fs-2 text-muted tabular-nums", className)}>
       <span className="sr-only">{m.events.runSheet.durationPrefix}</span>
       {formatMinutesSeconds(seconds)}
     </span>
@@ -140,7 +140,7 @@ export function RunSheetSummary({
 
   // An event admin sees the time field of each item: no text.
   if (sheet.totalSeconds === 0) {
-    return admin ? null : <p className="text-sm text-muted">{t.empty}</p>;
+    return admin ? null : <p className="text-fs-2 text-muted">{t.empty}</p>;
   }
 
   const minutes = (seconds: number) => i18n.duration(Math.max(1, Math.round(seconds / 60)));
@@ -148,7 +148,7 @@ export function RunSheetSummary({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-muted">
+      <p className="text-fs-2 text-muted">
         {rich(format(t.summary, { duration: minutes(sheet.totalSeconds) }), {
           end: () => (
             <span className="font-medium text-text tabular-nums">
@@ -161,7 +161,7 @@ export function RunSheetSummary({
       {sheet.totalSeconds > durationMinutes * 60 && (
         <p
           role="note"
-          className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft p-3 text-sm text-warning"
+          className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft p-3 text-fs-2 text-warning"
         >
           <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
           {/* Rounded up, so the total never shows as the duration of the event. */}

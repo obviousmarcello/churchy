@@ -20,7 +20,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="flex max-w-2xl flex-col gap-5" data-testid="workspace-person">
-      <ButtonLink href="/munkater/nevjegyzek" variant="secondary" size="sm" className="self-start">
+      <ButtonLink href="/munkater/nevjegyzek" variant="outline" size="sm" className="self-start">
         {t("back")}
       </ButtonLink>
       <header>

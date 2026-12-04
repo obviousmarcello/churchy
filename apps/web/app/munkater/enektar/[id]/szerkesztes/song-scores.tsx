@@ -78,8 +78,8 @@ export function SongScores({
         {scores.length === 0 ? (
           <div className="flex flex-col items-center gap-1 rounded-card border border-dashed px-4 py-6 text-center">
             <FileMusicIcon aria-hidden className="mb-1 size-5 text-muted" />
-            <p className="text-sm font-medium">{t.emptyTitle}</p>
-            <p className="text-sm text-muted">{t.emptyDescription}</p>
+            <p className="text-fs-2 font-medium">{t.emptyTitle}</p>
+            <p className="text-fs-2 text-muted">{t.emptyDescription}</p>
           </div>
         ) : (
           <ul aria-label={t.list} className="flex flex-col divide-y rounded-card border">
@@ -98,9 +98,9 @@ export function SongScores({
         )}
 
         <section className="flex flex-col gap-4 border-t pt-4">
-          <h3 className="text-sm font-medium">{t.add}</h3>
+          <h3 className="text-fs-2 font-medium">{t.add}</h3>
           {full ? (
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               {format(t.limitReached, { max: limits.maxScores })}
             </p>
           ) : (
@@ -132,7 +132,7 @@ function ScorePreview({ score }: { score: SongScoreDTO | null }) {
           className="overflow-hidden rounded-card border bg-(--sheet-bg) text-(--sheet-fg)"
         >
           {/* As on the sheet, the score fits its pages to the group and the article. */}
-          <div data-sheet-group className="h-[calc(100dvh-12rem)] overflow-y-auto p-4 text-sm">
+          <div data-sheet-group className="h-[calc(100dvh-12rem)] overflow-y-auto p-4 text-fs-2">
             <article>
               <ScoreView
                 key={score.url}
@@ -192,8 +192,8 @@ function ScoreRow({
           onClick={onPreview}
           className={cn(previewButtonClass, "basis-48 flex-col gap-0.5")}
         >
-          <span className="truncate text-sm font-medium">{score.name}</span>
-          <span className="truncate text-sm text-muted">
+          <span className="truncate text-fs-2 font-medium">{score.name}</span>
+          <span className="truncate text-fs-2 text-muted">
             {score.fileName}
             {m.common.separator}
             {key}
@@ -399,7 +399,7 @@ function ReplaceScoreForm({
       className="flex flex-col gap-3 rounded-card bg-surface-sunken/50 p-3"
     >
       <input type="hidden" name="id" value={score.id} />
-      <p className="text-sm text-muted">{t.replaceHint}</p>
+      <p className="text-fs-2 text-muted">{t.replaceHint}</p>
       <Field
         name={id}
         label={t.file}
@@ -508,10 +508,9 @@ function RemoveScoreButton({ score }: { score: SongScoreDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: score.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

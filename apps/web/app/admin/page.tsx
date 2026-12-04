@@ -41,9 +41,33 @@ export default async function AdminDashboardPage() {
   );
 
   return (
-    <AdminPage title={t("title")} lead={t("lead")} testId="admin-dashboard">
+    <AdminPage
+      title={t("title")}
+      lead={t("lead")}
+      testId="admin-dashboard"
+      actions={
+        quick.length > 0 ? (
+          <nav
+            aria-label={t("quick.heading")}
+            data-testid="quick-actions"
+            className="flex flex-wrap gap-2"
+          >
+            {quick.map((a, i) => (
+              <ButtonLink
+                key={a.section}
+                href={a.href}
+                variant={i === 0 ? "primary" : "outline"}
+                size="sm"
+              >
+                {t(`quick.${a.label}`)}
+              </ButtonLink>
+            ))}
+          </nav>
+        ) : null
+      }
+    >
       <section aria-labelledby="dash-warnings" data-testid="dashboard-warnings">
-        <h2 id="dash-warnings" className="font-heading text-fs-5 font-bold">
+        <h2 id="dash-warnings" className="text-fs-5 font-semibold">
           {t("warnings.heading")}
         </h2>
         {data.warnings.length === 0 ? (
@@ -51,12 +75,18 @@ export default async function AdminDashboardPage() {
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {data.warnings.map((w) => (
-              <li key={w.kind} data-warning={w.kind}>
+              <li
+                key={w.kind}
+                data-warning={w.kind}
+                {...(w.kind === "requests"
+                  ? { "data-testid": "dashboard-requests", "data-count": w.count }
+                  : {})}
+              >
                 <Alert
                   tone="warning"
                   title={t(`warnings.${w.kind}.title`)}
                   action={
-                    <ButtonLink href={WARNING_ACTION[w.kind]} variant="secondary" size="sm">
+                    <ButtonLink href={WARNING_ACTION[w.kind]} variant="outline" size="sm">
                       {t(`warnings.${w.kind}.action`)}
                     </ButtonLink>
                   }
@@ -69,90 +99,53 @@ export default async function AdminDashboardPage() {
         )}
       </section>
 
-      {quick.length > 0 ? (
-        <section aria-labelledby="dash-quick" data-testid="quick-actions">
-          <h2 id="dash-quick" className="font-heading text-fs-5 font-bold">
-            {t("quick.heading")}
+      {data.sectionIds.has("events") ? (
+        <section aria-labelledby="dash-upcoming" data-testid="dashboard-upcoming">
+          <h2 id="dash-upcoming" className="text-fs-5 font-semibold">
+            {t("upcoming.heading")}
           </h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {quick.map((a) => (
-              <li key={a.section}>
-                <ButtonLink href={a.href} variant="secondary" size="lg" fullWidth>
-                  {t(`quick.${a.label}`)}
-                </ButtonLink>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-3">
+            <DataTable<UpcomingEvent>
+              caption={t("upcoming.caption")}
+              captionHidden
+              rows={data.upcoming}
+              rowKey={(e) => e.id}
+              empty={t("upcoming.empty")}
+              columns={[
+                {
+                  key: "title",
+                  header: t("drafts.title"),
+                  rowHeader: true,
+                  cell: (e) => (
+                    <Link href="/admin/esemenyek" className="font-semibold text-primary">
+                      {e.title}
+                    </Link>
+                  ),
+                },
+                {
+                  key: "when",
+                  header: t("upcoming.when"),
+                  cell: (e) => (
+                    <>
+                      <FormattedDate value={e.date} format="monthDay" />
+                      {e.start !== null ? (
+                        <>
+                          {" "}
+                          <FormattedTime value={e.start} />
+                        </>
+                      ) : null}
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </div>
         </section>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {data.newRequests !== null ? (
-          <section aria-labelledby="dash-requests" data-testid="dashboard-requests">
-            <h2 id="dash-requests" className="font-heading text-fs-5 font-bold">
-              {t("requests.heading")}
-            </h2>
-            <p className="mt-3 text-fs-4 font-semibold" data-count={data.newRequests}>
-              {data.newRequests === 0
-                ? t("requests.none")
-                : t("requests.count", { count: data.newRequests })}
-            </p>
-            <p className="mt-3">
-              <ButtonLink href="/admin/kerelmek" variant="secondary" size="sm">
-                {t("requests.open")}
-              </ButtonLink>
-            </p>
-          </section>
-        ) : null}
-
-        {data.sectionIds.has("events") ? (
-          <section aria-labelledby="dash-upcoming" data-testid="dashboard-upcoming">
-            <h2 id="dash-upcoming" className="font-heading text-fs-5 font-bold">
-              {t("upcoming.heading")}
-            </h2>
-            <div className="mt-3">
-              <DataTable<UpcomingEvent>
-                caption={t("upcoming.caption")}
-                captionHidden
-                rows={data.upcoming}
-                rowKey={(e) => e.id}
-                empty={t("upcoming.empty")}
-                columns={[
-                  {
-                    key: "title",
-                    header: t("drafts.title"),
-                    rowHeader: true,
-                    cell: (e) => (
-                      <Link href="/admin/esemenyek" className="font-semibold text-primary">
-                        {e.title}
-                      </Link>
-                    ),
-                  },
-                  {
-                    key: "when",
-                    header: t("upcoming.heading"),
-                    cell: (e) => (
-                      <>
-                        <FormattedDate value={e.date} format="monthDay" />
-                        {e.start !== null ? (
-                          <>
-                            {" "}
-                            <FormattedTime value={e.start} />
-                          </>
-                        ) : null}
-                      </>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-          </section>
-        ) : null}
-      </div>
-
       {showDrafts ? (
         <section aria-labelledby="dash-drafts" data-testid="dashboard-drafts">
-          <h2 id="dash-drafts" className="font-heading text-fs-5 font-bold">
+          <h2 id="dash-drafts" className="text-fs-5 font-semibold">
             {t("drafts.heading")}
           </h2>
           <div className="mt-3">
@@ -197,24 +190,6 @@ export default async function AdminDashboardPage() {
           </div>
         </section>
       ) : null}
-
-      <section aria-labelledby="dash-sections">
-        <h2 id="dash-sections" className="font-heading text-fs-5 font-bold">
-          {t("sections")}
-        </h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2" data-testid="area-sections">
-          {sections.map((section) => (
-            <li key={section.id} data-section={section.id}>
-              <Link
-                href={section.href}
-                className="flex min-h-11 items-center rounded-md border-2 border-border-strong bg-surface-raised px-4 py-3 font-semibold text-primary"
-              >
-                {section.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </AdminPage>
   );
 }

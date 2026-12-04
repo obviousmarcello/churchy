@@ -100,8 +100,8 @@ export function SongPdfs({
         {pdfs.length === 0 ? (
           <div className="flex flex-col items-center gap-1 rounded-card border border-dashed px-4 py-6 text-center">
             <FileTextIcon aria-hidden className="mb-1 size-5 text-muted" />
-            <p className="text-sm font-medium">{t.emptyTitle}</p>
-            <p className="text-sm text-muted">{t.emptyDescription}</p>
+            <p className="text-fs-2 font-medium">{t.emptyTitle}</p>
+            <p className="text-fs-2 text-muted">{t.emptyDescription}</p>
           </div>
         ) : (
           <ul aria-label={t.list} className="flex flex-col divide-y rounded-card border">
@@ -122,9 +122,11 @@ export function SongPdfs({
         )}
 
         <section className="flex flex-col gap-4 border-t pt-4">
-          <h3 className="text-sm font-medium">{t.add}</h3>
+          <h3 className="text-fs-2 font-medium">{t.add}</h3>
           {full ? (
-            <p className="text-sm text-muted">{format(t.limitReached, { max: limits.maxPdfs })}</p>
+            <p className="text-fs-2 text-muted">
+              {format(t.limitReached, { max: limits.maxPdfs })}
+            </p>
           ) : (
             <AddPdfForm songId={songId} arrangements={arrangements} limits={limits} />
           )}
@@ -169,8 +171,8 @@ function PdfRow({
           onClick={onPreview}
           className={cn(previewButtonClass, "basis-48 flex-col gap-0.5")}
         >
-          <span className="truncate text-sm font-medium">{pdf.name}</span>
-          <span className="truncate text-sm text-muted">
+          <span className="truncate text-fs-2 font-medium">{pdf.name}</span>
+          <span className="truncate text-fs-2 text-muted">
             {pdf.fileName}
             {m.common.separator}
             {details(pdf, arrangements)}
@@ -420,10 +422,9 @@ function RemovePdfButton({ pdf }: { pdf: SongPdfDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: pdf.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

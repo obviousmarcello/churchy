@@ -127,10 +127,10 @@ function EndProjectionsField({ errors }: { errors: string[] }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <p role="alert" id="endProjections-description" className="text-sm text-danger">
+      <p role="alert" id="endProjections-description" className="text-fs-2 text-danger">
         {errors.join(" ")}
       </p>
-      <label className="flex items-start gap-3 text-sm">
+      <label className="flex items-start gap-3 text-fs-2">
         <input
           type="checkbox"
           name="endProjections"
@@ -263,7 +263,7 @@ function CopyOption({
   disabled: boolean;
 }) {
   return (
-    <label className="flex items-start gap-3 text-sm has-disabled:text-muted">
+    <label className="flex items-start gap-3 text-fs-2 has-disabled:text-muted">
       <input
         type="checkbox"
         name={name}
@@ -350,7 +350,7 @@ function VolunteersForm({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted">{m.events.forms.noVolunteers}</p>
+        <p className="text-fs-2 text-muted">{m.events.forms.noVolunteers}</p>
       )}
 
       {others.length > 0 ? (
@@ -389,9 +389,9 @@ function VolunteersForm({
           </FormFooter>
         </form>
       ) : (
-        <p className="text-sm text-muted">{m.events.forms.everyoneIsVolunteer}</p>
+        <p className="text-fs-2 text-muted">{m.events.forms.everyoneIsVolunteer}</p>
       )}
-      {unnamedHidden && <p className="text-sm text-muted">{m.events.forms.unnamedHidden}</p>}
+      {unnamedHidden && <p className="text-fs-2 text-muted">{m.events.forms.unnamedHidden}</p>}
     </DialogBody>
   );
 }
@@ -410,9 +410,9 @@ function VolunteerRow({ eventId, person }: { eventId: string; person: AvatarPers
       <div className="flex items-center gap-3">
         <UserAvatar person={person} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium">{name}</span>
+          <span className="truncate text-fs-2 font-medium">{name}</span>
           {person.displayName && person.email && (
-            <span className="truncate text-sm text-muted">{person.email}</span>
+            <span className="truncate text-fs-2 text-muted">{person.email}</span>
           )}
         </div>
         <form action={formAction}>
@@ -430,14 +430,14 @@ function VolunteerRow({ eventId, person }: { eventId: string; person: AvatarPers
         </form>
       </div>
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message}
         </p>
       )}
       {state.fieldErrors.endProjections && (
         <form
           action={formAction}
-          className="flex flex-wrap items-center gap-x-2 text-sm text-danger"
+          className="flex flex-wrap items-center gap-x-2 text-fs-2 text-danger"
         >
           <p role="alert">{state.fieldErrors.endProjections.join(" ")}</p>
           <input type="hidden" name="id" value={eventId} />
@@ -492,13 +492,7 @@ export function DeleteEventButton({
       trigger={
         menuOpen === undefined && (
           <ConfirmDialogTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-fit text-danger hover:text-danger"
-              />
-            }
+            render={<Button type="button" variant="ghostDanger" className="w-fit" />}
           >
             <Trash2Icon />
             {m.events.forms.deleteEvent}
@@ -522,7 +516,7 @@ export function DeleteEventButton({
       fields={projectionErrors && <input type="hidden" name="endProjections" value="on" />}
       body={
         projectionErrors && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-fs-2 text-danger">
             {projectionErrors.join(" ")}
           </p>
         )
@@ -568,10 +562,12 @@ export function FormDialog({
         <Dialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-lg")}>
           <DialogHeader className="flex-row items-start">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+              <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
                 {title}
               </Dialog.Title>
-              <Dialog.Description className="text-sm text-muted">{description}</Dialog.Description>
+              <Dialog.Description className="text-fs-2 text-muted">
+                {description}
+              </Dialog.Description>
             </div>
             <Dialog.Close
               render={

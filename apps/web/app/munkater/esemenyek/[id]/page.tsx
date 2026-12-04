@@ -28,7 +28,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       {/* Small screens have the back link in the header of the view; large screens have the summary only. */}
       <Link
         href="/munkater/esemenyek"
-        className="hidden px-6 pt-4 text-sm text-muted underline lg:block"
+        className="hidden px-6 pt-4 text-fs-2 text-muted underline lg:block"
       >
         {m.events.title}
       </Link>
@@ -36,7 +36,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <EventView result={result} />
       </MusicModulesProvider>
       {plan && (
-        <div data-reveal="" className="w-full max-w-3xl px-4 pb-8 sm:px-6">
+        <div data-reveal="" className="w-full max-w-3xl pb-8">
           <PlanLink eventId={id} planId={plan.planId} canCreate={plan.canCreate} />
         </div>
       )}

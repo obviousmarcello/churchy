@@ -353,7 +353,7 @@ export function MetronomeControl({
                     </Button>
                   ) : silentLeader ? (
                     // The button of the toolbar turns the sound on (see `silentLeaderHint`).
-                    <Button onClick={metronome.stopForAll} className="w-24" variant="secondary">
+                    <Button onClick={metronome.stopForAll} className="w-24" variant="outline">
                       <SquareIcon />
                       {m.sheet.metronome.stop}
                     </Button>

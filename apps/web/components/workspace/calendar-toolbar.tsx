@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Calendar } from "@churchy/contracts";
 import { monthName } from "@churchy/hu";
-import { Button, ButtonLink, Checkbox, FormattedDate } from "@churchy/ui";
+import { Button, Checkbox, ChevronDownIcon, FormattedDate, cn } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import {
   CALENDAR_PARAM,
@@ -19,8 +19,14 @@ import {
 import type { EntryLabels } from "./entry-labels";
 
 const BASE = "/munkater/naptar";
-const linkClass =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-button border border-hairline bg-surface-raised px-4 font-semibold text-text no-underline shadow-xs transition-[background-color,color,scale] duration-(--dur-2) ease-spring hover:bg-primary-soft active:scale-(--motion-press) aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-contrast";
+/** One segment of a joined button group (previous / today / next, and the view switcher). */
+const segmentClass =
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-3.5 text-fs-3 font-medium text-text no-underline " +
+  "transition-colors duration-(--dur-2) hover:bg-hover " +
+  "[&:not(:first-child)]:border-l [&:not(:first-child)]:border-border " +
+  "aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary";
+const groupClass =
+  "inline-flex overflow-hidden rounded-control border border-border-strong bg-surface-raised";
 
 /** Heading text of the shown period: the month, the week range or the day. */
 export function PeriodTitle({ view, date }: { view: CalendarView | "auto"; date: string }) {
@@ -45,64 +51,69 @@ export async function CalendarToolbar({
   today,
   calendars,
   labels,
-  canCreate,
 }: {
   params: CalendarParams;
   today: string;
   calendars: readonly Calendar[];
   labels: EntryLabels;
-  canCreate: boolean;
 }) {
   const t = await getT("munkater.calendar");
   const effective: CalendarView = params.view === "auto" ? "honap" : params.view;
   const q = (patch: Partial<CalendarParams>) => `${BASE}?${calendarQuery(params, patch)}`;
   return (
     <div className="flex flex-col gap-3" data-testid="calendar-toolbar">
-      <nav aria-label={t("viewSwitcher")} className="flex flex-wrap gap-2">
-        {VIEWS.map((view) => (
+      <div className="flex flex-wrap items-center gap-3">
+        <div className={groupClass}>
           <Link
-            key={view}
-            href={q({ view })}
-            aria-current={params.view === view ? "page" : undefined}
-            className={linkClass}
-            data-view={view}
+            href={q({ date: stepDate(effective, params.date, -1) })}
+            className={segmentClass}
+            rel="prev"
           >
-            {t(`views.${view}`)}
+            {t("previous")}
           </Link>
-        ))}
-      </nav>
-      <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href={q({ date: stepDate(effective, params.date, -1) })}
-          className={linkClass}
-          rel="prev"
-        >
-          {t("previous")}
-        </Link>
-        <Link href={q({ date: today })} className={linkClass}>
-          {t("today")}
-        </Link>
-        <Link
-          href={q({ date: stepDate(effective, params.date, 1) })}
-          className={linkClass}
-          rel="next"
-        >
-          {t("next")}
-        </Link>
-        {canCreate ? (
-          <ButtonLink href="/munkater/naptar/uj" className="ml-auto">
-            {t("newEvent")}
-          </ButtonLink>
-        ) : null}
+          <Link href={q({ date: today })} className={segmentClass}>
+            {t("today")}
+          </Link>
+          <Link
+            href={q({ date: stepDate(effective, params.date, 1) })}
+            className={segmentClass}
+            rel="next"
+          >
+            {t("next")}
+          </Link>
+        </div>
+        <nav aria-label={t("viewSwitcher")} className={groupClass}>
+          {VIEWS.map((view) => (
+            <Link
+              key={view}
+              href={q({ view })}
+              aria-current={params.view === view ? "page" : undefined}
+              // The automatic view is the month on wide screens and the agenda on phones.
+              className={cn(
+                segmentClass,
+                params.view === "auto" &&
+                  view === "honap" &&
+                  "md:bg-primary-soft md:font-semibold md:text-primary",
+                params.view === "auto" &&
+                  view === "napirend" &&
+                  "max-md:bg-primary-soft max-md:font-semibold max-md:text-primary",
+              )}
+              data-view={view}
+            >
+              {t(`views.${view}`)}
+            </Link>
+          ))}
+        </nav>
       </div>
-      <details
-        className="rounded-card border border-hairline bg-surface-raised shadow-xs"
-        data-testid="calendar-filter"
-      >
-        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">
+      <details className="group/filter border-y border-border" data-testid="calendar-filter">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-fs-3 font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+          <ChevronDownIcon
+            size="sm"
+            className="transition-transform duration-(--dur-2) group-open/filter:rotate-180"
+          />
           {t("filter")}
         </summary>
-        <form method="get" action={BASE} className="grid gap-4 p-3">
+        <form method="get" action={BASE} className="grid gap-5 pt-1 pb-4 sm:grid-cols-2">
           {params.view !== "auto" ? (
             <input type="hidden" name={VIEW_PARAM} value={params.view} />
           ) : null}
@@ -137,8 +148,10 @@ export async function CalendarToolbar({
               ))}
             </fieldset>
           ) : null}
-          <div>
-            <Button type="submit">{t("applyFilter")}</Button>
+          <div className="sm:col-span-2">
+            <Button type="submit" variant="outline">
+              {t("applyFilter")}
+            </Button>
           </div>
         </form>
       </details>

@@ -31,7 +31,7 @@ export function DateBadge({
     >
       <span
         className={cn(
-          "text-xs font-medium text-muted uppercase",
+          "text-fs-1 font-medium text-muted uppercase",
           small && "text-[0.625rem] leading-tight",
         )}
       >
@@ -39,9 +39,9 @@ export function DateBadge({
       </span>
       <span
         className={cn(
-          "text-xl leading-none font-semibold",
-          featured && "text-2xl",
-          small && "text-lg",
+          "text-fs-5 leading-none font-semibold",
+          featured && "text-fs-6",
+          small && "text-fs-4",
         )}
       >
         <LocalDateTime date={date} options={{ day: "numeric" }} />

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Alert, ButtonLink } from "@churchy/ui";
-import { isOpen, ticketStats, type TicketStatus } from "@churchy/hr";
+import { isOpen, ticketStats } from "@churchy/hr";
+import { DataTable } from "@/components/admin";
 import { TicketRow } from "@/components/hr/badges";
 import { ScopePanel } from "@/components/portal/scope-panel";
 import { getT } from "@/i18n/server";
@@ -12,14 +13,6 @@ export async function generateMetadata() {
 }
 
 const H2 = "text-fs-5 font-semibold";
-const STATUSES: readonly TicketStatus[] = [
-  "uj",
-  "folyamatban",
-  "jovahagyasra_var",
-  "jovahagyva",
-  "elutasitva",
-  "lezart",
-];
 
 const statOf = (
   rows: readonly OrgTicketRow[],
@@ -39,14 +32,14 @@ const statOf = (
   );
 
 /**
- * *Áttekintés* (D-85): open tickets across the linked parishes, overdue list, counts per parish
- * and status, median resolution time. Only delegated, non-confidential tickets the actor may read
+ * *Áttekintés* (D-85): a compact status line, the worklist (overdue, then awaiting approval, then
+ * new tickets across the linked parishes) and the counts per parish. Only delegated, non-confidential tickets the actor may read
  * are counted — the figures never reveal what is out of scope.
  */
 export default async function PortalDashboardPage() {
   const env = await getOrgHrEnv();
   if (env === null) notFound();
-  const [t, status] = await Promise.all([getT("portal.overview"), getT("munkater.hr.status")]);
+  const t = await getT("portal.overview");
   const stats = statOf(env.rows, env);
   const parishes = reachableParishes(env);
   const overdue = env.rows.filter((r) => stats.overdueIds.includes(r.ticket.id));
@@ -57,16 +50,36 @@ export default async function PortalDashboardPage() {
     stats.medianResolutionMinutes === null
       ? "–"
       : String(Math.round(stats.medianResolutionMinutes / 60));
-  const tiles: { id: string; label: string; value: string }[] = [
+  // One compact status line instead of metric tiles (spec §6); the counts lead to the worklist.
+  const figures: { id: string; label: string; value: string }[] = [
     { id: "open", label: t("open"), value: String(stats.open) },
     { id: "overdue", label: t("overdue"), value: String(stats.overdueIds.length) },
     { id: "waiting", label: t("waiting"), value: String(stats.byStatus.jovahagyasra_var) },
+    { id: "new", label: t("new"), value: String(stats.byStatus.uj) },
     {
       id: "median",
       label: t("median"),
       value: median === "–" ? median : t("hours", { count: median }),
     },
   ];
+  // Worklist: overdue first, then awaiting approval, then new; each ticket once.
+  const open = env.rows.filter((r) => isOpen(r.ticket.status));
+  const rank = (r: OrgTicketRow) =>
+    stats.overdueIds.includes(r.ticket.id)
+      ? 0
+      : r.ticket.status === "jovahagyasra_var"
+        ? 1
+        : r.ticket.status === "uj"
+          ? 2
+          : 3;
+  const worklist = open
+    .filter((r) => rank(r) < 3)
+    .sort((a, b) => rank(a) - rank(b) || overdue.indexOf(a) - overdue.indexOf(b));
+  const byParish = parishes.map((p) => {
+    const own = env.rows.filter((r) => r.ticket.tenantId === p.tenantId);
+    const s = statOf(own, env);
+    return { ...p, open: s.open, overdue: s.overdueIds.length, total: own.length };
+  });
 
   return (
     <div className="flex flex-col gap-8" data-testid="portal-dashboard">
@@ -82,19 +95,45 @@ export default async function PortalDashboardPage() {
         </ButtonLink>
       </header>
 
-      <section aria-label={t("figures")}>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="portal-figures">
-          {tiles.map((tile) => (
-            <div
-              key={tile.id}
-              className="rounded-md border border-border bg-surface-raised p-4"
-              data-figure={tile.id}
-            >
-              <dt className="text-muted">{tile.label}</dt>
-              <dd className="font-heading text-fs-6 font-bold text-primary">{tile.value}</dd>
-            </div>
-          ))}
-        </dl>
+      <dl
+        aria-label={t("figures")}
+        className="m-0 flex flex-wrap gap-x-6 gap-y-2 border-y border-border py-3"
+        data-testid="portal-figures"
+      >
+        {figures.map((f) => (
+          <div key={f.id} className="flex items-baseline gap-1.5" data-figure={f.id}>
+            <dt className="text-muted">{f.label}</dt>
+            <dd className="m-0 font-semibold tabular-nums">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section
+        aria-labelledby="portal-worklist"
+        className="flex flex-col gap-3"
+        data-testid="portal-overdue"
+      >
+        <h2 id="portal-worklist" className={H2}>
+          {t("worklist")}
+        </h2>
+        {worklist.length === 0 ? (
+          <p className="text-muted">{t("worklistEmpty")}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {worklist.map((r) => (
+              <TicketRow
+                key={r.ticket.id}
+                ticket={r.ticket}
+                category={r.category.name}
+                requester={r.requester}
+                parish={r.parish}
+                sla={r.sla}
+                now={env.now}
+                href={`/egyhazmegye/kerelmek/${r.ticket.id}`}
+              />
+            ))}
+          </ul>
+        )}
       </section>
 
       {parishes.length === 0 ? (
@@ -106,91 +145,50 @@ export default async function PortalDashboardPage() {
           <h2 id="portal-by-parish" className={H2}>
             {t("byParish")}
           </h2>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("byParish")}>
-            <table className="w-full min-w-96 text-left" data-testid="portal-by-parish">
-              <caption className="sr-only">{t("byParish")}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="py-1 pr-3">
-                    {t("colParish")}
-                  </th>
-                  <th scope="col" className="py-1 pr-3">
-                    {t("colOpen")}
-                  </th>
-                  <th scope="col" className="py-1 pr-3">
-                    {t("colOverdue")}
-                  </th>
-                  <th scope="col" className="py-1">
-                    {t("colTotal")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {parishes.map((p) => {
-                  const own = env.rows.filter((r) => r.ticket.tenantId === p.tenantId);
-                  const s = statOf(own, env);
-                  return (
-                    <tr
-                      key={p.tenantId}
-                      className="border-t border-border"
-                      data-parish={p.tenantId}
-                    >
-                      <th scope="row" className="py-1 pr-3 font-normal">
-                        <a
-                          href={`/egyhazmegye/kerelmek?plebania=${p.tenantId}`}
-                          className="inline-flex min-h-11 items-center font-semibold text-primary"
-                        >
-                          {p.name}
-                        </a>
-                      </th>
-                      <td className="py-1 pr-3">{s.open}</td>
-                      <td className="py-1 pr-3">{s.overdueIds.length}</td>
-                      <td className="py-1">{own.length}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted" data-testid="portal-by-status">
-            {STATUSES.map((s) => (
-              <span key={s}>
-                {status(s)}: {stats.byStatus[s]}
-              </span>
-            ))}
-          </p>
+          <DataTable
+            caption={t("byParish")}
+            captionHidden
+            testId="portal-by-parish"
+            rows={byParish}
+            rowKey={(p) => p.tenantId}
+            empty={t("emptyBody")}
+            columns={[
+              {
+                key: "parish",
+                header: t("colParish"),
+                rowHeader: true,
+                cell: (p) => (
+                  <a
+                    href={`/egyhazmegye/kerelmek?plebania=${p.tenantId}`}
+                    data-parish={p.tenantId}
+                    className="inline-flex min-h-11 items-center font-semibold text-primary"
+                  >
+                    {p.name}
+                  </a>
+                ),
+              },
+              {
+                key: "open",
+                header: t("colOpen"),
+                align: "end",
+                cell: (p) => <span className="tabular-nums">{p.open}</span>,
+              },
+              {
+                key: "overdue",
+                header: t("colOverdue"),
+                align: "end",
+                cell: (p) => <span className="tabular-nums">{p.overdue}</span>,
+              },
+              {
+                key: "total",
+                header: t("colTotal"),
+                align: "end",
+                cell: (p) => <span className="tabular-nums">{p.total}</span>,
+              },
+            ]}
+          />
         </section>
       )}
-
-      <section
-        aria-labelledby="portal-overdue"
-        className="flex flex-col gap-3"
-        data-testid="portal-overdue"
-      >
-        <h2 id="portal-overdue" className={H2}>
-          {t("overdueList")}
-        </h2>
-        {overdue.length === 0 ? (
-          <p>{t("noOverdue")}</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {overdue
-              .filter((r) => isOpen(r.ticket.status))
-              .map((r) => (
-                <TicketRow
-                  key={r.ticket.id}
-                  ticket={r.ticket}
-                  category={r.category.name}
-                  requester={r.requester}
-                  parish={r.parish}
-                  sla={r.sla}
-                  now={env.now}
-                  href={`/egyhazmegye/kerelmek/${r.ticket.id}`}
-                />
-              ))}
-          </ul>
-        )}
-      </section>
 
       <ScopePanel env={env} />
     </div>

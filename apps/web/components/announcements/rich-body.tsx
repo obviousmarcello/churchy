@@ -12,9 +12,9 @@ import type { RichText } from "@churchy/contracts";
 
 type Node = { type?: unknown; text?: unknown; content?: unknown; marks?: unknown; attrs?: unknown };
 
-function children(node: Node, key: string): ReactNode[] {
+function children(node: Node, key: string, numbered: boolean): ReactNode[] {
   return Array.isArray(node.content)
-    ? node.content.map((child, i) => renderNode(child as Node, `${key}.${i}`))
+    ? node.content.map((child, i) => renderNode(child as Node, `${key}.${i}`, numbered))
     : [];
 }
 
@@ -27,7 +27,7 @@ function markTypes(node: Node): Set<string> {
   );
 }
 
-function renderNode(node: Node, key: string): ReactNode {
+function renderNode(node: Node, key: string, numbered: boolean): ReactNode {
   if (node === null || typeof node !== "object") return null;
   switch (node.type) {
     case "text": {
@@ -41,7 +41,7 @@ function renderNode(node: Node, key: string): ReactNode {
     case "paragraph":
       return (
         <p key={key} className="max-w-prose">
-          {children(node, key)}
+          {children(node, key, numbered)}
         </p>
       );
     case "heading": {
@@ -50,35 +50,53 @@ function renderNode(node: Node, key: string): ReactNode {
       const Tag = level === 3 || level === 4 ? "h3" : "h2";
       return (
         <Tag key={key} className="font-heading text-fs-5 font-bold text-primary">
-          {children(node, key)}
+          {children(node, key, numbered)}
         </Tag>
       );
     }
     case "bulletList":
-      return (
+    case "orderedList":
+      if (numbered) {
+        // The sheet (Tábla): every item is a numbered line, whichever list the editor used.
+        return (
+          <ol key={key} className="sheet-list">
+            {children(node, key, numbered)}
+          </ol>
+        );
+      }
+      return node.type === "orderedList" ? (
+        <ol key={key} className="flex max-w-prose list-decimal flex-col gap-2 ps-6">
+          {children(node, key, numbered)}
+        </ol>
+      ) : (
         <ul key={key} className="flex max-w-prose list-disc flex-col gap-2 ps-6">
-          {children(node, key)}
+          {children(node, key, numbered)}
         </ul>
       );
-    case "orderedList":
-      return (
-        <ol key={key} className="flex max-w-prose list-decimal flex-col gap-2 ps-6">
-          {children(node, key)}
-        </ol>
-      );
     case "listItem":
-      return <li key={key}>{children(node, key)}</li>;
+      return <li key={key}>{children(node, key, numbered)}</li>;
     case "hardBreak":
       return <br key={key} />;
     default:
-      return Array.isArray(node.content) ? <span key={key}>{children(node, key)}</span> : null;
+      return Array.isArray(node.content) ? (
+        <span key={key}>{children(node, key, numbered)}</span>
+      ) : null;
   }
 }
 
-export function RichBody({ doc, className }: { doc: RichText; className?: string }) {
+export function RichBody({
+  doc,
+  className,
+  numbered = false,
+}: {
+  doc: RichText;
+  className?: string;
+  /** Lists become numbered sheet lines (Tábla's announcement sheet). */
+  numbered?: boolean;
+}) {
   return (
     <div className={className} data-testid="announcement-body">
-      {doc.content.map((node, i) => renderNode(node as Node, String(i)))}
+      {doc.content.map((node, i) => renderNode(node as Node, String(i), numbered))}
     </div>
   );
 }

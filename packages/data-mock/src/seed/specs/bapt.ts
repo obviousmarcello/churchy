@@ -247,7 +247,7 @@ export const baptSpec: ChurchSpec = {
     slug: "dunaligeti-baptista",
     name: "Dunaligeti Baptista Gyülekezet",
     shortName: "Dunaligeti Baptista Gyülekezet",
-    tagline: "Nyitott ajtó, nyitott szív — Isten hozta Önt!",
+    tagline: "Nyitott ajtó, nyitott szív — Isten hozott!",
     denomination: "bapt",
     planKey: "teljes",
     wsTier: "m150",

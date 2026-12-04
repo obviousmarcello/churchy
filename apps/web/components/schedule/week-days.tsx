@@ -79,9 +79,9 @@ export function WeekDays({
             data-date={day.date}
             aria-current={isToday ? "date" : undefined}
             className={cn(
-              "rounded-card border border-hairline bg-surface-raised p-4 shadow-xs break-inside-avoid",
+              "border-t border-border px-1 py-3 break-inside-avoid",
               "print:mb-2 print:rounded-none print:border-0 print:border-b print:bg-transparent print:p-0 print:pb-1",
-              isToday && "border-l-4 border-l-primary",
+              isToday && "rounded-card border-transparent bg-primary-soft px-3",
             )}
           >
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

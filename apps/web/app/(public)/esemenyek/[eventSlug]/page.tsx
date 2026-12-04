@@ -37,7 +37,7 @@ import {
   type PublicOccurrence,
 } from "@/server/public-events";
 import { requirePublicModule } from "@/server/plans";
-import { PublicBreadcrumbs } from "@/components/public/public-page-header";
+import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
 import { getSiteHref, siteOrigin } from "@/server/site-base";
 
 type Params = Promise<{ eventSlug: string }>;
@@ -141,16 +141,22 @@ export default async function EventDetailPage({
         dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
       <article className="mx-auto flex w-full max-w-(--content-max) flex-col gap-8 px-(--gutter) py-10">
-        <PublicBreadcrumbs
+        <PublicTitle
+          title={event.title}
           trail={[{ label: t("title"), href: "/esemenyek" }]}
-          current={event.title}
-        />
-        <header className="flex flex-col gap-3">
-          <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
-            {event.title}
-          </h1>
-          <OccurrenceBadges occ={selected} category={event.category} />
-        </header>
+          meta={<OccurrenceBadges occ={selected} category={event.category} />}
+        >
+          <PublicBreadcrumbs
+            trail={[{ label: t("title"), href: "/esemenyek" }]}
+            current={event.title}
+          />
+          <header className="flex flex-col gap-3">
+            <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+              {event.title}
+            </h1>
+            <OccurrenceBadges occ={selected} category={event.category} />
+          </header>
+        </PublicTitle>
 
         <div className="grid gap-6 md:grid-cols-2">
           <section

@@ -4,6 +4,7 @@ import { AdminPage } from "@/components/admin";
 import { DeleteButton } from "@/components/admin/content/delete-button";
 import { EntityForm } from "@/components/admin/content/entity-form";
 import { SavedNotice } from "@/components/admin/content/list-parts";
+import { EditorLayout } from "@/components/admin/content/editor-layout";
 import { PublishSection } from "@/components/admin/content/publish-section";
 import { getT } from "@/i18n/server";
 import { deleteEvent, setEventStatus, updateEvent } from "@/server/content-actions";
@@ -49,39 +50,46 @@ export default async function Page({
       testId="admin-event-edit"
     >
       <SavedNotice saved={query["mentve"] === "1"} />
-      <PublishSection
-        state={event.status}
-        scheduling={false}
-        canPublish={await canInChurch("event.publish")}
-        previewHref={`/admin/esemenyek/${id}/elonezet`}
-        liveHref={`/esemenyek/${event.slug}`}
-        onPublish={setEventStatus.bind(null, id, "published")}
-        onUnpublish={setEventStatus.bind(null, id, "draft")}
-        onCancel={setEventStatus.bind(null, id, "cancelled")}
-      />
-      {event.rrule !== null ? (
-        <div className="max-w-2xl">
-          <Alert tone="info" title={t("columns.when")}>
-            <p>{t("recurring")}</p>
-          </Alert>
-        </div>
-      ) : null}
-      <EntityForm
-        action={updateEvent.bind(null, id)}
-        fields={await eventFields(ctx, repos)}
-        values={await eventValues(ctx, repos, event)}
-        submitLabel={form("save")}
-        cancelHref="/admin/esemenyek"
-        testId="event-form"
-      />
-      <div>
-        <DeleteButton
-          name={event.title}
-          onDelete={deleteEvent.bind(null, id)}
-          redirectTo="/admin/esemenyek"
-          size="md"
+      <EditorLayout
+        aside={
+          <>
+            <PublishSection
+              state={event.status}
+              scheduling={false}
+              canPublish={await canInChurch("event.publish")}
+              previewHref={`/admin/esemenyek/${id}/elonezet`}
+              liveHref={`/esemenyek/${event.slug}`}
+              onPublish={setEventStatus.bind(null, id, "published")}
+              onUnpublish={setEventStatus.bind(null, id, "draft")}
+              onCancel={setEventStatus.bind(null, id, "cancelled")}
+            />
+            <div>
+              <DeleteButton
+                name={event.title}
+                onDelete={deleteEvent.bind(null, id)}
+                redirectTo="/admin/esemenyek"
+                size="md"
+              />
+            </div>
+          </>
+        }
+      >
+        {event.rrule !== null ? (
+          <div className="max-w-2xl">
+            <Alert tone="info" title={t("columns.when")}>
+              <p>{t("recurring")}</p>
+            </Alert>
+          </div>
+        ) : null}
+        <EntityForm
+          action={updateEvent.bind(null, id)}
+          fields={await eventFields(ctx, repos)}
+          values={await eventValues(ctx, repos, event)}
+          submitLabel={form("save")}
+          cancelHref="/admin/esemenyek"
+          testId="event-form"
         />
-      </div>
+      </EditorLayout>
     </AdminPage>
   );
 }

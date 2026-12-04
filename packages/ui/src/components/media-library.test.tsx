@@ -17,6 +17,8 @@ const labels: MediaLibraryLabels = {
   usageMeterLabel: "Tárhely",
   uploadTitle: "Feltöltés",
   fileLabel: "Fájl",
+  fileChoose: "Fájl kiválasztása",
+  fileNone: "Nincs kiválasztott fájl",
   fileHelp: "súgó",
   fileRequired: "Válasszon fájlt",
   altLabel: "Képleírás",

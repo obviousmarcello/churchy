@@ -38,7 +38,7 @@ export function PlanLink({
         </Link>
       ) : (
         <>
-          <p className="text-sm text-muted">{t.none}</p>
+          <p className="text-fs-2 text-muted">{t.none}</p>
           {canCreate && (
             <Button
               variant="outline"
@@ -60,9 +60,9 @@ export function PlanLink({
           )}
         </>
       )}
-      <p className="text-sm text-muted">{t.hint}</p>
+      <p className="text-fs-2 text-muted">{t.hint}</p>
       {failed && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {t.failed}
         </p>
       )}

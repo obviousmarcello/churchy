@@ -75,7 +75,7 @@ export default async function WorshipPage({
           </h1>
           <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
         </div>
-        <ButtonLink href="/munkater/liturgia/sablonok" variant="secondary" className="ml-auto">
+        <ButtonLink href="/munkater/liturgia/sablonok" variant="outline" className="ml-auto">
           {t("templates")}
         </ButtonLink>
       </header>

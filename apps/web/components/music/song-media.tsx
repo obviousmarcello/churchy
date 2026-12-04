@@ -71,8 +71,8 @@ export function SoundFilePlayer({
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <div className="flex min-w-0 items-center gap-2">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-sm font-medium">{file.name}</span>
-          {details && <span className="truncate text-sm text-muted">{details}</span>}
+          <span className="truncate text-fs-2 font-medium">{file.name}</span>
+          {details && <span className="truncate text-fs-2 text-muted">{details}</span>}
         </span>
         <a
           href={`${file.url}?download=1`}
@@ -103,7 +103,7 @@ export function SoundFilePlayer({
         className="h-10 w-full"
       />
       {failed && (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-fs-1 text-danger">
           {t.playFailed}
         </p>
       )}
@@ -141,8 +141,8 @@ export function SongLinkAnchor({
     >
       <Icon aria-hidden className="size-4 shrink-0 text-muted" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium">{link.name}</span>
-        <span className="truncate text-sm text-muted">
+        <span className="truncate text-fs-2 font-medium">{link.name}</span>
+        <span className="truncate text-fs-2 text-muted">
           {link.isYoutube ? t.youtube : linkHost(link.url)}
           {details && (
             <>

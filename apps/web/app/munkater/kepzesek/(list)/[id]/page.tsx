@@ -37,7 +37,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         fallback={
           <>
             <PageHeader title={m.courses.course.title} />
-            <p className="px-4 py-6 text-sm text-muted sm:px-6">{m.courses.page.loading}</p>
+            <p className="px-4 py-6 text-fs-2 text-muted sm:px-6">{m.courses.page.loading}</p>
           </>
         }
       >
@@ -86,9 +86,9 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHeader title={course.title} actions={editLink} />
-      <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-6">
         {!course.isPublished && (
-          <p className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
+          <p className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning-soft px-3 py-2 text-fs-2 text-warning">
             <EyeOffIcon className="mt-0.5 size-4 shrink-0" />
             {t.hiddenNotice}
           </p>
@@ -126,10 +126,10 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
                       href={`/munkater/kepzesek/${id}/lessons/${lesson.id}`}
                       className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-surface-sunken/60 focus-visible:bg-surface-sunken focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset"
                     >
-                      <span className="w-6 shrink-0 text-right text-sm text-muted tabular-nums">
+                      <span className="w-6 shrink-0 text-right text-fs-2 text-muted tabular-nums">
                         {index + 1}.
                       </span>
-                      <span className="min-w-0 flex-1 text-sm">{lesson.title}</span>
+                      <span className="min-w-0 flex-1 text-fs-2">{lesson.title}</span>
                     </Link>
                   </li>
                 ))}

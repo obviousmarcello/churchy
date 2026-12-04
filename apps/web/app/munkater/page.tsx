@@ -1,6 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Alert, Badge, ButtonLink, FormattedDate, FormattedTime } from "@churchy/ui";
+import {
+  Alert,
+  ArrowRightIcon,
+  Badge,
+  ButtonLink,
+  FormattedDate,
+  FormattedTime,
+} from "@churchy/ui";
 import { AssignmentButtons } from "@/components/workspace/assignment-buttons";
 import { EntryItem } from "@/components/workspace/entry-item";
 import { getEntryLabels } from "@/components/workspace/entry-labels";
@@ -142,7 +149,7 @@ export default async function WorkspaceTodayPage() {
 
           {data.approvals.length > 0 ? (
             <Block id="approvals" title={t("approvals.title")} count={data.approvals.length}>
-              <ul className="flex flex-col divide-y divide-hairline">
+              <ul className="flex flex-col divide-y divide-border">
                 {data.approvals.map((a) => (
                   <li
                     key={`${a.kind}-${a.id}`}
@@ -158,7 +165,7 @@ export default async function WorkspaceTodayPage() {
                         <ButtonLink
                           href="/munkater/foglalas"
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           className="ml-auto"
                         >
                           {t("approvals.open")}
@@ -171,7 +178,7 @@ export default async function WorkspaceTodayPage() {
                         <ButtonLink
                           href={`/munkater/liturgia/${a.id}`}
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           className="ml-auto"
                         >
                           {t("approvals.open")}
@@ -184,7 +191,7 @@ export default async function WorkspaceTodayPage() {
                         <ButtonLink
                           href="/munkater/hr"
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           className="ml-auto"
                         >
                           {t("approvals.open")}
@@ -199,7 +206,7 @@ export default async function WorkspaceTodayPage() {
 
           {data.todos.length > 0 ? (
             <Block id="todos" title={t("todos.title")} count={data.todos.length}>
-              <ul className="flex flex-col divide-y divide-hairline">
+              <ul className="flex flex-col divide-y divide-border">
                 {data.todos.map((todo) => (
                   <li
                     key={todo.id}
@@ -257,10 +264,30 @@ export default async function WorkspaceTodayPage() {
         </div>
 
         <aside className="grid content-start gap-8">
-          {psalmOn ? <DailyPsalm /> : null}
+          {website && website.warnings.length > 0 ? (
+            <Block id="website" title={dash("warnings.heading")} count={website.warnings.length}>
+              <ul className="m-0 grid list-none gap-0 p-0">
+                {website.warnings.map((w) => (
+                  <li
+                    key={w.kind}
+                    data-warning={w.kind}
+                    className="border-b border-border last:border-b-0"
+                  >
+                    <Link
+                      href={WARNING_ACTION[w.kind]}
+                      className="flex min-h-11 items-center justify-between gap-3 py-2 font-medium text-text no-underline hover:underline hover:underline-offset-4"
+                    >
+                      {dash(`warnings.${w.kind}.title`)}
+                      <ArrowRightIcon size="sm" className="text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          ) : null}
           {data.requests.length > 0 ? (
             <Block id="requests" title={t("requests.title")} count={data.requests.length}>
-              <ul className="flex flex-col divide-y divide-hairline">
+              <ul className="flex flex-col divide-y divide-border">
                 {data.requests.map((r) => (
                   <li
                     key={`${r.kind}-${r.id}`}
@@ -278,29 +305,7 @@ export default async function WorkspaceTodayPage() {
               </ul>
             </Block>
           ) : null}
-          {website && website.warnings.length > 0 ? (
-            <Block id="website" title={dash("warnings.heading")} count={website.warnings.length}>
-              <ul className="m-0 grid list-none gap-0 p-0">
-                {website.warnings.map((w) => (
-                  <li
-                    key={w.kind}
-                    data-warning={w.kind}
-                    className="border-b border-border last:border-b-0"
-                  >
-                    <Link
-                      href={WARNING_ACTION[w.kind]}
-                      className="flex min-h-11 items-center justify-between gap-3 py-2 font-medium text-text no-underline hover:underline hover:underline-offset-4"
-                    >
-                      {dash(`warnings.${w.kind}.title`)}
-                      <span aria-hidden="true" className="text-muted">
-                        →
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Block>
-          ) : null}
+          {psalmOn ? <DailyPsalm /> : null}
         </aside>
       </div>
     </div>

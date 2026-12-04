@@ -267,7 +267,7 @@ export function MarksLayer({ marks }: { marks: SheetMark[] | undefined }) {
         // On light paper the highlight multiplies with the text, so the text stays dark.
         <StrokeLayer
           marks={highlights}
-          className="opacity-50 mix-blend-multiply dark:opacity-35 dark:mix-blend-normal"
+          className="opacity-50 mix-blend-multiply in-data-[scheme=dark]:opacity-35 in-data-[scheme=dark]:mix-blend-normal"
         />
       )}
       {lines.length > 0 && <StrokeLayer marks={lines} />}

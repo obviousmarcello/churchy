@@ -165,10 +165,10 @@ export function ListPaneHeader({
       <PageHeader title={title} details={details} actions={actions} className="lg:hidden" />
       <div className="hidden flex-wrap items-center justify-between gap-x-2 gap-y-3 px-3 pt-2 pb-4 lg:flex">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <Title className="min-w-0 truncate font-heading text-fs-6 font-bold tracking-tight text-primary">
+          <Title className="m-0 min-w-0 truncate text-fs-6 font-bold tracking-[-0.015em]">
             {title}
           </Title>
-          {details && <p className="text-sm text-muted">{details}</p>}
+          {details && <p className="text-fs-2 text-muted">{details}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
       </div>
@@ -226,7 +226,7 @@ function Nav({
   pathname: string | null;
 }) {
   return (
-    <nav data-list-detail-nav aria-label={label} className="px-4 pb-6 sm:px-6 lg:px-0 lg:pb-0">
+    <nav data-list-detail-nav aria-label={label} className="pb-6 lg:pb-0">
       <ul className="flex flex-col overflow-hidden rounded-card bg-surface-raised text-text max-lg:mt-4 lg:gap-1 lg:overflow-visible lg:rounded-none lg:bg-transparent">
         {items.map(({ href, label: itemLabel, icon, description }) => (
           <li key={href} className="flex">
@@ -237,7 +237,7 @@ function Nav({
                 pathname === href ? "page" : pathname?.startsWith(`${href}/`) ? "true" : undefined
               }
               className={cn(
-                "flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-sm font-medium outline-none transition-colors select-none hover:bg-hover hover:text-text focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
+                "flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-fs-2 font-medium outline-none transition-colors select-none hover:bg-hover hover:text-text focus-visible:ring-3 focus-visible:ring-focus/50 focus-visible:ring-inset",
                 "lg:rounded-button lg:py-2.5 lg:text-muted",
                 "lg:aria-[current]:bg-surface-sunken lg:aria-[current]:text-text",
                 "[&_svg]:size-4 [&_svg]:shrink-0",
@@ -249,7 +249,7 @@ function Nav({
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate">{itemLabel}</span>
                 {description && (
-                  <span className="text-xs font-normal text-muted lg:hidden">{description}</span>
+                  <span className="text-fs-1 font-normal text-muted lg:hidden">{description}</span>
                 )}
               </span>
               <LinkPending />

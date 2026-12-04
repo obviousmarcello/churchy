@@ -73,10 +73,10 @@ export function PreviewSection({
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 id={id} className="text-sm font-medium">
+        <h3 id={id} className="text-fs-2 font-medium">
           {title}
         </h3>
-        {hint && <p className="min-w-0 text-right text-xs break-words text-muted">{hint}</p>}
+        {hint && <p className="min-w-0 text-right text-fs-1 break-words text-muted">{hint}</p>}
       </div>
       {children}
     </section>
@@ -96,8 +96,8 @@ export function PreviewEmpty({
   return (
     <div className="flex flex-col items-center gap-1 rounded-card border border-dashed px-4 py-6 text-center [&>svg]:mb-1 [&>svg]:size-5 [&>svg]:text-muted">
       {icon}
-      <p className="text-sm font-medium">{title}</p>
-      <p className="text-sm text-muted">{description}</p>
+      <p className="text-fs-2 font-medium">{title}</p>
+      <p className="text-fs-2 text-muted">{description}</p>
     </div>
   );
 }

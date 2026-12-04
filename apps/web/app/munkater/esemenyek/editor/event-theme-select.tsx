@@ -63,7 +63,7 @@ export function EventThemeSelect({
 
   return (
     // One line when the pane has room: the label, the select, the link.
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-fs-2">
       <label htmlFor={`${id}-theme`} className="flex items-center gap-2 text-muted">
         <PaletteIcon aria-hidden className="size-4" />
         {t.label}

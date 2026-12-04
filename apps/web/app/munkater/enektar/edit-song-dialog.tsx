@@ -85,10 +85,10 @@ export function EditSongDialog({
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <Dialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-2xl")}>
           <DialogHeader>
-            <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+            <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
               {m.songs.editDialog.title}
             </Dialog.Title>
-            <Dialog.Description className="text-sm text-muted">
+            <Dialog.Description className="text-fs-2 text-muted">
               {m.songs.editDialog.description}
             </Dialog.Description>
           </DialogHeader>
@@ -140,7 +140,7 @@ function EditSongContent({
     return (
       <>
         <DialogBody>
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-fs-2 text-danger">
             {failed ? m.songs.editDialog.loadFailed : m.songs.editDialog.notFound}
           </p>
         </DialogBody>
@@ -157,7 +157,7 @@ function EditSongContent({
   if (song === undefined) {
     return (
       <DialogBody>
-        <p className="text-sm text-muted">{m.songs.editDialog.loading}</p>
+        <p className="text-fs-2 text-muted">{m.songs.editDialog.loading}</p>
       </DialogBody>
     );
   }

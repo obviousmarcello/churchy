@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { FormattedDate } from "@churchy/ui";
+import { formatDateLong } from "@churchy/hu";
 import { AdminPage } from "@/components/admin";
 import { DeleteButton } from "@/components/admin/content/delete-button";
 import { EntityForm } from "@/components/admin/content/entity-form";
 import { SavedNotice } from "@/components/admin/content/list-parts";
+import { EditorLayout } from "@/components/admin/content/editor-layout";
 import { PublishSection } from "@/components/admin/content/publish-section";
 import { getT } from "@/i18n/server";
 import { publishState } from "@/lib/admin/content";
@@ -52,47 +53,61 @@ export default async function Page({
   if (row === null) notFound();
   const state = publishState(row, now);
   const heading = t("editTitle");
+  const mayPublish = await canInChurch("announcement.publish");
+  // The goal of this page is the publication: while it is not live, the form's primary button
+  // saves the edits and publishes in one step, and the panel's own "publish now" steps aside.
+  const publishFromForm = mayPublish && (state === "draft" || state === "scheduled");
 
   return (
     <AdminPage
       title={heading}
-      lead={t("heading", { date: row.weekSunday })}
+      lead={t("heading", { date: formatDateLong(row.weekSunday) })}
       section="announcements"
       breadcrumbs={[{ label, href: "/admin/hirdetesek" }, { label: heading }]}
       testId="admin-announcement-edit"
     >
-      <p className="text-fs-4">
-        <FormattedDate value={row.weekSunday} data-testid="announcement-week" />
-      </p>
       <SavedNotice saved={query["mentve"] === "1"} />
-      <PublishSection
-        state={state}
-        at={row.publishedAt}
-        scheduling
-        canPublish={await canInChurch("announcement.publish")}
-        previewHref={`/admin/hirdetesek/${id}/elonezet`}
-        liveHref={announcementsHref(termRoutePath(t, "announcementsSection"), {
-          week: row.weekSunday,
-        })}
-        onPublish={publishAnnouncement.bind(null, id)}
-        onUnpublish={unpublishAnnouncement.bind(null, id)}
-      />
-      <EntityForm
-        action={updateAnnouncement.bind(null, id)}
-        fields={await announcementFields()}
-        values={announcementValues(row, row.weekSunday)}
-        submitLabel={form("save")}
-        cancelHref="/admin/hirdetesek"
-        testId="announcement-form"
-      />
-      <div>
-        <DeleteButton
-          name={row.weekSunday}
-          onDelete={deleteAnnouncement.bind(null, id)}
-          redirectTo="/admin/hirdetesek"
-          size="md"
+      <EditorLayout
+        aside={
+          <>
+            <PublishSection
+              state={state}
+              at={row.publishedAt}
+              scheduling
+              canPublish={mayPublish}
+              publishInForm={publishFromForm}
+              previewHref={`/admin/hirdetesek/${id}/elonezet`}
+              liveHref={announcementsHref(termRoutePath(t, "announcementsSection"), {
+                week: row.weekSunday,
+              })}
+              onPublish={publishAnnouncement.bind(null, id)}
+              onUnpublish={unpublishAnnouncement.bind(null, id)}
+            />
+            <div>
+              <DeleteButton
+                name={formatDateLong(row.weekSunday)}
+                onDelete={deleteAnnouncement.bind(null, id)}
+                redirectTo="/admin/hirdetesek"
+                size="md"
+              />
+            </div>
+          </>
+        }
+      >
+        <EntityForm
+          action={updateAnnouncement.bind(null, id)}
+          fields={await announcementFields()}
+          values={announcementValues(row, row.weekSunday)}
+          submitLabel={form("save")}
+          intentButton={
+            publishFromForm
+              ? { value: "publish", label: t("publish"), primary: true, help: t("publishHelp") }
+              : undefined
+          }
+          cancelHref="/admin/hirdetesek"
+          testId="announcement-form"
         />
-      </div>
+      </EditorLayout>
     </AdminPage>
   );
 }

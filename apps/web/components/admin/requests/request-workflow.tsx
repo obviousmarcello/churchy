@@ -87,7 +87,7 @@ export function RequestWorkflow({
           />
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             disabled={pending}
             onClick={() => run(() => assign(assignee === "" ? null : assignee))}
             data-testid="assign-save"
@@ -122,7 +122,7 @@ export function RequestWorkflow({
           onChange={(e) => setNote(e.target.value)}
         />
         <div>
-          <Button type="submit" variant="secondary" disabled={pending || note.trim() === ""}>
+          <Button type="submit" variant="outline" disabled={pending || note.trim() === ""}>
             {t("noteAdd")}
           </Button>
         </div>

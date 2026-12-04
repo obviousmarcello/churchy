@@ -81,7 +81,7 @@ export default async function TeamPage({
 
   return (
     <div className="flex max-w-3xl flex-col gap-6" data-testid="workspace-team">
-      <ButtonLink href="/munkater/csapatok" variant="secondary" size="sm" className="self-start">
+      <ButtonLink href="/munkater/csapatok" variant="outline" size="sm" className="self-start">
         {t("back")}
       </ButtonLink>
       <header>

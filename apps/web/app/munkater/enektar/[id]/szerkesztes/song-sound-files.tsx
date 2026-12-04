@@ -69,8 +69,8 @@ export function SongSoundFiles({
         {soundFiles.length === 0 ? (
           <div className="flex flex-col items-center gap-1 rounded-card border border-dashed px-4 py-6 text-center">
             <AudioLinesIcon aria-hidden className="mb-1 size-5 text-muted" />
-            <p className="text-sm font-medium">{t.emptyTitle}</p>
-            <p className="text-sm text-muted">{t.emptyDescription}</p>
+            <p className="text-fs-2 font-medium">{t.emptyTitle}</p>
+            <p className="text-fs-2 text-muted">{t.emptyDescription}</p>
           </div>
         ) : (
           <ul aria-label={t.list} className="flex flex-col divide-y rounded-card border">
@@ -88,9 +88,9 @@ export function SongSoundFiles({
         )}
 
         <section className="flex flex-col gap-4 border-t pt-4">
-          <h3 className="text-sm font-medium">{t.add}</h3>
+          <h3 className="text-fs-2 font-medium">{t.add}</h3>
           {full ? (
-            <p className="text-sm text-muted">
+            <p className="text-fs-2 text-muted">
               {format(t.limitReached, { max: limits.maxSoundFiles })}
             </p>
           ) : (
@@ -359,10 +359,9 @@ function RemoveSoundFileButton({ soundFile }: { soundFile: SongSoundFileDTO }) {
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="ghostDanger"
               size="sm"
               title={format(t.removeTitle, { name: soundFile.name })}
-              className="text-danger hover:text-danger"
             />
           }
         >

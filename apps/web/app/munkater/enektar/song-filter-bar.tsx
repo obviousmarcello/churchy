@@ -202,7 +202,7 @@ function FilterField({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <Label htmlFor={htmlFor} className="text-xs text-muted">
+      <Label htmlFor={htmlFor} className="text-fs-1 text-muted">
         {label}
       </Label>
       {children}

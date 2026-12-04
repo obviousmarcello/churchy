@@ -25,7 +25,7 @@ export function SwapButton({
       <Button
         type="button"
         size="sm"
-        variant="secondary"
+        variant="outline"
         disabled={pending}
         data-testid={mode === "request" ? "swap-request" : "swap-take"}
         onClick={() =>

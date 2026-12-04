@@ -23,8 +23,8 @@ export function SeriesForm() {
     IDLE,
   );
   return (
-    <form action={formAction} className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6 sm:px-6">
-      <p className="text-sm text-muted">{t.lead}</p>
+    <form action={formAction} className="mx-auto flex max-w-xl flex-col gap-5">
+      <p className="text-fs-2 text-muted">{t.lead}</p>
       <Field name="from" label={t.from}>
         <Input id="from" name="from" type="date" required />
       </Field>
@@ -32,16 +32,16 @@ export function SeriesForm() {
         <Input id="until" name="until" type="date" required />
       </Field>
       <fieldset className="flex flex-wrap gap-3">
-        <legend className="mb-1 text-sm font-medium">{t.weekdays}</legend>
+        <legend className="mb-1 text-fs-2 font-medium">{t.weekdays}</legend>
         {[1, 2, 3, 4, 5, 6, 0].map((day) => (
-          <label key={day} className="flex items-center gap-1 text-sm">
+          <label key={day} className="flex items-center gap-1 text-fs-2">
             <input type="checkbox" name="weekday" value={day} defaultChecked={day === 0} />
             {t.days[String(day) as "0"]}
           </label>
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium">{t.slots}</legend>
+        <legend className="mb-1 text-fs-2 font-medium">{t.slots}</legend>
         {slots.map((slot) => (
           <div key={slot} className="flex flex-wrap items-end gap-2">
             <Input
@@ -80,7 +80,7 @@ export function SeriesForm() {
         </Button>
       </fieldset>
       {state.status === "error" && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message ?? t.invalid}
         </p>
       )}

@@ -73,7 +73,7 @@ export default async function HrPage({
       env.calendar,
     );
   const render = (items: typeof rows) => (
-    <ul className="flex flex-col gap-3">
+    <ul className="m-0 flex list-none flex-col border-b border-border p-0">
       {items.map(({ ticket, category }) => (
         <TicketRow
           key={ticket.id}

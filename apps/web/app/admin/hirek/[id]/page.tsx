@@ -3,6 +3,7 @@ import { AdminPage } from "@/components/admin";
 import { DeleteButton } from "@/components/admin/content/delete-button";
 import { EntityForm } from "@/components/admin/content/entity-form";
 import { SavedNotice } from "@/components/admin/content/list-parts";
+import { EditorLayout } from "@/components/admin/content/editor-layout";
 import { PublishSection } from "@/components/admin/content/publish-section";
 import { getT } from "@/i18n/server";
 import { publishState } from "@/lib/admin/content";
@@ -46,32 +47,39 @@ export default async function Page({
       testId="admin-news-edit"
     >
       <SavedNotice saved={query["mentve"] === "1"} />
-      <PublishSection
-        state={state}
-        at={state === "expired" ? post.expiresAt : post.publishedAt}
-        scheduling
-        canPublish={await canInChurch("news.publish")}
-        previewHref={`/admin/hirek/${id}/elonezet`}
-        liveHref={`/hirek/${post.slug}`}
-        onPublish={publishNews.bind(null, id)}
-        onUnpublish={unpublishNews.bind(null, id)}
-      />
-      <EntityForm
-        action={updateNews.bind(null, id)}
-        fields={await newsFields()}
-        values={newsValues(post)}
-        submitLabel={form("save")}
-        cancelHref="/admin/hirek"
-        testId="news-form"
-      />
-      <div>
-        <DeleteButton
-          name={post.title}
-          onDelete={deleteNews.bind(null, id)}
-          redirectTo="/admin/hirek"
-          size="md"
+      <EditorLayout
+        aside={
+          <>
+            <PublishSection
+              state={state}
+              at={state === "expired" ? post.expiresAt : post.publishedAt}
+              scheduling
+              canPublish={await canInChurch("news.publish")}
+              previewHref={`/admin/hirek/${id}/elonezet`}
+              liveHref={`/hirek/${post.slug}`}
+              onPublish={publishNews.bind(null, id)}
+              onUnpublish={unpublishNews.bind(null, id)}
+            />
+            <div>
+              <DeleteButton
+                name={post.title}
+                onDelete={deleteNews.bind(null, id)}
+                redirectTo="/admin/hirek"
+                size="md"
+              />
+            </div>
+          </>
+        }
+      >
+        <EntityForm
+          action={updateNews.bind(null, id)}
+          fields={await newsFields()}
+          values={newsValues(post)}
+          submitLabel={form("save")}
+          cancelHref="/admin/hirek"
+          testId="news-form"
         />
-      </div>
+      </EditorLayout>
     </AdminPage>
   );
 }

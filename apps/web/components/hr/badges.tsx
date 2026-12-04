@@ -1,24 +1,25 @@
 import Link from "next/link";
-import { Badge, FormattedDate, type BadgeTone } from "@churchy/ui";
+import { Badge, FormattedDate, StatusPill, type BadgeTone, type StatusTone } from "@churchy/ui";
 import type { HrTicket } from "@churchy/contracts";
 import type { SlaStatus, TicketStatus } from "@churchy/hr";
 import { getT } from "@/i18n/server";
 
-const STATUS_TONE: Record<TicketStatus, BadgeTone> = {
+const STATUS_TONE: Record<TicketStatus, StatusTone> = {
   uj: "info",
-  folyamatban: "primary",
+  folyamatban: "pending",
   jovahagyasra_var: "warning",
   jovahagyva: "success",
   elutasitva: "danger",
   lezart: "neutral",
 };
 
+/** Ticket status as text + icon (StatusPill), never colour alone. */
 export async function StatusBadge({ status }: { status: TicketStatus }) {
   const t = await getT("munkater.hr.status");
   return (
-    <Badge tone={STATUS_TONE[status]} data-testid="ticket-status" data-status={status}>
+    <StatusPill status={STATUS_TONE[status]} data-testid="ticket-status" data-status={status}>
       {t(status)}
-    </Badge>
+    </StatusPill>
   );
 }
 
@@ -42,7 +43,10 @@ export async function SlaBadge({ sla }: { sla: SlaStatus }) {
   );
 }
 
-/** One row of a ticket list. */
+/** SLA states worth a badge in a list row; on time is the default and stays quiet there. */
+const SLA_IN_ROW: ReadonlySet<SlaStatus["state"]> = new Set(["reminder", "overdue", "metLate"]);
+
+/** One row of a ticket list: reference and subject, then status and the quiet facts. */
 export async function TicketRow({
   ticket,
   category,
@@ -65,28 +69,42 @@ export async function TicketRow({
   const t = await getT("munkater.hr.list");
   return (
     <li
-      className="flex flex-col gap-1 rounded-card border border-hairline bg-surface-raised shadow-xs p-4"
+      className="flex flex-col gap-1 border-t border-border py-3"
       data-testid="ticket-row"
       data-reference={ticket.reference}
     >
       <Link
         href={href ?? `/munkater/hr/${ticket.id}`}
-        className="inline-flex min-h-11 items-center font-heading text-fs-4 font-bold text-primary"
+        className="inline-flex min-h-11 flex-wrap items-baseline gap-x-2 py-1 text-fs-4 font-semibold text-text no-underline hover:underline hover:underline-offset-4"
       >
-        <span className="mr-2 font-mono text-fs-3">{ticket.reference}</span>
+        <span className="text-fs-3 font-medium whitespace-nowrap text-muted tabular-nums">
+          {ticket.reference}
+        </span>
         {ticket.subject}
       </Link>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <StatusBadge status={ticket.status} />
-        <SlaBadge sla={sla} />
-        {parish !== undefined && parish !== "" ? (
-          <Badge data-testid="ticket-parish">{parish}</Badge>
-        ) : null}
-        <span className="text-muted">{category}</span>
-        {requester !== "" ? <span className="text-muted">· {requester}</span> : null}
-        {ticket.anonymous ? <span className="text-muted">· {t("anonymous")}</span> : null}
-        <span className="text-muted">
-          · <FormattedDate format="relative" value={ticket.createdAt} now={now} />
+        {SLA_IN_ROW.has(sla.state) ? <SlaBadge sla={sla} /> : null}
+        {/* Facts as one muted run; the separator sits after an item, so no wrapped line starts with it. */}
+        <span className="flex flex-wrap gap-x-1.5 text-muted">
+          {[
+            parish !== undefined && parish !== "" ? (
+              <span key="parish" data-testid="ticket-parish" className="font-medium text-text">
+                {parish}
+              </span>
+            ) : null,
+            <span key="category">{category}</span>,
+            requester !== "" ? <span key="requester">{requester}</span> : null,
+            ticket.anonymous ? <span key="anonymous">{t("anonymous")}</span> : null,
+            <FormattedDate key="date" format="relative" value={ticket.createdAt} now={now} />,
+          ]
+            .filter(Boolean)
+            .map((item, i, all) => (
+              <span key={i}>
+                {item}
+                {i < all.length - 1 ? <span aria-hidden="true">{"\u00a0·"}</span> : null}
+              </span>
+            ))}
         </span>
       </div>
     </li>

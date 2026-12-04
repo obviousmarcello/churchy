@@ -51,16 +51,20 @@ describe("messages/hu.json", () => {
     }
   });
 
-  // The music, platform, public.siteBuilder, public.landing and public.login namespaces are already informal (tegező, decision 2026-11-24);
+  // The admin, munkater, portal, dev, common, email, music, platform, public namespaces are already informal (tegező, decision 2026-11-24);
   // the rest of the catalog is converted by the dedicated tone pass, which then drops this check.
   it("uses the formal address (no informal forms) outside the informal namespaces", () => {
     for (const [key, value] of all.filter(
       ([key]) =>
+        !key.startsWith("admin.") &&
+        !key.startsWith("munkater.") &&
+        !key.startsWith("portal.") &&
+        !key.startsWith("dev.") &&
+        !key.startsWith("common.") &&
+        !key.startsWith("email.") &&
         !key.startsWith("music.") &&
         !key.startsWith("platform.") &&
-        !key.startsWith("public.siteBuilder.") &&
-        !key.startsWith("public.landing.") &&
-        !key.startsWith("public.login."),
+        !key.startsWith("public."),
     )) {
       expect(value as string, key).not.toMatch(/\b(te|neked|téged|kérlek|add meg|kattints)\b/i);
     }
@@ -100,8 +104,8 @@ describe("messages/hu.json", () => {
     };
     expect(render("rk").nextServices).toBe("Következő szentmisék");
     expect(render("ref").nextServices).toBe("Következő istentiszteletek");
-    expect(render("rk").welcome).toBe("Üdvözöljük a plébánia oldalán!");
-    expect(render("ref").welcome).toBe("Üdvözöljük az egyházközség oldalán!");
-    expect(render("bapt").welcome).toBe("Üdvözöljük a gyülekezet oldalán!");
+    expect(render("rk").welcome).toBe("Üdvözlünk a plébánia oldalán!");
+    expect(render("ref").welcome).toBe("Üdvözlünk az egyházközség oldalán!");
+    expect(render("bapt").welcome).toBe("Üdvözlünk a gyülekezet oldalán!");
   });
 });

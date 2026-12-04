@@ -9,7 +9,7 @@ import { getT } from "@/i18n/server";
 import { hasCtaTo, ritePath, riteRequestPath, ritesPath } from "@/lib/pages/public-pages";
 import { TERM_ROUTE_HEADER } from "@/lib/term-routes";
 import { getPublicSite, getRitePage } from "@/server/public-pages";
-import { PublicBreadcrumbs } from "@/components/public/public-page-header";
+import { PublicBreadcrumbs, PublicTitle } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
 
 /**
@@ -68,13 +68,15 @@ export default async function RitePage({ params }: { params: Params }) {
         className="mx-auto flex w-full max-w-(--content-max) flex-col gap-8 px-(--gutter) py-10"
         data-testid="rite-page"
       >
-        <PublicBreadcrumbs
-          trail={[{ label: t("title"), href: sectionPath }]}
-          current={rite.forms.nom}
-        />
-        <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
-          {rite.forms.nom}
-        </h1>
+        <PublicTitle title={rite.forms.nom} trail={[{ label: t("title"), href: sectionPath }]}>
+          <PublicBreadcrumbs
+            trail={[{ label: t("title"), href: sectionPath }]}
+            current={rite.forms.nom}
+          />
+          <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+            {rite.forms.nom}
+          </h1>
+        </PublicTitle>
         {blocks.length > 0 ? (
           <PublicBlocks blocks={blocks} className="max-w-prose" />
         ) : (

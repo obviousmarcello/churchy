@@ -222,7 +222,7 @@ export function PlanEditor({
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
+                    variant="outline"
                     disabled={index === 0}
                     onClick={() => move(index, index - 1)}
                     aria-label={t("up", { title: row.title })}
@@ -233,7 +233,7 @@ export function PlanEditor({
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
+                    variant="outline"
                     disabled={index === rows.length - 1}
                     onClick={() => move(index, index + 1)}
                     aria-label={t("down", { title: row.title })}
@@ -244,7 +244,7 @@ export function PlanEditor({
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
+                    variant="outline"
                     aria-expanded={isOpen}
                     aria-controls={`${id}-panel`}
                     onClick={() => setOpen(isOpen ? null : row.rowKey)}
@@ -348,7 +348,7 @@ export function PlanEditor({
                   <div className="md:col-span-2">
                     <Button
                       type="button"
-                      variant="secondary"
+                      variant="outline"
                       size="sm"
                       onClick={() => remove(row.rowKey)}
                       data-testid="item-remove"
@@ -372,7 +372,7 @@ export function PlanEditor({
             options={ITEM_TYPES.map((v) => ({ value: v, label: t(`types.${v}`) }))}
           />
         </div>
-        <Button type="button" variant="secondary" onClick={add} data-testid="item-add">
+        <Button type="button" variant="outline" onClick={add} data-testid="item-add">
           {t("add")}
         </Button>
       </div>

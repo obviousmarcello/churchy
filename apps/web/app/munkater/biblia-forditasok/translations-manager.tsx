@@ -116,13 +116,13 @@ export function TranslationsManager({
   }
 
   return (
-    <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <p className="text-sm text-muted">{t.page.lead}</p>
+    <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-6">
+      <p className="text-fs-2 text-muted">{t.page.lead}</p>
 
       <Card className="flex flex-col gap-1 p-4">
         <h2 className="font-semibold">{t.karoli.title}</h2>
-        <p className="text-sm text-muted">{t.karoli.description}</p>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <p className="text-fs-2 text-muted">{t.karoli.description}</p>
+        <label className="mt-2 flex items-center gap-2 text-fs-2">
           <input
             type="checkbox"
             checked={karoli}
@@ -152,7 +152,7 @@ export function TranslationsManager({
                 <p className="font-medium">
                   {translation.name} <span className="text-muted">({translation.shortName})</span>
                 </p>
-                <p className="text-xs text-muted">
+                <p className="text-fs-1 text-muted">
                   {translation.source === "database" ? t.own.sourceDatabase : t.own.sourcePasted}
                   {" · "}
                   {translation.enabled ? t.own.enabled : t.own.off}
@@ -250,7 +250,7 @@ function TranslationForm({
             aria-describedby="translation-id-hint"
             onChange={(event) => set("id", event.target.value)}
           />
-          <p id="translation-id-hint" className="text-xs text-muted">
+          <p id="translation-id-hint" className="text-fs-1 text-muted">
             {t.idHint}
           </p>
         </div>
@@ -274,7 +274,7 @@ function TranslationForm({
             aria-describedby="translation-short-hint"
             onChange={(event) => set("shortName", event.target.value)}
           />
-          <p id="translation-short-hint" className="text-xs text-muted">
+          <p id="translation-short-hint" className="text-fs-1 text-muted">
             {t.shortNameHint}
           </p>
         </div>
@@ -287,7 +287,7 @@ function TranslationForm({
             aria-describedby="translation-notice-hint"
             onChange={(event) => set("notice", event.target.value)}
           />
-          <p id="translation-notice-hint" className="text-xs text-muted">
+          <p id="translation-notice-hint" className="text-fs-1 text-muted">
             {t.noticeHint}
           </p>
         </div>
@@ -303,7 +303,7 @@ function TranslationForm({
             <option value="database">{t.sourceDatabase}</option>
           </NativeSelect>
         </div>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-fs-2">
           <input
             type="checkbox"
             checked={fields.deuterocanon}
@@ -311,7 +311,7 @@ function TranslationForm({
           />
           {t.deuterocanon}
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-fs-2">
           <input
             type="checkbox"
             checked={fields.enabled}
@@ -320,7 +320,7 @@ function TranslationForm({
           {m.bibleTranslations.own.enabled}
         </label>
         <fieldset className="flex flex-col gap-2 rounded border border-border p-3">
-          <legend className="px-1 text-sm">{t.links}</legend>
+          <legend className="px-1 text-fs-2">{t.links}</legend>
           {(
             [
               ["szentiras", t.szentiras],
@@ -371,7 +371,7 @@ function BookUpload({ translation, books }: { translation: string; books: string
 
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-2">
-      <h3 className="text-sm font-medium">{t.title}</h3>
+      <h3 className="text-fs-2 font-medium">{t.title}</h3>
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
           <Label htmlFor={`book-${translation}`}>{t.book}</Label>
@@ -402,7 +402,7 @@ function BookUpload({ translation, books }: { translation: string; books: string
           />
         </div>
       </div>
-      <p id={`file-hint-${translation}`} className="text-xs text-muted">
+      <p id={`file-hint-${translation}`} className="text-fs-1 text-muted">
         {t.fileHint}
       </p>
       {books.length === 0 ? (
@@ -412,7 +412,7 @@ function BookUpload({ translation, books }: { translation: string; books: string
           {books.map((id) => (
             <li
               key={id}
-              className="flex items-center gap-1 rounded border border-border px-2 py-1 text-sm"
+              className="flex items-center gap-1 rounded border border-border px-2 py-1 text-fs-2"
             >
               {bookName(id, "hu")}
               <button

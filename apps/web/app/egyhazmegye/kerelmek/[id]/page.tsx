@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, Badge, FormattedDate, FormattedTime } from "@churchy/ui";
+import { Alert, Badge, FormattedDate, FormattedDateRange, FormattedTime } from "@churchy/ui";
 import { canTransition } from "@churchy/hr";
 import { can } from "@churchy/policy";
 import { SlaBadge, StatusBadge } from "@/components/hr/badges";
@@ -33,6 +33,10 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
   const handle = can(env.actor, "hr.ticket.handle", resource);
   const reply = can(env.actor, "hr.ticket.reply", resource);
   const handed = ticket.handover !== null;
+  // "Teendők" only appears when there is something to do; a heading without a body is noise.
+  const canTake = ticket.status === "uj";
+  const canClose = canTransition(ticket.status, "lezart");
+  const showActions = handle && !handed && (canTake || canClose);
 
   const [t, controls, messages, absences] = await Promise.all([
     getT("portal.ticket"),
@@ -69,17 +73,19 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         </Link>
       </p>
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-fs-3 text-muted" data-testid="ticket-reference">
+        <p className="text-fs-3 text-muted tabular-nums" data-testid="ticket-reference">
           {ticket.reference}
         </p>
         <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
           {ticket.subject}
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <StatusBadge status={ticket.status} />
           <SlaBadge sla={sla} />
-          <Badge data-testid="ticket-parish">{parish}</Badge>
-          <Badge>{category.name}</Badge>
+          <span data-testid="ticket-parish" className="font-medium">
+            {parish}
+          </span>
+          <span className="text-muted">{category.name}</span>
           {handed ? <Badge tone="neutral">{t("readOnly")}</Badge> : null}
         </div>
         <p className="text-muted">
@@ -128,8 +134,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
             <div className="contents" data-testid="ticket-absence">
               <dt className="font-bold">{detail("absence")}</dt>
               <dd>
-                <FormattedDate format="short" value={absence.startDate} /> –{" "}
-                <FormattedDate format="short" value={absence.endDate} />{" "}
+                <FormattedDateRange start={absence.startDate} end={absence.endDate} />{" "}
                 {detail("workingDays", { count: absence.workingDays })}
               </dd>
             </div>
@@ -137,7 +142,7 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
         </dl>
       </section>
 
-      {handle && !handed ? (
+      {showActions ? (
         <section
           aria-labelledby="t-actions"
           className="flex flex-col gap-3"
@@ -147,16 +152,16 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
             {controls("title")}
           </h2>
           <div className="flex flex-wrap gap-2">
-            {ticket.status === "uj" ? (
+            {canTake ? (
               <StepButton run={takeOrgTicket.bind(null, ticket.id)} testId="take">
                 {controls("take")}
               </StepButton>
             ) : null}
-            {canTransition(ticket.status, "lezart") ? (
+            {canClose ? (
               <StepButton
                 run={closeOrgTicket.bind(null, ticket.id)}
                 testId="close"
-                variant="secondary"
+                variant="outline"
               >
                 {controls("close")}
               </StepButton>
@@ -185,7 +190,10 @@ export default async function PortalTicketPage({ params }: { params: Promise<{ i
             >
               <p className="flex flex-wrap items-center gap-2 text-muted">
                 <strong className="text-text">{author(m.authorPersonId)}</strong>
-                <FormattedDate format="relative" value={m.createdAt} now={env.now} />
+                <span>
+                  <FormattedDate format="short" value={m.createdAt} />{" "}
+                  <FormattedTime value={m.createdAt} />
+                </span>
                 {m.internal ? (
                   <Badge tone="warning" data-testid="internal-note">
                     {detail("internalNote")}

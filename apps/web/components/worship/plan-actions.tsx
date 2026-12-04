@@ -60,7 +60,7 @@ export function PlanActions({ submit, approve, sendBack, available }: PlanAction
         {sendBack && available.sendBack ? (
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             disabled={pending}
             onClick={() => run(sendBack)}
             data-testid="plan-return"

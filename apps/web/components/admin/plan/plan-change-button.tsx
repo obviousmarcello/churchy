@@ -57,7 +57,7 @@ export function PlanChangeButton({ planName, upgrade, onChange }: PlanChangeButt
       footer={
         <>
           <DialogClose asChild>
-            <Button variant="secondary">{t("cancel")}</Button>
+            <Button variant="outline">{t("cancel")}</Button>
           </DialogClose>
           <Button onClick={confirm} disabled={busy} data-testid="plan-change-confirm">
             {t("confirm")}

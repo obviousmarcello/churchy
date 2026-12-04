@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageShell } from "@churchy/ui";
+import { PublicTitle } from "@/components/public/public-page-header";
 import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import { CONTACT_PATH } from "@/lib/seo";
@@ -37,9 +38,11 @@ export async function LegalPlaceholder({ page }: { page: LegalPage }) {
   return (
     <PageShell skipLinkLabel={common("skipToContent")} header={<PublicSiteHeader />}>
       <div className="mx-auto grid w-full max-w-(--content-max) gap-6 px-(--gutter) py-10">
-        <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
-          {t(TITLE_KEY[page])}
-        </h1>
+        <PublicTitle title={t(TITLE_KEY[page])}>
+          <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+            {t(TITLE_KEY[page])}
+          </h1>
+        </PublicTitle>
         <div className="grid max-w-prose gap-3 text-fs-3" data-testid="legal-placeholder">
           <p className="font-semibold">{t("comingSoon")}</p>
           <p className="text-muted">{t("comingSoonNote")}</p>

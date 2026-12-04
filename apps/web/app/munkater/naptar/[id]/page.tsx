@@ -57,7 +57,7 @@ export default async function EventPage({
   return (
     <div className="flex max-w-2xl flex-col gap-5" data-testid="workspace-event">
       <header className="flex flex-col gap-2">
-        <ButtonLink href="/munkater/naptar" variant="secondary" size="sm" className="self-start">
+        <ButtonLink href="/munkater/naptar" variant="outline" size="sm" className="self-start">
           {t("back")}
         </ButtonLink>
         <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">

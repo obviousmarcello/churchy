@@ -56,7 +56,7 @@ async function openAs(page: Page, persona: Parameters<typeof switchPersona>[1], 
 test.describe("admin shell", () => {
   test("the owner sees the whole menu; every section route has a page", async ({ page }) => {
     await openAs(page, "tulajdonos");
-    await expect(page.getByRole("heading", { level: 1, name: "Vezérlőpult" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Weboldal" })).toBeVisible();
     const nav = await openSidebar(page);
     for (const [id] of SECTION_ROUTES) {
       await expect(nav.locator(`[data-nav-item="${id}"]`)).toHaveCount(1);
@@ -69,7 +69,7 @@ test.describe("admin shell", () => {
         await expect(page.getByTestId("admin-placeholder")).toBeVisible();
       }
       const crumbs = page.getByTestId("admin-breadcrumbs");
-      await expect(crumbs.getByRole("link", { name: "Vezérlőpult" })).toBeVisible();
+      await expect(crumbs.getByRole("link", { name: "Weboldal" })).toBeVisible();
     }
   });
 

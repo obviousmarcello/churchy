@@ -47,15 +47,15 @@ export function PageHeader({
     // On phones the header is the top bar of the app: it starts below the status bar of the installed app.
     <header
       className={cn(
-        "sticky top-0 z-10 flex items-end justify-between gap-x-4 gap-y-2 max-sm:flex-wrap border-b bg-surface/80 px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 backdrop-blur sm:px-6 sm:pt-[calc(1rem+env(safe-area-inset-top,0px))] sm:pb-4",
-        // The card of the detail pane: the title of the card, not a bar.
-        pane &&
-          "lg:static lg:z-auto lg:border-b-0 lg:bg-transparent lg:pt-6 lg:pb-2 lg:backdrop-blur-none",
+        // The app page header (DESIGN.md): title, muted details, actions on the right. The
+        // Munkatér shell owns the top bar and the padding, so this is neither sticky nor padded.
+        "flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-4",
+        pane && "lg:pt-2",
         className,
       )}
     >
       {/* Phones: the back link is an icon next to the title, so the sticky header stays low. */}
-      <div className="flex min-w-0 items-center gap-1 sm:block">
+      <div className="min-w-0">
         {backLink && (
           <Link
             href={backLink.href}
@@ -63,22 +63,19 @@ export function PageHeader({
             className={buttonVariants({
               variant: "ghost",
               size: "sm",
-              className: cn("-ml-2.5 max-sm:size-9 max-sm:px-0 sm:mb-2", listBack && "lg:hidden"),
+              className: cn("-ml-2.5 mb-2", listBack && "lg:hidden"),
             })}
           >
             <ArrowLeftIcon />
-            <span className="max-sm:sr-only">{backLink.label}</span>
+            <span>{backLink.label}</span>
           </Link>
         )}
-        <h1 className="min-w-0 truncate font-heading text-fs-6 font-bold tracking-tight text-primary">
+        <h1 className="m-0 min-w-0 text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">
           {title}
         </h1>
-        {/* Small screens have no room for it: the header is sticky. */}
-        {details && <p className="hidden text-sm text-muted md:block">{details}</p>}
+        {details && <p className="mt-1 mb-0 text-fs-4 text-muted">{details}</p>}
       </div>
-      {actions && (
-        <div className="flex shrink-0 items-center gap-1 max-sm:flex-wrap">{actions}</div>
-      )}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

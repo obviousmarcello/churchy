@@ -48,7 +48,7 @@ export function DeleteButton({ name, onDelete, redirectTo, size = "sm" }: Delete
       closeLabel={t("close")}
       trigger={
         <Button
-          variant="ghost"
+          variant="ghostDanger"
           size={size}
           aria-label={t("trigger", { name })}
           data-testid="delete-open"
@@ -59,7 +59,7 @@ export function DeleteButton({ name, onDelete, redirectTo, size = "sm" }: Delete
       footer={
         <>
           <DialogClose asChild>
-            <Button variant="secondary">{t("cancel")}</Button>
+            <Button variant="outline">{t("cancel")}</Button>
           </DialogClose>
           <Button variant="danger" onClick={confirm} disabled={busy} data-testid="delete-confirm">
             {t("confirm")}

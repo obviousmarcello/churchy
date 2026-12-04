@@ -16,7 +16,12 @@ test.describe("HR requests (D-71, D-72)", () => {
     await as(page, "hr", "/munkater/hr");
     await expect(page.getByTestId("hr-dashboard")).toBeVisible();
     await expect(page.getByTestId("hr-inbox").getByTestId("ticket-row").first()).toBeVisible();
-    await expect(page.getByTestId("sla-badge").first()).toBeVisible();
+    // On-time tickets stay quiet in the list; the SLA badge is always on the detail page.
+    await page.getByTestId("hr-inbox").getByTestId("ticket-row").first().getByRole("link").click();
+    // The list now shows overdue badges too (inbox and "mine"), so wait for the detail page first.
+    await expect(page.getByTestId("hr-ticket")).toBeVisible();
+    await expect(page.getByTestId("hr-ticket").getByTestId("sla-badge")).toBeVisible();
+    await page.goBack();
     // Confidential titles never show in the handler inbox.
     await expect(page.getByTestId("hr-inbox")).not.toContainText("Bizalmas bejelentés");
     await axe(page);
@@ -124,7 +129,7 @@ test.describe("Confidential tickets (D-74)", () => {
       .click();
     await page.getByTestId("reason-submit").click();
     await expect(page.getByTestId("hr-gate")).toBeVisible();
-    await expect(page.getByText("Kérjük, írja le a betekintés okát")).toBeVisible();
+    await expect(page.getByText("Írd le a betekintés okát")).toBeVisible();
   });
 
   test("an anonymous complaint stores no requester and shows an access code", async ({ page }) => {

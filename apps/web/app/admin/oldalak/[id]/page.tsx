@@ -3,6 +3,7 @@ import { AdminPage } from "@/components/admin";
 import { DeleteButton } from "@/components/admin/content/delete-button";
 import { EntityForm } from "@/components/admin/content/entity-form";
 import { SavedNotice } from "@/components/admin/content/list-parts";
+import { EditorLayout } from "@/components/admin/content/editor-layout";
 import { PublishSection } from "@/components/admin/content/publish-section";
 import { getT } from "@/i18n/server";
 import { publishState } from "@/lib/admin/content";
@@ -47,32 +48,39 @@ export default async function Page({
       testId="admin-page-edit"
     >
       <SavedNotice saved={query["mentve"] === "1"} />
-      <PublishSection
-        state={state}
-        at={page.publishedAt}
-        scheduling
-        canPublish={await canInChurch("page.publish")}
-        previewHref={`/admin/oldalak/${id}/elonezet`}
-        liveHref={`/${page.slug}`}
-        onPublish={publishPage.bind(null, id)}
-        onUnpublish={unpublishPage.bind(null, id)}
-      />
-      <EntityForm
-        action={updatePage.bind(null, id)}
-        fields={await pageFields(pages, id)}
-        values={pageValues(page)}
-        submitLabel={form("save")}
-        cancelHref="/admin/oldalak"
-        testId="page-form"
-      />
-      <div>
-        <DeleteButton
-          name={page.title}
-          onDelete={deletePage.bind(null, id)}
-          redirectTo="/admin/oldalak"
-          size="md"
+      <EditorLayout
+        aside={
+          <>
+            <PublishSection
+              state={state}
+              at={page.publishedAt}
+              scheduling
+              canPublish={await canInChurch("page.publish")}
+              previewHref={`/admin/oldalak/${id}/elonezet`}
+              liveHref={`/${page.slug}`}
+              onPublish={publishPage.bind(null, id)}
+              onUnpublish={unpublishPage.bind(null, id)}
+            />
+            <div>
+              <DeleteButton
+                name={page.title}
+                onDelete={deletePage.bind(null, id)}
+                redirectTo="/admin/oldalak"
+                size="md"
+              />
+            </div>
+          </>
+        }
+      >
+        <EntityForm
+          action={updatePage.bind(null, id)}
+          fields={await pageFields(pages, id)}
+          values={pageValues(page)}
+          submitLabel={form("save")}
+          cancelHref="/admin/oldalak"
+          testId="page-form"
         />
-      </div>
+      </EditorLayout>
     </AdminPage>
   );
 }

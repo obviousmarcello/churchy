@@ -220,7 +220,7 @@ function Contents({ parts }: { parts: typeof allParts }) {
               >
                 <span
                   className={cn(
-                    "min-w-0 flex-1 text-sm",
+                    "min-w-0 flex-1 text-fs-2",
                     isCurrent && "font-medium",
                     id === "delete" && "text-danger",
                   )}

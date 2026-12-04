@@ -47,6 +47,8 @@ export function contrastRatio(a: HexColor, b: HexColor): number {
 }
 
 export const AA_TEXT = 4.5;
+/** WCAG 1.4.11: user-interface components and graphical objects. */
+export const AA_NON_TEXT = 3;
 
 export function meetsContrast(fg: HexColor, bg: HexColor, min = AA_TEXT): boolean {
   return contrastRatio(fg, bg) >= min;

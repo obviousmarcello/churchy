@@ -55,7 +55,7 @@ export default async function Page() {
         submitLabel={t("saveDraft")}
         intentButton={
           (await canInChurch("announcement.publish"))
-            ? { value: "publish", label: t("publish") }
+            ? { value: "publish", label: t("publish"), primary: true, help: t("publishHelp") }
             : undefined
         }
         cancelHref="/admin/hirdetesek"

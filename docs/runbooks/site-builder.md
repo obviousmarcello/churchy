@@ -15,7 +15,7 @@ crawl (SSRF-safe fetcher, robots.txt)  ->  extract (parse5, JSON-LD, meta, patte
 ```
 
 Code: `apps/web/server/site-builder/` (pure logic, no secrets), `server/site-builder-*.ts` (wiring, actions, platform
-database), `app/(platform)/platform/webhely-epito/` (operator UI and the streaming route), `server/jobs/site-builder-purge.ts`.
+database), `app/platform/webhely-epito/` (operator UI and the streaming route), `server/jobs/site-builder-purge.ts`.
 
 ### Guardrails (each is a unit test)
 

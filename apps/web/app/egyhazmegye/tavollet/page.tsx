@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import { FormattedDate } from "@churchy/ui";
+import { FormattedDateRange } from "@churchy/ui";
 import { addDays } from "@churchy/hu";
 import { can } from "@churchy/policy";
+import { DataTable } from "@/components/admin";
 import { getT } from "@/i18n/server";
 import { getOrgHrEnv, profileKey } from "@/server/org-hr";
 
@@ -33,6 +34,26 @@ export default async function PortalAbsencesPage() {
     })
   ).filter((a) => can(env.actor, "hr.absence.viewCalendar", { tenantId: a.tenantId }));
   const tickets = new Map(env.rows.map((r) => [r.ticket.id, r]));
+  // The reason only where the policy shows it. When no row has one, the column is left out: a
+  // column that reads "Távol" in every row says nothing.
+  const reasons = new Map(
+    absences.map((a) => {
+      const row = a.ticketId === null ? undefined : tickets.get(a.ticketId);
+      const reason =
+        row !== undefined &&
+        can(env.actor, "hr.absence.viewDetails", {
+          tenantId: a.tenantId,
+          category: {
+            id: row.category.id,
+            key: row.category.key,
+            confidential: row.category.confidential,
+          },
+        })
+          ? row.category.name
+          : null;
+      return [a.id, reason] as const;
+    }),
+  );
 
   return (
     <div className="flex flex-col gap-6" data-testid="portal-absences">
@@ -43,57 +64,47 @@ export default async function PortalAbsencesPage() {
       {absences.length === 0 ? (
         <p data-testid="portal-absences-empty">{t("empty")}</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("title")}>
-          <table className="w-full min-w-96 text-left" data-testid="portal-absences-table">
-            <caption className="sr-only">{t("title")}</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colParish")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colPosition")}
-                </th>
-                <th scope="col" className="py-1 pr-3">
-                  {t("colPeriod")}
-                </th>
-                <th scope="col" className="py-1">
-                  {t("colReason")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {absences.map((a) => {
-                const row = a.ticketId === null ? undefined : tickets.get(a.ticketId);
-                const reason =
-                  row !== undefined &&
-                  can(env.actor, "hr.absence.viewDetails", {
-                    tenantId: a.tenantId,
-                    category: {
-                      id: row.category.id,
-                      key: row.category.key,
-                      confidential: row.category.confidential,
-                    },
-                  })
-                    ? row.category.name
-                    : t("away");
-                return (
-                  <tr key={a.id} className="border-t border-border">
-                    <td className="py-1 pr-3">{parishName.get(a.tenantId)}</td>
-                    <td className="py-1 pr-3">
-                      {env.profiles.get(profileKey(a.tenantId, a.personId))?.position ?? "–"}
-                    </td>
-                    <td className="py-1 pr-3">
-                      <FormattedDate format="short" value={a.startDate} /> –{" "}
-                      <FormattedDate format="short" value={a.endDate} />
-                    </td>
-                    <td className="py-1">{reason}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={t("title")}
+          captionHidden
+          testId="portal-absences-table"
+          rows={absences}
+          rowKey={(a) => a.id}
+          empty={t("empty")}
+          columns={[
+            {
+              key: "parish",
+              header: t("colParish"),
+              rowHeader: true,
+              cell: (a) => parishName.get(a.tenantId),
+            },
+            {
+              key: "position",
+              header: t("colPosition"),
+              cell: (a) => env.profiles.get(profileKey(a.tenantId, a.personId))?.position ?? "–",
+            },
+            {
+              key: "period",
+              header: t("colPeriod"),
+              cell: (a) => (
+                <FormattedDateRange
+                  start={a.startDate}
+                  end={a.endDate}
+                  className="whitespace-nowrap"
+                />
+              ),
+            },
+            ...([...reasons.values()].some((r) => r !== null)
+              ? [
+                  {
+                    key: "reason",
+                    header: t("colReason"),
+                    cell: (a: (typeof absences)[number]) => reasons.get(a.id) ?? null,
+                  },
+                ]
+              : []),
+          ]}
+        />
       )}
     </div>
   );

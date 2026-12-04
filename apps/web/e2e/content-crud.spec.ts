@@ -160,9 +160,7 @@ test.describe("news", () => {
     await field(page, "Szöveg").fill("Szöveg.");
     await field(page, "Webcím").fill("ugyanaz-a-cim");
     await submit(page).click();
-    await expect(
-      page.getByText("Ez a webcím már foglalt. Kérjük, válasszon másikat."),
-    ).toBeVisible();
+    await expect(page.getByText("Ez a webcím már foglalt. Válassz másikat.")).toBeVisible();
     await expect(field(page, "Cím")).toHaveValue("Harmadik");
   });
 });

@@ -137,7 +137,7 @@ function DenominationPanel({
 
       {diff ? (
         <div
-          className="grid gap-4 rounded-md border-2 border-border p-4"
+          className="grid gap-4 rounded-card border border-border p-4"
           data-testid="denomination-diff"
         >
           <h4 className="font-semibold">
@@ -261,7 +261,11 @@ function TermsPanel({ terms }: { terms: TermRow[] }) {
   const row = terms.find((x) => x.key === editing) ?? null;
 
   return (
-    <section aria-labelledby="terms-heading" className="grid gap-4" data-testid="terms-panel">
+    <section
+      aria-labelledby="terms-heading"
+      className="grid grid-cols-1 gap-4"
+      data-testid="terms-panel"
+    >
       <h3 id="terms-heading" className="font-heading text-fs-5 font-semibold">
         {t("title")}
       </h3>
@@ -275,7 +279,7 @@ function TermsPanel({ terms }: { terms: TermRow[] }) {
       ) : null}
 
       {(["denominational", "section"] as const).map((group) => (
-        <div key={group} className="overflow-x-auto">
+        <div key={group} className="relative min-w-0 overflow-x-auto">
           <table
             className="w-full min-w-[34rem] border-collapse text-left"
             data-testid={`terms-${group}`}
@@ -321,7 +325,7 @@ function TermsPanel({ terms }: { terms: TermRow[] }) {
                     </td>
                     <td className="py-2 text-right">
                       <Button
-                        variant="secondary"
+                        variant="outline"
                         size="sm"
                         onClick={() => {
                           setEditing(x.key);
@@ -420,7 +424,7 @@ function TermForm({
   const term = keyName(row.key);
   return (
     <form
-      className="flex flex-col gap-6 rounded-md border-2 border-primary p-4 lg:grid lg:grid-cols-2"
+      className="flex flex-col gap-6 rounded-card border border-primary p-4 lg:grid lg:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -522,7 +526,7 @@ function TermForm({
           {t("cancel")}
         </Button>
         {row.overridden ? (
-          <Button variant="secondary" onClick={reset} disabled={pending} data-testid="term-reset">
+          <Button variant="outline" onClick={reset} disabled={pending} data-testid="term-reset">
             {t("reset", { preset: row.preset.nom })}
           </Button>
         ) : null}

@@ -64,7 +64,7 @@ export function ImageStrip({
   const { m, plural, format } = useI18n();
   const t = m.events.images;
   if (images.length === 0)
-    return <p className={cn("text-sm text-muted", className)}>{t.noImagesYet}</p>;
+    return <p className={cn("text-fs-2 text-muted", className)}>{t.noImagesYet}</p>;
   const more = images.length - STRIP_MAX;
 
   return (
@@ -83,7 +83,7 @@ export function ImageStrip({
         ))}
       </ul>
       {more > 0 && (
-        <span className="text-xs text-muted">{format(t.moreImages, { count: more })}</span>
+        <span className="text-fs-1 text-muted">{format(t.moreImages, { count: more })}</span>
       )}
     </div>
   );
@@ -117,7 +117,7 @@ export function ImageItemImages({
       {images.length > 0 || !progress ? <ImageStrip images={images} look={look} /> : null}
       <div className="flex flex-wrap items-center gap-2">
         {progress && (
-          <span role="status" className="flex items-center gap-1.5 text-sm text-muted">
+          <span role="status" className="flex items-center gap-1.5 text-fs-2 text-muted">
             <LoaderCircleIcon aria-hidden className="size-4 animate-spin" />
             {progress.total === 0
               ? t.preparing
@@ -137,10 +137,10 @@ export function ImageItemImages({
           <Dialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-4xl")}>
             <DialogHeader className="flex-row items-start">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Dialog.Title className="font-heading text-lg font-semibold tracking-tight break-words">
+                <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight break-words">
                   {title}
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-muted">
+                <Dialog.Description className="text-fs-2 text-muted">
                   {t.editDescription}
                 </Dialog.Description>
               </div>
@@ -218,7 +218,7 @@ function ImageGrid({
   return (
     <>
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {error}
         </p>
       )}
@@ -237,10 +237,10 @@ function ImageGrid({
               <SlideView slide={imageSlide(image)} look={look} />
             </div>
             <div className="flex items-center gap-1">
-              <span className="w-5 shrink-0 text-right text-xs text-muted tabular-nums">
+              <span className="w-5 shrink-0 text-right text-fs-1 text-muted tabular-nums">
                 {index + 1}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium" title={image.name}>
+              <span className="min-w-0 flex-1 truncate text-fs-2 font-medium" title={image.name}>
                 {image.name}
               </span>
               <Button

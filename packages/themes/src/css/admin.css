@@ -179,3 +179,65 @@ body:has([data-stage]) > [data-base-ui-portal] {
 [data-ui="admin"][data-scheme="dark"] [data-site-miniature] {
   filter: brightness(0.86);
 }
+
+/* Meters (plan usage, import progress): Parish Green on a track of the text colour at 14 %, so the
+   track stays visible on both the light and the dark ground; small radius. */
+[data-ui="admin"] {
+  --meter-track: color-mix(in oklab, var(--c-text) 14%, transparent);
+}
+[data-ui="admin"] progress {
+  appearance: none;
+  block-size: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--meter-track);
+  color: var(--c-primary);
+  overflow: hidden;
+}
+[data-ui="admin"] progress::-webkit-progress-bar {
+  background-color: var(--meter-track);
+  border-radius: var(--radius-sm);
+}
+[data-ui="admin"] progress::-webkit-progress-value {
+  background-color: var(--c-primary);
+  border-radius: var(--radius-sm);
+}
+[data-ui="admin"] progress::-moz-progress-bar {
+  background-color: var(--c-primary);
+  border-radius: var(--radius-sm);
+}
+
+/* Print: paper is always light, whatever scheme the screen follows (stage views included), with
+   no shadows; the app shell hides its own chrome (print:hidden in AppShell). */
+@media print {
+  [data-ui="admin"][data-scheme] {
+    color-scheme: light;
+    --c-surface: #ffffff;
+    --c-surface-raised: #ffffff;
+    --c-surface-sunken: #f0f3f1;
+    --c-surface-app: #ffffff;
+    --c-text: #131a16;
+    --c-muted: #414a45;
+    --c-primary: #005f3f;
+    --c-primary-contrast: #ffffff;
+    --c-accent: #005f3f;
+    --c-accent-text: #005f3f;
+    --c-primary-soft: #eef4f1;
+    --c-border: #dce1de;
+    --c-border-strong: #7a837e;
+    --c-danger: #8f1d1d;
+    --c-danger-soft: #fcecea;
+    --c-success: #1d5a2e;
+    --c-success-soft: #e5f2e7;
+    --c-warning: #6b4200;
+    --c-warning-soft: #fcf0d2;
+    --c-info: #164a7a;
+    --c-info-soft: #e5edf7;
+  }
+  [data-ui="admin"] {
+    --shadow-xs: none;
+    --shadow-card: none;
+    --shadow-raised: none;
+    --shadow-overlay: none;
+  }
+}

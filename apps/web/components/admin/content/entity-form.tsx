@@ -27,14 +27,17 @@ export interface EntityFormProps {
   values: FormValues;
   /** Label of the main submit button. */
   submitLabel: string;
-  /** Optional second submit button (sends `intent`), e.g. "Közzététel". */
-  intentButton?: { value: string; label: string };
+  /**
+   * Optional second submit button (sends `intent`), e.g. "Közzététel". With `primary` it becomes the
+   * form's one primary action (placed last, bottom right) and `submitLabel` turns secondary.
+   */
+  intentButton?: { value: string; label: string; primary?: boolean; help?: string };
   cancelHref: string;
   testId?: string;
 }
 
 const controlClass =
-  "block w-full min-h-(--control-h-md) rounded-md border-2 border-border-strong bg-surface-raised " +
+  "block w-full min-h-(--control-h-md) rounded-control border border-border-strong bg-surface-raised " +
   "px-4 py-2 text-fs-3 text-text hover:border-text focus-visible:border-primary " +
   "aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft";
 
@@ -168,8 +171,33 @@ export function EntityForm({
         }
       })}
 
-      <div className="flex flex-wrap items-center gap-3 pt-2">
-        <Button type="submit" disabled={pending} data-testid="form-submit">
+      {intentButton?.help ? (
+        <p className="m-0 max-w-prose text-muted" data-testid="form-intent-help">
+          {intentButton.help}
+        </p>
+      ) : null}
+      <div
+        className={
+          intentButton?.primary
+            ? "flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end"
+            : "flex flex-wrap items-center gap-3 pt-2"
+        }
+      >
+        {intentButton?.primary ? (
+          <Link
+            href={cancelHref}
+            className="inline-flex min-h-11 items-center justify-center px-2 font-semibold text-primary sm:mr-auto sm:justify-start"
+          >
+            {t("cancel")}
+          </Link>
+        ) : null}
+        <Button
+          type="submit"
+          disabled={pending}
+          variant={intentButton?.primary ? "outline" : "primary"}
+          className={intentButton?.primary ? "w-full sm:w-auto" : undefined}
+          data-testid="form-submit"
+        >
           {submitLabel}
         </Button>
         {intentButton ? (
@@ -177,19 +205,22 @@ export function EntityForm({
             type="submit"
             name="intent"
             value={intentButton.value}
-            variant="secondary"
+            variant={intentButton.primary ? "primary" : "outline"}
             disabled={pending}
+            className={intentButton.primary ? "w-full sm:w-auto" : undefined}
             data-testid="form-intent"
           >
             {intentButton.label}
           </Button>
         ) : null}
-        <Link
-          href={cancelHref}
-          className="inline-flex min-h-11 items-center px-2 font-semibold text-primary"
-        >
-          {t("cancel")}
-        </Link>
+        {intentButton?.primary ? null : (
+          <Link
+            href={cancelHref}
+            className="inline-flex min-h-11 items-center px-2 font-semibold text-primary"
+          >
+            {t("cancel")}
+          </Link>
+        )}
       </div>
     </form>
   );

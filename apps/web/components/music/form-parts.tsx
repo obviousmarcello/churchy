@@ -90,12 +90,12 @@ export function FormFooter({
     <div className="flex flex-col gap-2">
       <div>{children}</div>
       {note && (
-        <p id={noteId} className="text-sm text-muted">
+        <p id={noteId} className="text-fs-2 text-muted">
           {note}
         </p>
       )}
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message}
         </p>
       )}
@@ -172,7 +172,7 @@ export function SaveFooter({
         {justSaved ? state.message : ""}
       </p>
       {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {state.message}
         </p>
       )}
@@ -207,10 +207,10 @@ function UnsavedChangesDialog({
         <AlertDialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <AlertDialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-md")}>
           <DialogHeader>
-            <AlertDialog.Title className="font-heading text-lg font-semibold tracking-tight">
+            <AlertDialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
               {m.common.form.unsavedTitle}
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-sm text-muted">
+            <AlertDialog.Description className="text-fs-2 text-muted">
               {m.common.form.unsavedDescription}
             </AlertDialog.Description>
           </DialogHeader>
@@ -280,7 +280,7 @@ export function AutoSaveStatus({
   return (
     <>
       {/* Always in the page, so screen readers announce the change. */}
-      <p role="status" className="flex items-center gap-1.5 text-sm text-muted empty:hidden">
+      <p role="status" className="flex items-center gap-1.5 text-fs-2 text-muted empty:hidden">
         {saving ? (
           <>
             <LoaderCircleIcon className="size-4 animate-spin" />
@@ -299,7 +299,7 @@ export function AutoSaveStatus({
       {failedCount > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-danger/30 px-3 py-2 text-sm text-danger"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-danger/30 px-3 py-2 text-fs-2 text-danger"
         >
           <p className="min-w-0 flex-1">
             {plural(t.failed, failedCount)}
@@ -692,10 +692,10 @@ export function ConfirmDialog({
         <AlertDialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <AlertDialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-md")}>
           <DialogHeader>
-            <AlertDialog.Title className="font-heading text-lg font-semibold tracking-tight">
+            <AlertDialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
               {title}
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-sm text-muted">
+            <AlertDialog.Description className="text-fs-2 text-muted">
               {description}
             </AlertDialog.Description>
           </DialogHeader>
@@ -706,7 +706,7 @@ export function ConfirmDialog({
             {body && <DialogBody>{body}</DialogBody>}
             <DialogFooter>
               {state.status === "error" && state.message && (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="text-fs-2 text-danger">
                   {state.message}
                 </p>
               )}

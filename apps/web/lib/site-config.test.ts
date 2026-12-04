@@ -123,13 +123,16 @@ describe("siteConfigForTenant", () => {
 });
 
 describe("fallbacks", () => {
-  it("the diocese gets the neutral preset and its own name", () => {
-    expect(siteConfigForOrganization({ name: "Minta Egyházmegye" })).toMatchObject({
+  it("the diocese gets its own denomination preset and its own name", () => {
+    expect(
+      siteConfigForOrganization({ name: "Minta Egyházmegye", denomination: "rk" }),
+    ).toMatchObject({
       tenantId: null,
       name: "Minta Egyházmegye",
-      denomination: "general",
+      denomination: "rk",
       terminology: {},
     });
+    expect(siteConfigForOrganization(null).denomination).toBe("general");
     expect(siteConfigForOrganization(null).name).toBe(FALLBACK_SITE_CONFIG.name);
   });
 

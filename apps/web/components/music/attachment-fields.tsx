@@ -62,7 +62,7 @@ export function AttachmentFields({
         className="flex min-w-0 flex-col gap-2"
         aria-describedby={`${id}-arrangements-description`}
       >
-        <legend className="mb-2 text-sm font-medium">{texts.arrangements}</legend>
+        <legend className="mb-2 text-fs-2 font-medium">{texts.arrangements}</legend>
         <div className="flex flex-wrap gap-1.5">
           {arrangements.map((arrangement) => (
             <label key={arrangement.id} className={CHIP}>
@@ -85,7 +85,7 @@ export function AttachmentFields({
       </fieldset>
 
       <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={`${id}-keys-description`}>
-        <legend className="mb-2 text-sm font-medium">{texts.keys}</legend>
+        <legend className="mb-2 text-fs-2 font-medium">{texts.keys}</legend>
         {/* The chips follow the width of the form, not of the window. */}
         <div className="@container flex flex-col gap-2">
           {[

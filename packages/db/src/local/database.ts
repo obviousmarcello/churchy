@@ -47,27 +47,35 @@ function noteHead(x: number, y: number): string {
   ].join("\n");
 }
 
+/** Hungarian double-acute letters, which WinAnsi lacks, on four codes it leaves unused. */
+const DOUBLE_ACUTE: Record<string, number> = { Ő: 0x81, ő: 0x8d, Ű: 0x8f, ű: 0x90 };
+
+/** One byte per character: WinAnsi (Latin-1 for the Hungarian letters) plus `DOUBLE_ACUTE`. */
+function pdfText(title: string): string {
+  return [...title.replace(/[()\\]/g, "")]
+    .map((ch) => {
+      const code = DOUBLE_ACUTE[ch] ?? ch.charCodeAt(0);
+      return code >= 0x20 && code <= 0xff ? String.fromCharCode(code) : "?";
+    })
+    .join("");
+}
+
 /**
  * A one-page PDF with a fictitious heading and a few lines of notation: the demo's PDF chart. Two
  * staves of four bars with note heads, stems and chord symbols over the bars (all invented), so
  * the sheet viewer, its highlighter and the stage dimming have real notation to work on.
  */
 function demoPdf(title: string): Uint8Array {
-  // Helvetica without an encoding has no accented letters: á → a, ő → o (never a "?").
-  const text = title
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^\x20-\x7e]/g, "?")
-    .replace(/[()\\]/g, "");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>",
     "", // contents, below
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /BaseEncoding /WinAnsiEncoding " +
+      "/Differences [129 /Ohungarumlaut 141 /ohungarumlaut 143 /Uhungarumlaut 144 /uhungarumlaut] >> >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
   ];
-  const parts: string[] = [`BT /F1 24 Tf 72 780 Td (${text}) Tj ET`, "0.1 g 0.9 w"];
+  const parts: string[] = [`BT /F1 24 Tf 72 780 Td (${pdfText(title)}) Tj ET`, "0.1 g 0.9 w"];
   const left = 72;
   const right = 523;
   const bar = (right - left) / 4;
@@ -117,7 +125,9 @@ function demoPdf(title: string): Uint8Array {
       });
     });
   }
-  parts.push("BT /F1 11 Tf 72 90 Td (Bemutato kotta - kitalalt, csak demonstraciora.) Tj ET");
+  parts.push(
+    `BT /F1 11 Tf 72 90 Td (${pdfText("Bemutató kotta - kitalált, csak demonstrációra.")}) Tj ET`,
+  );
   const stream = parts.join("\n");
   objects[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   let pdf = "%PDF-1.4\n";
@@ -130,7 +140,8 @@ function demoPdf(title: string): Uint8Array {
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   for (const o of offsets) pdf += `${String(o).padStart(10, "0")} 00000 n \n`;
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return new TextEncoder().encode(pdf);
+  // Every character is one byte (0–255), so string offsets are byte offsets.
+  return Uint8Array.from(pdf, (ch) => ch.charCodeAt(0));
 }
 
 /**

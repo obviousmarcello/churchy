@@ -4,6 +4,7 @@ import {
   formatAddress,
   formatBankAccount,
   formatDateLong,
+  formatDateRange,
   formatDateShort,
   formatIban,
   formatMonthDay,
@@ -47,7 +48,7 @@ export type FormattedDateProps = SpanProps &
         lowercase?: never;
       }
     | {
-        /** `Ma`, `Holnap`, `Tegnap`, otherwise `Szombat, nov. 14.`. */
+        /** `Ma`, `Holnap`, `Tegnap`, otherwise `nov. 14., szombat`. */
         format: "relative";
         value: DateInput;
         /** The current instant, passed explicitly (never read from the clock here). */
@@ -89,6 +90,20 @@ export function FormattedDate({
     <time dateTime={toIsoDateString(value)} {...rest}>
       {text}
     </time>
+  );
+}
+
+export type FormattedDateRangeProps = SpanProps & {
+  start: DateInput;
+  end: DateInput;
+};
+
+/** A span of days, `jan. 13–19.` / `dec. 28. – 2027. jan. 3.`; the end may not precede the start. */
+export function FormattedDateRange({ start, end, ...rest }: FormattedDateRangeProps) {
+  return (
+    <span data-start={toIsoDateString(start)} data-end={toIsoDateString(end)} {...rest}>
+      {formatDateRange(start, end)}
+    </span>
   );
 }
 

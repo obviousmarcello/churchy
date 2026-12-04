@@ -46,10 +46,10 @@ export function ChoiceDialog({
         <AlertDialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <AlertDialog.Popup className={cn(DIALOG_POPUP_CLASS, "w-md")}>
           <DialogHeader>
-            <AlertDialog.Title className="font-heading text-lg font-semibold tracking-tight">
+            <AlertDialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
               {title}
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-sm text-muted">
+            <AlertDialog.Description className="text-fs-2 text-muted">
               {description}
             </AlertDialog.Description>
           </DialogHeader>

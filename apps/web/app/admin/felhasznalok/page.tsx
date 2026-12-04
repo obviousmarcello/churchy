@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alert, Badge, ButtonLink, type BadgeTone } from "@churchy/ui";
+import { Alert, Badge, ButtonLink, StatusPill, type StatusTone } from "@churchy/ui";
 import { AdminPage, DataTable } from "@/components/admin";
 import { MemberActiveButton } from "@/components/admin/users/member-active-button";
 import { SavedNotice } from "@/components/admin/content/list-parts";
@@ -28,9 +28,9 @@ export async function generateMetadata() {
   };
 }
 
-const STATE_TONE: Record<MemberState, BadgeTone> = {
+const STATE_TONE: Record<MemberState, StatusTone> = {
   active: "success",
-  invited: "info",
+  invited: "pending",
   inactive: "neutral",
 };
 
@@ -112,6 +112,7 @@ export default async function Page({
       ) : null}
       <DataTable<Member>
         caption={t("table.caption")}
+        captionHidden
         testId="users-table"
         rows={members}
         rowKey={(m) => m.userId}
@@ -147,9 +148,7 @@ export default async function Page({
               ) : (
                 <span className="flex flex-wrap gap-1">
                   {m.wsRoles.map((r) => (
-                    <Badge key={r} tone="info">
-                      {t(`wsRoles.${r}`)}
-                    </Badge>
+                    <Badge key={r}>{t(`wsRoles.${r}`)}</Badge>
                   ))}
                 </span>
               ),
@@ -160,9 +159,13 @@ export default async function Page({
             cell: (m) => {
               const state = memberState(m);
               return (
-                <Badge tone={STATE_TONE[state]} data-testid="member-state" data-state={state}>
+                <StatusPill
+                  status={STATE_TONE[state]}
+                  data-testid="member-state"
+                  data-state={state}
+                >
                   {t(`states.${state}`)}
-                </Badge>
+                </StatusPill>
               );
             },
           },
@@ -177,12 +180,12 @@ export default async function Page({
               const last = isLastActiveOwner(members, m.userId);
               return (
                 <span
-                  className="flex flex-wrap items-center justify-end gap-2"
+                  className="flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:whitespace-nowrap"
                   data-testid="member-row-actions"
                 >
                   <ButtonLink
                     href={`/admin/felhasznalok/${m.userId}`}
-                    variant="secondary"
+                    variant="outline"
                     size="sm"
                     aria-label={t("editAria", { name: m.user.name })}
                   >

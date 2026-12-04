@@ -33,7 +33,7 @@ export default async function RightsProposalsPage() {
       />
       {/* The gate only hides the page. The model functions check the song admin role again. */}
       {user.canEditSongs ? (
-        <div className="px-4 py-6 sm:px-6">
+        <div className="">
           <ProposalList {...await listRightsProposals()} />
         </div>
       ) : (

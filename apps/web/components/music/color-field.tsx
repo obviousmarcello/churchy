@@ -28,7 +28,7 @@ export function ColorField({
         className="size-9 shrink-0 cursor-pointer rounded-control border bg-transparent p-0.5"
       />
       <Label htmlFor={id}>{label}</Label>
-      <span className="font-mono text-xs text-muted uppercase">{value}</span>
+      <span className="font-mono text-fs-1 text-muted uppercase">{value}</span>
     </div>
   );
 }

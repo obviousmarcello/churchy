@@ -46,7 +46,7 @@ export function SheetView({
   if (!hydrated) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-surface">
-        <p className="text-sm text-muted">{m.sheet.page.loading}</p>
+        <p className="text-fs-2 text-muted">{m.sheet.page.loading}</p>
       </div>
     );
   }

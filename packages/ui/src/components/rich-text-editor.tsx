@@ -196,7 +196,7 @@ function ToolButton({ label, active, disabled, onClick, children, tabIndex }: To
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        "inline-flex size-11 shrink-0 items-center justify-center rounded-md border-2 border-transparent text-fs-3 font-bold text-text",
+        "inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-md border-2 border-transparent text-fs-3 font-bold text-text",
         "hover:bg-primary-soft disabled:pointer-events-none disabled:opacity-55",
         active && "border-primary bg-primary-soft text-primary",
       )}
@@ -206,9 +206,23 @@ function ToolButton({ label, active, disabled, onClick, children, tabIndex }: To
   );
 }
 
-const glyph = "pointer-events-none select-none";
-/** Symbolic button faces (letters as in a word processor); the accessible names come from `labels`. */
-const GLYPHS = { bold: "B", italic: "I", heading: "H" } as const;
+/** A set of related tools; groups are separated by a hairline from `sm` and wrap as a unit on phones. */
+function ToolGroup({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex gap-0.5 sm:[&:not(:first-child)]:ml-1 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-border-strong sm:[&:not(:first-child)]:pl-1">
+      {children}
+    </div>
+  );
+}
+
+const ICON = {
+  bold: "M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z",
+  italic: "M19 4h-9M14 20H5M15 4L9 20",
+  h2: "M4 12h8M4 18V6M12 18V6M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1",
+  h3: "M4 12h8M4 18V6M12 18V6M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2",
+  h4: "M12 18V6M17 10v3a1 1 0 0 0 1 1h3M21 10v8M4 12h8M4 18V6",
+  quote: "M5 5v14M10 8h10M10 12h10M10 16h6",
+} as const;
 
 function ToolbarIcon({ d }: { d: string }) {
   return (
@@ -383,111 +397,112 @@ export function RichTextEditor({
           aria-label={labels.toolbar}
           aria-orientation="horizontal"
           onKeyDown={onToolbarKey}
-          className="flex flex-wrap gap-1 border-b-2 border-border bg-surface-sunken p-1"
+          className="flex flex-wrap gap-x-1 gap-y-1 border-b-2 border-border bg-surface-sunken p-1"
         >
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.bold}
-            active={state?.bold ?? false}
-            onClick={() => editor?.chain().focus().toggleBold().run()}
-          >
-            <span aria-hidden="true" className={glyph}>
-              {GLYPHS.bold}
-            </span>
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.italic}
-            active={state?.italic ?? false}
-            onClick={() => editor?.chain().focus().toggleItalic().run()}
-          >
-            <span aria-hidden="true" className={cn(glyph, "italic")}>
-              {GLYPHS.italic}
-            </span>
-          </ToolButton>
-          {([2, 3, 4] as const).map((level) => (
+          <ToolGroup>
             <ToolButton
-              key={level}
               tabIndex={tab()}
-              label={labels[`heading${level}` as const]}
-              active={state?.[`h${level}` as const] ?? false}
-              onClick={() => editor?.chain().focus().toggleHeading({ level }).run()}
+              label={labels.bold}
+              active={state?.bold ?? false}
+              onClick={() => editor?.chain().focus().toggleBold().run()}
             >
-              <span aria-hidden="true" className={glyph}>
-                {GLYPHS.heading}
-                {level}
-              </span>
+              <ToolbarIcon d={ICON.bold} />
             </ToolButton>
-          ))}
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.bulletList}
-            active={state?.bullet ?? false}
-            onClick={() => editor?.chain().focus().toggleBulletList().run()}
-          >
-            <ToolbarIcon d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.orderedList}
-            active={state?.ordered ?? false}
-            onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-          >
-            <ToolbarIcon d="M10 6h11M10 12h11M10 18h11M4 5l1.5-1V9M3.5 14h3l-3 4h3" />
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.blockquote}
-            active={state?.quote ?? false}
-            onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-          >
-            <span aria-hidden="true" className={glyph}>
-              &ldquo;
-            </span>
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.horizontalRule}
-            onClick={() => editor?.chain().focus().setHorizontalRule().run()}
-          >
-            <ToolbarIcon d="M4 12h16" />
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.link}
-            active={state?.link ?? false}
-            onClick={() => editor && openPanel("link", editor)}
-          >
-            <ToolbarIcon d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-          </ToolButton>
-          {onPickImage ? (
-            <ToolButton tabIndex={tab()} label={labels.image} onClick={() => void pickImage()}>
-              <ToolbarIcon d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01" />
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.italic}
+              active={state?.italic ?? false}
+              onClick={() => editor?.chain().focus().toggleItalic().run()}
+            >
+              <ToolbarIcon d={ICON.italic} />
             </ToolButton>
-          ) : null}
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.embed}
-            onClick={() => editor && openPanel("embed", editor)}
-          >
-            <ToolbarIcon d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.undo}
-            disabled={!state?.canUndo}
-            onClick={() => editor?.chain().focus().undo().run()}
-          >
-            <ToolbarIcon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
-          </ToolButton>
-          <ToolButton
-            tabIndex={tab()}
-            label={labels.redo}
-            disabled={!state?.canRedo}
-            onClick={() => editor?.chain().focus().redo().run()}
-          >
-            <ToolbarIcon d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
-          </ToolButton>
+          </ToolGroup>
+          <ToolGroup>
+            {([2, 3, 4] as const).map((level) => (
+              <ToolButton
+                key={level}
+                tabIndex={tab()}
+                label={labels[`heading${level}` as const]}
+                active={state?.[`h${level}` as const] ?? false}
+                onClick={() => editor?.chain().focus().toggleHeading({ level }).run()}
+              >
+                <ToolbarIcon d={ICON[`h${level}` as const]} />
+              </ToolButton>
+            ))}
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.blockquote}
+              active={state?.quote ?? false}
+              onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+            >
+              <ToolbarIcon d={ICON.quote} />
+            </ToolButton>
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.horizontalRule}
+              onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+            >
+              <ToolbarIcon d="M4 12h16" />
+            </ToolButton>
+          </ToolGroup>
+          <ToolGroup>
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.bulletList}
+              active={state?.bullet ?? false}
+              onClick={() => editor?.chain().focus().toggleBulletList().run()}
+            >
+              <ToolbarIcon d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+            </ToolButton>
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.orderedList}
+              active={state?.ordered ?? false}
+              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+            >
+              <ToolbarIcon d="M10 6h11M10 12h11M10 18h11M4 5l1.5-1V9M3.5 14h3l-3 4h3" />
+            </ToolButton>
+          </ToolGroup>
+          <ToolGroup>
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.link}
+              active={state?.link ?? false}
+              onClick={() => editor && openPanel("link", editor)}
+            >
+              <ToolbarIcon d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+            </ToolButton>
+            {onPickImage ? (
+              <ToolButton tabIndex={tab()} label={labels.image} onClick={() => void pickImage()}>
+                <ToolbarIcon d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01" />
+              </ToolButton>
+            ) : null}
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.embed}
+              onClick={() => editor && openPanel("embed", editor)}
+            >
+              <ToolbarIcon d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+            </ToolButton>
+          </ToolGroup>
+          <ToolGroup>
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.undo}
+              disabled={!state?.canUndo}
+              onClick={() => editor?.chain().focus().undo().run()}
+            >
+              <ToolbarIcon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+            </ToolButton>
+            <ToolButton
+              tabIndex={tab()}
+              label={labels.redo}
+              disabled={!state?.canRedo}
+              onClick={() => editor?.chain().focus().redo().run()}
+            >
+              <ToolbarIcon d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
+            </ToolButton>
+          </ToolGroup>
         </div>
         {panel !== null && editor ? (
           <form

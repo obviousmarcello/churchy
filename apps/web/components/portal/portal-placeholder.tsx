@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Alert } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { canOpenOrgSection } from "@/server/org-nav";
 
@@ -14,12 +13,14 @@ export async function PortalPlaceholder({ section }: { section: "orgTemplates" |
   const title = nav(`sections.${section}`);
   return (
     <div className="flex flex-col gap-4" data-testid="portal-placeholder" data-section={section}>
-      <h1 className="font-heading text-page-title [font-weight:var(--fw-heading)] tracking-(--heading-tracking) text-balance text-primary">
+      <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">
         {title}
       </h1>
-      <Alert tone="info" title={t("title")}>
-        <p>{t(section)}</p>
-      </Alert>
+      {/* An honest empty state: what this section will hold, without promising a date. */}
+      <div className="max-w-prose rounded-card bg-surface-sunken px-5 py-6">
+        <p className="m-0 font-semibold">{t("title")}</p>
+        <p className="mt-1 mb-0 text-muted">{t(section)}</p>
+      </div>
     </div>
   );
 }

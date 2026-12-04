@@ -87,7 +87,7 @@ export function CourseCoverPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm leading-none font-medium">{t.label}</span>
+      <span className="text-fs-2 leading-none font-medium">{t.label}</span>
       <div className="flex flex-wrap items-center gap-3">
         <CourseCoverView cover={cover} className="size-20" />
         <div className="flex flex-wrap gap-2">
@@ -140,11 +140,11 @@ export function CourseCoverPicker({
         </div>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {error}
         </p>
       ) : (
-        <p id={hintId} className="text-sm text-muted">
+        <p id={hintId} className="text-fs-2 text-muted">
           {t.hint}
         </p>
       )}
@@ -198,10 +198,10 @@ function IconDialog({
           <DialogHeader className="gap-4">
             <div className="flex items-start gap-2">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+                <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
                   {t.iconsTitle}
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-muted">
+                <Dialog.Description className="text-fs-2 text-muted">
                   {t.iconsDescription}
                 </Dialog.Description>
               </div>
@@ -231,7 +231,7 @@ function IconDialog({
           </DialogHeader>
           <DialogBody>
             {icons.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted">{t.noIcons}</p>
+              <p className="py-6 text-center text-fs-2 text-muted">{t.noIcons}</p>
             ) : (
               <ul className="grid grid-cols-5 gap-2 sm:grid-cols-7">
                 {icons.map((icon) => {

@@ -54,19 +54,31 @@ export function checkColors(theme: StoredTheme): {
   primary: ColorCheck;
   secondary: ColorCheck;
 } {
-  const secondary: ColorCheck = isHexColor(theme.colors.secondary)
-    ? { ok: true, ratio: 0 }
-    : { ok: false, reason: "format" };
+  const format: ColorCheck = { ok: false, reason: "format" };
   if (!isHexColor(theme.colors.primary)) {
-    return { primary: { ok: false, reason: "format" }, secondary };
+    return {
+      primary: format,
+      secondary: isHexColor(theme.colors.secondary) ? { ok: true, ratio: 0 } : format,
+    };
   }
-  const [issue] = validateThemeConfig(storedThemeToConfig(theme));
+  if (!isHexColor(theme.colors.secondary)) {
+    return { primary: primaryCheck(theme), secondary: format };
+  }
+  // Tábla also checks the secondary (marker) colour against the board: 3:1 (FR-103, WCAG 1.4.11).
+  const accent = validateThemeConfig(storedThemeToConfig(theme)).find((i) => i.field === "accent");
   return {
-    primary: issue
-      ? { ok: false, reason: "contrast", ratio: issue.ratio, suggestion: issue.suggestion }
-      : { ok: true, ratio: ratioOf(theme) },
-    secondary,
+    primary: primaryCheck(theme),
+    secondary: accent
+      ? { ok: false, reason: "contrast", ratio: accent.ratio, suggestion: accent.suggestion }
+      : { ok: true, ratio: 0 },
   };
+}
+
+function primaryCheck(theme: StoredTheme): ColorCheck {
+  const issue = validateThemeConfig(storedThemeToConfig(theme)).find((i) => i.field === "primary");
+  return issue
+    ? { ok: false, reason: "contrast", ratio: issue.ratio, suggestion: issue.suggestion }
+    : { ok: true, ratio: ratioOf(theme) };
 }
 
 /** Contrast of the brand colour on the page surface of the theme. */

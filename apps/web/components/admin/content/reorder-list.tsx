@@ -86,7 +86,7 @@ export function ReorderList({
                 setDragging(null);
               }}
               onDragEnd={() => setDragging(null)}
-              className="flex flex-wrap items-center gap-3 rounded-md border-2 border-border-strong bg-surface-raised p-3 data-[dragging=true]:opacity-50"
+              className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface-raised p-3 data-[dragging=true]:opacity-50"
             >
               {disabled ? null : (
                 <span aria-hidden="true" className="cursor-grab text-muted select-none">

@@ -65,7 +65,7 @@ export function DraftPreview({ draft }: { draft: SetupDraft }) {
         inert
       >
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-border bg-surface-raised px-4 py-3">
-          <span className="font-heading text-fs-4 font-bold text-primary" data-preview="name">
+          <span className="text-fs-4 font-semibold" data-preview="name">
             {draft.shortName || draft.name}
           </span>
           <span className="flex flex-wrap gap-x-4 text-fs-2" data-preview="nav">

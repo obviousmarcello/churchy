@@ -1,6 +1,6 @@
 import { formatMonthDay, parseIsoDate, weekdayName } from "@churchy/hu";
 import type { ServiceRule } from "@churchy/contracts";
-import { Badge, FormattedTime } from "@churchy/ui";
+import { Badge, FormattedTime, cn } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import {
   DEFAULT_LANGUAGE,
@@ -25,9 +25,12 @@ function validityDate(iso: string, yearly: boolean): string {
 export async function RegularSchedule({
   regular,
   serviceTypes,
+  board = false,
 }: {
   regular: readonly RegularLocation[];
   serviceTypes: readonly ServiceTypeOption[];
+  /** Tábla: hairline rails, board-voice labels, state as a mark instead of a pill. */
+  board?: boolean;
 }) {
   const t = await getT("public.schedule");
   if (regular.length === 0) return null;
@@ -72,10 +75,16 @@ export async function RegularSchedule({
   return (
     <section
       aria-labelledby="schedule-regular-heading"
-      className="mt-12 print:hidden"
+      className={cn("print:hidden", board ? "mt-14 border-t-2 border-text pt-8" : "mt-12")}
       data-testid="schedule-regular"
     >
-      <h2 id="schedule-regular-heading" className="font-heading text-fs-6 font-semibold">
+      <h2
+        id="schedule-regular-heading"
+        className={cn(
+          "font-heading text-fs-6 font-semibold",
+          board && "tracking-[0.04em] uppercase",
+        )}
+      >
         {t("regularTitle")}
       </h2>
       <p className="mt-2 max-w-prose text-muted">{t("regularLead")}</p>
@@ -83,7 +92,14 @@ export async function RegularSchedule({
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         {regular.map(({ location, periods }) => (
           <div key={location.id} data-location={location.slug}>
-            <h3 className="font-heading text-fs-5 font-semibold text-primary">{location.name}</h3>
+            <h3
+              className={cn(
+                "font-heading text-fs-5 font-semibold text-primary",
+                board && "tracking-[0.04em] text-text uppercase",
+              )}
+            >
+              {location.name}
+            </h3>
             {periods.length === 0 ? (
               <p className="mt-2 text-fs-2 text-muted">{t("regularEmpty")}</p>
             ) : (
@@ -91,7 +107,16 @@ export async function RegularSchedule({
                 <div key={period.id} className="mt-4" data-period={period.id}>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h4 className="text-fs-3 font-semibold">{period.name}</h4>
-                    {current ? <Badge tone="success">{t("regularCurrent")}</Badge> : null}
+                    {current ? (
+                      board ? (
+                        <span className="inline-flex items-center gap-2 font-heading text-fs-2 font-semibold">
+                          <span aria-hidden="true" className="size-2.5 bg-marker" />
+                          {t("regularCurrent")}
+                        </span>
+                      ) : (
+                        <Badge tone="success">{t("regularCurrent")}</Badge>
+                      )
+                    ) : null}
                   </div>
                   <p className="text-fs-2 text-muted" data-testid="schedule-validity">
                     {validityText(validity)}
@@ -101,8 +126,13 @@ export async function RegularSchedule({
                       {t("regularCaption", { location: location.name, period: period.name })}
                     </caption>
                     <thead>
-                      <tr className="border-b-2 border-border-strong">
-                        <th scope="col" className="w-32 py-1.5 pr-3 font-semibold">
+                      <tr
+                        className={cn("border-b-2", board ? "border-text" : "border-border-strong")}
+                      >
+                        <th
+                          scope="col"
+                          className={cn("w-32 py-1.5 pr-3 font-semibold", board && "font-heading")}
+                        >
                           {t("regularDay")}
                         </th>
                         <th scope="col" className="py-1.5 font-semibold">
@@ -113,7 +143,13 @@ export async function RegularSchedule({
                     <tbody>
                       {rows.map(({ weekday, rules }) => (
                         <tr key={weekday} className="border-b border-border align-top">
-                          <th scope="row" className="py-1.5 pr-3 font-semibold">
+                          <th
+                            scope="row"
+                            className={cn(
+                              "py-1.5 pr-3 font-semibold",
+                              board && "font-heading text-fs-3",
+                            )}
+                          >
                             {weekdayName(weekday, { capitalize: true })}
                           </th>
                           <td className="py-1.5">
@@ -122,7 +158,10 @@ export async function RegularSchedule({
                                 <li key={rule.id}>
                                   <FormattedTime
                                     value={rule.time}
-                                    className="font-semibold tabular-nums"
+                                    className={cn(
+                                      "font-semibold tabular-nums",
+                                      board && "font-heading text-fs-4",
+                                    )}
                                   />{" "}
                                   {capitalize(ruleDetails(rule).join(", "))}
                                   {rule.note ? (

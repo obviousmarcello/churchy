@@ -21,6 +21,12 @@ const SANS_FALLBACK =
 /** Each web font is followed by its size-adjusted local fallback face (css/fonts.css), so the font swap causes no layout shift. */
 
 export const FONT_PAIRINGS: Record<FontPairingId, FontPairing> = {
+  // Tábla: a semi-condensed grotesque for the board, tiles and headings; a book face for reading.
+  tabla: {
+    heading: `"Barlow Semi Condensed", "Barlow Semi Condensed Fallback", ${SANS_FALLBACK}`,
+    body: '"Literata", "Literata Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif',
+    shipped: true,
+  },
   klasszikus: {
     heading:
       '"Cormorant Garamond", "Cormorant Garamond Fallback", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
@@ -80,6 +86,21 @@ export interface ThemeDefinition {
 }
 
 export const THEMES: Record<ThemeId, ThemeDefinition> = {
+  // Theme A (redesign Phase 6): the hymn board. Four colours: the board (primary), the tile
+  // (surface), ink (text) and the marker (accent).
+  tabla: {
+    id: "tabla",
+    available: true,
+    surface: "#f7f6f2",
+    surfaceSunken: "#ecebe5",
+    text: "#16181a",
+    defaults: {
+      colors: { primary: "#1f2a26", accent: "#e8502f" },
+      fontPairing: "tabla",
+      heroStyle: "text-only",
+      radius: "square",
+    },
+  },
   klasszikus: {
     id: "klasszikus",
     available: true,

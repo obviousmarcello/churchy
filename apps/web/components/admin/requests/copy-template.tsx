@@ -18,7 +18,7 @@ export function CopyTemplate({ value }: { value: string }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="secondary" onClick={copy} data-testid="reply-copy">
+      <Button type="button" variant="outline" onClick={copy} data-testid="reply-copy">
         {t("replyCopy")}
       </Button>
       <span role="status" className="text-fs-2 font-semibold text-success">

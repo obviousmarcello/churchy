@@ -140,14 +140,14 @@ export function EventItems({
               )}
               <li
                 className={cn(
-                  "flex items-start gap-3 rounded-card border-l-4 border-l-transparent bg-surface-sunken px-3 py-2.5 text-sm",
+                  "flex items-start gap-3 rounded-card border-l-4 border-l-transparent bg-surface-sunken px-3 py-2.5 text-fs-2",
                   inBlock(index) &&
                     "-mt-2 rounded-none border-t border-l-primary/40 border-t-border",
                   lastInBlock(index) && "rounded-b-card",
                 )}
               >
                 {liveKey !== null && item.key === liveKey && (
-                  <span className="mt-0.5 flex shrink-0 items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-xs font-medium text-white">
+                  <span className="mt-0.5 flex shrink-0 items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-fs-1 font-medium text-white">
                     <RadioIcon aria-hidden className="size-3" />
                     {m.components.setlistRows.live}
                   </span>
@@ -159,7 +159,7 @@ export function EventItems({
                   <span className="flex min-w-12 shrink-0 flex-col items-end py-0.5">
                     <PlannedStart start={sheet.starts[index]!} />
                     {seconds[index] != null && (
-                      <PlannedDuration seconds={seconds[index]!} className="text-xs" />
+                      <PlannedDuration seconds={seconds[index]!} className="text-fs-1" />
                     )}
                   </span>
                 )}
@@ -170,7 +170,7 @@ export function EventItems({
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col py-0.5">
                       <span className="truncate font-semibold">{item.song.title}</span>
-                      <span className="truncate text-xs text-muted">
+                      <span className="truncate text-fs-1 text-muted">
                         {[item.song.artist, item.arrangement.name].filter(Boolean).join(" · ")}
                       </span>
                       <ItemVolunteer
@@ -178,7 +178,7 @@ export function EventItems({
                       />
                     </div>
                     {(item.musicalKey ?? item.arrangement.key) && (
-                      <span className="mt-0.5 shrink-0 rounded-control bg-surface-sunken px-1.5 py-0.5 font-mono text-xs">
+                      <span className="mt-0.5 shrink-0 rounded-control bg-surface-sunken px-1.5 py-0.5 font-mono text-fs-1">
                         <span className="sr-only">{m.events.eventItems.keyPrefix}</span>
                         {/* The key of the slot, in the user's note names. */}
                         <KeyName value={item.musicalKey ?? item.arrangement.key ?? ""} />

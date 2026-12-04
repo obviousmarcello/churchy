@@ -218,10 +218,10 @@ export function SongpraiseDialog({
           <DialogHeader className="gap-4">
             <div className="flex items-start gap-2">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Dialog.Title className="font-heading text-lg font-semibold tracking-tight">
+                <Dialog.Title className="font-heading text-fs-4 font-semibold tracking-tight">
                   {t.title}
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-muted">
+                <Dialog.Description className="text-fs-2 text-muted">
                   {t.description}
                 </Dialog.Description>
               </div>
@@ -243,7 +243,7 @@ export function SongpraiseDialog({
               <>
                 <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="songpraise-language" className="text-sm font-medium">
+                    <label htmlFor="songpraise-language" className="text-fs-2 font-medium">
                       {t.language}
                     </label>
                     <NativeSelect
@@ -265,7 +265,7 @@ export function SongpraiseDialog({
                     </NativeSelect>
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="songpraise-search" className="text-sm font-medium">
+                    <label htmlFor="songpraise-search" className="text-fs-2 font-medium">
                       {t.search}
                     </label>
                     <div className="relative">
@@ -295,7 +295,7 @@ export function SongpraiseDialog({
                 </div>
 
                 {languages.status === "failed" && (
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-danger">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-2 text-danger">
                     {t.failed}
                     <Button type="button" variant="ghost" size="sm" onClick={languages.retry}>
                       {t.retry}
@@ -310,7 +310,7 @@ export function SongpraiseDialog({
             <>
               <DialogBody className="gap-3">
                 <h3 className="font-medium">{step.song.title}</h3>
-                <label htmlFor="songpraise-chart" className="text-sm font-medium">
+                <label htmlFor="songpraise-chart" className="text-fs-2 font-medium">
                   {t.result}
                 </label>
                 <Textarea
@@ -323,7 +323,7 @@ export function SongpraiseDialog({
                 />
                 <div
                   id="songpraise-chart-description"
-                  className="flex flex-col gap-1 text-sm text-muted"
+                  className="flex flex-col gap-1 text-fs-2 text-muted"
                 >
                   {order.length > 0 && <p>{format(t.order, { order: list(order) })}</p>}
                   {step.song.author && <p>{format(t.author, { author: step.song.author })}</p>}
@@ -365,7 +365,7 @@ export function SongpraiseDialog({
           ) : step.kind === "loading" ? (
             <>
               <DialogBody>
-                <p role="status" className="text-sm">
+                <p role="status" className="text-fs-2">
                   {t.loadingSong}
                 </p>
               </DialogBody>
@@ -394,7 +394,7 @@ export function SongpraiseDialog({
 
               {step.error && (
                 <DialogFooter>
-                  <p role="alert" className="text-sm text-danger">
+                  <p role="alert" className="text-fs-2 text-danger">
                     {step.error}
                   </p>
                 </DialogFooter>
@@ -420,10 +420,10 @@ function SearchResults({
 }) {
   const { m, format } = useI18n();
   const t = m.songs.form.songpraise;
-  if (!search.searchable) return <p className="text-sm text-muted">{t.searchHint}</p>;
+  if (!search.searchable) return <p className="text-fs-2 text-muted">{t.searchHint}</p>;
   if (search.failed) {
     return (
-      <p role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-danger">
+      <p role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-2 text-danger">
         {t.failed}
         <Button type="button" variant="ghost" size="sm" onClick={search.retry}>
           {t.retry}
@@ -433,14 +433,14 @@ function SearchResults({
   }
   if (!search.data) {
     return (
-      <p role="status" className="text-sm text-muted">
+      <p role="status" className="text-fs-2 text-muted">
         {t.searching}
       </p>
     );
   }
   if (search.data.length === 0 && !search.pending) {
     return (
-      <p role="status" className="text-sm text-muted">
+      <p role="status" className="text-fs-2 text-muted">
         {t.noResults}
       </p>
     );
@@ -461,7 +461,7 @@ function SearchResults({
               >
                 <span className="flex flex-col">
                   {song.title}
-                  {song.songbook && <span className="text-xs text-muted">{song.songbook}</span>}
+                  {song.songbook && <span className="text-fs-1 text-muted">{song.songbook}</span>}
                 </span>
               </Button>
               <Button
@@ -480,13 +480,13 @@ function SearchResults({
             {shown && (
               <div id={panelId} className="flex flex-col gap-2 px-2 pb-2">
                 {shown.load.status === "loading" ? (
-                  <p role="status" className="text-sm text-muted">
+                  <p role="status" className="text-fs-2 text-muted">
                     {t.loadingSong}
                   </p>
                 ) : shown.load.status === "failed" ? (
                   <p
                     role="alert"
-                    className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-danger"
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 text-fs-2 text-danger"
                   >
                     {t.failed}
                     <Button
@@ -499,12 +499,12 @@ function SearchResults({
                     </Button>
                   </p>
                 ) : shown.load.data === null ? (
-                  <p className="text-sm text-muted">{t.notFound}</p>
+                  <p className="text-fs-2 text-muted">{t.notFound}</p>
                 ) : (
                   <>
                     <Lyrics chordpro={shown.load.data.chordpro} />
                     {shown.load.data.songbook && (
-                      <p className="text-sm text-muted">
+                      <p className="text-fs-2 text-muted">
                         {format(t.songbook, { songbook: shown.load.data.songbook })}
                       </p>
                     )}
@@ -531,12 +531,14 @@ function Lyrics({ chordpro }: { chordpro: string }) {
     part.lines.some((line) => lineText(line)),
   );
   if (parts.length === 0)
-    return <p className="text-sm text-muted">{m.songs.form.songpraise.noLyrics}</p>;
+    return <p className="text-fs-2 text-muted">{m.songs.form.songpraise.noLyrics}</p>;
   return (
-    <div className="flex max-h-72 flex-col gap-3 overflow-y-auto overscroll-contain rounded-control border bg-surface p-3 text-sm">
+    <div className="flex max-h-72 flex-col gap-3 overflow-y-auto overscroll-contain rounded-control border bg-surface p-3 text-fs-2">
       {parts.map((part, index) => (
         <section key={index} className="flex flex-col">
-          {part.section && <h4 className="text-xs font-medium text-muted">{part.section.label}</h4>}
+          {part.section && (
+            <h4 className="text-fs-1 font-medium text-muted">{part.section.label}</h4>
+          )}
           <p>
             {part.lines.map((line, lineIndex) => (
               <Fragment key={lineIndex}>

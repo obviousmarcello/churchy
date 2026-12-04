@@ -700,14 +700,7 @@ function DeleteTheme({ theme }: { theme: ProjectionThemeDTO }) {
       }}
       trigger={
         <ConfirmDialogTrigger
-          render={
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-danger"
-              disabled={theme.isDefault}
-            />
-          }
+          render={<Button type="button" variant="ghostDanger" disabled={theme.isDefault} />}
         >
           <Trash2Icon />
           {t.delete}

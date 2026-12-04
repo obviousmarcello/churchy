@@ -48,10 +48,10 @@ export function GroupsPanel({
     });
 
   return (
-    <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <p className="text-sm text-muted">{t.lead}</p>
+    <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-6">
+      <p className="text-fs-2 text-muted">{t.lead}</p>
       {error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-fs-2 text-danger">
           {error}
         </p>
       )}
@@ -100,7 +100,7 @@ export function GroupsPanel({
                   }}
                 >
                   {people.map((person) => (
-                    <span key={person.id} className="flex items-center gap-3 text-sm">
+                    <span key={person.id} className="flex items-center gap-3 text-fs-2">
                       <label className="flex items-center gap-2">
                         <input
                           type="checkbox"
@@ -131,9 +131,9 @@ export function GroupsPanel({
                     send(setGroupRolesAction, data);
                   }}
                 >
-                  <span className="text-sm font-medium">{t.rolesTitle}</span>
+                  <span className="text-fs-2 font-medium">{t.rolesTitle}</span>
                   {ROLES.map((role) => (
-                    <label key={role} className="flex items-center gap-2 text-sm">
+                    <label key={role} className="flex items-center gap-2 text-fs-2">
                       <input
                         type="checkbox"
                         name="role"

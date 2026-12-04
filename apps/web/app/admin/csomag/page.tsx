@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatHuf } from "@churchy/hu";
 import type { Plan } from "@churchy/contracts";
-import { Alert, Badge, ButtonLink, FormattedDate } from "@churchy/ui";
+import { Alert, ButtonLink, FormattedDate, StatusPill } from "@churchy/ui";
 import { AdminPage } from "@/components/admin";
 import { PlanChangeButton } from "@/components/admin/plan/plan-change-button";
 import { getT } from "@/i18n/server";
@@ -33,12 +33,7 @@ function Meter({ label, status, text }: { label: string; status: LimitStatus; te
         <span className="font-semibold">{label}</span>
         <span className="text-muted">{text}</span>
       </div>
-      <progress
-        className="h-3 w-full accent-primary"
-        value={status.percent}
-        max={100}
-        aria-label={label}
-      />
+      <progress className="w-full" value={status.percent} max={100} aria-label={label} />
     </div>
   );
 }
@@ -80,13 +75,13 @@ export default async function Page() {
     return (
       <li
         key={plan.key}
-        className="flex flex-col gap-3 rounded-md border-2 border-border-strong bg-surface-raised p-4"
+        className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4"
         data-testid="plan-card"
         data-current={isCurrent}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-heading text-fs-5 font-bold">{plan.name}</h3>
-          {isCurrent ? <Badge tone="success">{t("catalog.current")}</Badge> : null}
+          <h3 className="text-fs-5 font-semibold">{plan.name}</h3>
+          {isCurrent ? <StatusPill status="success">{t("catalog.current")}</StatusPill> : null}
         </div>
         <p>
           <span className="text-fs-5 font-bold">{formatHuf(plan.priceMonthly)}</span>{" "}
@@ -138,7 +133,7 @@ export default async function Page() {
       breadcrumbs={[{ label: title }]}
       testId="admin-plan"
       actions={
-        <ButtonLink href="/admin/szamlazas" variant="secondary">
+        <ButtonLink href="/admin/szamlazas" variant="outline">
           {t("toBilling")}
         </ButtonLink>
       }
@@ -251,19 +246,19 @@ export default async function Page() {
           <li className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{t("features.domain")}</span>
             {ent.customDomain ? (
-              <Badge tone="success">{t("features.included")}</Badge>
+              <StatusPill status="success">{t("features.included")}</StatusPill>
             ) : (
               <>
-                <Badge tone="warning">{t("features.notIncluded")}</Badge>
+                <StatusPill status="warning">{t("features.notIncluded")}</StatusPill>
                 <span className="text-fs-2 text-muted">{t("features.domainUpgrade")}</span>
               </>
             )}
           </li>
           <li className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{t("features.credit")}</span>
-            <Badge tone={ent.footerCredit ? "neutral" : "success"}>
+            <StatusPill status={ent.footerCredit ? "neutral" : "success"}>
               {ent.footerCredit ? t("features.creditShown") : t("features.creditHidden")}
-            </Badge>
+            </StatusPill>
           </li>
         </ul>
       </section>
@@ -281,9 +276,12 @@ export default async function Page() {
               data-entitled={r.entitled}
             >
               <span>{t(`modules.website.${r.key}`)}</span>
-              <Badge tone={r.entitled ? "success" : "warning"}>
-                {r.entitled ? t("modules.available") : t("modules.locked")}
-              </Badge>
+              {/* Only the exceptions get a pill; "available" is the default and read out only. */}
+              {r.entitled ? (
+                <span className="sr-only">{t("modules.available")}</span>
+              ) : (
+                <StatusPill status="warning">{t("modules.locked")}</StatusPill>
+              )}
             </li>
           ))}
           {wsRows.map((r) => (
@@ -293,9 +291,12 @@ export default async function Page() {
               data-entitled={r.entitled}
             >
               <span>{t(`modules.workspace.${workspaceModuleId(r.key)}`)}</span>
-              <Badge tone={r.entitled ? "success" : "warning"}>
-                {r.entitled ? t("modules.available") : t("modules.locked")}
-              </Badge>
+              {/* Only the exceptions get a pill; "available" is the default and read out only. */}
+              {r.entitled ? (
+                <span className="sr-only">{t("modules.available")}</span>
+              ) : (
+                <StatusPill status="warning">{t("modules.locked")}</StatusPill>
+              )}
             </li>
           ))}
         </ul>

@@ -33,8 +33,8 @@ test.describe("appearance: branding and themes", () => {
     await asOwner(page);
     await page.goto(BASE);
     const preview = page.locator('[data-testid="theme-preview"] [data-preview-theme]');
-    await expect(preview).toHaveAttribute("data-preview-theme", "klasszikus");
-    for (const id of ["letisztult", "kozossegi", "klasszikus"]) {
+    await expect(preview).toHaveAttribute("data-preview-theme", "tabla");
+    for (const id of ["letisztult", "kozossegi", "tabla"]) {
       await page.locator(`[data-theme-option="${id}"]`).click();
       await expect(preview).toHaveAttribute("data-preview-theme", id);
       await expect(page.locator(`[data-theme-option="${id}"]`)).toHaveAttribute(
@@ -53,11 +53,15 @@ test.describe("appearance: branding and themes", () => {
     await page.goto(BASE);
     const primary = page.getByLabel("Fő szín", { exact: true });
     await primary.fill("#d9a441");
-    await expect(page.getByText(/kevesebb a szükséges 4,5:1-nél/)).toBeVisible();
+    await expect(page.getByText(/kevesebb a szükséges 4,5:1-nél/).first()).toBeVisible();
     const save = page.getByRole("button", { name: "Mentés" });
     await expect(save).toBeDisabled();
-    await page.getByTestId("use-suggestion").click();
-    await expect(page.getByTestId("contrast-ok")).toBeVisible();
+    // Tábla also checks the marker against the board, so there can be more than one suggestion.
+    const suggestions = page.getByTestId("use-suggestion");
+    for (let i = 0; i < 4 && (await suggestions.count()) > 0; i += 1) {
+      await suggestions.first().click();
+    }
+    await expect(page.getByTestId("contrast-ok").first()).toBeVisible();
     await expect(save).toBeEnabled();
     await page.getByLabel("Mottó").fill("Nyitott ajtó, nyitott szív");
     await save.click();
@@ -212,7 +216,7 @@ test.describe("appearance: accessibility", () => {
   test("the branding screen passes axe with each theme selected", async ({ page }) => {
     await asOwner(page);
     await page.goto(BASE);
-    for (const id of ["letisztult", "kozossegi", "klasszikus"]) {
+    for (const id of ["letisztult", "kozossegi", "tabla"]) {
       await page.locator(`[data-theme-option="${id}"]`).click();
       expect(await axeSeriousOrCritical(page), id).toEqual([]);
     }
@@ -221,8 +225,8 @@ test.describe("appearance: accessibility", () => {
 
 test.describe("themes on the demo churches", () => {
   const DEFAULTS = [
-    [CHURCHES.catholic, "klasszikus"],
-    [CHURCHES.reformed, "letisztult"],
+    [CHURCHES.catholic, "tabla"],
+    [CHURCHES.reformed, "tabla"],
     [CHURCHES.baptist, "kozossegi"],
   ] as const;
 

@@ -172,7 +172,7 @@ export function AddItemBox({
           <Autocomplete.Positioner className="z-50 outline-none" sideOffset={4} align="start">
             <Autocomplete.Popup className="w-[max(var(--anchor-width),min(32rem,var(--available-width)))] max-w-(--available-width) rounded-card border bg-surface-raised text-text shadow-md">
               <Autocomplete.Empty>
-                <p className="px-3 py-2 text-sm text-muted">{t.noMatches}</p>
+                <p className="px-3 py-2 text-fs-2 text-muted">{t.noMatches}</p>
               </Autocomplete.Empty>
               <Autocomplete.List className="max-h-[min(20rem,var(--available-height))] overflow-y-auto overscroll-contain p-1 outline-none data-empty:p-0">
                 {(option: AddOption) => (
@@ -188,7 +188,7 @@ export function AddItemBox({
                     }
                     value={option}
                     onClick={() => add(option)}
-                    className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-surface-sunken [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted"
+                    className="flex cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-fs-2 outline-none select-none data-highlighted:bg-surface-sunken [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted"
                   >
                     {option.kind === "song" ? (
                       <>
@@ -207,7 +207,7 @@ export function AddItemBox({
                           )}
                         </span>
                         {inList.has(option.song.id) && (
-                          <span className="ml-auto shrink-0 rounded-control bg-surface-sunken px-1.5 py-0.5 text-xs text-muted">
+                          <span className="ml-auto shrink-0 rounded-control bg-surface-sunken px-1.5 py-0.5 text-fs-1 text-muted">
                             {t.inList}
                           </span>
                         )}
@@ -250,7 +250,7 @@ export function AddItemBox({
       {note !== undefined ? (
         note
       ) : addable.length === 0 ? (
-        <p className="text-sm text-muted">
+        <p className="text-fs-2 text-muted">
           {canAddSongs
             ? rich(t.noSongs, {
                 link: (chunk) => (

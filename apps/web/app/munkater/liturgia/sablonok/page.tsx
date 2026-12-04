@@ -18,7 +18,7 @@ export default async function TemplatesPage() {
   const templates = await env.repos.servicePlans.listTemplates(env.ctx);
   return (
     <div className="flex max-w-3xl flex-col gap-5" data-testid="templates-page">
-      <ButtonLink href="/munkater/liturgia" variant="secondary" size="sm" className="self-start">
+      <ButtonLink href="/munkater/liturgia" variant="outline" size="sm" className="self-start">
         {t("back")}
       </ButtonLink>
       <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">

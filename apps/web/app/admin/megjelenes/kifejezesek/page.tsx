@@ -87,7 +87,7 @@ export default async function TermsPage() {
   }));
 
   return (
-    <section aria-labelledby="terms-page-heading" className="grid gap-6">
+    <section aria-labelledby="terms-page-heading" className="grid grid-cols-1 gap-6">
       <div>
         <h2 id="terms-page-heading" className="font-heading text-fs-5 font-semibold">
           {t("title")}

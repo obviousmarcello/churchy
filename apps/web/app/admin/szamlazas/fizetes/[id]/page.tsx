@@ -37,7 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Alert tone="warning" title={t("mockTitle")}>
         <p>{t("mockBody")}</p>
       </Alert>
-      <dl className="grid max-w-md gap-2 rounded-md border-2 border-border-strong bg-surface-raised p-4">
+      <dl className="grid max-w-md gap-2 rounded-card border border-border bg-surface-raised p-4">
         <div>
           <dt className="text-fs-2 text-muted">{t("merchant")}</dt>
           <dd className="font-semibold">{t("merchantName")}</dd>
@@ -63,7 +63,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         >
           {t("confirm")}
         </ButtonLink>
-        <ButtonLink href="/admin/szamlazas" variant="secondary">
+        <ButtonLink href="/admin/szamlazas" variant="outline">
           {t("cancel")}
         </ButtonLink>
       </div>

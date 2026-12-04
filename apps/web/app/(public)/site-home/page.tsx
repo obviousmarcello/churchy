@@ -22,7 +22,9 @@ import { homeBands, type Band } from "@/lib/home/sections";
 import { SITE_BASE_HEADER } from "@/lib/site-base";
 import { jsonLdScript } from "@/lib/locations";
 import { getRequestNow } from "@/server/clock";
-import { getHomeNextServices } from "@/server/public-schedule";
+import { getHomeNextServices, getHomeWeek } from "@/server/public-schedule";
+import { isBoardSite } from "@/server/public-theme";
+import { ServiceBoard } from "@/components/tabla/service-board";
 import { getChurchJsonLd, getPublicSite } from "@/server/public-seo";
 import { getRequestRepositories } from "@/server/repositories";
 import { getSiteHref } from "@/server/site-base";
@@ -57,8 +59,15 @@ export default async function HomePage() {
   if (site === null) notFound();
   const { config, tenant } = site;
   const [common, now] = await Promise.all([getT("common"), getRequestNow()]);
-  const jsonLd = await getChurchJsonLd(now);
-  const hasHero = config.home.some((s) => s.type === "hero");
+  const [jsonLd, board] = await Promise.all([getChurchJsonLd(now), isBoardSite()]);
+  // Tábla (theme A): the service board is the first screen, so it has no hero and comes first.
+  const sections = board
+    ? [
+        ...config.home.filter((s) => s.type === "nextServices"),
+        ...config.home.filter((s) => s.type !== "hero" && s.type !== "nextServices"),
+      ]
+    : config.home;
+  const hasHero = sections.some((s) => s.type === "hero");
 
   return (
     <PageShell
@@ -73,7 +82,7 @@ export default async function HomePage() {
         />
       ) : null}
       {hasHero ? null : <h1 className="sr-only">{tenant.name}</h1>}
-      {homeBands(config.home).map((band, i) => (
+      {homeBands(sections).map((band, i) => (
         <BandView key={i} band={band} />
       ))}
     </PageShell>
@@ -151,6 +160,18 @@ async function WideSection({ section }: { section: HomeSection }) {
     ]);
     if (view === null) return null;
     const locations = await repos.locations.list(site.ctx);
+    if (await isBoardSite()) {
+      const week = await getHomeWeek();
+      return (
+        <ServiceBoard
+          view={view}
+          now={now}
+          locations={locations}
+          serviceTypes={config.serviceTypes}
+          week={week}
+        />
+      );
+    }
     return (
       <NextServicesStrip
         view={view}

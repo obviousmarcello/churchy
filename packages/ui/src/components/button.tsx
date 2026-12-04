@@ -6,10 +6,11 @@ import { cn } from "../cn";
  * - `secondary`: other actions (subtle tinted fill, no border).
  * - `outline`: neutral action on busy or tinted backgrounds (hairline border).
  * - `ghost`: low-emphasis / text action, toolbar and row actions.
+ * - `ghostDanger`: the same quiet action in the danger colour (a row's or editor's *Törlés*).
  * - `destructive`: deletes or cancels something irreversibly (`danger` is the older alias).
  */
 export type ButtonVariant =
-  "primary" | "secondary" | "outline" | "ghost" | "destructive" | "danger";
+  "primary" | "secondary" | "outline" | "ghost" | "ghostDanger" | "destructive" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /*
@@ -27,8 +28,7 @@ const base =
   "disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:not-aria-busy:opacity-55";
 
 const destructive =
-  "border-transparent bg-danger text-surface-raised shadow-xs hover:bg-[color-mix(in_oklab,var(--c-danger)_85%,black)] " +
-  "hover:shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--c-danger)_70%,transparent)]";
+  "border-transparent bg-danger text-surface-raised shadow-xs hover:bg-[color-mix(in_oklab,var(--c-danger)_85%,black)] ";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
@@ -38,6 +38,7 @@ const variants: Record<ButtonVariant, string> = {
   outline:
     "border-border bg-surface-raised text-text shadow-xs hover:border-border-strong hover:bg-surface-raised hover:shadow-card",
   ghost: "border-transparent bg-transparent text-primary hover:bg-primary-soft active:bg-press",
+  ghostDanger: "border-transparent bg-transparent text-danger hover:bg-danger-soft active:bg-press",
   destructive,
   danger: destructive,
 };

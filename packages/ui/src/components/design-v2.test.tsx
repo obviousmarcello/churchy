@@ -19,6 +19,7 @@ import {
   Radio,
   Reveal,
   SegmentedControl,
+  SegmentedNav,
   SideNav,
   Stagger,
   Tabs,
@@ -252,5 +253,24 @@ describe("motion helpers", () => {
     );
     expect(screen.getByText("oldal")).toBeInTheDocument();
     expect(pageTransitionTypes).toEqual([PAGE_TRANSITION_TYPE]);
+  });
+});
+
+describe("SegmentedNav", () => {
+  it("is one joined group of links with the current one marked", () => {
+    render(
+      <SegmentedNav
+        label="Szűrés állapot szerint"
+        data-testid="seg"
+        items={[
+          { label: "Mind", href: "?", current: true },
+          { label: "Új", href: "?allapot=uj" },
+        ]}
+      />,
+    );
+    const nav = screen.getByRole("navigation", { name: "Szűrés állapot szerint" });
+    expect(nav).toHaveAttribute("data-testid", "seg");
+    expect(screen.getByRole("link", { name: "Mind" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Új" })).not.toHaveAttribute("aria-current");
   });
 });

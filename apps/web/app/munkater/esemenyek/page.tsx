@@ -49,8 +49,8 @@ export default async function EventsPage() {
           ) : undefined
         }
       />
-      <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-8 px-4 py-6 sm:px-6">
-        <p className="text-sm text-muted">{t.lead}</p>
+      <div data-reveal="" className="flex w-full max-w-3xl flex-col gap-8">
+        <p className="text-fs-2 text-muted">{t.lead}</p>
         <nav aria-label={t.title} className="flex flex-wrap gap-2">
           <Link
             href="/munkater/esemenyek/naptar"
@@ -108,10 +108,10 @@ async function EventList({
                 className="flex flex-col gap-1 rounded-card border border-hairline bg-surface-raised px-4 py-3 shadow-xs transition-[box-shadow,translate] duration-(--dur-2) ease-spring hover:-translate-y-px hover:shadow-card focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <span className="font-medium">{event.title}</span>
-                <span className="text-sm text-muted">
+                <span className="text-fs-2 text-muted">
                   <LocalDateTime date={event.startsAt} options={WHEN} />
                 </span>
-                <span className="flex gap-2 text-xs text-muted">
+                <span className="flex gap-2 text-fs-1 text-muted">
                   {event.rrule && <span>{m.events.seriesBadge}</span>}
                   {event.isPrivate && <span>{m.events.privateBadge}</span>}
                 </span>

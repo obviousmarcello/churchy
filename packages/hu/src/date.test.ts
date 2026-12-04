@@ -200,15 +200,16 @@ describe("relative day labels", () => {
     expect(formatRelativeDay("2026-11-11", now)).toBe("Tegnap");
   });
 
-  it("falls back to weekday and date", () => {
-    expect(formatRelativeDay("2026-11-14", now)).toBe("Szombat, nov. 14.");
-    expect(formatRelativeDay("2026-11-15", now)).toBe("Vasárnap, nov. 15.");
-    expect(formatRelativeDay("2026-11-10", now)).toBe("Kedd, nov. 10.");
+  it("falls back to the date first and a lower-case weekday", () => {
+    expect(formatRelativeDay("2026-11-14", now)).toBe("nov. 14., szombat");
+    expect(formatRelativeDay("2026-11-15", now)).toBe("nov. 15., vasárnap");
+    expect(formatRelativeDay("2026-11-10", now)).toBe("nov. 10., kedd");
+    expect(formatRelativeDay("2026-12-02", "2026-11-28")).toBe("dec. 2., szerda");
   });
 
   it("supports lower-case labels", () => {
     expect(formatRelativeDay("2026-11-12", now, { lowercase: true })).toBe("ma");
-    expect(formatRelativeDay("2026-11-15", now, { lowercase: true })).toBe("vasárnap, nov. 15.");
+    expect(formatRelativeDay("2026-11-15", now, { lowercase: true })).toBe("nov. 15., vasárnap");
   });
 
   it("evaluates now in Budapest, not UTC", () => {

@@ -56,6 +56,15 @@
   --color-border-strong: var(--c-border-strong);
   --color-focus: var(--c-focus);
   --color-inverse: var(--c-inverse);
+  /* Tábla's board (theme A): the board, its text, rails and the marker written on it. */
+  --color-board: var(--board);
+  --color-board-text: var(--board-text);
+  --color-board-muted: var(--board-muted);
+  --color-board-rail: var(--board-rail);
+  --color-board-mark: var(--board-mark);
+  --color-tile: var(--tile);
+  --color-tile-ink: var(--tile-ink);
+  --color-marker: var(--marker);
   --color-inverse-text: var(--c-inverse-text);
   --color-inverse-muted: var(--c-inverse-muted);
   --color-inverse-accent: var(--c-inverse-accent);

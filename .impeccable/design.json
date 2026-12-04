@@ -1,61 +1,295 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T00:00:00Z",
+  "generatedAt": "2026-12-01T12:00:00Z",
   "title": "Design System: Churchy (product world)",
-  "scope": "Product world only: the [data-ui=\"admin\"] variant (packages/themes/src/css/admin.css). Church public-site themes (klasszikus, letisztult, kozossegi) are out of scope and get their own direction rounds.",
+  "scope": "Product world only: the [data-ui=\"admin\"] variant (packages/themes/src/css/admin.css). Church public-site themes (klasszikus, letisztult, kozossegi) are out of scope and get their own direction rounds. Merged 2026-12-01: adds Munkatér, the signed-in app (/munkater/* and /admin/* as one app; website editing is its Weboldal section), light-only until Phases 3-4 verify dark.",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Parish Green", "canonical": "#005f3f", "darkCounterpart": "#6ccea1", "tonalRamp": ["#00281a", "#003d28", "#005f3f", "#2c7a5a", "#5a9a7e", "#8fbda7", "#c3ddd0", "#ebf2ef"] },
-      "primary-soft": { "role": "primary", "displayName": "Parish Green Soft", "canonical": "color-mix(in oklab, #005f3f 8%, #ffffff)", "note": "Approximated as #ebf2ef in button-secondary; dark is 12% over #161b18." },
-      "surface": { "role": "neutral", "displayName": "Vestry White", "canonical": "#fcfdfc", "darkCounterpart": "#101412" },
-      "surface-raised": { "role": "neutral", "displayName": "Paper White", "canonical": "#ffffff", "darkCounterpart": "#161b18" },
-      "surface-sunken": { "role": "neutral", "displayName": "Sacristy Grey", "canonical": "#f0f3f1", "darkCounterpart": "#0b0e0c" },
-      "surface-app": { "role": "neutral", "displayName": "Office Canvas", "canonical": "#f5f8f6", "darkCounterpart": "#0d100e" },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#131a16", "darkCounterpart": "#e8ecea", "tonalRamp": ["#131a16", "#2a322e", "#414a45", "#5d6661", "#7a837e", "#a4aca7", "#dce1de", "#f0f3f1"] },
-      "muted": { "role": "neutral", "displayName": "Slate Muted", "canonical": "#414a45", "darkCounterpart": "#afb6b2" },
-      "border": { "role": "neutral", "displayName": "Hairline", "canonical": "#dce1de", "darkCounterpart": "#2a2f2d" },
-      "border-strong": { "role": "neutral", "displayName": "Control Edge", "canonical": "#7a837e", "darkCounterpart": "#707673" },
-      "inverse": { "role": "neutral", "displayName": "Night Inverse", "canonical": "#0e1913", "darkCounterpart": "#070a08" },
-      "inverse-accent": { "role": "primary", "displayName": "Mint Inverse", "canonical": "#86d9b0", "darkCounterpart": "#6ccea1" },
-      "danger": { "role": "semantic", "displayName": "Danger", "canonical": "#8f1d1d", "darkCounterpart": "#f4a3a0" },
-      "success": { "role": "semantic", "displayName": "Success", "canonical": "#1d5a2e", "darkCounterpart": "#9fd9ab" },
-      "warning": { "role": "semantic", "displayName": "Warning", "canonical": "#6b4200", "darkCounterpart": "#f2c879" },
-      "info": { "role": "semantic", "displayName": "Info", "canonical": "#164a7a", "darkCounterpart": "#a6c8f0" }
+      "primary": {
+        "role": "primary",
+        "displayName": "Parish Green",
+        "canonical": "#005f3f",
+        "darkCounterpart": "#6ccea1",
+        "tonalRamp": [
+          "#00281a",
+          "#003d28",
+          "#005f3f",
+          "#2c7a5a",
+          "#5a9a7e",
+          "#8fbda7",
+          "#c3ddd0",
+          "#ebf2ef"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Parish Green Soft",
+        "canonical": "color-mix(in oklab, #005f3f 8%, #ffffff)",
+        "note": "Approximated as #ebf2ef in button-secondary; dark is 12% over #161b18."
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Vestry White",
+        "canonical": "#fcfdfc",
+        "darkCounterpart": "#101412"
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "darkCounterpart": "#161b18"
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sacristy Grey",
+        "canonical": "#f0f3f1",
+        "darkCounterpart": "#0b0e0c"
+      },
+      "surface-app": {
+        "role": "neutral",
+        "displayName": "Office Canvas",
+        "canonical": "#f5f8f6",
+        "darkCounterpart": "#0d100e"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#131a16",
+        "darkCounterpart": "#e8ecea",
+        "tonalRamp": [
+          "#131a16",
+          "#2a322e",
+          "#414a45",
+          "#5d6661",
+          "#7a837e",
+          "#a4aca7",
+          "#dce1de",
+          "#f0f3f1"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#414a45",
+        "darkCounterpart": "#afb6b2"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dce1de",
+        "darkCounterpart": "#2a2f2d"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#7a837e",
+        "darkCounterpart": "#707673"
+      },
+      "inverse": {
+        "role": "neutral",
+        "displayName": "Night Inverse",
+        "canonical": "#0e1913",
+        "darkCounterpart": "#070a08"
+      },
+      "inverse-accent": {
+        "role": "primary",
+        "displayName": "Mint Inverse",
+        "canonical": "#86d9b0",
+        "darkCounterpart": "#6ccea1"
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger",
+        "canonical": "#8f1d1d",
+        "darkCounterpart": "#f4a3a0"
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success",
+        "canonical": "#1d5a2e",
+        "darkCounterpart": "#9fd9ab"
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning",
+        "canonical": "#6b4200",
+        "darkCounterpart": "#f2c879"
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Info",
+        "canonical": "#164a7a",
+        "darkCounterpart": "#a6c8f0"
+      },
+      "church-primary": {
+        "role": "external",
+        "displayName": "Church Colour (per tenant)",
+        "canonical": "site.theme.colors.primary",
+        "note": "Not a product token. Appears only in the 32px monogram tile; text is readableTextOn(color, #ffffff, #131a16)."
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Landing hero headline only." },
-      "headline": { "displayName": "Headline", "purpose": "Page titles of sign-in, info, draft and onboarding pages (40px from lg on draft/onboarding)." },
-      "section": { "displayName": "Section", "purpose": "Landing section headings (32px from lg); app sub-sections use 22px or 24-30px at 600." },
-      "title": { "displayName": "Title", "purpose": "Step titles, feature terms, example names; hero lead at 400." },
-      "body": { "displayName": "Body", "purpose": "Running text, 48-68ch measures." },
-      "caption": { "displayName": "Caption", "purpose": "Help text, privacy columns, captions, footer meta, badges." },
-      "label": { "displayName": "Label", "purpose": "Field labels above fields, disclosure summaries, button text." },
-      "small": { "displayName": "Small", "purpose": "Preview frame bar labels only." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles of sign-in, info, draft and onboarding pages (40px from lg on draft/onboarding). Also every Munkatér page title (32px, 700, -0.02em) with a muted 19px lead."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Landing section headings (32px from lg); app sub-sections use 22px or 24-30px at 600."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step titles, feature terms, example names; hero lead at 400."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, 48-68ch measures."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Help text, privacy columns, captions, footer meta, badges."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels above fields, disclosure summaries, button text."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Preview frame bar labels only."
+      },
+      "app-headings": {
+        "displayName": "App headings",
+        "purpose": "Munkatér: 32px bold page title; 22px semibold tab-view H2 below section tabs; 19px semibold block H2; 14px semibold muted sidebar group headings."
+      }
     },
     "shadows": [
-      { "name": "shadow-xs", "value": "0 1px 1px rgb(14 25 19 / 0.06)", "dark": "0 1px 1px rgb(0 0 0 / 0.3)", "purpose": "Whisper under buttons, inputs, the joined start bar, flat cards." },
-      { "name": "shadow-card", "value": "0 1px 2px rgb(14 25 19 / 0.05), 0 2px 6px -2px rgb(14 25 19 / 0.07)", "dark": "0 1px 2px rgb(0 0 0 / 0.35)", "purpose": "Raised cards and the draft page's CTA panel." },
-      { "name": "shadow-raised", "value": "0 2px 4px -1px rgb(14 25 19 / 0.07), 0 10px 24px -8px rgb(14 25 19 / 0.14)", "dark": "0 2px 4px -1px rgb(0 0 0 / 0.4), 0 10px 24px -8px rgb(0 0 0 / 0.5)", "purpose": "The one floating object per view: the browser-framed preview." },
-      { "name": "shadow-overlay", "value": "0 6px 16px -4px rgb(14 25 19 / 0.12), 0 24px 56px -16px rgb(14 25 19 / 0.28)", "dark": "0 6px 16px -4px rgb(0 0 0 / 0.45), 0 24px 56px -16px rgb(0 0 0 / 0.6)", "purpose": "Dialogs, popovers, menus." },
-      { "name": "shadow-primary", "value": "none", "purpose": "The primary-button glow is switched off in the product world." },
-      { "name": "focus-ring", "value": "outline: 3px solid var(--c-focus); outline-offset: 2px", "purpose": "Global :focus-visible; fields add a 5px 14% green halo." }
+      {
+        "name": "shadow-xs",
+        "value": "0 1px 1px rgb(14 25 19 / 0.06)",
+        "dark": "0 1px 1px rgb(0 0 0 / 0.3)",
+        "purpose": "Whisper under buttons, inputs, the joined start bar, flat cards."
+      },
+      {
+        "name": "shadow-card",
+        "value": "0 1px 2px rgb(14 25 19 / 0.05), 0 2px 6px -2px rgb(14 25 19 / 0.07)",
+        "dark": "0 1px 2px rgb(0 0 0 / 0.35)",
+        "purpose": "Raised cards and the draft page's CTA panel."
+      },
+      {
+        "name": "shadow-raised",
+        "value": "0 2px 4px -1px rgb(14 25 19 / 0.07), 0 10px 24px -8px rgb(14 25 19 / 0.14)",
+        "dark": "0 2px 4px -1px rgb(0 0 0 / 0.4), 0 10px 24px -8px rgb(0 0 0 / 0.5)",
+        "purpose": "The one floating object per view: the browser-framed preview."
+      },
+      {
+        "name": "shadow-overlay",
+        "value": "0 6px 16px -4px rgb(14 25 19 / 0.12), 0 24px 56px -16px rgb(14 25 19 / 0.28)",
+        "dark": "0 6px 16px -4px rgb(0 0 0 / 0.45), 0 24px 56px -16px rgb(0 0 0 / 0.6)",
+        "purpose": "Dialogs, popovers, menus."
+      },
+      {
+        "name": "shadow-primary",
+        "value": "none",
+        "purpose": "The primary-button glow is switched off in the product world."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid var(--c-focus); outline-offset: 2px",
+        "purpose": "Global :focus-visible; fields add a 5px 14% green halo."
+      },
+      {
+        "name": "drawer",
+        "value": "var(--shadow-overlay) + scrim rgb(19 26 22 / 0.3)",
+        "purpose": "Phone navigation drawer over a 30% ink scrim."
+      }
     ],
     "motion": [
-      { "name": "dur-1", "value": "120ms", "purpose": "Press, colour, small state changes." },
-      { "name": "dur-2", "value": "200ms", "purpose": "Hover, focus ring, nav link tint." },
-      { "name": "dur-3", "value": "320ms", "purpose": "Disclosure open/close, overlays." },
-      { "name": "ease-standard", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Default state transitions." },
-      { "name": "ease-emphasized", "value": "cubic-bezier(0.05, 0.7, 0.1, 1)", "purpose": "Opening disclosures and overlays." },
-      { "name": "motion-lift", "value": "0px", "purpose": "No hover lift in the product world." },
-      { "name": "motion-press", "value": "0.98", "purpose": "Scale while a button is pressed." },
-      { "name": "entrance", "value": "none", "purpose": "Reveal/Stagger animations are disabled under [data-ui=\"admin\"]." }
+      {
+        "name": "dur-1",
+        "value": "120ms",
+        "purpose": "Press, colour, small state changes."
+      },
+      {
+        "name": "dur-2",
+        "value": "200ms",
+        "purpose": "Hover, focus ring, nav link tint."
+      },
+      {
+        "name": "dur-3",
+        "value": "320ms",
+        "purpose": "Disclosure open/close, overlays."
+      },
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Default state transitions."
+      },
+      {
+        "name": "ease-emphasized",
+        "value": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+        "purpose": "Opening disclosures and overlays."
+      },
+      {
+        "name": "motion-lift",
+        "value": "0px",
+        "purpose": "No hover lift in the product world."
+      },
+      {
+        "name": "motion-press",
+        "value": "0.98",
+        "purpose": "Scale while a button is pressed."
+      },
+      {
+        "name": "entrance",
+        "value": "none",
+        "purpose": "Reveal/Stagger animations are disabled under [data-ui=\"admin\"]."
+      },
+      {
+        "name": "button-transition",
+        "value": "background-color, border-color, color, box-shadow, translate, scale",
+        "purpose": "Opacity is not transitioned: disabled state switches instantly."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px", "purpose": "Gutter 24px, section spacing 64px, wizard step labels." },
-      { "name": "md", "value": "768px", "purpose": "Header anchor links; 3-column steps." },
-      { "name": "lg", "value": "1024px", "purpose": "Gutter 32px, two-column hero, split section headings." }
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Gutter 24px, section spacing 64px, wizard step labels."
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Header anchor links; 3-column steps."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Gutter 32px, two-column hero, split section headings."
+      },
+      {
+        "name": "lg (app)",
+        "value": "1024px",
+        "purpose": "Munkatér sidebar replaces the phone top bar, drawer and bottom bar."
+      }
     ],
-    "layout": { "contentMax": "75rem", "gutter": "16px / 24px / 32px", "headerHeight": "64px", "controlMinHeight": "44px" }
+    "layout": {
+      "contentMax": "75rem",
+      "gutter": "16px / 24px / 32px",
+      "headerHeight": "64px",
+      "controlMinHeight": "44px",
+      "appSidebarWidth": "16.5rem",
+      "appContentMax": "72rem",
+      "appContentPadding": "40px sides/top, 64px bottom from lg; gutter, 24px top, 112px bottom on phones",
+      "appTopBarHeight": "56px",
+      "appBottomBarHeight": "56px",
+      "appDrawerWidth": "min(20rem, 86vw)",
+      "sidebarScrollPadding": "128px top and bottom",
+      "todayAside": "20rem, 48px gap from lg"
+    }
   },
   "components": [
     {
@@ -136,11 +370,65 @@
       "description": "Native details between hairline rules; chevron turns.",
       "html": "<details class=\"ds-disc\"><summary>Hol tároljuk az adatokat?<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>Az Európai Unióban.</p></details>",
       "css": ".ds-disc { border-top:1px solid var(--c-border,#dce1de); border-bottom:1px solid var(--c-border,#dce1de); font-family:Figtree, system-ui, sans-serif; } .ds-disc summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:12px 16px; border-radius:8px; list-style:none; cursor:pointer; font-size:1.0625rem; font-weight:600; color:var(--c-text,#131a16); transition:background-color 200ms; } .ds-disc summary::-webkit-details-marker { display:none; } .ds-disc summary:hover { background:color-mix(in oklab, var(--c-text,#131a16) 4%, transparent); } .ds-disc summary:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:2px; } .ds-disc summary svg { color:var(--c-muted,#414a45); transition:transform 320ms cubic-bezier(0.2,0,0,1); } .ds-disc[open] summary svg { transform:rotate(180deg); } .ds-disc p { margin:0; padding:4px 16px 16px; color:var(--c-muted,#414a45); max-width:62ch; }"
+    },
+    {
+      "name": "App Sidebar",
+      "kind": "nav",
+      "refersTo": "app-sidebar",
+      "description": "Munkatér sidebar: pinned church head and search, grouped text-only items, pinned muted foot.",
+      "html": "<nav class=\"ds-side\"><div class=\"ds-side-head\"><a class=\"ds-side-church\" href=\"#\"><span class=\"ds-tile\">ST</span><span class=\"ds-side-name\"><b>Szent Tivadar Plébánia</b><small>Munkatér</small></span></a><button class=\"ds-jump\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><span>Ugrás…</span><kbd>⌘K</kbd></button></div><ul class=\"ds-side-list\"><li><a href=\"#\" aria-current=\"page\">Ma</a></li><li><a href=\"#\">Naptár</a></li><li><a href=\"#\">Foglalás</a></li></ul><h2 class=\"ds-side-group\">Liturgia és zene</h2><ul class=\"ds-side-list\"><li><a href=\"#\">Liturgia</a></li><li><a href=\"#\">Énektár</a></li></ul><div class=\"ds-side-foot\"><a href=\"#\">Weboldal megtekintése</a></div></nav>",
+      "css": ".ds-side { display:flex; flex-direction:column; gap:20px; width:264px; padding:0 12px; background:var(--c-surface-app,#f5f8f6); border-right:1px solid var(--c-border,#dce1de); font-family:Figtree, system-ui, sans-serif; } .ds-side-head { display:grid; gap:12px; margin:0 -12px; padding:16px 16px 12px; border-bottom:1px solid var(--c-border,#dce1de); } .ds-side-church { display:flex; align-items:center; gap:10px; min-height:44px; text-decoration:none; } .ds-tile { display:grid; place-items:center; width:32px; height:32px; border-radius:6px; background:#7a2533; color:#fff; font-size:0.9375rem; font-weight:700; } .ds-side-name { display:grid; line-height:1.2; } .ds-side-name b { font-size:1.0625rem; font-weight:600; color:var(--c-text,#131a16); } .ds-side-name small { font-size:0.875rem; color:var(--c-muted,#414a45); } .ds-jump { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border:1px solid var(--c-border,#dce1de); border-radius:6px; background:var(--c-surface-raised,#fff); color:var(--c-muted,#414a45); font:400 1.0625rem Figtree, system-ui, sans-serif; cursor:pointer; transition:border-color 200ms, color 200ms; } .ds-jump span { flex:1; text-align:left; } .ds-jump kbd { padding:0 6px; border:1px solid var(--c-border,#dce1de); border-radius:4px; font:400 0.875rem Figtree, system-ui, sans-serif; } .ds-jump:hover { border-color:var(--c-border-strong,#7a837e); color:var(--c-text,#131a16); } .ds-jump:focus-visible, .ds-side-list a:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:2px; } .ds-side-group { margin:0; padding:0 12px 4px; font-size:0.875rem; font-weight:600; color:var(--c-muted,#414a45); } .ds-side-list { display:grid; gap:2px; margin:0; padding:0; list-style:none; } .ds-side-list a, .ds-side-foot a { display:flex; align-items:center; min-height:44px; padding:0 12px; border-radius:6px; color:var(--c-text,#131a16); font-size:1.0625rem; text-decoration:none; transition:background-color 200ms; } .ds-side-list a:hover, .ds-side-foot a:hover { background:color-mix(in oklab, var(--c-text,#131a16) 4%, transparent); } .ds-side-list a[aria-current=page] { background:color-mix(in oklab, var(--c-primary,#005f3f) 8%, #fff); color:var(--c-primary,#005f3f); font-weight:600; } .ds-side-foot { margin:0 -12px; padding:8px 12px 16px; border-top:1px solid var(--c-border,#dce1de); } .ds-side-foot a { color:var(--c-muted,#414a45); }"
+    },
+    {
+      "name": "Phone Bottom Bar",
+      "kind": "nav",
+      "refersTo": "app-bottom-tab",
+      "description": "Up to four text-only places on phones; current tab green with a 2px top rule.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\">Ma</a><a href=\"#\">Naptár</a><a href=\"#\" aria-current=\"page\">Foglalás</a><a href=\"#\">Liturgia</a></nav>",
+      "css": ".ds-tabs { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); border-top:1px solid var(--c-border,#dce1de); background:var(--c-surface,#fcfdfc); font-family:Figtree, system-ui, sans-serif; } .ds-tabs a { display:flex; align-items:center; justify-content:center; min-height:56px; padding:0 4px; color:var(--c-muted,#414a45); font-size:0.9375rem; font-weight:500; line-height:1.2; text-decoration:none; } .ds-tabs a[aria-current=page] { color:var(--c-primary,#005f3f); font-weight:600; box-shadow:inset 0 2px 0 var(--c-primary,#005f3f); } .ds-tabs a:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:-3px; }"
+    },
+    {
+      "name": "App Page Header",
+      "kind": "custom",
+      "description": "32px bold title, muted lead, the one primary action right-aligned.",
+      "html": "<header class=\"ds-phead\"><div><h1>Naptár</h1><p>2026. december</p></div><button class=\"ds-phead-btn\">Új esemény</button></header>",
+      "css": ".ds-phead { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px 32px; font-family:Figtree, system-ui, sans-serif; } .ds-phead h1 { margin:0; font-size:2rem; font-weight:700; line-height:1.25; letter-spacing:-0.02em; color:var(--c-text,#131a16); } .ds-phead p { margin:4px 0 0; font-size:1.1875rem; color:var(--c-muted,#414a45); } .ds-phead-btn { min-height:44px; padding:0 18px; border:0; border-radius:6px; background:var(--c-primary,#005f3f); color:#fff; font:600 1.0625rem Figtree, system-ui, sans-serif; box-shadow:0 1px 1px rgb(14 25 19 / 0.06); cursor:pointer; transition:background-color 200ms; } .ds-phead-btn:hover { background:color-mix(in oklab, var(--c-primary,#005f3f) 86%, black); } .ds-phead-btn:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:2px; }"
+    },
+    {
+      "name": "Joined Button Group",
+      "kind": "custom",
+      "refersTo": "segment",
+      "description": "Previous/today/next and view switches in one bordered control; current segment soft green.",
+      "html": "<nav class=\"ds-seg\"><a href=\"#\">Nap</a><a href=\"#\">Hét</a><a href=\"#\" aria-current=\"page\">Hónap</a><a href=\"#\">Napirend</a></nav>",
+      "css": ".ds-seg { display:inline-flex; overflow:hidden; border:1px solid var(--c-border-strong,#7a837e); border-radius:6px; background:var(--c-surface-raised,#fff); font-family:Figtree, system-ui, sans-serif; } .ds-seg a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 14px; color:var(--c-text,#131a16); font-size:1.0625rem; font-weight:500; text-decoration:none; transition:background-color 200ms; } .ds-seg a + a { border-left:1px solid var(--c-border,#dce1de); } .ds-seg a:hover { background:color-mix(in oklab, var(--c-text,#131a16) 4%, transparent); } .ds-seg a[aria-current=page] { background:color-mix(in oklab, var(--c-primary,#005f3f) 8%, #fff); color:var(--c-primary,#005f3f); font-weight:600; } .ds-seg a:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:-3px; }"
+    },
+    {
+      "name": "Underline Section Tabs",
+      "kind": "nav",
+      "refersTo": "tab-underline",
+      "description": "Text tabs on a hairline; current tab ink semibold over a 2px green underline; optional count.",
+      "html": "<nav class=\"ds-utabs\"><a href=\"#\" aria-current=\"page\">Foglaltság</a><a href=\"#\">Termek</a><a href=\"#\">Jóváhagyás <span>2</span></a></nav>",
+      "css": ".ds-utabs { display:flex; gap:24px; overflow-x:auto; border-bottom:1px solid var(--c-border,#dce1de); font-family:Figtree, system-ui, sans-serif; } .ds-utabs a { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-bottom:-1px; padding:0 4px; border-bottom:2px solid transparent; color:var(--c-muted,#414a45); font-size:1.0625rem; font-weight:500; white-space:nowrap; text-decoration:none; transition:color 200ms; } .ds-utabs a:hover { color:var(--c-text,#131a16); } .ds-utabs a[aria-current=page] { border-bottom-color:var(--c-primary,#005f3f); color:var(--c-text,#131a16); font-weight:600; } .ds-utabs a:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:2px; } .ds-utabs span { padding:0 6px; border-radius:4px; background:var(--c-surface-sunken,#f0f3f1); color:var(--c-muted,#414a45); font-size:0.9375rem; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Hairline Block",
+      "kind": "custom",
+      "description": "A page block: hairline top rule, 19px heading with count, hairline-divided rows with an outline row action.",
+      "html": "<section class=\"ds-block\"><h2>Jóváhagyásra vár <span>2</span></h2><ul><li><b>Kóruspróba</b><span class=\"ds-mut\">Hittanterem · dec. 3. 18:00</span><button class=\"ds-rowbtn\">Megnyitás</button></li><li><b>HR-2026-014</b><span class=\"ds-mut\">HR-kérés</span><button class=\"ds-rowbtn\">Megnyitás</button></li></ul></section>",
+      "css": ".ds-block { padding-top:16px; border-top:1px solid var(--c-border,#dce1de); font-family:Figtree, system-ui, sans-serif; color:var(--c-text,#131a16); } .ds-block h2 { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:1.1875rem; font-weight:600; } .ds-block h2 span { padding:0 6px; border-radius:4px; background:var(--c-surface-sunken,#f0f3f1); color:var(--c-muted,#414a45); font-size:0.9375rem; font-variant-numeric:tabular-nums; } .ds-block ul { margin:0; padding:0; list-style:none; } .ds-block li { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:44px; padding:8px 0; font-size:1.0625rem; } .ds-block li + li { border-top:1px solid var(--c-border,#dce1de); } .ds-mut { color:var(--c-muted,#414a45); } .ds-rowbtn { margin-left:auto; min-height:44px; padding:0 16px; border:1px solid var(--c-border,#dce1de); border-radius:6px; background:var(--c-surface-raised,#fff); color:var(--c-text,#131a16); font:600 0.9375rem Figtree, system-ui, sans-serif; box-shadow:0 1px 1px rgb(14 25 19 / 0.06); cursor:pointer; transition:border-color 200ms, box-shadow 200ms; } .ds-rowbtn:hover { border-color:var(--c-border-strong,#7a837e); } .ds-rowbtn:focus-visible { outline:3px solid var(--c-focus,#005f3f); outline-offset:2px; }"
+    },
+    {
+      "name": "Occupancy Timeline",
+      "kind": "custom",
+      "refersTo": "occupancy-timeline",
+      "description": "Signature: a room's day on a success-soft bar; booked ink 70%, pending warning, service green; swatch legend.",
+      "html": "<div class=\"ds-tl\"><div class=\"ds-tl-bar\" aria-hidden=\"true\"><span style=\"left:20%;width:12%\" class=\"b\"></span><span style=\"left:45%;width:8%\" class=\"p\"></span><span style=\"left:70%;width:10%\" class=\"s\"></span></div><ul class=\"ds-tl-legend\"><li><i class=\"f\"></i>Szabad</li><li><i class=\"b\"></i>Foglalt</li><li><i class=\"p\"></i>Jóváhagyásra vár</li><li><i class=\"s\"></i>Szertartás</li></ul></div>",
+      "css": ".ds-tl { display:grid; gap:12px; font-family:Figtree, system-ui, sans-serif; } .ds-tl-bar { position:relative; height:32px; border-radius:6px; background:var(--c-success-soft,#e5f2e7); } .ds-tl-bar span { position:absolute; top:0; bottom:0; border-radius:6px; } .ds-tl .b { background:color-mix(in oklab, var(--c-text,#131a16) 70%, transparent); } .ds-tl .p { background:var(--c-warning,#6b4200); } .ds-tl .s { background:var(--c-primary,#005f3f); } .ds-tl-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0; padding:0; list-style:none; color:var(--c-muted,#414a45); font-size:0.9375rem; } .ds-tl-legend li { display:inline-flex; align-items:center; gap:8px; } .ds-tl-legend i { width:12px; height:12px; border-radius:2px; } .ds-tl-legend i.f { background:var(--c-success-soft,#e5f2e7); box-shadow:0 0 0 1px var(--c-border,#dce1de); }"
     }
   ],
   "narrative": {
     "northStar": "The Well-Kept Office",
-    "overview": "Churchy's own chrome is the category standard for a website builder and workspace, played straight: the patterns a person who has used Linear, Notion, Squarespace, Planning Center or Stripe already trusts, executed with precision rather than novelty. The audience is a parish priest, office administrator or volunteer editor, often 55 or older, on an office PC or a phone. The world earns trust by being calm, legible and obviously working: the landing's first viewport is a real start form beside the product doing its job, not an illustration of it.\n\nHierarchy comes from space, weight and hairline rules, not from boxes. Sections are separated by full-width 1 px rules and by a step between the near-white page and the faintly sunken app canvas; lists are rows divided by hairlines; a container appears only when the content is a real object (the preview frame, the draft's call to action, a request). One deep green carries actions, current state and focus; everything else is green-tinted neutrals. Dark mode mirrors the light world one to one and is opt-in per surface.\n\nThe product carries no religious symbols and no church kitsch; that belongs to each church's own theme. Surfaces load straight into the task with no entrance choreography.",
+    "overview": "Churchy's own chrome is the category standard for a website builder and workspace, played straight: the patterns a person who has used Linear, Notion, Squarespace, Planning Center or Stripe already trusts, executed with precision rather than novelty. The audience is a parish priest, office administrator or volunteer editor, often 55 or older, on an office PC or a phone. The world earns trust by being calm, legible and obviously working: the landing's first viewport is a real start form beside the product doing its job, not an illustration of it.\n\nHierarchy comes from space, weight and hairline rules, not from boxes. Sections are separated by full-width 1 px rules and by a step between the near-white page and the faintly sunken app canvas; lists are rows divided by hairlines; a container appears only when the content is a real object (the preview frame, the draft's call to action, a request). One deep green carries actions, current state and focus; everything else is green-tinted neutrals. Dark mode mirrors the light world one to one and is opt-in per surface.\n\nThe product carries no religious symbols and no church kitsch; that belongs to each church's own theme. Surfaces load straight into the task with no entrance choreography.\n\nThe signed-in app is one app, **Munkatér**: workspace and website editing (its *Weboldal* section) share one sidebar on the Office Canvas, one jump-to search and one content field on Vestry White. The church appears only as its own name, monogram and colour in a small tile at the top of the sidebar; everything else is the product world.",
     "keyCharacteristics": [
       "Figtree only, 400 to 700, for headings, UI and data; tabular numerals for times and step numbers.",
       "Near-white green-tinted neutrals, ink text, one deep green accent; all text pairs reach 7:1.",
@@ -151,14 +439,66 @@
       "Light and dark as equals, dark enabled per surface with `data-scheme`."
     ],
     "rules": [
-      { "name": "The One Green Rule", "body": "The accent (#005f3f / #6ccea1) marks primary actions, current selection, links and focus only. `--c-accent` is the same green; there is no second brand colour, and the coloured glow under primary buttons (`--shadow-primary`) is switched off in this world.", "section": "colors" },
-      { "name": "The Seven-to-One Rule", "body": "Every text pair in light and dark reaches 7:1; control borders reach 3:1. A new neutral or semantic value ships only with both measured.", "section": "colors" },
-      { "name": "The Opt-In Dark Rule", "body": "Dark mode exists only where a surface sets `data-scheme=\"auto\"` (follows the device) or `data-scheme=\"dark\"` on its `AdminScope`. A surface that has not been reviewed in dark stays light.", "section": "colors" },
-      { "name": "The One Family Rule", "body": "Figtree 400, 500, 600 and 700 are the only faces loaded for the product. No display serif, no second sans, no mono for UI data.", "section": "typography" },
-      { "name": "The Weight-Not-Box Rule", "body": "A heading separates itself by weight and size against the 17 px body, never by an icon above it, a coloured label above it or a box around it.", "section": "typography" },
-      { "name": "The Split Heading Rule", "body": "On wide screens a section's heading and lead sit in their own column beside the content; they never centre above a grid of equal cards.", "section": "layout" },
-      { "name": "The One Floating Object Rule", "body": "Per view, at most one object carries the raised shadow: the thing the visitor is meant to watch. Everything else rests on the surface.", "section": "elevation" },
-      { "name": "The No-Lift Rule", "body": "Hover never moves anything here: `--motion-lift` and `--motion-lift-sm` are 0. Hover changes colour; press scales to 0.98.", "section": "elevation" }
+      {
+        "name": "The One Green Rule",
+        "body": "The accent (#005f3f / #6ccea1) marks primary actions, current selection, links and focus only. `--c-accent` is the same green; there is no second brand colour, and the coloured glow under primary buttons (`--shadow-primary`) is switched off in this world.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seven-to-One Rule",
+        "body": "Every text pair in light and dark reaches 7:1; control borders reach 3:1. A new neutral or semantic value ships only with both measured.",
+        "section": "colors"
+      },
+      {
+        "name": "The Opt-In Dark Rule",
+        "body": "Dark mode exists only where a surface sets `data-scheme=\"auto\"` (follows the device) or `data-scheme=\"dark\"` on its `AdminScope`. A surface that has not been reviewed in dark stays light.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Figtree 400, 500, 600 and 700 are the only faces loaded for the product. No display serif, no second sans, no mono for UI data.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight-Not-Box Rule",
+        "body": "A heading separates itself by weight and size against the 17 px body, never by an icon above it, a coloured label above it or a box around it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Split Heading Rule",
+        "body": "On wide screens a section's heading and lead sit in their own column beside the content; they never centre above a grid of equal cards.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Floating Object Rule",
+        "body": "Per view, at most one object carries the raised shadow: the thing the visitor is meant to watch. Everything else rests on the surface.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Lift Rule",
+        "body": "Hover never moves anything here: `--motion-lift` and `--motion-lift-sm` are 0. Hover changes colour; press scales to 0.98.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Light-Until-Verified Rule",
+        "body": "Munkatér is light-only until Phases 3 and 4 have verified every page in dark: its `AdminScope` carries no `data-scheme`. The platform pages already follow the device with `data-scheme=\"auto\"`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Church Tile Rule",
+        "body": "Inside Munkatér the church's own primary colour appears in exactly one place: the 32 px monogram tile (6 px radius, 15 px bold initials) beside the church name. Its text colour is chosen by contrast (`readableTextOn(color, \"#ffffff\", \"#131a16\")`), never fixed. The church colour never tints navigation, buttons or current state; those stay Parish Green.",
+        "section": "colors"
+      },
+      {
+        "name": "The Phone-Safe Grid Rule",
+        "body": "A grid that holds a wide table or other horizontally scrolling content declares `grid-cols-1` (or `minmax(0, …)` tracks) so its track can shrink, and every horizontal scroll wrapper is `relative` so absolutely positioned screen-reader-only content (a hidden caption) cannot widen the page. No screen scrolls sideways at 360 px.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Primary Rule",
+        "body": "One primary button per screen, in the page header (*Új esemény*, *Új kérés*). Actions repeated on every row of a list (*Foglalás* on each room) are small outline buttons; shortcut actions in the *Ma* header are outline too.",
+        "section": "components"
+      }
     ],
     "dos": [
       "**Do** scope every product surface with `AdminScope` (`data-ui=\"admin\"`) and set `data-scheme=\"auto\"` only once its dark look has been reviewed.",
@@ -167,7 +507,11 @@
       "**Do** keep every control at least 44 px tall and keep the 3 px green focus outline at 2 px offset.",
       "**Do** use tabular numerals for times, phone numbers and step numbers.",
       "**Do** show the product working (the live import, real screens with fictitious demo data) instead of describing it.",
-      "**Do** write UI text in informal Hungarian (tegező) from `messages/hu.json`, with labels that name their action."
+      "**Do** write UI text in informal Hungarian (tegező) from `messages/hu.json`, with labels that name their action.",
+      "**Do** open every Munkatér page with the 32 px bold title, a muted lead or date below it and the page's one primary action right-aligned; make repeated row actions small outline buttons.",
+      "**Do** build app lists as hairline-ruled blocks and rows, and related navigation as one joined button group.",
+      "**Do** keep wide tables in `grid-cols-1` / `minmax(0, …)` tracks inside a `relative` scroll wrapper, so no page scrolls sideways on a phone.",
+      "**Do** show the church in Munkatér only as its name and its 32 px monogram tile in its own colour, with contrast-chosen text."
     ],
     "donts": [
       "**Don't** use Inter, Roboto, Open Sans or Arial as the primary face, any face on Impeccable's overused list, or a display serif anywhere in the product.",
@@ -179,7 +523,9 @@
       "**Don't** use bounce or elastic easing for new motion; state changes run 120 to 320 ms and honour reduced motion.",
       "**Don't** put religious symbols, stained-glass gradients, parchment, doves or gold flourishes in Churchy's chrome.",
       "**Don't** fall back to unmodified shadcn or Tailwind default radius, spacing and shadows; use these tokens.",
-      "**Don't** use pills for status; pills are for filter chips only."
+      "**Don't** use pills for status; pills are for filter chips only.",
+      "**Don't** add a second header bar above the content on desktop, pill tabs, or stacks of shadowed cards in Munkatér.",
+      "**Don't** let the church colour reach navigation, buttons or current state, or enable dark mode in Munkatér before Phases 3 and 4 verify it."
     ]
   }
 }

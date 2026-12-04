@@ -52,6 +52,7 @@ export type StoredTheme = StoredSiteConfig["theme"];
 
 /** Contract font pairings (SDD §5.2) → the pairing ids of `@churchy/themes`. */
 export const FONT_PAIRING: Record<StoredTheme["fontPairing"], FontPairingId> = {
+  board: "tabla",
   "serif-classic": "klasszikus",
   humanist: "letisztult",
   "modern-sans": "kozossegi",
@@ -89,10 +90,9 @@ export function storedThemeToConfig(theme: StoredTheme): ThemeConfig {
  */
 export function themeFromSiteTheme(theme: StoredTheme): ThemeConfig {
   const resolved = storedThemeToConfig(theme);
-  const [issue] = validateThemeConfig(resolved);
-  return issue
-    ? { ...resolved, colors: { ...resolved.colors, primary: issue.suggestion } }
-    : resolved;
+  const colors = { ...resolved.colors };
+  for (const issue of validateThemeConfig(resolved)) colors[issue.field] = issue.suggestion;
+  return { ...resolved, colors };
 }
 
 /** A church's site config: its denomination, term overrides and theme over the platform defaults. */
@@ -113,15 +113,18 @@ export function siteConfigForTenant(tenant: Tenant): SiteConfig {
 
 /**
  * The diocese context (SDD §25.7) has no church and no public site of its own: it renders with
- * the neutral *Általános keresztény* preset (no denomination's words, e.g. no *szentmise*), the
- * platform theme and the organization's name.
+ * the platform theme, the organization's name and the organization's own denomination preset, so
+ * a Catholic diocese speaks of *plébániák* (redesign Phase 5, 2026-12-04; SDD §25.7 said the
+ * neutral preset). Without an organization it falls back to the neutral *Általános keresztény*.
  */
-export function siteConfigForOrganization(org: Pick<Organization, "name"> | null): SiteConfig {
+export function siteConfigForOrganization(
+  org: Pick<Organization, "name" | "denomination"> | null,
+): SiteConfig {
   return {
     tenantId: null,
     name: org?.name ?? FALLBACK_SITE_CONFIG.name,
     theme: defaultThemeConfig("klasszikus"),
-    denomination: "general",
+    denomination: org?.denomination ?? "general",
     terminology: {},
   };
 }

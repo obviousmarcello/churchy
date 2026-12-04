@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { PageHeader } from "@/components/music/page-header";
 import { getI18n } from "@/i18n/music/server";
 import { requirePageUser } from "@/server/music/auth";
 import { getMyNotificationPreferences } from "@/server/music/models/notification-preferences";
@@ -29,18 +28,20 @@ export default async function NotificationsPage() {
     isWorkspaceModuleOn("ws.music.sheet.live"),
   ]);
   return (
-    <div className="flex flex-1 flex-col">
-      <PageHeader title={m.notifications.page.title} />
-      <div data-reveal="" className="flex w-full max-w-xl flex-col gap-6 px-4 py-6 sm:px-6">
-        <p className="text-sm text-muted">{m.notifications.page.lead}</p>
-        <NotificationsForm preferences={preferences} pushEnabled={pushConfig() !== null} />
-        <PushSettings
-          publicKey={pushConfig()?.publicKey ?? null}
-          liveSession={settings.liveSession}
-          devices={settings.devices}
-          showLive={liveOn}
-        />
-      </div>
+    <div className="grid max-w-2xl gap-6">
+      <header>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+          {m.notifications.page.title}
+        </h1>
+        <p className="mt-1 mb-0 text-fs-4 text-muted">{m.notifications.page.lead}</p>
+      </header>
+      <NotificationsForm preferences={preferences} pushEnabled={pushConfig() !== null} />
+      <PushSettings
+        publicKey={pushConfig()?.publicKey ?? null}
+        liveSession={settings.liveSession}
+        devices={settings.devices}
+        showLive={liveOn}
+      />
     </div>
   );
 }

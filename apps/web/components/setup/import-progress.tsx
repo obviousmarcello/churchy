@@ -33,12 +33,7 @@ export function ImportProgress({ progress }: { progress: Progress }) {
               ? stageText(last, "done")
               : t("starting")}
       </p>
-      <progress
-        className="h-3 w-full accent-primary"
-        max={IMPORT_STAGES.length}
-        value={done}
-        aria-label={t("bar")}
-      />
+      <progress className="w-full" max={IMPORT_STAGES.length} value={done} aria-label={t("bar")} />
       <ol className="grid gap-2" aria-label={t("list")}>
         {IMPORT_STAGES.map((stage) => {
           const isDone = progress.completed.includes(stage);
