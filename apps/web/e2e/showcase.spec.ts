@@ -18,7 +18,9 @@ test.describe("component showcase", () => {
   test("has landmarks and a working skip link", async ({ page }) => {
     await page.goto(SHOWCASE);
     await expect(page.getByRole("main")).toBeVisible();
-    await expect(page.getByRole("contentinfo")).toBeVisible();
+    // The operator frame, not the marketing header and footer.
+    await expect(page.locator('nav[aria-label="Üzemeltetői menü"]')).toBeAttached();
+    await expect(page.getByTestId("dev-marker")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Komponenstár" })).toBeVisible();
 
     // The demo chip floats last in the tab order, so the skip link is the first focusable element.
@@ -63,7 +65,7 @@ test.describe("component showcase", () => {
   test("axe: 0 serious/critical violations with a dialog open", async ({ page }) => {
     await page.goto(SHOWCASE);
     await page.getByRole("button", { name: "Törlés megerősítése" }).click();
-    await expect(page.getByRole("dialog", { name: "Biztosan törli?" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Biztosan törlöd?" })).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
   });
 
@@ -168,12 +170,36 @@ test.describe("fonts", () => {
 });
 
 test.describe("runtime theming (no rebuild)", () => {
-  const primaryButton = (page: Page) => page.getByTestId("playground-apply");
+  // The preview region is the only part of the page in a church's theme.
+  const primaryButton = (page: Page) => page.getByTestId("showcase-preview-primary");
+  const region = (page: Page) => page.getByTestId("showcase-church-preview");
 
-  test("the default config renders Klasszikus burgundy", async ({ page }) => {
+  test("the gallery itself is the product system: only the preview region is a church theme", async ({
+    page,
+  }) => {
+    await page.goto(`${SHOWCASE}?primary=%230b3c5d`);
+    // Parish Green, whatever the preview is set to.
+    expect(await bgOf(page.getByTestId("playground-apply"))).toBe("rgb(0, 95, 63)");
+    await expect(region(page)).toHaveAttribute("data-theme", "klasszikus");
+    const heading = await page
+      .getByRole("heading", { level: 1, name: "Komponenstár" })
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(heading).toContain("Figtree");
+  });
+
+  test("the default config renders Klasszikus burgundy in the preview", async ({ page }) => {
     await page.goto(SHOWCASE);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "klasszikus");
     expect(await bgOf(primaryButton(page))).toBe("rgb(110, 31, 46)");
+  });
+
+  test("the Tábla theme is offered and scopes to the preview", async ({ page }) => {
+    await page.goto(`${SHOWCASE}?theme=tabla`);
+    await expect(region(page)).toHaveAttribute("data-theme", "tabla");
+    await expect(
+      page.getByTestId("showcase-theme-switch").getByRole("link", { name: "Tábla" }),
+    ).toHaveAttribute("aria-current", "page");
+    // The radius step is not offered for the square Tábla.
+    await expect(page.getByLabel("Lekerekítés")).toHaveCount(0);
   });
 
   test("colours in the config change the appearance on the server render", async ({ page }) => {
@@ -201,9 +227,10 @@ test.describe("runtime theming (no rebuild)", () => {
 
   test("editing the config on the page re-themes it live", async ({ page }) => {
     await page.goto(SHOWCASE);
+    await page.waitForLoadState("networkidle"); // hydrated: the playground is a client form
     const before = await bgOf(primaryButton(page));
     await page.getByTestId("playground-primary").fill("#005f73");
-    await primaryButton(page).click();
+    await page.getByTestId("playground-apply").click();
     await page.mouse.move(0, 0); // leave the hover state
     await expect.poll(() => bgOf(primaryButton(page))).toBe("rgb(0, 95, 115)");
     expect(before).not.toBe("rgb(0, 95, 115)");
@@ -213,8 +240,9 @@ test.describe("runtime theming (no rebuild)", () => {
 
   test("a primary colour below 4.5:1 is flagged with a suggestion", async ({ page }) => {
     await page.goto(SHOWCASE);
+    await page.waitForLoadState("networkidle");
     await page.getByTestId("playground-primary").fill("#d9a441");
-    await primaryButton(page).click();
+    await page.getByTestId("playground-apply").click();
     await expect(page.getByTestId("playground-message")).toContainText("Javasolt árnyalat");
   });
 });

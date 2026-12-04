@@ -39,10 +39,14 @@ test.describe("media library", () => {
     const items = page.getByTestId("media-grid").getByRole("listitem");
     const before = await items.count();
 
+    // The native "Choose File" text is the browser's language: a Hungarian button stands in for it.
+    await expect(page.getByText("Choose File")).toHaveCount(0);
+    await expect(page.getByText("Nincs kiválasztott fájl")).toBeVisible();
+    await expect(page.getByText("Fájl kiválasztása", { exact: true })).toBeVisible();
     await page.getByLabel("Fájl", { exact: true }).setInputFiles(fakeImage);
     await page.getByRole("button", { name: "Feltöltés", exact: true }).click();
-    await expect(page.getByText("Adja meg a képleírást", { exact: false })).toBeVisible();
-    await expect(page.getByText("meg kell erősítenie", { exact: false })).toBeVisible();
+    await expect(page.getByText("Add meg a képleírást", { exact: false })).toBeVisible();
+    await expect(page.getByText("meg kell erősítened", { exact: false })).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
 
     await page.getByLabel("Képleírás (alt szöveg)").fill("Az orgona a karzaton");
@@ -65,7 +69,7 @@ test.describe("media library", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Képleírás (alt szöveg)").fill("");
     await dialog.getByRole("button", { name: "Mentés" }).click();
-    await expect(dialog.getByText("Adja meg a képleírást", { exact: false })).toBeVisible();
+    await expect(dialog.getByText("Add meg a képleírást", { exact: false })).toBeVisible();
     await dialog.getByLabel("Képleírás (alt szöveg)").fill("Új leírás");
     await dialog.getByRole("button", { name: "Mentés" }).click();
     await expect(page.getByAltText("Új leírás")).toBeVisible();

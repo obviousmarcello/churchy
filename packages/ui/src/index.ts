@@ -113,7 +113,10 @@ export {
 } from "./components/primitives";
 export {
   SegmentedControl,
+  SegmentedNav,
   type SegmentedControlProps,
+  type SegmentedNavItem,
+  type SegmentedNavProps,
   type SegmentedOption,
 } from "./components/segmented";
 export { MenuItem, Popover, type MenuItemProps, type PopoverProps } from "./components/popover";
@@ -135,12 +138,14 @@ export {
   Address,
   BankAccount,
   FormattedDate,
+  FormattedDateRange,
   FormattedTime,
   PersonName,
   Phone,
   type AddressProps,
   type BankAccountProps,
   type FormattedDateProps,
+  type FormattedDateRangeProps,
   type FormattedDateStyle,
   type FormattedTimeProps,
   type PersonNameProps,

@@ -13,7 +13,7 @@ import {
   type RadiusStep,
   type ThemeConfig,
 } from "@churchy/themes";
-import { Button, ButtonLink, Input, Select } from "@churchy/ui";
+import { Button, Input, Select } from "@churchy/ui";
 
 export interface ThemePlaygroundLabels {
   primaryLabel: string;
@@ -27,13 +27,12 @@ export interface ThemePlaygroundLabels {
   invalidColor: string;
   contrastOk: string;
   contrastBad: string;
-  previewButton: string;
-  previewLink: string;
 }
 
 /**
  * Dev-only live editor: proves that a ThemeConfig change re-themes the page at runtime (no rebuild)
- * by calling `applyTheme()` on the showcase scope element.
+ * by calling `applyTheme()` on the church preview region of the showcase (the only part of the page
+ * that wears a church's theme).
  */
 export function ThemePlayground({
   scopeId,
@@ -59,6 +58,7 @@ export function ThemePlayground({
     setColorError(errors);
     if (errors.primary || errors.accent) return;
     const config = resolveThemeConfig({
+      themeId: initial.themeId,
       colors: { primary: next.primary, accent: next.accent },
       radius: next.radius,
     });
@@ -91,7 +91,7 @@ export function ThemePlayground({
   }
 
   function reset() {
-    const d = defaultThemeConfig("klasszikus");
+    const d = defaultThemeConfig(initial.themeId);
     setPrimary(d.colors.primary);
     setAccent(d.colors.accent);
     setRadius(d.radius);
@@ -120,12 +120,15 @@ export function ThemePlayground({
         autoComplete="off"
         data-testid="playground-accent"
       />
-      <Select
-        label={labels.radiusLabel}
-        value={radius}
-        onChange={(e) => setRadius(e.target.value as RadiusStep)}
-        options={RADIUS_STEPS.map((step) => ({ value: step, label: labels.radiusOptions[step] }))}
-      />
+      {/* Tábla is cut square: the radius step is not offered for it. */}
+      {initial.themeId === "tabla" ? null : (
+        <Select
+          label={labels.radiusLabel}
+          value={radius}
+          onChange={(e) => setRadius(e.target.value as RadiusStep)}
+          options={RADIUS_STEPS.map((step) => ({ value: step, label: labels.radiusOptions[step] }))}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3 md:col-span-3">
         <Button type="submit" data-testid="playground-apply">
           {labels.apply}
@@ -133,12 +136,6 @@ export function ThemePlayground({
         <Button type="button" variant="secondary" onClick={reset}>
           {labels.reset}
         </Button>
-        <Button type="button" variant="ghost">
-          {labels.previewButton}
-        </Button>
-        <ButtonLink href="#tema" variant="secondary">
-          {labels.previewLink}
-        </ButtonLink>
         <p
           aria-live="polite"
           data-testid="playground-message"

@@ -1,6 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Address, BankAccount, FormattedDate, FormattedTime, PersonName, Phone } from "../index";
+import {
+  Address,
+  BankAccount,
+  FormattedDate,
+  FormattedDateRange,
+  FormattedTime,
+  PersonName,
+  Phone,
+} from "../index";
 
 describe("FormattedDate", () => {
   it("defaults to the long Hungarian format inside <time>", () => {
@@ -27,6 +35,11 @@ describe("FormattedDate", () => {
     expect(screen.getByText("Holnap")).toBeInTheDocument();
     rerender(<FormattedDate value="2026-11-12" format="relative" now={now} lowercase />);
     expect(screen.getByText("ma")).toBeInTheDocument();
+  });
+
+  it("relative labels outside today and tomorrow put the date first, then the weekday", () => {
+    render(<FormattedDate value="2026-12-02" format="relative" now="2026-11-28T10:00:00+01:00" />);
+    expect(screen.getByText("dec. 2., szerda")).toBeInTheDocument();
   });
 
   it("converts instants to Budapest civil dates", () => {
@@ -105,5 +118,20 @@ describe("BankAccount", () => {
     expect(screen.getByText("HU42 1177 3016 1111 1018 0000 0000")).toBeInTheDocument();
     rerender(<BankAccount value=" nem szám " format="iban" />);
     expect(screen.getByText("nem szám")).toBeInTheDocument();
+  });
+});
+
+describe("FormattedDateRange", () => {
+  it("collapses a repeated month and keeps the ISO bounds", () => {
+    render(<FormattedDateRange start="2027-01-13" end="2027-01-19" data-testid="r" />);
+    const el = screen.getByTestId("r");
+    expect(el).toHaveTextContent("jan. 13–19.");
+    expect(el).toHaveAttribute("data-start", "2027-01-13");
+    expect(el).toHaveAttribute("data-end", "2027-01-19");
+  });
+
+  it("shows both years across a year end", () => {
+    render(<FormattedDateRange start="2026-12-28" end="2027-01-03" />);
+    expect(screen.getByText("2026. dec. 28. – 2027. jan. 3.")).toBeInTheDocument();
   });
 });

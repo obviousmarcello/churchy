@@ -30,7 +30,7 @@ describe("only allow-listed files may import server/platform-db", () => {
     "apps/web/proxy.ts",
     "apps/web/lib/host-resolution.ts",
     "apps/web/app/(platform)/konzol/page.tsx",
-    "apps/web/app/(platform)/platform/webhely-epito/page.tsx",
+    "apps/web/app/platform/webhely-epito/page.tsx",
     "apps/web/server/site-builder-run.ts",
     "apps/web/server/site-builder-admin.ts",
     "apps/web/server/jobs/site-builder-purge.ts",

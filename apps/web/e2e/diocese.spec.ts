@@ -57,6 +57,10 @@ test.describe("Diocesan portal (D-85)", () => {
     await axe(page);
 
     await page.getByTestId("filter-status").getByRole("link", { name: "Lezárt" }).click();
+    // One joined group per filter; the current segment is marked, not a separate solid button.
+    await expect(
+      page.getByTestId("filter-status").getByRole("link", { name: "Lezárt" }),
+    ).toHaveAttribute("aria-current", "page");
     await expect(page.getByTestId("portal-count")).toContainText("0");
     expect((await page.request.get("/egyhazmegye/kerelmek/nincs-ilyen")).status()).toBe(404);
   });
@@ -79,6 +83,9 @@ test.describe("Diocesan portal (D-85)", () => {
 
     await page.getByTestId("close").click();
     await expect(page.getByTestId("ticket-status")).toHaveAttribute("data-status", "lezart");
+    // Nothing left to do: the "Teendők" heading goes with its buttons.
+    await expect(page.getByTestId("ticket-actions")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Teendők" })).toHaveCount(0);
 
     // The parish owner sees every diocesan access with the reference number only.
     await switchPersona(page, "tulajdonos");
