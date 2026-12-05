@@ -8,6 +8,8 @@
  * --c-primary, --c-accent, their pairs and the fonts are written at runtime from the ThemeConfig;
  * the values below equal the defaults in registry.ts (a unit test enforces that).
  */
+/* Also the fallback when <html> has no data-theme. */
+:root:not([data-theme]),
 [data-theme="tabla"] {
   /* Surfaces: the tile white is the page. */
   --c-surface: #f7f6f2;

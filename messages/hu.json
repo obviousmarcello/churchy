@@ -857,9 +857,6 @@
         "previewButton": "Minta gomb",
         "previewLink": "Minta hivatkozás",
         "themeLabel": "Téma",
-        "themeKlasszikus": "Klasszikus",
-        "themeLetisztult": "Letisztult",
-        "themeKozossegi": "Közösségi",
         "themeTabla": "Tábla",
         "themeUjsag": "Újság",
         "previewLabel": "Egyházi téma előnézete",
@@ -2270,17 +2267,11 @@
         "theme": "Téma",
         "themeNames": {
           "tabla": "Tábla",
-          "ujsag": "Újság",
-          "klasszikus": "Klasszikus",
-          "letisztult": "Letisztult",
-          "kozossegi": "Közösségi"
+          "ujsag": "Újság"
         },
         "themeDescriptions": {
           "tabla": "Az időpontok nagy számtáblákon, mint az énekszámtáblán: a miserend és a heti hirdetés a kezdőlap.",
-          "ujsag": "A gyülekezet saját kétszínű újsága: a hét alkalma a címoldalon, keltezett hasábok, az alkalmak a lap tetején.",
-          "klasszikus": "Hagyományos, talpas betűk, krémszínű háttér.",
-          "letisztult": "Modern és áttekinthető, szögletes formák, sok fehér tér.",
-          "kozossegi": "Barátságos, lekerekített formák, meleg színek."
+          "ujsag": "A gyülekezet saját kétszínű újsága: a hét alkalma a címoldalon, keltezett hasábok, az alkalmak a lap tetején."
         },
         "current": "Kiválasztva",
         "colors": "Színek",
@@ -2293,10 +2284,7 @@
         "fonts": "Betűpár",
         "fontOptions": {
           "board": "Keskeny talpatlan és könyvbetű (Tábla)",
-          "bulletin": "Vastag címbetű és írógépes adatok (Újság)",
-          "serif-classic": "Talpas (Klasszikus)",
-          "humanist": "Egyszerű talpatlan (Letisztult)",
-          "modern-sans": "Lekerekített (Közösségi)"
+          "bulletin": "Vastag címbetű és írógépes adatok (Újság)"
         },
         "hero": "Nyitókép elrendezése",
         "heroOptions": {

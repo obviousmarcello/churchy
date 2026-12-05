@@ -30,7 +30,7 @@ function oneOf<T extends string>(list: readonly T[], value: unknown): T | undefi
  */
 export function resolveThemeConfig(input: ThemeConfigInput | null | undefined = {}): ThemeConfig {
   const raw: Record<string, unknown> = (input ?? {}) as Record<string, unknown>;
-  const themeId = oneOf(THEME_IDS, raw.themeId) ?? "klasszikus";
+  const themeId = oneOf(THEME_IDS, raw.themeId) ?? "tabla";
   const base = defaultThemeConfig(themeId);
   const colors = (raw.colors ?? {}) as Record<string, unknown>;
   return {

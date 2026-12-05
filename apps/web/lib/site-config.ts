@@ -7,13 +7,15 @@ import type {
 } from "@churchy/contracts";
 import { effectiveConfig } from "@churchy/presets";
 import {
-  FONT_PAIRINGS,
   THEMES,
   defaultThemeConfig,
+  migrateStoredTheme,
   resolveThemeConfig,
   validateThemeConfig,
   type FontPairingId,
+  type MigratedTheme,
   type RadiusStep,
+  type StoredFontPairing,
   type ThemeConfig,
 } from "@churchy/themes";
 
@@ -43,20 +45,20 @@ export interface SiteConfig {
 export const FALLBACK_SITE_CONFIG: SiteConfig = Object.freeze({
   tenantId: null,
   name: "Belvárosi Plébánia",
-  theme: defaultThemeConfig("klasszikus"),
+  theme: defaultThemeConfig("tabla"),
   denomination: "rk",
   terminology: {},
 });
 
-export type StoredTheme = StoredSiteConfig["theme"];
+/** A stored theme as `effectiveConfig()` returns it: retired ids already mapped (FR-104). */
+export type StoredTheme = MigratedTheme<StoredSiteConfig["theme"]>;
+/** A theme as it may be stored, retired ids included. */
+export type RawStoredTheme = StoredSiteConfig["theme"];
 
-/** Contract font pairings (SDD §5.2) → the pairing ids of `@churchy/themes`. */
-export const FONT_PAIRING: Record<StoredTheme["fontPairing"], FontPairingId> = {
+/** Contract font pairings of the launch themes (SDD §5.2) → the pairing ids of `@churchy/themes`. */
+export const FONT_PAIRING: Record<StoredFontPairing, FontPairingId> = {
   board: "tabla",
   bulletin: "bulletin",
-  "serif-classic": "klasszikus",
-  humanist: "letisztult",
-  "modern-sans": "kozossegi",
 };
 
 /** Contract radius steps → `@churchy/themes` radius steps. */
@@ -66,16 +68,20 @@ export const RADIUS: Record<StoredTheme["radius"], RadiusStep> = {
   large: "round",
 };
 
-/** The stored site theme as a `@churchy/themes` config, without any contrast correction. */
-export function storedThemeToConfig(theme: StoredTheme): ThemeConfig {
-  const themeId = THEMES[theme.themeId].available ? theme.themeId : "klasszikus";
-  const pairing = FONT_PAIRING[theme.fontPairing];
+/**
+ * The stored site theme as a `@churchy/themes` config, without contrast correction for a launch
+ * theme. A retired or unknown theme id (FR-104) is first mapped by `migrateStoredTheme()`, here
+ * without a denomination (`effectiveConfig()` has normally done it already, by denomination).
+ */
+export function storedThemeToConfig(theme: RawStoredTheme): ThemeConfig {
+  const migrated = migrateStoredTheme(theme);
+  const themeId = THEMES[migrated.themeId].available ? migrated.themeId : "tabla";
   return resolveThemeConfig({
     themeId,
-    colors: { primary: theme.colors.primary, accent: theme.colors.secondary },
-    fontPairing: FONT_PAIRINGS[pairing].shipped ? pairing : defaultThemeConfig(themeId).fontPairing,
-    heroStyle: theme.heroStyle,
-    radius: RADIUS[theme.radius],
+    colors: { primary: migrated.colors.primary, accent: migrated.colors.secondary },
+    fontPairing: FONT_PAIRING[migrated.fontPairing],
+    heroStyle: migrated.heroStyle,
+    radius: RADIUS[migrated.radius],
   });
 }
 
@@ -83,13 +89,12 @@ export function storedThemeToConfig(theme: StoredTheme): ThemeConfig {
  * The stored site theme (`siteConfig.theme`, contract shape) as a `@churchy/themes` config:
  *
  * - `colors.secondary` (the decorative colour) is the themes' `accent`;
- * - a theme whose stylesheet has not shipped (`THEMES[id].available`) renders on the Klasszikus
- *   stylesheet, and an unshipped font pairing falls back to the theme's own fonts, so a tenant never
- *   gets an unstyled page (all three themes ship today);
+ * - a theme whose stylesheet has not shipped (`THEMES[id].available`) renders on the Tábla
+ *   stylesheet, so a tenant never gets an unstyled page (both launch themes ship today);
  * - a primary colour that fails contrast on the surface (FR-103) is replaced by its nearest
  *   accessible shade.
  */
-export function themeFromSiteTheme(theme: StoredTheme): ThemeConfig {
+export function themeFromSiteTheme(theme: RawStoredTheme): ThemeConfig {
   const resolved = storedThemeToConfig(theme);
   const colors = { ...resolved.colors };
   for (const issue of validateThemeConfig(resolved)) colors[issue.field] = issue.suggestion;
@@ -124,7 +129,7 @@ export function siteConfigForOrganization(
   return {
     tenantId: null,
     name: org?.name ?? FALLBACK_SITE_CONFIG.name,
-    theme: defaultThemeConfig("klasszikus"),
+    theme: defaultThemeConfig("tabla"),
     denomination: org?.denomination ?? "general",
     terminology: {},
   };

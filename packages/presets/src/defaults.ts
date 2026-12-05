@@ -1,4 +1,5 @@
 import type { ModuleKey, SiteConfig } from "@churchy/contracts";
+import type { MigratedTheme } from "@churchy/themes";
 import { forms } from "./forms";
 import type { SectionTermKey } from "./schema";
 import type { TermForms } from "@churchy/contracts";
@@ -54,17 +55,20 @@ export const PLATFORM_MODULES: Record<ModuleKey, boolean> = {
  */
 export type PlatformDefaults = Omit<
   SiteConfig,
-  "identity" | "denomination" | "navigation" | "home"
->;
+  "identity" | "denomination" | "navigation" | "home" | "theme"
+> & {
+  /** Only the launch themes (FR-104); a stored retired theme is mapped by `effectiveConfig()`. */
+  theme: MigratedTheme<SiteConfig["theme"]>;
+};
 
 export const PLATFORM_DEFAULTS: PlatformDefaults = {
   terminology: PLATFORM_SECTION_TERMS,
   theme: {
-    themeId: "klasszikus",
-    colors: { primary: "#6e1f2e", secondary: "#c9a24b" },
-    fontPairing: "serif-classic",
-    heroStyle: "image-full",
-    radius: "small",
+    themeId: "tabla",
+    colors: { primary: "#1f2a26", secondary: "#e8502f" },
+    fontPairing: "board",
+    heroStyle: "text-only",
+    radius: "none",
   },
   modules: PLATFORM_MODULES,
   footer: { showMap: true, links: [] },

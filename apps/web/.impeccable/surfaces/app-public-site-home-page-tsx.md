@@ -27,4 +27,4 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 Board colour (primary), marker colour (accent), font pairing (tabla default; others as alternatives), density, logo in the masthead. The contrast validator checks tile ink on tile, board text on board and marker on both.
 
 ## Open
-- Theme B (community-led) follows in Phase 7; old themes klasszikus/letisztult/kozossegi retire after it, with stored configs mapped.
+- Theme B (community-led) shipped in Phase 7; the old themes klasszikus/letisztult/kozossegi retired on 2026-12-04, with stored configs mapped on read (`migrateStoredTheme()`).

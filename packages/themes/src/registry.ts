@@ -34,22 +34,6 @@ export const FONT_PAIRINGS: Record<FontPairingId, FontPairing> = {
     body: `"Bricolage Grotesque", "Bricolage Grotesque Fallback", ${SANS_FALLBACK}`,
     shipped: true,
   },
-  klasszikus: {
-    heading:
-      '"Cormorant Garamond", "Cormorant Garamond Fallback", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
-    body: `"Source Sans 3", "Source Sans 3 Fallback", ${SANS_FALLBACK}`,
-    shipped: true,
-  },
-  letisztult: {
-    heading: `"Inter", "Inter Fallback", ${SANS_FALLBACK}`,
-    body: `"Inter", "Inter Fallback", ${SANS_FALLBACK}`,
-    shipped: true,
-  },
-  kozossegi: {
-    heading: `"Nunito", "Nunito Fallback", ${SANS_FALLBACK}`,
-    body: `"Nunito Sans", "Nunito Sans Fallback", ${SANS_FALLBACK}`,
-    shipped: true,
-  },
 };
 
 export interface RadiusScale {
@@ -77,7 +61,7 @@ export const RADIUS_SCALES: Record<RadiusStep, RadiusScale> = {
 
 export interface ThemeDefinition {
   id: ThemeId;
-  /** Whether the theme's stylesheet exists yet. Others fall back to Klasszikus styling. */
+  /** Whether the theme's stylesheet exists yet. A theme without one falls back to Tábla styling. */
   available: boolean;
   /** Page surface and body text colours; used for contrast maths on the configurable colours. */
   surface: string;
@@ -123,48 +107,9 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
       radius: "square",
     },
   },
-  klasszikus: {
-    id: "klasszikus",
-    available: true,
-    surface: "#fbf6ea",
-    surfaceSunken: "#f3ead6",
-    text: "#2b2118",
-    defaults: {
-      colors: { primary: "#6e1f2e", accent: "#c9a24b" },
-      fontPairing: "klasszikus",
-      heroStyle: "image-full",
-      radius: "soft",
-    },
-  },
-  letisztult: {
-    id: "letisztult",
-    available: true,
-    surface: "#fdfcfa",
-    surfaceSunken: "#f1eee8",
-    text: "#1c1b1a",
-    defaults: {
-      colors: { primary: "#1f3a5f", accent: "#e07a5f" },
-      fontPairing: "letisztult",
-      heroStyle: "text-only",
-      radius: "square",
-    },
-  },
-  kozossegi: {
-    id: "kozossegi",
-    available: true,
-    surface: "#fffaf3",
-    surfaceSunken: "#f6ecdd",
-    text: "#2a2420",
-    defaults: {
-      colors: { primary: "#2f6f4e", accent: "#f2a541" },
-      fontPairing: "kozossegi",
-      heroStyle: "image-split",
-      radius: "round",
-    },
-  },
 };
 
-export function defaultThemeConfig(themeId: ThemeId = "klasszikus"): ThemeConfig {
+export function defaultThemeConfig(themeId: ThemeId = "tabla"): ThemeConfig {
   const d = THEMES[themeId].defaults;
   return {
     themeId,

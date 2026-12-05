@@ -34,7 +34,7 @@ test.describe("appearance: branding and themes", () => {
     await page.goto(BASE);
     const preview = page.locator('[data-testid="theme-preview"] [data-preview-theme]');
     await expect(preview).toHaveAttribute("data-preview-theme", "tabla");
-    for (const id of ["letisztult", "kozossegi", "ujsag", "tabla"]) {
+    for (const id of ["ujsag", "tabla"]) {
       await page.locator(`[data-theme-option="${id}"]`).click();
       await expect(preview).toHaveAttribute("data-preview-theme", id);
       await expect(page.locator(`[data-theme-option="${id}"]`)).toHaveAttribute(
@@ -43,9 +43,9 @@ test.describe("appearance: branding and themes", () => {
       );
     }
     // The font follows the theme without a rebuild.
-    await page.locator('[data-theme-option="kozossegi"]').click();
+    await page.locator('[data-theme-option="ujsag"]').click();
     const font = await preview.evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(font).toContain("Nunito Sans");
+    expect(font).toContain("Bricolage Grotesque");
   });
 
   test("blocks a colour below 4.5:1, suggests the nearest shade and saves", async ({ page }) => {
@@ -74,11 +74,11 @@ test.describe("appearance: branding and themes", () => {
   test("a saved theme shows on the public site without a rebuild", async ({ page }) => {
     await asOwner(page);
     await page.goto(BASE);
-    await page.locator('[data-theme-option="letisztult"]').click();
+    await page.locator('[data-theme-option="ujsag"]').click();
     await page.getByRole("button", { name: "Mentés" }).click();
     await expect(page.getByText("A módosítások mentve")).toBeVisible();
     await gotoHome(page);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "letisztult");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "ujsag");
     expect(await axeSeriousOrCritical(page)).toEqual([]);
   });
 });
@@ -216,7 +216,7 @@ test.describe("appearance: accessibility", () => {
   test("the branding screen passes axe with each theme selected", async ({ page }) => {
     await asOwner(page);
     await page.goto(BASE);
-    for (const id of ["letisztult", "kozossegi", "ujsag", "tabla"]) {
+    for (const id of ["ujsag", "tabla"]) {
       await page.locator(`[data-theme-option="${id}"]`).click();
       expect(await axeSeriousOrCritical(page), id).toEqual([]);
     }

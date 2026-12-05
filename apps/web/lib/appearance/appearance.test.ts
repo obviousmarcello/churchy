@@ -173,22 +173,22 @@ describe("branding", () => {
   it("adopts the theme's own fonts, radius and hero style but keeps the colours", () => {
     const next = selectTheme(
       { ...stored, colors: { primary: "#123456", secondary: "#c9a24b" } },
-      "kozossegi",
+      "ujsag",
     );
     expect(next).toMatchObject({
-      themeId: "kozossegi",
-      fontPairing: "modern-sans",
-      radius: "large",
-      heroStyle: "image-split",
+      themeId: "ujsag",
+      fontPairing: "bulletin",
+      radius: "none",
+      heroStyle: "text-only",
       colors: { primary: "#123456" },
     });
-    expect(selectTheme(stored, "letisztult")).toMatchObject({
-      fontPairing: "humanist",
+    expect(selectTheme(stored, "tabla")).toMatchObject({
+      fontPairing: "board",
       radius: "none",
       heroStyle: "text-only",
     });
     // Round trip: the stored shape previews as the theme.
-    expect(storedThemeToConfig(selectTheme(stored, "letisztult")).themeId).toBe("letisztult");
+    expect(storedThemeToConfig(selectTheme(stored, "ujsag")).themeId).toBe("ujsag");
   });
 
   it("blocks a primary colour below 4.5:1 and suggests a passing shade", () => {
@@ -200,9 +200,14 @@ describe("branding", () => {
       4.5,
     );
     expect(canSaveBranding(bad)).toBe(false);
-    expect(
-      canSaveBranding({ ...bad, colors: { ...bad.colors, primary: primary.suggestion } }),
-    ).toBe(true);
+    // Tábla also holds the marker to 3:1 on the board, so fix the secondary colour the same way.
+    const fixed = { ...bad, colors: { ...bad.colors, primary: primary.suggestion } };
+    const { secondary } = checkColors(fixed);
+    const colors =
+      secondary.ok || secondary.reason !== "contrast"
+        ? fixed.colors
+        : { ...fixed.colors, secondary: secondary.suggestion };
+    expect(canSaveBranding({ ...fixed, colors })).toBe(true);
   });
 
   it("blocks malformed colours", () => {
@@ -218,7 +223,7 @@ describe("branding", () => {
   });
 
   it("passes every theme's own palette", () => {
-    for (const id of ["klasszikus", "letisztult", "kozossegi"] as const) {
+    for (const id of ["tabla", "ujsag"] as const) {
       const theme = selectTheme({ ...stored, colors: themeDefaultColors(id) }, id);
       expect(canSaveBranding(theme), id).toBe(true);
     }

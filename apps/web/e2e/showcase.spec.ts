@@ -114,8 +114,8 @@ test.describe("fonts", () => {
       const body = document.querySelector('[data-testid="font-body-sample"]')!;
       const headingFamily = getComputedStyle(heading).fontFamily;
       const bodyFamily = getComputedStyle(body).fontFamily;
-      await document.fonts.load('600 24px "Cormorant Garamond"', sample);
-      await document.fonts.load('400 17px "Source Sans 3"', sample);
+      await document.fonts.load('600 24px "Barlow Semi Condensed"', sample);
+      await document.fonts.load('400 17px "Literata"', sample);
 
       const loaded = [...document.fonts]
         .filter((f) => f.status === "loaded")
@@ -134,18 +134,18 @@ test.describe("fonts", () => {
         bodyFamily,
         headingText: heading.textContent,
         bodyText: body.textContent,
-        checkHeading: document.fonts.check('600 24px "Cormorant Garamond"', sample),
-        checkBody: document.fonts.check('400 17px "Source Sans 3"', sample),
-        headingLatinExt: latinExt("Cormorant Garamond"),
-        bodyLatinExt: latinExt("Source Sans 3"),
+        checkHeading: document.fonts.check('600 24px "Barlow Semi Condensed"', sample),
+        checkBody: document.fonts.check('400 17px "Literata"', sample),
+        headingLatinExt: latinExt("Barlow Semi Condensed"),
+        bodyLatinExt: latinExt("Literata"),
         headingUsesFont:
-          width('600 40px "Cormorant Garamond", monospace') !== width("600 40px monospace"),
-        bodyUsesFont: width('400 40px "Source Sans 3", monospace') !== width("400 40px monospace"),
+          width('600 40px "Barlow Semi Condensed", monospace') !== width("600 40px monospace"),
+        bodyUsesFont: width('400 40px "Literata", monospace') !== width("400 40px monospace"),
       };
     });
 
-    expect(info.headingFamily).toContain("Cormorant Garamond");
-    expect(info.bodyFamily).toContain("Source Sans 3");
+    expect(info.headingFamily).toContain("Barlow Semi Condensed");
+    expect(info.bodyFamily).toContain("Literata");
     for (const ch of ["ő", "Ő", "ű", "Ű"]) {
       expect(info.headingText + info.bodyText).toContain(ch);
     }
@@ -180,16 +180,16 @@ test.describe("runtime theming (no rebuild)", () => {
     await page.goto(`${SHOWCASE}?primary=%230b3c5d`);
     // Parish Green, whatever the preview is set to.
     expect(await bgOf(page.getByTestId("playground-apply"))).toBe("rgb(0, 95, 63)");
-    await expect(region(page)).toHaveAttribute("data-theme", "klasszikus");
+    await expect(region(page)).toHaveAttribute("data-theme", "tabla");
     const heading = await page
       .getByRole("heading", { level: 1, name: "Komponenstár" })
       .evaluate((el) => getComputedStyle(el).fontFamily);
     expect(heading).toContain("Figtree");
   });
 
-  test("the default config renders Klasszikus burgundy in the preview", async ({ page }) => {
+  test("the default config renders the Tábla board green in the preview", async ({ page }) => {
     await page.goto(SHOWCASE);
-    expect(await bgOf(primaryButton(page))).toBe("rgb(110, 31, 46)");
+    expect(await bgOf(primaryButton(page))).toBe("rgb(31, 42, 38)");
   });
 
   test("the Tábla theme is offered and scopes to the preview", async ({ page }) => {
@@ -222,7 +222,7 @@ test.describe("runtime theming (no rebuild)", () => {
 
   test("an invalid colour in the config falls back to the defaults", async ({ page }) => {
     await page.goto(`${SHOWCASE}?primary=red`);
-    expect(await bgOf(primaryButton(page))).toBe("rgb(110, 31, 46)");
+    expect(await bgOf(primaryButton(page))).toBe("rgb(31, 42, 38)");
   });
 
   test("editing the config on the page re-themes it live", async ({ page }) => {

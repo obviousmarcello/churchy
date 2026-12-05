@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generatedAt": "2026-12-01T12:00:00Z",
   "title": "Design System: Churchy (product world)",
-  "scope": "Product world only: the [data-ui=\"admin\"] variant (packages/themes/src/css/admin.css). Church public-site themes (klasszikus, letisztult, kozossegi) are out of scope and get their own direction rounds. Merged 2026-12-01: adds Munkatér, the signed-in app (/munkater/* and /admin/* as one app; website editing is its Weboldal section), light-only until Phases 3-4 verify dark.",
+  "scope": "Product world only: the [data-ui=\"admin\"] variant (packages/themes/src/css/admin.css). Church public-site themes (retired 2026-12-04: klasszikus, letisztult, kozossegi) are out of scope and get their own direction rounds. Merged 2026-12-01: adds Munkatér, the signed-in app (/munkater/* and /admin/* as one app; website editing is its Weboldal section), light-only until Phases 3-4 verify dark.",
   "extensions": {
     "colorMeta": {
       "primary": {

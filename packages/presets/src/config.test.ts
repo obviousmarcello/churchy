@@ -57,6 +57,32 @@ describe("effectiveConfig", () => {
     expect(config.planTemplates.length).toBe(PRESETS[denomination].planTemplates.length);
   });
 
+  it("maps a stored retired theme on read, by denomination (FR-104)", () => {
+    const stored = {
+      themeId: "kozossegi",
+      fontPairing: "modern-sans",
+      radius: "large",
+      colors: { primary: "#2f6f4e", secondary: "#f2a541" },
+    } satisfies SiteConfigOverridesInput["theme"];
+    const rk = effectiveConfig({ name: "X", denomination: "rk", siteConfig: { theme: stored } });
+    expect(rk.theme).toMatchObject({ themeId: "tabla", fontPairing: "board", radius: "none" });
+    const bapt = effectiveConfig({
+      name: "X",
+      denomination: "bapt",
+      siteConfig: { theme: stored },
+    });
+    expect(bapt.theme).toMatchObject({ themeId: "ujsag", fontPairing: "bulletin", radius: "none" });
+    expect(SiteConfigSchema.parse(bapt)).toBeTruthy();
+  });
+
+  it("never fails on an unknown stored theme id or font pairing: Tábla", () => {
+    const bad = { themeId: "nope", fontPairing: "comic" } as unknown as NonNullable<
+      SiteConfigOverridesInput["theme"]
+    >;
+    const config = effectiveConfig({ name: "X", denomination: "bapt", siteConfig: { theme: bad } });
+    expect(config.theme).toMatchObject({ themeId: "tabla", fontPairing: "board" });
+  });
+
   it("takes platform defaults where neither preset nor tenant says anything", () => {
     const config = effectiveConfig({ name: "X", denomination: "rk" });
     expect(config.theme).toEqual(PLATFORM_DEFAULTS.theme);
@@ -70,7 +96,7 @@ describe("effectiveConfig", () => {
     const overrides: SiteConfigOverridesInput = {
       identity: { shortName: "Belvárosi Plébánia" },
       terminology: { community: forms("Közösség") },
-      theme: { themeId: "letisztult" },
+      theme: { themeId: "ujsag" },
       modules: { gallery: false, massIntentions: false },
     };
     const config = effectiveConfig({
@@ -81,7 +107,7 @@ describe("effectiveConfig", () => {
     expect(config.identity).toEqual({ name: "Teszt Főplébánia", shortName: "Belvárosi Plébánia" });
     expect(term(config, "community").nom).toBe("Közösség");
     expect(term(config, "service").nom).toBe("Szentmise");
-    expect(config.theme.themeId).toBe("letisztult");
+    expect(config.theme.themeId).toBe("ujsag");
     expect(config.theme.fontPairing).toBe(PLATFORM_DEFAULTS.theme.fontPairing);
     expect(config.modules.gallery).toBe(false);
     expect(config.modules.massIntentions).toBe(false);

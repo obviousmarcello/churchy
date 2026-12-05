@@ -1,7 +1,7 @@
 /*
  * Structural design tokens shared by every theme and by the admin variant.
- * Colours, fonts, radii and shadows live in the theme files (klasszikus.css, letisztult.css,
- * kozossegi.css, admin.css) and in the runtime ThemeConfig (see ../css.ts).
+ * Colours, fonts, radii and shadows live in the theme files (tabla.css, ujsag.css,
+ * admin.css) and in the runtime ThemeConfig (see ../css.ts).
  * Spacing is a 4 px grid; the type scale is anchored at 17 px (--fs-3).
  */
 :root {

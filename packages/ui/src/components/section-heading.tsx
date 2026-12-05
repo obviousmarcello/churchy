@@ -16,7 +16,7 @@ export interface SectionHeadingProps {
   className?: string;
 }
 
-/** Section title with the Klasszikus ornament (hidden in the admin variant). */
+/** Section title with the optional ornament (no launch theme draws it; hidden in admin). */
 export function SectionHeading({
   id,
   title,

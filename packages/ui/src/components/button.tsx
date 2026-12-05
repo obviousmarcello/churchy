@@ -14,8 +14,7 @@ export type ButtonVariant =
 export type ButtonSize = "sm" | "md" | "lg";
 
 /*
- * Design v2: the radius comes from `--radius-button` (14 px Klasszikus, 16 px Letisztult, a pill in
- * Közösségi). Hover lifts by `--motion-lift-sm` with a spring, pressing scales to `--motion-press`
+ * Design v2: the radius comes from `--radius-button` (3 px Tábla, 2 px Újság). Hover lifts by `--motion-lift-sm` with a spring, pressing scales to `--motion-press`
  * quickly; both are 0 / 1 under reduced motion. Only transform, opacity and colours transition.
  */
 const base =

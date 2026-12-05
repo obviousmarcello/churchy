@@ -200,9 +200,9 @@ type SiteConfig = {
   denomination: 'rk' | 'gk' | 'ref' | 'ev' | 'bapt' | 'unit' | 'general';
   terminology: Partial<Record<TermKey, TermForms>>;   // overrides
   theme: {
-    themeId: 'klasszikus' | 'letisztult' | 'kozossegi';
+    themeId: 'tabla' | 'ujsag';                         // retired ids still parse, see §5.4
     colors: { primary: string; secondary: string; accent?: string };
-    fontPairing: 'serif-classic' | 'humanist' | 'modern-sans';
+    fontPairing: 'board' | 'bulletin';                   // retired keys still parse, see §5.4
     heroStyle: 'image-full' | 'image-split' | 'text-only';
     radius: 'none' | 'small' | 'large';
   };
@@ -248,11 +248,16 @@ A theme = a set of design tokens + layout variants for a fixed set of components
 | Shape | `--radius-sm/md/lg`, `--shadow-card` |
 | Spacing | 4 px grid, `--space-1…--space-12` |
 
-| Theme | Character | Fonts (self-hosted, latin-ext) |
+Two themes at launch, a third after GA (FR-104, decision 2026-12-04):
+
+| Theme (`themeId`) | Character | Fonts (self-hosted, latin-ext) |
 |---|---|---|
-| **Klasszikus** | Traditional, serif headings, cream background, gold/burgundy accents; suits historic churches. | Cormorant Garamond + Source Sans 3 |
-| **Letisztult** | Minimal, lots of white space, single strong brand color; suits modern/urban congregations. | Inter + Inter |
-| **Közösségi** | Warm, rounded cards, photo-forward; suits families/free churches. | Nunito + Nunito Sans |
+| **Tábla** (`tabla`, theme A) | The hymn board: service times as number tiles on a flat painted board; schedule-led (Catholic, Lutheran, Reformed defaults). Default theme. | Barlow Semi Condensed + Literata |
+| **Újság** (`ujsag`, theme B) | The riso bulletin: two inks on paper, dated columns, this week's occasion on the front page; community-led (Baptist, free churches). | Bricolage Grotesque (+ Martian Mono for facts) |
+
+The two themes differ in structure, not only tokens: header, page titles, home and schedule branch on `publicThemeStructure()` (`apps/web/server/public-theme.ts`: `board` for Tábla, `bulletin` for Újság). Both have fixed corners (the radius step is not applied).
+
+**Retired themes and stored configs.** *Klasszikus*, *Letisztult* and *Közösségi* are gone. Configs stored earlier still parse (the contract enums keep the old `themeId` and `fontPairing` values) and are mapped on every read by the pure `migrateStoredTheme()` (`packages/themes/src/migrate.ts`), called from `effectiveConfig()`: a retired id becomes `ujsag` for a community-led denomination (`bapt`) and `tabla` for every other; without a denomination `kozossegi` becomes `ujsag` and the others `tabla`; an unknown id becomes `tabla`. Old font pairings and radius steps become the new theme's defaults; the church's colours are kept but replaced by the validator's nearest passing shade where they fail the new theme's contrast. No database migration is needed (`tenants.site_config` is jsonb with no check on the theme id).
 
 All fonts are self-hosted with `latin-ext` subsets (ő, ű). Color pickers compute contrast in real time; a color whose contrast against its paired foreground is < 4.5:1 cannot be saved and the editor is shown the nearest passing shade (FR-103).
 

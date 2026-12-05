@@ -75,4 +75,4 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Logo in the masthead; density.
 
 ## Open
-- When this ships, the old themes klasszikus, letisztult and kozossegi retire. Stored configs map to tabla (schedule-led churches: Catholic, Lutheran, Reformed defaults) or ujsag (community-led: Baptist, Pentecostal, free churches). The contract enum keeps accepting the old ids and maps them on read.
+- Done 2026-12-04: the old themes klasszikus, letisztult and kozossegi retired. Stored configs map to tabla (schedule-led churches: Catholic, Lutheran, Reformed defaults) or ujsag (community-led: Baptist, Pentecostal, free churches). The contract enum keeps accepting the old ids and maps them on read.

@@ -1370,9 +1370,6 @@ export default async function ShowcasePage({
             data-testid="showcase-theme-switch"
             items={(
               [
-                ["klasszikus", t("theme.themeKlasszikus")],
-                ["letisztult", t("theme.themeLetisztult")],
-                ["kozossegi", t("theme.themeKozossegi")],
                 ["tabla", t("theme.themeTabla")],
                 ["ujsag", t("theme.themeUjsag")],
               ] as const

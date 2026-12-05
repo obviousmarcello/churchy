@@ -82,7 +82,7 @@ component without a rebuild.
 | ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Type roles  | `--fs-page-title` (28-38), `--fs-section-title` (22), `--fs-card-title` (19), `--fs-body` (17), `--fs-caption` (15) | `text-page-title`, `text-section-title`, `text-card-title`, `text-body`, `text-caption` (with line height) |
 | Type steps  | `--fs-1…--fs-8` (13, 15, 17, 19, 22, 24-30, 28-38, 36-56 hero only)                                                 | `text-fs-1…text-fs-8`                                                                                      |
-| Weights     | `--fw-heading` (per theme), `--fw-heading-sm` (small serif titles, Klasszikus)                                      | `[font-weight:var(--fw-heading)]`                                                                          |
+| Weights     | `--fw-heading` (per theme), `--fw-heading-sm` (small titles)                                                        | `[font-weight:var(--fw-heading)]`                                                                          |
 | Surfaces    | `--c-surface`, `--c-surface-raised`, `--c-surface-sunken`, `--c-inverse`                                            | `bg-surface`, `bg-surface-raised`, `bg-surface-sunken`                                                     |
 | Text        | `--c-text`, `--c-muted`, `--c-primary`, `--c-accent-text`                                                           | `text-text`, `text-muted`, `text-primary`                                                                  |
 | Lines       | `--c-border` (decorative), `--c-divider` (lighter), `--c-border-strong` (controls, 3:1)                             | `border-border`, `border-divider`, `border-border-strong`                                                  |
@@ -109,13 +109,12 @@ Rules:
 
 The church picks a radius step (stored as `none` / `small` / `large` → `square` / `soft` /
 `round`; labels "Visszafogott", "Lekerekített", "Erősen lekerekített"). Every step is soft;
-each theme derives its semantic radii from the step, so the three themes stay distinct:
+each theme derives its semantic radii from the step, so the themes stay distinct (Tábla and Újság fix theirs):
 
 | Theme (default step)    | sm/md/lg/xl | control | button | card | overlay | tile |
 | ----------------------- | ----------- | ------- | ------ | ---- | ------- | ---- |
-| Klasszikus (`soft`)     | 10/14/20/24 | 14      | 14     | 20   | 24      | 12   |
-| Letisztult (`square`)   | 8/12/18/22  | 14      | 16     | 22   | 24      | 14   |
-| Közösségi (`round`)     | 12/16/26/32 | 16      | pill   | 28   | 32      | 16   |
+| Tábla (fixed)           | fixed       | 3       | 3      | 4    | 4       | 2    |
+| Újság (fixed)           | fixed       | 2       | 2      | 0    | 0       | 0    |
 | Admin / workspace (fix) | 10/14/20/24 | 14      | 14     | 20   | 24      | 12   |
 
 Semantic radii are redeclared in every theme block and in `[data-ui="admin"]`, because a custom
@@ -186,16 +185,16 @@ Server components unless marked _client_.
 
 ### Page structure
 
-| Component                             | Use it for                                                                                                                       |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `PageShell`, `SkipLink`, `Container`  | Every page: skip link, landmarks, 1200 px column.                                                                                |
-| `PageHeader`                          | Top of every admin / workspace page: `breadcrumbs`, the one `h1`, `description`, `meta` (status, last saved), `actions`, `tabs`. |
-| `Breadcrumbs`                         | Pages two or more levels deep. Last item has no `href` (current page). On phones only the parent shows, as a back link.          |
-| `NavTabs`                             | Sub-pages of one record or settings area, one URL per tab (`aria-current`).                                                      |
-| `Tabs` _(client)_                     | Switching panels inside one page without a URL change. Items take `icon` and `count`.                                            |
-| `SectionHeading`                      | Public-site section titles (with the Klasszikus ornament; hidden in admin). In admin use a plain `h2` with `text-section-title`. |
-| `Header`, `Footer` _(Header: client)_ | Public site chrome.                                                                                                              |
-| `Hero`                                | Public home page only (`image-full` / `image-split` / `text-only`).                                                              |
+| Component                             | Use it for                                                                                                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageShell`, `SkipLink`, `Container`  | Every page: skip link, landmarks, 1200 px column.                                                                                                           |
+| `PageHeader`                          | Top of every admin / workspace page: `breadcrumbs`, the one `h1`, `description`, `meta` (status, last saved), `actions`, `tabs`.                            |
+| `Breadcrumbs`                         | Pages two or more levels deep. Last item has no `href` (current page). On phones only the parent shows, as a back link.                                     |
+| `NavTabs`                             | Sub-pages of one record or settings area, one URL per tab (`aria-current`).                                                                                 |
+| `Tabs` _(client)_                     | Switching panels inside one page without a URL change. Items take `icon` and `count`.                                                                       |
+| `SectionHeading`                      | Public-site section titles (with the optional ornament, which no launch theme draws; hidden in admin). In admin use a plain `h2` with `text-section-title`. |
+| `Header`, `Footer` _(Header: client)_ | Public site chrome.                                                                                                                                         |
+| `Hero`                                | Public home page only (`image-full` / `image-split` / `text-only`).                                                                                         |
 
 ```tsx
 <PageHeader

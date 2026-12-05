@@ -10,8 +10,8 @@
   --color-white: #ffffff;
   /* Structural tokens whose names double as Tailwind namespaces. The theme blocks and the runtime
      ThemeConfig override these defaults. */
-  --font-heading: "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, serif;
-  --font-body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
+  --font-heading: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", system-ui, sans-serif;
+  --font-body: "Literata", "Literata Fallback", Georgia, serif;
   /* Facts in Újság (times, dates, places); other themes keep the platform's default mono. */
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   /* Radius scale (configurable step) and semantic radii (design v2). Utilities: rounded-sm…xl,

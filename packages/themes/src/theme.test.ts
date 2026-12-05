@@ -67,13 +67,13 @@ describe("contrast maths", () => {
 describe("ThemeConfig -> CSS variables (runtime theming)", () => {
   it("emits the configurable tokens for the default config", () => {
     const vars = themeToCssVars(defaultThemeConfig());
-    expect(vars["--c-primary"]).toBe("#6e1f2e");
+    expect(vars["--c-primary"]).toBe("#1f2a26");
     expect(vars["--c-primary-contrast"]).toBe("#ffffff");
-    expect(vars["--c-accent"]).toBe("#c9a24b");
-    expect(vars["--font-heading"]).toContain("Cormorant Garamond");
-    expect(vars["--font-body"]).toContain("Source Sans 3");
-    expect(vars["--radius-md"]).toBe("14px");
-    expect(vars["--radius-xl"]).toBe("24px");
+    expect(vars["--c-accent"]).toBe("#e8502f");
+    expect(vars["--font-heading"]).toContain("Barlow Semi Condensed");
+    expect(vars["--font-body"]).toContain("Literata");
+    expect(vars["--radius-md"]).toBe("12px");
+    expect(vars["--radius-xl"]).toBe("22px");
   });
 
   it("changes the variables when the config changes (no rebuild involved)", () => {
@@ -93,14 +93,14 @@ describe("ThemeConfig -> CSS variables (runtime theming)", () => {
       expect(contrastRatio(vars["--c-primary-contrast"]!, primary)).toBeGreaterThanOrEqual(4.5);
     }
     const gold = themeToCssVars(defaultThemeConfig());
-    expect(meetsContrast(gold["--c-accent-text"]!, THEMES.klasszikus.surface)).toBe(true);
+    expect(meetsContrast(gold["--c-accent-text"]!, THEMES.tabla.surface)).toBe(true);
   });
 
   it("exposes data-theme + inline style for the root layout", () => {
     const attrs = themeAttributes(defaultThemeConfig());
-    expect(attrs["data-theme"]).toBe("klasszikus");
-    expect(attrs.style["--c-primary"]).toBe("#6e1f2e");
-    expect(themeToStyleText(defaultThemeConfig())).toContain("--c-primary:#6e1f2e;");
+    expect(attrs["data-theme"]).toBe("tabla");
+    expect(attrs.style["--c-primary"]).toBe("#1f2a26");
+    expect(themeToStyleText(defaultThemeConfig())).toContain("--c-primary:#1f2a26;");
   });
 
   it("applies the theme to a live element", () => {
@@ -110,7 +110,7 @@ describe("ThemeConfig -> CSS variables (runtime theming)", () => {
       { setAttribute, style: { setProperty } },
       resolveThemeConfig({ colors: { primary: "#0b3c5d" } }),
     );
-    expect(setAttribute).toHaveBeenCalledWith("data-theme", "klasszikus");
+    expect(setAttribute).toHaveBeenCalledWith("data-theme", "tabla");
     expect(setProperty).toHaveBeenCalledWith("--c-primary", "#0b3c5d");
   });
 
@@ -125,7 +125,7 @@ describe("ThemeConfig -> CSS variables (runtime theming)", () => {
     expect(resolveThemeConfig(null)).toEqual(defaultThemeConfig());
   });
 
-  it("accepts every theme id; all three ship styles and fonts", () => {
+  it("accepts every theme id; both ship styles and fonts", () => {
     for (const id of THEME_IDS) {
       expect(resolveThemeConfig({ themeId: id }).themeId).toBe(id);
       expect(THEMES[id].id).toBe(id);
@@ -147,7 +147,7 @@ describe("colour validation (FR-103)", () => {
     const [issue] = validateThemeConfig(config);
     expect(issue?.field).toBe("primary");
     expect(issue!.ratio).toBeLessThan(4.5);
-    expect(meetsContrast(issue!.suggestion, THEMES.klasszikus.surface)).toBe(true);
+    expect(meetsContrast(issue!.suggestion, THEMES.tabla.surface)).toBe(true);
   });
 });
 
@@ -171,7 +171,7 @@ function resolved(decls: Record<string, string>): Record<string, string> {
 
 describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (themeId) => {
   // The theme's own token block (later rules in the file re-scope tokens inside parts).
-  const klasszikus = resolved(declarations(css(`${themeId}.css`).split("}")[0]!));
+  const block = resolved(declarations(css(`${themeId}.css`).split("}")[0]!));
   const theme = THEMES[themeId];
   const vars = themeToCssVars(defaultThemeConfig(themeId));
   const normalise = (s: string) => s.replace(/\s*,\s*/g, ",").replace(/"/g, "'");
@@ -187,13 +187,13 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
         ? []
         : (["--radius-sm", "--radius-md", "--radius-lg", "--radius-xl"] as const)),
     ] as const) {
-      expect(klasszikus[name], name).toBe(vars[name]);
+      expect(block[name], name).toBe(vars[name]);
     }
-    expect(normalise(klasszikus["--font-heading"]!)).toBe(normalise(vars["--font-heading"]!));
-    expect(normalise(klasszikus["--font-body"]!)).toBe(normalise(vars["--font-body"]!));
-    expect(klasszikus["--c-surface"]).toBe(theme.surface);
-    expect(klasszikus["--c-surface-sunken"]).toBe(theme.surfaceSunken);
-    expect(klasszikus["--c-text"]).toBe(theme.text);
+    expect(normalise(block["--font-heading"]!)).toBe(normalise(vars["--font-heading"]!));
+    expect(normalise(block["--font-body"]!)).toBe(normalise(vars["--font-body"]!));
+    expect(block["--c-surface"]).toBe(theme.surface);
+    expect(block["--c-surface-sunken"]).toBe(theme.surfaceSunken);
+    expect(block["--c-text"]).toBe(theme.text);
   });
 
   it("styles its own selector and uses size-adjusted fallback fonts", () => {
@@ -223,7 +223,7 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
       "--c-accent",
       "--fw-heading",
     ]) {
-      expect(klasszikus[name], name).toBeDefined();
+      expect(block[name], name).toBeDefined();
     }
     for (const name of [
       ...(FIXED_RADIUS.has(themeId)
@@ -234,7 +234,7 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
       "--shadow-raised",
       "--shadow-overlay",
     ]) {
-      expect(klasszikus[name], name).toBeDefined();
+      expect(block[name], name).toBeDefined();
     }
   });
 
@@ -262,17 +262,12 @@ describe.each(THEME_IDS)("%s stylesheet stays in sync with the registry", (theme
       ["--c-danger", "--c-surface"],
     ];
     for (const [fg, bg] of pairs) {
-      expect(
-        contrastRatio(klasszikus[fg]!, klasszikus[bg]!),
-        `${fg} on ${bg}`,
-      ).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(block[fg]!, block[bg]!), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
     // Non-text UI (control borders, focus ring): 3:1.
     for (const bg of ["--c-surface", "--c-surface-raised"]) {
-      expect(
-        contrastRatio(klasszikus["--c-border-strong"]!, klasszikus[bg]!),
-      ).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(klasszikus["--c-focus"]!, klasszikus[bg]!)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(block["--c-border-strong"]!, block[bg]!)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(block["--c-focus"]!, block[bg]!)).toBeGreaterThanOrEqual(3);
     }
   });
 });
@@ -359,18 +354,15 @@ describe("shared stylesheet", () => {
     const fonts = css("fonts.css");
     const faces = fonts.match(/@font-face \{[^}]*\}/g) ?? [];
     const web = faces.filter((f) => f.includes("woff2"));
-    expect(web).toHaveLength(52);
+    expect(web).toHaveLength(24);
     expect(web.every((f) => /font-display: swap;/.test(f))).toBe(true);
     expect(fonts).toContain("latin-ext-600-normal.woff2");
     expect(fonts).not.toMatch(/cyrillic|greek|vietnamese/);
     // Every family ships both subsets (ő/ű are latin-ext).
     for (const family of [
-      "Cormorant Garamond",
-      "Source Sans 3",
+      "Barlow Semi Condensed",
+      "Literata",
       "Figtree",
-      "Inter",
-      "Nunito",
-      "Nunito Sans",
       "Bricolage Grotesque",
       "Martian Mono",
     ]) {
@@ -434,7 +426,8 @@ describe("design v2: shape and motion tokens", () => {
   });
 
   it("keeps the themes distinct and every step soft", () => {
-    expect(declarations(css("kozossegi.css"))["--radius-button"]).toBe("9999px");
+    expect(declarations(css("tabla.css"))["--radius-card"]).toBe("4px");
+    expect(declarations(css("ujsag.css"))["--radius-card"]).toBe("0px");
     const card = (step: keyof typeof RADIUS_SCALES) => px(RADIUS_SCALES[step].lg);
     expect(card("square")).toBeLessThan(card("soft"));
     expect(card("soft")).toBeLessThan(card("round"));
