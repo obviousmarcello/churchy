@@ -109,6 +109,14 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   },
 };
 
+/**
+ * Whether the theme sets its own corners (Tábla and Újság are cut square), so the corner-radius
+ * step has no effect on it and no control for it is offered.
+ */
+export function hasFixedCorners(themeId: ThemeId): boolean {
+  return THEMES[themeId].defaults.radius === "square";
+}
+
 export function defaultThemeConfig(themeId: ThemeId = "tabla"): ThemeConfig {
   const d = THEMES[themeId].defaults;
   return {

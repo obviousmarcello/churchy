@@ -16,6 +16,7 @@ export {
   RADIUS_SCALES,
   THEMES,
   defaultThemeConfig,
+  hasFixedCorners,
   type FontPairing,
   type RadiusScale,
   type ThemeDefinition,

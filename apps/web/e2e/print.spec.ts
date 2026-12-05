@@ -1,5 +1,37 @@
 import { expect, test } from "@playwright/test";
-import { switchPersona } from "./demo-helpers";
+import { CHURCHES, switchContext, switchPersona } from "./demo-helpers";
+
+// The church's colours are written inline on <html> at runtime; the print rules of both launch
+// themes must still win, so the schedule's dates and times print black or dark grey, never ink.
+test.describe("print of the public schedule (Tábla and Újság)", () => {
+  for (const { church, path } of [
+    { church: CHURCHES.catholic, path: "/miserend" },
+    { church: CHURCHES.baptist, path: "/alkalmaink" },
+  ]) {
+    test(`${church}: all text of the week prints in black or dark grey`, async ({ page }) => {
+      await page.goto("/");
+      await switchContext(page, church);
+      await page.goto(path);
+      await expect(page.getByTestId("schedule-days")).toBeVisible();
+      await page.emulateMedia({ media: "print" });
+      const colored = await page.getByTestId("schedule-days").evaluate((root) => {
+        const bad: string[] = [];
+        for (const el of root.querySelectorAll("*")) {
+          const hasText = [...el.childNodes].some(
+            (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "",
+          );
+          if (!hasText) continue;
+          const [r = 0, g = 0, b = 0] = getComputedStyle(el).color.match(/\d+/g)!.map(Number);
+          if (!(r === g && g === b && r <= 0x33)) {
+            bad.push(`${el.tagName} ${getComputedStyle(el).color}`);
+          }
+        }
+        return bad;
+      });
+      expect(colored).toEqual([]);
+    });
+  }
+});
 
 // The app's print (A4, black on white): the shell's chrome is gone, the page opens with the
 // church's name and the date, controls and decorative bars are not printed.

@@ -173,6 +173,9 @@ test("an event gets an image set and an announcement as program points", async (
     .first()
     .setInputFiles({ name: "kep.png", mimeType: "image/png", buffer: PNG });
   await expect(page.locator("ol > li")).toHaveCount(1, { timeout: 30_000 });
+  // The page title streams in with the route's metadata after the first content; axe runs on a
+  // finished document (a missing title is still caught: this waits, it does not skip the check).
+  await expect(page).toHaveTitle(/\S/);
   expect(await axeSeriousOrCritical(page)).toEqual([]);
 
   // An announcements item.

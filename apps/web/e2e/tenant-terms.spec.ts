@@ -116,14 +116,19 @@ test.describe("terminology follows the demo church", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("the diocese uses neutral terms, never a denomination's", async ({ page }) => {
+  test("the diocese speaks with its own denomination's terms (a Catholic diocese: Miserend)", async ({
+    page,
+  }) => {
+    // Redesign Phase 5 (2026-12-04): the diocese context renders with the organization's own
+    // denomination preset, not the neutral one (`siteConfigForOrganization()`); the neutral preset
+    // is only the fallback when there is no organization. The demo diocese is Catholic.
     await gotoHome(page);
     await switchContext(page, CHURCHES.diocese);
     const nav = await mainNav(page);
-    await expect(nav.getByRole("link", { name: "Miserend" })).toHaveCount(0);
-    await expect(nav.getByRole("link", { name: "Alkalmaink" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "Alkalmaink" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Miserend" })).toHaveAttribute(
       "href",
-      new RegExp(`/alkalmaink$`),
+      new RegExp(`/miserend$`),
     );
   });
 });

@@ -74,6 +74,7 @@ export function MotionDemo({ labels }: { labels: MotionDemoLabels }) {
           as="ul"
           className="grid gap-4 md:grid-cols-3"
           data-testid="motion-stagger"
+          data-stagger-demo=""
           // The demo plays on request only, so the page's axe checks never meet half-faded text.
           {...(run === 0 ? { "data-stagger": undefined } : {})}
         >

@@ -183,13 +183,13 @@
   --tw-shadow: 0 0 #0000;
   box-shadow: none;
 }
-[data-theme="ujsag"] main .rounded-card.bg-surface-raised {
+[data-theme="ujsag"] main .rounded-card.bg-surface-raised:not([data-theme-option]) {
   background: transparent;
   border-width: var(--rule-light) 0 0;
   border-color: var(--c-text);
   border-radius: 0;
 }
-[data-theme="ujsag"] main .rounded-card.bg-surface-raised:not(.group\/card) {
+[data-theme="ujsag"] main .rounded-card.bg-surface-raised:not(.group\/card, [data-theme-option]) {
   padding-inline: 0;
 }
 [data-theme="ujsag"] main [data-card-body] {
@@ -717,15 +717,17 @@
 }
 
 @media print {
+  /* !important: the church's inks are written inline at runtime (style attribute), which would
+     otherwise beat these rules and print the dates navy. */
   [data-theme="ujsag"] {
-    --c-surface: #ffffff;
-    --c-surface-raised: #ffffff;
-    --c-surface-sunken: #ffffff;
-    --c-primary: #000000;
-    --c-text: #000000;
-    --c-muted: #333333;
-    --c-accent: #000000;
-    --c-accent-text: #000000;
+    --c-surface: #ffffff !important;
+    --c-surface-raised: #ffffff !important;
+    --c-surface-sunken: #ffffff !important;
+    --c-primary: #000000 !important;
+    --c-text: #000000 !important;
+    --c-muted: #333333 !important;
+    --c-accent: #000000 !important;
+    --c-accent-text: #000000 !important;
   }
   [data-theme="ujsag"] [data-ribbon] {
     background: none !important;

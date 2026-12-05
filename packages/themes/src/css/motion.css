@@ -141,9 +141,12 @@
   }
 }
 
-/* Product surfaces load straight into the task: no entrance choreography (spec §3.1). */
+/*
+ * Product surfaces load straight into the task: no entrance choreography (spec §3.1). The component
+ * gallery's motion demo opts back in with `data-stagger-demo`, because showing the token is its job.
+ */
 [data-ui="admin"] [data-reveal],
-[data-ui="admin"] [data-stagger] > * {
+[data-ui="admin"] [data-stagger]:not([data-stagger-demo]) > * {
   animation: none;
 }
 

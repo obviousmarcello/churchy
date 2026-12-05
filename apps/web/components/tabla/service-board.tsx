@@ -61,8 +61,8 @@ export async function ServiceBoard({
       data-testid="next-services"
       data-home-section="nextServices"
     >
-      <div className="mx-auto w-full max-w-(--content-max) px-(--gutter) pt-4 pb-4 sm:pt-7 sm:pb-10 lg:pt-10 lg:pb-14">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 pb-2 sm:gap-y-3 sm:pb-5">
+      <div className="mx-auto w-full max-w-(--content-max) px-(--gutter) pt-3 pb-4 sm:pt-7 sm:pb-10 lg:pt-10 lg:pb-14">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 pb-1 sm:gap-y-3 sm:pb-5">
           <h2
             id="home-next-services"
             className="font-heading text-[clamp(1.875rem,1.3rem+2.6vw,3.5rem)] leading-[1.02] font-semibold text-balance"
@@ -140,6 +140,7 @@ export async function ServiceBoard({
                       serviceTypes={serviceTypes}
                       labels={labels}
                       size="md"
+                      compactReason
                       dateLabel={<FormattedDate value={line.date} format="monthDay" />}
                     />
                   ))}

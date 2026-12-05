@@ -16,7 +16,7 @@ import { requestContextFrom, type RequestContext } from "@/server/session";
  * The site config of a request context, read through the repository interfaces (contract first):
  *
  * - a church: `tenants.current` — its denomination, term overrides, name and theme;
- * - the diocese: `organizations.current` — the neutral preset and the organization's name
+ * - the diocese: `organizations.current` — the organization's own denomination preset and name
  *   (`siteConfigForOrganization`);
  * - a tenant id the data does not know: `FALLBACK_SITE_CONFIG`.
  *

@@ -7,6 +7,7 @@ import {
   contrastRatio,
   applyTheme,
   defaultThemeConfig,
+  hasFixedCorners,
   isHexColor,
   resolveThemeConfig,
   validateThemeConfig,
@@ -120,8 +121,8 @@ export function ThemePlayground({
         autoComplete="off"
         data-testid="playground-accent"
       />
-      {/* Tábla is cut square: the radius step is not offered for it. */}
-      {initial.themeId === "tabla" ? null : (
+      {/* Tábla and Újság set their own corners: the radius step is not offered for them. */}
+      {hasFixedCorners(initial.themeId) ? null : (
         <Select
           label={labels.radiusLabel}
           value={radius}

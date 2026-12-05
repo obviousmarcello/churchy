@@ -47,7 +47,8 @@ for (const width of WIDTHS) {
       });
       // The floating demo chip sits at a fixed viewport position and can land inside the clip.
       await page.addStyleTag({
-        content: '[data-testid="demo-banner"] { visibility: hidden !important; }',
+        content:
+          '[data-testid="demo-banner"], .fixed.bottom-0, header.sticky { visibility: hidden !important; }',
       });
       await expect(page).toHaveScreenshot(`header-menu-open-${width}.png`, {
         clip,
@@ -98,8 +99,15 @@ for (const width of WIDTHS) {
     });
 
     test("footer", async ({ page }) => {
-      const footer = page.getByRole("contentinfo");
+      // The gallery sits in the operator frame, so the sample footer is a part of `main` (no
+      // `contentinfo` landmark any more): it is found in its own preview part.
+      const footer = page.locator("#footer footer");
       await footer.scrollIntoViewIfNeeded();
+      // The frame's fixed and sticky chrome (phone bar, tab bar, sidebar, the demo chip) floats
+      // over the clip once the footer is scrolled into view: it is not part of the footer.
+      await page.addStyleTag({
+        content: '[data-testid="demo-banner"], .fixed, .sticky { visibility: hidden !important; }',
+      });
       await expect(footer).toHaveScreenshot(`footer-${width}.png`);
     });
   });

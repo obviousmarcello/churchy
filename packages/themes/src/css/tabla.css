@@ -198,6 +198,12 @@
 }
 
 @media print {
+  /* !important: the church's colours are written inline at runtime and would beat these rules. */
+  [data-theme="tabla"] {
+    --c-primary: #000000 !important;
+    --c-text: #000000 !important;
+    --c-muted: #333333 !important;
+  }
   [data-theme="tabla"] [data-board] {
     background: none !important;
     box-shadow: none !important;

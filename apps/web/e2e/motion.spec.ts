@@ -54,7 +54,9 @@ test.describe("with motion", () => {
         press: cs.getPropertyValue("--motion-press").trim(),
       };
     });
-    expect(tokens.lift).toBe("-3px");
+    // The launch themes (Tábla by default, Újság) are flat on purpose: cards do not lift on hover
+    // (`--motion-lift: 0px` in tabla.css / ujsag.css). The press scale stays on the base token.
+    expect(tokens.lift).toBe("0px");
     expect(parseFloat(tokens.press)).toBeCloseTo(0.97);
     await settleAnimations(page);
     expect(await axeSeriousOrCritical(page)).toEqual([]);

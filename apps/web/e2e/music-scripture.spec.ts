@@ -14,7 +14,11 @@ async function asMusicLeader(page: Page, path: string) {
 test("the church adds a translation of its own and uploads a book", async ({ page }) => {
   await asMusicLeader(page, "/munkater/biblia-forditasok");
   await expect(page.getByRole("heading", { level: 1, name: "Bibliafordítások" })).toBeVisible();
-  await expect(page.getByText("Károli Gáspár revideált fordítása (1908)")).toBeVisible();
+  // By role: while the Suspense boundary streams in, React's hidden copy of the segment is still in
+  // the DOM for a moment (so `getByText` can match twice); role queries skip hidden elements.
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Károli Gáspár revideált fordítása (1908)" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Fordítás felvétele" }).click();
   await page.getByLabel("Azonosító", { exact: true }).fill("proba");

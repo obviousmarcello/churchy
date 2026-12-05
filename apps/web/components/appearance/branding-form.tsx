@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, useTransition } from "react";
-import { THEME_IDS, THEMES, type ThemeId } from "@churchy/themes";
+import { THEME_IDS, THEMES, hasFixedCorners, type ThemeId } from "@churchy/themes";
 import { Alert, Button, Input, Select, cn } from "@churchy/ui";
 import { saveBranding } from "@/app/admin/megjelenes/actions";
 import {
@@ -166,14 +166,16 @@ export function BrandingForm({
             }
             options={HERO_STYLES.map((value) => ({ value, label: t(`heroOptions.${value}`) }))}
           />
-          <Select
-            label={t("radius")}
-            value={theme.radius}
-            onChange={(e) =>
-              setTheme({ ...theme, radius: e.target.value as StoredTheme["radius"] })
-            }
-            options={RADII.map((value) => ({ value, label: t(`radiusOptions.${value}`) }))}
-          />
+          {hasFixedCorners(theme.themeId) ? null : (
+            <Select
+              label={t("radius")}
+              value={theme.radius}
+              onChange={(e) =>
+                setTheme({ ...theme, radius: e.target.value as StoredTheme["radius"] })
+              }
+              options={RADII.map((value) => ({ value, label: t(`radiusOptions.${value}`) }))}
+            />
+          )}
         </fieldset>
 
         <div className="grid gap-3">

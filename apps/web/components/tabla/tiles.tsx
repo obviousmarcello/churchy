@@ -86,6 +86,7 @@ export function BoardEntry({
   past = false,
   inProgress = false,
   dateLabel,
+  compactReason = false,
   testId = "board-entry",
 }: {
   service: Service;
@@ -98,6 +99,11 @@ export function BoardEntry({
   inProgress?: boolean;
   /** Shown before the exception word on change rails (`dec. 8.`). */
   dateLabel?: ReactNode;
+  /**
+   * On phones, set the reason on one line that unfolds on tap (a `<details>`, so it works without
+   * JavaScript), so a list of changes keeps the board within one screen. From `sm` it is whole.
+   */
+  compactReason?: boolean;
   testId?: string;
 }) {
   const state = tileState(service, { next, past });
@@ -118,6 +124,21 @@ export function BoardEntry({
     inProgress && labels.inProgress ? labels.inProgress : null,
   ].filter((n): n is NonNullable<typeof n> => !!n);
 
+  const noteLine =
+    place || notes.length > 0 || movedFrom ? (
+      <>
+        {place ? typeLabel : null}
+        {place && notes.length > 0 ? " · " : null}
+        {notes.flatMap((note, i) => (i === 0 ? [note] : [" · ", note]))}
+        {movedFrom ? (
+          <>
+            {place || notes.length > 0 ? " · " : null}
+            <s>{labels.originalTime(formatTime(movedFrom))}</s>
+          </>
+        ) : null}
+      </>
+    ) : null;
+
   return (
     <li
       data-service-status={service.status}
@@ -130,7 +151,7 @@ export function BoardEntry({
       )}
     >
       <TimeTile time={service.time} state={state} size={size} />
-      <span className="grid min-w-0 gap-0.5 font-heading leading-tight">
+      <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 font-heading leading-tight">
         {badge ? (
           <span className="flex gap-1 text-fs-2 font-semibold tracking-[0.06em] text-board-mark uppercase">
             {badge === "added" ? <span aria-hidden="true">+</span> : null}
@@ -147,20 +168,33 @@ export function BoardEntry({
         >
           {place ?? typeLabel}
         </span>
-        <span className="text-fs-2 text-board-muted">
-          {place ? typeLabel : null}
-          {place && notes.length > 0 ? " · " : null}
-          {notes.flatMap((note, i) => (i === 0 ? [note] : [" · ", note]))}
-          {movedFrom ? (
-            <>
-              {place || notes.length > 0 ? " · " : null}
-              <s>{labels.originalTime(formatTime(movedFrom))}</s>
-            </>
-          ) : null}
-        </span>
-        {service.reason ? (
-          <span className="text-fs-2 text-board-muted">{service.reason}</span>
-        ) : null}
+        {service.reason && compactReason ? (
+          // On phones the type line and the reason share one line (the reason clamped), and a tap
+          // unfolds it, so a list of changes stays within one screen. From `sm` both are whole.
+          <details
+            className="group/reason min-w-0 text-fs-2 text-board-muted"
+            data-testid="board-reason"
+          >
+            <summary className="flex min-w-0 cursor-pointer list-none gap-1.5 group-open/reason:flex-wrap sm:grid sm:gap-0.5 [&::-webkit-details-marker]:hidden">
+              {noteLine ? <span className="shrink-0 sm:shrink">{noteLine}</span> : null}
+              <span className="min-w-0 truncate group-open/reason:whitespace-normal sm:whitespace-normal">
+                {noteLine ? (
+                  <span aria-hidden="true" className="sm:hidden">
+                    {"· "}
+                  </span>
+                ) : null}
+                {service.reason}
+              </span>
+            </summary>
+          </details>
+        ) : (
+          <>
+            {noteLine ? <span className="text-fs-2 text-board-muted">{noteLine}</span> : null}
+            {service.reason ? (
+              <span className="text-fs-2 text-board-muted">{service.reason}</span>
+            ) : null}
+          </>
+        )}
       </span>
     </li>
   );
@@ -187,7 +221,7 @@ export function BoardRail({
       data-testid={testId}
       data-date={date}
       aria-current={current ? "date" : undefined}
-      className="grid gap-2 border-t border-board-rail py-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-center sm:gap-6 sm:py-4"
+      className="grid gap-2 border-t border-board-rail py-2 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-center sm:gap-6 sm:py-4"
     >
       <div className="flex flex-wrap items-baseline gap-x-3 font-heading leading-tight sm:block">
         <h3 className="text-fs-4 font-semibold tracking-[0.06em] uppercase">{label}</h3>
@@ -204,7 +238,7 @@ export function BoardRail({
 
 export function BoardEntries({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-8 sm:gap-y-4">
+    <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-8 sm:gap-y-4">
       {children}
     </ul>
   );

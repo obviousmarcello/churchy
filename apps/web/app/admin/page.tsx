@@ -78,9 +78,7 @@ export default async function AdminDashboardPage() {
               <li
                 key={w.kind}
                 data-warning={w.kind}
-                {...(w.kind === "requests"
-                  ? { "data-testid": "dashboard-requests", "data-count": w.count }
-                  : {})}
+                {...(w.kind === "requests" ? { "data-testid": "dashboard-requests" } : {})}
               >
                 <Alert
                   tone="warning"
@@ -200,7 +198,9 @@ async function WarningBody({ warning }: { warning: DashboardWarning }) {
     case "announcement":
       return <p>{t("warnings.announcement.body", { date: formatDateLong(warning.sunday) })}</p>;
     case "requests":
-      return <p>{t("warnings.requests.body", { count: warning.count })}</p>;
+      return (
+        <p data-count={warning.count}>{t("warnings.requests.body", { count: warning.count })}</p>
+      );
     case "holidays":
       return (
         <>

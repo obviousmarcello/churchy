@@ -9,7 +9,7 @@ import { getSiteConfig } from "@/server/site-config";
  * Effective terminology of the current request's tenant (SDD §5.1, §5.3): platform defaults, the
  * denomination preset and the church's own term overrides, layered by `effectiveConfig()` from
  * `@churchy/presets`. The tenant is the one `getRequestContext()` names (the demo church switcher
- * today, the host from D-03); the diocese context gets the neutral preset (`lib/site-config.ts`).
+ * today, the host from D-03); the diocese context gets its organization's own denomination preset (`lib/site-config.ts`).
  */
 export const getTerms = cache(async (): Promise<Terms> =>
   termsForSiteConfig(await getSiteConfig()),

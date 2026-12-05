@@ -614,15 +614,15 @@ Flat. Shadow utilities are switched off on the church page; only overlays lift (
 
 #### The state-mark vocabulary (Tábla)
 
-| State | Mark | Written beside it |
-| --- | --- | --- |
-| Next service | 3 px marker ring, 3 px offset, on the tile | "a következő" under it |
-| Cancelled | hollow tile, 1 px outline, figure struck through in the marker (0.09em) | the reason, with the date |
-| Changed (modified) | tile with the top-right corner notched (0.7rem cut) | the date, the word, the reason, and the regular time it replaces, struck |
-| Extra (added) | 3 px double frame in the marker | a "+" and the date |
-| Past | regular tile at 70 % opacity | none |
-| Today / status | a 0.5 rem marker square before the uppercase word; closed is a 2 px outlined square | the word |
-| Changed time in lists | a notched marker square before "Módosított időpont" | the word |
+| State                 | Mark                                                                                | Written beside it                                                        |
+| --------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Next service          | 3 px marker ring, 3 px offset, on the tile                                          | "a következő" under it                                                   |
+| Cancelled             | hollow tile, 1 px outline, figure struck through in the marker (0.09em)             | the reason, with the date                                                |
+| Changed (modified)    | tile with the top-right corner notched (0.7rem cut)                                 | the date, the word, the reason, and the regular time it replaces, struck |
+| Extra (added)         | 3 px double frame in the marker                                                     | a "+" and the date                                                       |
+| Past                  | regular tile at 70 % opacity                                                        | none                                                                     |
+| Today / status        | a 0.5 rem marker square before the uppercase word; closed is a 2 px outlined square | the word                                                                 |
+| Changed time in lists | a notched marker square before "Módosított időpont"                                 | the word                                                                 |
 
 #### Components and signature devices (Tábla)
 
@@ -697,14 +697,14 @@ No shadows at all (`--shadow-*` are none; print has no shadows). Corners are squ
 
 #### The state-mark vocabulary (Újság)
 
-| State | Mark |
-| --- | --- |
-| Cancelled | the time and the title struck through in ink (2 px), and the word in mono capitals in the spot text colour |
-| Changed | the word and date in mono capitals in the spot text colour, the new time plain and the regular time struck in ink beside it |
-| Next service | the time sits on a spot bar (the `bulletin-today` highlighter, `inset 0 -0.38em 0`) and "a következő" is written in the mono facts line |
-| Today | a spot underline bar under the written word (`inset 0 -0.38em 0` to `-0.45em`), or a 3 px spot bar under today's table row |
-| Open / closed | a spot square; closed is a 2 px outlined square |
-| Label tones | `primary` and `accent` are a spot bar under the mono word; `warning` and `danger` are the word in spot text; nothing is a chip |
+| State         | Mark                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Cancelled     | the time and the title struck through in ink (2 px), and the word in mono capitals in the spot text colour                              |
+| Changed       | the word and date in mono capitals in the spot text colour, the new time plain and the regular time struck in ink beside it             |
+| Next service  | the time sits on a spot bar (the `bulletin-today` highlighter, `inset 0 -0.38em 0`) and "a következő" is written in the mono facts line |
+| Today         | a spot underline bar under the written word (`inset 0 -0.38em 0` to `-0.45em`), or a 3 px spot bar under today's table row              |
+| Open / closed | a spot square; closed is a 2 px outlined square                                                                                         |
+| Label tones   | `primary` and `accent` are a spot bar under the mono word; `warning` and `danger` are the word in spot text; nothing is a chip          |
 
 #### Components and signature devices (Újság)
 
