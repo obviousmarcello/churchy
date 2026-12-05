@@ -10,6 +10,7 @@ import {
   type SiteConfigOverrides,
 } from "@churchy/contracts";
 import { effectiveConfig } from "@churchy/presets";
+import { migrateStoredTheme } from "@churchy/themes";
 import { canSaveBranding, checkColors } from "@/lib/appearance/branding";
 import { homeProblems, sectionAllowed } from "@/lib/appearance/home-composer";
 import { linkListIssues, navigationIssues } from "@/lib/appearance/navigation-editor";
@@ -56,7 +57,9 @@ export const saveBranding = withPolicy(
   async (scope, input): Promise<SaveResult> => {
     const parsed = BrandingInput.safeParse(input);
     if (!parsed.success) return { ok: false, error: "invalid" };
-    const { identity, theme } = parsed.data;
+    const { identity } = parsed.data;
+    // Nothing stores a retired theme any more (FR-104); a stale client is mapped to a launch theme.
+    const theme = migrateStoredTheme(parsed.data.theme);
     if (!canSaveBranding(theme)) {
       const { primary } = checkColors(theme);
       return primary.ok || primary.reason !== "contrast"

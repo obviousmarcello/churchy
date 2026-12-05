@@ -8,6 +8,8 @@
  * --c-primary, --c-accent, their pairs and the fonts are written at runtime from the ThemeConfig;
  * the values below equal the defaults in registry.ts (a unit test enforces that).
  */
+/* Also the fallback when <html> has no data-theme. */
+:root:not([data-theme]),
 [data-theme="tabla"] {
   /* Surfaces: the tile white is the page. */
   --c-surface: #f7f6f2;
@@ -534,6 +536,21 @@
 }
 [data-theme="tabla"] main :is(a, button).rounded-button.bg-primary-soft:hover {
   background: var(--c-surface-sunken);
+}
+/* … except on a band of board (a page hero): there it is outlined in the light colour. */
+[data-theme="tabla"]
+  main
+  :is([data-hero-pattern], [data-hero="image-full"])
+  :is(a, button).rounded-button.bg-primary-soft {
+  background: transparent;
+  color: var(--hero-fg);
+  border-color: var(--hero-fg);
+}
+[data-theme="tabla"]
+  main
+  :is([data-hero-pattern], [data-hero="image-full"])
+  :is(a, button).rounded-button.bg-primary-soft:hover {
+  background: color-mix(in oklab, var(--hero-fg) 14%, transparent);
 }
 
 /* Footer social links are written, not glyphs. */

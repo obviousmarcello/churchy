@@ -11,6 +11,13 @@ import {
   type TermForms,
 } from "@churchy/contracts";
 import type { LiturgicalFamily } from "@churchy/calendar";
+import {
+  LEGACY_STORED_FONT_PAIRINGS,
+  LEGACY_THEME_IDS,
+  STORED_FONT_PAIRINGS,
+  THEME_IDS,
+  migrateStoredTheme,
+} from "@churchy/themes";
 import { PLATFORM_DEFAULTS, type PlatformDefaults } from "./defaults";
 import { deepMerge } from "./merge";
 import { getPreset, presetPlanTemplates } from "./presets";
@@ -24,6 +31,22 @@ import {
   type TermKey,
 } from "./schema";
 
+/**
+ * Stored site configs are jsonb, so a theme id or font pairing can be one no schema knows (written
+ * by an older or newer build). Reading must never fail on it (FR-104): an unknown theme id becomes
+ * `tabla`, an unknown font pairing is dropped (the theme's own default applies).
+ */
+function failSafeTheme(input: SiteConfigOverridesInput): SiteConfigOverridesInput {
+  const theme = input.theme as Record<string, unknown> | undefined;
+  if (!theme || typeof theme !== "object") return input;
+  const next: Record<string, unknown> = { ...theme };
+  const themes: readonly unknown[] = [...THEME_IDS, ...LEGACY_THEME_IDS];
+  const pairings: readonly unknown[] = [...STORED_FONT_PAIRINGS, ...LEGACY_STORED_FONT_PAIRINGS];
+  if ("themeId" in next && !themes.includes(next.themeId)) next.themeId = "tabla";
+  if ("fontPairing" in next && !pairings.includes(next.fontPairing)) delete next.fontPairing;
+  return { ...input, theme: next as SiteConfigOverridesInput["theme"] };
+}
+
 /** Where a tenant's config comes from: the tenant row (name, denomination) + stored overrides. */
 export interface TenantConfigSource {
   name: string;
@@ -36,7 +59,8 @@ export interface TenantConfigSource {
  * The configuration the site renders with: a complete `SiteConfig` plus what the preset brings
  * beyond the stored config (rites, service types, calendar family, plan templates).
  */
-export interface EffectiveConfig extends SiteConfig {
+export interface EffectiveConfig extends Omit<SiteConfig, "theme"> {
+  theme: PlatformDefaults["theme"];
   terminology: Record<TermKey, TermForms> & Record<string, TermForms>;
   modules: Record<ModuleKey, boolean>;
   preset: { key: Denomination; name: string; reviewStatus: ReviewStatus };
@@ -98,10 +122,10 @@ export function buildNavigation(
  */
 export function effectiveConfig(source: TenantConfigSource): EffectiveConfig {
   const preset = getPreset(source.denomination);
-  const overrides = SiteConfigOverridesSchema.parse(source.siteConfig ?? {});
+  const overrides = SiteConfigOverridesSchema.parse(failSafeTheme(source.siteConfig ?? {}));
 
   const base: PlatformDefaults = PLATFORM_DEFAULTS;
-  const merged = deepMerge<PlatformDefaults>(
+  const merged = deepMerge<Omit<PlatformDefaults, "theme"> & { theme: SiteConfig["theme"] }>(
     base,
     { modules: preset.modules },
     {
@@ -136,6 +160,8 @@ export function effectiveConfig(source: TenantConfigSource): EffectiveConfig {
 
   return {
     ...merged,
+    // FR-104: a stored retired theme (klasszikus, letisztult, kozossegi) is mapped on read.
+    theme: migrateStoredTheme(merged.theme, source.denomination),
     identity,
     denomination: source.denomination,
     terminology,

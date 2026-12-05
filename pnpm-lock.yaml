@@ -388,6 +388,9 @@ importers:
       '@churchy/hu':
         specifier: workspace:*
         version: link:../hu
+      '@churchy/themes':
+        specifier: workspace:*
+        version: link:../themes
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -409,14 +412,8 @@ importers:
       '@fontsource/barlow-semi-condensed':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/cormorant-garamond':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@fontsource/figtree':
         specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/inter':
-        specifier: ^5.3.0
         version: 5.3.0
       '@fontsource/literata':
         specifier: ^5.3.0
@@ -424,15 +421,6 @@ importers:
       '@fontsource/martian-mono':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/nunito':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource/nunito-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource/source-sans-3':
-        specifier: ^5.3.1
-        version: 5.3.1
 
   packages/ui:
     dependencies:
@@ -1182,29 +1170,14 @@ packages:
   '@fontsource/barlow-semi-condensed@5.3.0':
     resolution: {integrity: sha512-EdpQ1GlLMofGqDsQhEw+g6DonNKmzt21p8y/oNbTl4BFzEkqYkFyE2fj25YGxmZBL/LZZGAxe74FlvEWcgc31w==}
 
-  '@fontsource/cormorant-garamond@5.3.0':
-    resolution: {integrity: sha512-weuGsCirGVWBWqpt6YUp0yLThTe4G8YO45noq8wxeJCRvEpq5lFrxNMFSTxcyOyV5k5otzJ8guDzYegdYlcLMQ==}
-
   '@fontsource/figtree@5.3.0':
     resolution: {integrity: sha512-/iTcTXL1eRBGhvD7NN9dnKzXzWqDLVZVEUFI9xIxAC1G/hXU8tCyYeXCAuPOuvSYPInFUP7H6KLGgygmDfy1SA==}
-
-  '@fontsource/inter@5.3.0':
-    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
 
   '@fontsource/literata@5.3.0':
     resolution: {integrity: sha512-9JGMT5+YfBK49thoMq9ASaMRJErHT4V4QuMhAEwKHRLreOsIMP2xP6ZRLhPJ0e6YlET+kjWTJuN7LAxt9/gWGQ==}
 
   '@fontsource/martian-mono@5.3.0':
     resolution: {integrity: sha512-0iTnU6SZi6j5z4ymwlZGep6akvp/xWm+r+WyZO9hMfDJWX+dsFLipQp9zO02S0lkUQ+zAahcZNy3XLiNP+gVqQ==}
-
-  '@fontsource/nunito-sans@5.3.0':
-    resolution: {integrity: sha512-CctNhebQ2YYJUwVMCAkHexQg7yedfz9s8JzaETALyc9QIQuDFRlNTWXux9H5PsNLgptPkrzRDomAdLJt1sDFpQ==}
-
-  '@fontsource/nunito@5.3.0':
-    resolution: {integrity: sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==}
-
-  '@fontsource/source-sans-3@5.3.1':
-    resolution: {integrity: sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==}
 
   '@formatjs/fast-memoize@3.1.7':
     resolution: {integrity: sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA==}
@@ -4829,21 +4802,11 @@ snapshots:
 
   '@fontsource/barlow-semi-condensed@5.3.0': {}
 
-  '@fontsource/cormorant-garamond@5.3.0': {}
-
   '@fontsource/figtree@5.3.0': {}
-
-  '@fontsource/inter@5.3.0': {}
 
   '@fontsource/literata@5.3.0': {}
 
   '@fontsource/martian-mono@5.3.0': {}
-
-  '@fontsource/nunito-sans@5.3.0': {}
-
-  '@fontsource/nunito@5.3.0': {}
-
-  '@fontsource/source-sans-3@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.7': {}
 

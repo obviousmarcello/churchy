@@ -17,7 +17,7 @@ import { ThemePreview } from "./theme-preview";
 
 type Feedback = { tone: "success" | "danger"; text: string } | null;
 
-const FONT_PAIRINGS: StoredTheme["fontPairing"][] = ["serif-classic", "humanist", "modern-sans"];
+const FONT_PAIRINGS: StoredTheme["fontPairing"][] = ["board", "bulletin"];
 const HERO_STYLES: StoredTheme["heroStyle"][] = ["image-full", "image-split", "text-only"];
 const RADII: StoredTheme["radius"][] = ["none", "small", "large"];
 
@@ -27,7 +27,7 @@ const ratioText = (ratio: number) =>
   );
 
 /**
- * Branding and theme editor (FR-103, FR-104, D-24): name and tagline, the three themes, brand
+ * Branding and theme editor (FR-103, FR-104, D-24): name and tagline, the two themes, brand
  * colours with a 4.5:1 check that blocks saving and suggests the nearest passing shade, fonts, hero
  * style and corner radius, with a live preview. The server action re-checks everything.
  */
@@ -106,7 +106,7 @@ export function BrandingForm({
 
         <fieldset className="grid gap-3">
           <legend className="mb-1 font-heading text-fs-5 font-semibold">{t("theme")}</legend>
-          <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t("theme")}>
+          <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("theme")}>
             {THEME_IDS.map((id) => (
               <ThemeCard
                 key={id}

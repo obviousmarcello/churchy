@@ -392,9 +392,9 @@ export interface ChurchSpec {
     organizationId: string | null;
     dealId: string | null;
     launchedDaysAgo: number;
-    themeId: "tabla" | "ujsag" | "klasszikus" | "letisztult" | "kozossegi";
+    themeId: "tabla" | "ujsag";
     colors: { primary: string; secondary: string; accent: string };
-    fontPairing: "board" | "bulletin" | "serif-classic" | "humanist" | "modern-sans";
+    fontPairing: "board" | "bulletin";
     heroStyle: "image-full" | "image-split" | "text-only";
     modules: Partial<Record<ModuleKey, boolean>>;
     navigation: NavItem[];

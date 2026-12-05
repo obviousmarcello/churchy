@@ -1,7 +1,7 @@
 import { cn } from "./cn";
 
 /**
- * Klasszikus flourish: hairline, diamond, hairline in the accent colour. Purely decorative and
+ * Flourish (retired Klasszikus theme): hairline, diamond, hairline in the accent colour. Purely decorative and
  * hidden in the admin variant, which stays plain.
  */
 export function Ornament({ className }: { className?: string }) {
@@ -12,7 +12,7 @@ export function Ornament({ className }: { className?: string }) {
       height="12"
       aria-hidden="true"
       focusable="false"
-      // Only the Klasszikus theme draws it (`--ornament-display`); the others stay plain.
+      // No launch theme draws it (`--ornament-display: none`); kept for a future theme.
       className={cn(
         "[display:var(--ornament-display,block)] text-accent in-data-[ui=admin]:hidden",
         className,

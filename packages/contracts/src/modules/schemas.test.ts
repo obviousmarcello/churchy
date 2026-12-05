@@ -192,6 +192,13 @@ describe("tenant and member schemas", () => {
     expect(
       ok(SiteConfigOverridesSchema, { modules: { news: false }, theme: { radius: "large" } }),
     ).toBe(true);
+    // FR-104: configs stored before the themes retired still parse (mapped on read).
+    expect(
+      ok(SiteConfigOverridesSchema, {
+        theme: { themeId: "kozossegi", fontPairing: "modern-sans", radius: "large" },
+      }),
+    ).toBe(true);
+    expect(ok(SiteConfigOverridesSchema, { theme: { themeId: "nope" } })).toBe(false);
     expect(ok(SiteConfigOverridesSchema, { modules: { tiktok: true } })).toBe(false);
     expect(ok(SiteConfigOverridesSchema, { giving: { accountNumber: "11773016-11111018" } })).toBe(
       true,

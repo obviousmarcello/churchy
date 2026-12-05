@@ -84,11 +84,11 @@ export function mockImportResult(sourceUrl: string, now: Date = new Date()): Imp
     },
     theme: {
       value: {
-        themeId: "kozossegi",
-        colors: { primary: "#1f5a8c", secondary: "#e0a030" },
-        fontPairing: "modern-sans",
+        themeId: "ujsag",
+        colors: { primary: "#17406e", secondary: "#c2562a" },
+        fontPairing: "bulletin",
         heroStyle: "image-split",
-        radius: "large",
+        radius: "none",
       },
       confidence: 0.6,
     },

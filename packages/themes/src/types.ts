@@ -1,21 +1,17 @@
 /**
- * FR-104 themes. `tabla` (theme A, the hymn board, redesign Phase 6) and `ujsag` (theme B, the riso
- * bulletin, Phase 7) are the two redesigned themes; the three older ones retire later.
+ * FR-104 themes: two at launch (decided 2026-12-04), a third after GA. `tabla` (theme A, the hymn
+ * board, schedule-led) and `ujsag` (theme B, the riso bulletin, community-led). The earlier
+ * `klasszikus`, `letisztult` and `kozossegi` retired; their ids survive only as stored values and
+ * are mapped on read by `migrateStoredTheme()` (see `LEGACY_THEME_IDS`).
  */
-export const THEME_IDS = ["tabla", "ujsag", "klasszikus", "letisztult", "kozossegi"] as const;
+export const THEME_IDS = ["tabla", "ujsag"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export const HERO_STYLES = ["image-full", "image-split", "text-only"] as const;
 export type HeroStyle = (typeof HERO_STYLES)[number];
 
 /** Curated font pairings (FR-103). Ids match the theme that introduced them. */
-export const FONT_PAIRING_IDS = [
-  "tabla",
-  "bulletin",
-  "klasszikus",
-  "letisztult",
-  "kozossegi",
-] as const;
+export const FONT_PAIRING_IDS = ["tabla", "bulletin"] as const;
 export type FontPairingId = (typeof FONT_PAIRING_IDS)[number];
 
 export const RADIUS_STEPS = ["square", "soft", "round"] as const;
@@ -28,8 +24,7 @@ export interface ThemeColors {
   /** Brand colour: buttons, links, header accents. Must reach 4.5:1 against the page surface. */
   primary: HexColor;
   /**
-   * Secondary / decorative colour (gold in Klasszikus, the marker in Tábla, the spot ink in
-   * Újság). Used for rules, fills and badges.
+   * Secondary / decorative colour (the marker in Tábla, the spot ink in Újság). Used for rules, fills and badges.
    */
   accent: HexColor;
 }

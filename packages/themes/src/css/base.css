@@ -95,7 +95,7 @@
   [data-hero-pattern] {
     background-color: var(--hero-bg, var(--c-surface-sunken));
     color: var(--hero-fg, var(--c-primary));
-    /* Buttons on a brand-coloured band (Klasszikus) swap to the light colour. The --hero-action-*
+    /* Buttons on a brand-coloured band (Tábla) swap to the light colour. The --hero-action-*
        values are computed on the theme element, so this is not a cycle. */
     --c-primary: var(--hero-action-bg);
     --c-primary-contrast: var(--hero-action-fg);

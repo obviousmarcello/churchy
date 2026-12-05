@@ -35,7 +35,7 @@ export const tenantsContract = defineContractSuite("tenants", (t) => {
   it("stores site-config overrides and validates them", async () => {
     const updated = await t.repo.updateSiteConfig(t.ctx.a, {
       identity: { shortName: "Belvárosi Plébánia" },
-      theme: { themeId: "klasszikus" },
+      theme: { themeId: "ujsag" },
     });
     expect(updated.siteConfig.identity?.shortName).toBe("Belvárosi Plébánia");
     await expectContractError(

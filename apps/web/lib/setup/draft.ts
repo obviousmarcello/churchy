@@ -12,6 +12,7 @@ import {
   type EffectiveConfig,
   type TenantConfigSource,
 } from "@churchy/presets";
+import { migrateStoredTheme } from "@churchy/themes";
 import { canSaveBranding } from "@/lib/appearance/branding";
 import type { StoredTheme } from "@/lib/site-config";
 
@@ -125,7 +126,7 @@ export function draftFromResult(result: ImportResult): SetupDraft {
     })),
     email: result.contact.email?.value ?? "",
     phone: result.contact.phone?.value ?? "",
-    theme: result.theme.value,
+    theme: migrateStoredTheme(result.theme.value, result.church.denomination.value),
     staff: result.staff.map((p) => ({
       id: p.id,
       name: p.name,

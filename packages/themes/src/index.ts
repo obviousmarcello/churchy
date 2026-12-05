@@ -22,6 +22,19 @@ export {
 } from "./registry";
 export { resolveThemeConfig, validateThemeConfig, type ThemeColorIssue } from "./config";
 export {
+  COMMUNITY_LED_DENOMINATIONS,
+  LEGACY_STORED_FONT_PAIRINGS,
+  LEGACY_THEME_IDS,
+  STORED_FONT_PAIRINGS,
+  isLaunchThemeId,
+  migrateStoredTheme,
+  themeForLegacy,
+  type LegacyThemeId,
+  type MigratedTheme,
+  type StoredFontPairing,
+  type StoredThemeInput,
+} from "./migrate";
+export {
   applyTheme,
   themeAttributes,
   themeToCssVars,

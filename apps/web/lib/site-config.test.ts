@@ -26,54 +26,70 @@ const tenant = (overrides: Partial<Tenant> = {}): Tenant => ({
 });
 
 describe("themeFromSiteTheme", () => {
-  it("maps the platform default theme to the Klasszikus defaults", () => {
-    expect(themeFromSiteTheme(PLATFORM_DEFAULTS.theme)).toEqual(defaultThemeConfig("klasszikus"));
+  it("maps the platform default theme to the Tábla defaults", () => {
+    expect(themeFromSiteTheme(PLATFORM_DEFAULTS.theme)).toEqual(defaultThemeConfig("tabla"));
   });
 
-  it("maps colours, font pairing, radius and hero style of a Klasszikus site", () => {
+  it("maps colours, font pairing, radius and hero style of a Tábla site", () => {
     expect(
       themeFromSiteTheme({
-        themeId: "klasszikus",
-        colors: { primary: "#7A2E3B", secondary: "#c9a227", accent: "#2f4858" },
-        fontPairing: "serif-classic",
+        themeId: "tabla",
+        colors: { primary: "#1F2A26", secondary: "#e8502f", accent: "#2f4858" },
+        fontPairing: "board",
         heroStyle: "text-only",
         radius: "large",
       }),
     ).toEqual({
-      themeId: "klasszikus",
-      colors: { primary: "#7a2e3b", accent: "#c9a227" },
-      fontPairing: "klasszikus",
+      themeId: "tabla",
+      colors: { primary: "#1f2a26", accent: "#e8502f" },
+      fontPairing: "tabla",
       heroStyle: "text-only",
       radius: "round",
     });
   });
 
-  it("renders each shipped theme on its own stylesheet with its own fonts", () => {
-    expect(THEMES.letisztult.available).toBe(true);
+  it("renders each launch theme on its own stylesheet with its own fonts", () => {
+    expect(THEMES.ujsag.available).toBe(true);
     expect(
       themeFromSiteTheme({
-        themeId: "letisztult",
-        colors: { primary: "#1f4e79", secondary: "#8a6d3b" },
-        fontPairing: "humanist",
+        themeId: "ujsag",
+        colors: { primary: "#1b2a6b", secondary: "#ee2a86" },
+        fontPairing: "bulletin",
         heroStyle: "image-split",
         radius: "none",
       }),
     ).toEqual({
-      themeId: "letisztult",
-      colors: { primary: "#1f4e79", accent: "#8a6d3b" },
-      fontPairing: "letisztult",
+      themeId: "ujsag",
+      colors: { primary: "#1b2a6b", accent: "#ee2a86" },
+      fontPairing: "bulletin",
       heroStyle: "image-split",
       radius: "square",
     });
+  });
+
+  it("maps a stored retired theme to a launch theme and keeps the colours readable", () => {
+    const kozossegi = themeFromSiteTheme({
+      themeId: "kozossegi",
+      colors: { primary: "#2a6f97", secondary: "#e07a1f" },
+      fontPairing: "modern-sans",
+      heroStyle: "text-only",
+      radius: "large",
+    });
+    expect(kozossegi).toMatchObject({
+      themeId: "ujsag",
+      fontPairing: "bulletin",
+      radius: "square",
+    });
+    expect(contrastRatio(kozossegi.colors.primary, THEMES.ujsag.surface)).toBeGreaterThanOrEqual(7);
     expect(
       themeFromSiteTheme({
-        themeId: "kozossegi",
-        colors: { primary: "#2a6f97", secondary: "#e07a1f" },
-        fontPairing: "modern-sans",
-        heroStyle: "text-only",
-        radius: "large",
+        themeId: "klasszikus",
+        colors: { primary: "#6e1f2e", secondary: "#c9a24b" },
+        fontPairing: "serif-classic",
+        heroStyle: "image-full",
+        radius: "small",
       }),
-    ).toMatchObject({ themeId: "kozossegi", fontPairing: "kozossegi", radius: "round" });
+    ).toMatchObject({ themeId: "tabla", fontPairing: "tabla", radius: "square" });
   });
 
   it("replaces a primary colour that fails contrast with its nearest accessible shade", () => {
@@ -82,9 +98,7 @@ describe("themeFromSiteTheme", () => {
       colors: { primary: "#f0e68c", secondary: "#c9a24b" },
     });
     expect(theme.colors.primary).not.toBe("#f0e68c");
-    expect(contrastRatio(theme.colors.primary, THEMES.klasszikus.surface)).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    expect(contrastRatio(theme.colors.primary, THEMES.tabla.surface)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -102,7 +116,7 @@ describe("siteConfigForTenant", () => {
       tenant({
         siteConfig: {
           terminology,
-          theme: { colors: { primary: "#1f4e79", secondary: "#8a6d3b" } },
+          theme: { colors: { primary: "#1f4e79", secondary: "#f0b84a" } },
         },
       }),
     );
@@ -112,13 +126,13 @@ describe("siteConfigForTenant", () => {
       denomination: "ref",
       terminology,
     });
-    expect(config.theme.colors).toEqual({ primary: "#1f4e79", accent: "#8a6d3b" });
+    expect(config.theme.colors).toEqual({ primary: "#1f4e79", accent: "#f0b84a" });
   });
 
   it("uses the platform theme and no overrides when the tenant stores none", () => {
     const config = siteConfigForTenant(tenant({ denomination: "bapt" }));
     expect(config.terminology).toEqual({});
-    expect(config.theme).toEqual(defaultThemeConfig("klasszikus"));
+    expect(config.theme).toEqual(defaultThemeConfig("tabla"));
   });
 });
 

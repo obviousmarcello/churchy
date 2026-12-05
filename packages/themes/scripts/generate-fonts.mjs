@@ -19,31 +19,10 @@ const FAMILIES = [
     adjust: [116.13, 101.36, 26.52],
   },
   {
-    name: "Cormorant Garamond",
-    pkg: "cormorant-garamond",
-    weights: [500, 600, 700],
-    serif: true,
-    adjust: [97.46, 94.81, 29.45],
-  },
-  {
-    name: "Source Sans 3",
-    pkg: "source-sans-3",
-    weights: [400, 600, 700],
-    adjust: [93.78, 109.19, 42.65],
-  },
-  {
     name: "Figtree",
     pkg: "figtree",
     weights: [400, 500, 600, 700],
     adjust: [101.2, 93.87, 24.7],
-  },
-  { name: "Inter", pkg: "inter", weights: [400, 600, 700], adjust: [106.92, 90.6, 22.56] },
-  { name: "Nunito", pkg: "nunito", weights: [700, 800], adjust: [104.47, 96.78, 33.79] },
-  {
-    name: "Nunito Sans",
-    pkg: "nunito-sans",
-    weights: [400, 600, 700],
-    adjust: [100.29, 100.81, 35.2],
   },
   // Újság (theme B): a variable grotesque with an optical-size axis (heavy and tight at display
   // sizes, open at text sizes) for headlines and body, and a wide mono for facts. The variable

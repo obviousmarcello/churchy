@@ -16,6 +16,7 @@
     "@churchy/calendar": "workspace:*",
     "@churchy/contracts": "workspace:*",
     "@churchy/hu": "workspace:*",
+    "@churchy/themes": "workspace:*",
     "zod": "^4.6.7"
   }
 }

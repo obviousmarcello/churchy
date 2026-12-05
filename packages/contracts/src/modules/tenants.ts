@@ -156,6 +156,10 @@ export const SiteIdentitySchema = z.object({
 });
 
 export const SiteThemeSchema = z.object({
+  // FR-104: two launch themes (`tabla`, `ujsag`). The retired ids (`klasszikus`, `letisztult`,
+  // `kozossegi`; fonts `serif-classic`, `humanist`, `modern-sans`) stay in the enums so configs
+  // stored before 2026-12-04 still parse; `migrateStoredTheme()` (@churchy/themes) maps them on
+  // read, in `effectiveConfig()`. Nothing offers them for new saves.
   themeId: z.enum(["tabla", "ujsag", "klasszikus", "letisztult", "kozossegi"]),
   colors: z.object({
     primary: HexColorSchema,

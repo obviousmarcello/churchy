@@ -97,7 +97,7 @@ Churchy is built for Hungarian churches specifically. Generic site builders are 
   - admin in plain Hungarian with large targets and a dashboard of one-click tasks;
   - a request inbox, draft/publish/schedule, and a schedule editor with an 8-week preview;
   - module toggles, a navigation editor and a home-page composer;
-  - three curated themes (_Klasszikus_, _Letisztult_, _Közösségi_) with per-church colors, logo and a font pairing from a curated list; colors that fail WCAG AA contrast cannot be saved.
+  - two themes at launch (_Tábla_, _Újság_; a third after GA) with per-church colors, logo and a font pairing from a curated list; colors that fail WCAG AA contrast cannot be saved.
 - **R2, the workspace (_Munkatér_):**
   - internal calendars, conflict-free room and resource booking, worship and music planning with attachments (Hungarian H/B notation), volunteer rotas, HR request tickets with approvals and SLAs;
   - the diocesan HR portal.
