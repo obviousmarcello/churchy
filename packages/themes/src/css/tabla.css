@@ -207,8 +207,26 @@
     --board-mark: #000000;
     color: #000;
   }
+  /* The bleed trick pulls the title up under the masthead, which is not printed: undo it. */
+  [data-theme="tabla"] [data-board="bleed"] {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 4mm !important;
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+  /* The page ground (the cream `bg-surface` of the theme scope) is paper: white, no ink. */
+  [data-theme="tabla"],
+  [data-theme="tabla"] :is(main, .bg-surface) {
+    background: #fff !important;
+  }
+  /* Tiles are outlined boxes, no fill. */
   [data-theme="tabla"] .board-tile {
-    border-color: #000;
+    background: none !important;
+    color: #000 !important;
+    border: 1px solid #000 !important;
+    outline: none !important;
+    clip-path: none !important;
   }
 }
 

@@ -83,7 +83,7 @@ test.describe("public request form", () => {
     await expect(page.getByText("Ez a mező kötelező.")).toHaveCount(3);
     await fillAll(page, { ...CONTACT, "E-mail-cím": "nem-email" });
     await page.getByTestId("request-next").click();
-    await expect(page.getByText("Kérjük, adjon meg érvényes értéket.")).toBeVisible();
+    await expect(page.getByText("Adj meg érvényes értéket.")).toBeVisible();
     await field(page, "E-mail-cím").fill(CONTACT["E-mail-cím"]);
     await page.getByTestId("request-next").click();
 
@@ -392,7 +392,7 @@ test.describe("form builder", () => {
     await page.getByTestId("request-next").click();
     await expect(page.getByText("Ez a mező kötelező.").first()).toBeVisible();
     const choices = await field(page, "Hol keresztelnének?").locator("option").allTextContents();
-    expect(choices).toEqual(["Válasszon…", "Templomban", "Otthon"]);
+    expect(choices).toEqual(["Válassz…", "Templomban", "Otthon"]);
   });
 
   test("creates a new form and switches an existing one off", async ({ page }) => {
