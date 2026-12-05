@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T12:00:00Z",
+  "generatedAt": "2026-12-05T12:00:00Z",
   "title": "Design System: Churchy (product world)",
-  "scope": "Product world only: the [data-ui=\"admin\"] variant (packages/themes/src/css/admin.css). Church public-site themes (retired 2026-12-04: klasszikus, letisztult, kozossegi) are out of scope and get their own direction rounds. Merged 2026-12-01: adds Munkatér, the signed-in app (/munkater/* and /admin/* as one app; website editing is its Weboldal section), light-only until Phases 3-4 verify dark.",
+  "scope": "Product world: the [data-ui=\"admin\"] variant (packages/themes/src/css/admin.css), incl. Munkatér (light-only until Phases 3-4 verify dark). Church public-site worlds (added 2026-12-05): Tábla ([data-theme=\"tabla\"], tabla.css) and Újság ([data-theme=\"ujsag\"], ujsag.css), recorded under extensions.worlds and narrative.worlds. The retired themes klasszikus, letisztult and kozossegi have no stylesheet; stored configs map to tabla or ujsag on read (packages/themes/src/migrate.ts).",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -126,6 +126,74 @@
         "displayName": "Church Colour (per tenant)",
         "canonical": "site.theme.colors.primary",
         "note": "Not a product token. Appears only in the 32px monogram tile; text is readableTextOn(color, #ffffff, #131a16)."
+      },
+      "tabla-board": {
+        "role": "primary",
+        "displayName": "Board Green-Black",
+        "canonical": "#1f2a26",
+        "customisable": true,
+        "world": "tabla"
+      },
+      "tabla-tile": {
+        "role": "neutral",
+        "displayName": "Tile White",
+        "canonical": "#f7f6f2",
+        "world": "tabla"
+      },
+      "tabla-ink": {
+        "role": "neutral",
+        "displayName": "Board Ink",
+        "canonical": "#16181a",
+        "world": "tabla"
+      },
+      "tabla-muted": {
+        "role": "neutral",
+        "displayName": "Board Muted",
+        "canonical": "#4a4f52",
+        "world": "tabla"
+      },
+      "tabla-marker": {
+        "role": "accent",
+        "displayName": "Marker Vermilion",
+        "canonical": "#e8502f",
+        "customisable": true,
+        "world": "tabla",
+        "textShade": "#ba4026",
+        "onBoardShade": "#eb6346",
+        "minContrast": "3:1 on the board"
+      },
+      "tabla-rail": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "canonical": "#d9d8d0",
+        "world": "tabla"
+      },
+      "ujsag-paper": {
+        "role": "neutral",
+        "displayName": "Office Paper",
+        "canonical": "#f3efe6",
+        "world": "ujsag",
+        "raised": "#f8f5ee",
+        "sunken": "#e9e4d8"
+      },
+      "ujsag-ink": {
+        "role": "primary",
+        "displayName": "Riso Navy Ink",
+        "canonical": "#1b2a6b",
+        "customisable": true,
+        "world": "ujsag",
+        "minContrast": "7:1 on paper",
+        "muted": "#35427a"
+      },
+      "ujsag-spot": {
+        "role": "accent",
+        "displayName": "Fluorescent Pink Spot",
+        "canonical": "#ee2a86",
+        "customisable": true,
+        "world": "ujsag",
+        "textShade": "#be226b",
+        "onInkShade": "#f364a7",
+        "minContrast": "3:1 on paper"
       }
     },
     "typographyMeta": {
@@ -164,6 +232,34 @@
       "app-headings": {
         "displayName": "App headings",
         "purpose": "Munkatér: 32px bold page title; 22px semibold tab-view H2 below section tabs; 19px semibold block H2; 14px semibold muted sidebar group headings."
+      },
+      "tabla-heading": {
+        "displayName": "Board voice",
+        "purpose": "Tábla headings, lockup, tiles, labels: Barlow Semi Condensed 500-700."
+      },
+      "tabla-tile-figure": {
+        "displayName": "Tile figure",
+        "purpose": "Time tiles: 2rem on phones, 3.25rem from sm (large), tabular lining numerals."
+      },
+      "tabla-reading": {
+        "displayName": "Reading face",
+        "purpose": "Tábla announcements, news and body: Literata 400/600, 62-68ch."
+      },
+      "ujsag-display": {
+        "displayName": "Lead display",
+        "purpose": "Újság lead headline, Bricolage Grotesque 800, -0.03em."
+      },
+      "ujsag-section": {
+        "displayName": "Section title",
+        "purpose": "Újság section titles, 1.875rem / 800."
+      },
+      "ujsag-body": {
+        "displayName": "Bulletin body",
+        "purpose": "Újság reading text, Bricolage Grotesque 400."
+      },
+      "ujsag-fact": {
+        "displayName": "Fact mono",
+        "purpose": "Times, dates, places, ribbon, status words: Martian Mono, uppercase."
       }
     },
     "shadows": [
@@ -205,6 +301,21 @@
         "name": "drawer",
         "value": "var(--shadow-overlay) + scrim rgb(19 26 22 / 0.3)",
         "purpose": "Phone navigation drawer over a 30% ink scrim."
+      },
+      {
+        "name": "tabla-slot-edge",
+        "value": "border-bottom: 2px solid color-mix(in oklab, var(--tile) 76%, #000)",
+        "purpose": "Tábla only: the flat darker bottom edge inside a time tile."
+      },
+      {
+        "name": "tabla-overlay",
+        "value": "0 10px 28px -8px rgb(22 24 26 / 0.28)",
+        "purpose": "Tábla only: menus and dialogs; nothing else lifts."
+      },
+      {
+        "name": "ujsag-none",
+        "value": "none",
+        "purpose": "Újság has no shadow; depth is rules (3 px heavy, 1.5 px light)."
       }
     ],
     "motion": [
@@ -289,6 +400,55 @@
       "appDrawerWidth": "min(20rem, 86vw)",
       "sidebarScrollPadding": "128px top and bottom",
       "todayAside": "20rem, 48px gap from lg"
+    },
+    "worlds": {
+      "selection": "apps/web/server/public-theme.ts publicThemeStructure(): tabla -> board, ujsag -> bulletin, else default",
+      "migration": "packages/themes/src/migrate.ts migrateStoredTheme(): klasszikus/letisztult/kozossegi -> ujsag for denomination bapt (kozossegi without denomination), else tabla; unknown -> tabla; colours kept but validated",
+      "customisable": [
+        "primary (board / ink)",
+        "accent (marker / spot)",
+        "logo"
+      ],
+      "fixed": [
+        "corners (square in both)",
+        "fonts",
+        "rules",
+        "shadows",
+        "state marks",
+        "neutrals"
+      ],
+      "validator": [
+        "both: primary 4.5:1 on surface and readable foreground",
+        "ujsag: primary 7:1 on paper; accent 3:1 on paper",
+        "tabla: accent 3:1 on the primary (board)"
+      ],
+      "tabla": {
+        "surface": "#f7f6f2",
+        "radii": {
+          "tile": "2px",
+          "control": "3px",
+          "card": "4px",
+          "image": "2px"
+        },
+        "rules": {
+          "rail": "1px",
+          "ink-rule": "1px (cards) / 2px (event date, today row)"
+        },
+        "print": "black on white, outlined tiles with no fill/ring/notch, week on one A4 page at 10pt"
+      },
+      "ujsag": {
+        "surface": "#f3efe6",
+        "radii": {
+          "control": "2px",
+          "everything-else": "0"
+        },
+        "rules": {
+          "heavy": "3px",
+          "light": "1.5px",
+          "outline": "2px"
+        },
+        "print": "white paper, ink and spot black, ribbon becomes 2px rule, overprint/stamp/duotone layers not printed, week in two columns on one A4 page"
+      }
     }
   },
   "components": [
@@ -424,6 +584,46 @@
       "description": "Signature: a room's day on a success-soft bar; booked ink 70%, pending warning, service green; swatch legend.",
       "html": "<div class=\"ds-tl\"><div class=\"ds-tl-bar\" aria-hidden=\"true\"><span style=\"left:20%;width:12%\" class=\"b\"></span><span style=\"left:45%;width:8%\" class=\"p\"></span><span style=\"left:70%;width:10%\" class=\"s\"></span></div><ul class=\"ds-tl-legend\"><li><i class=\"f\"></i>Szabad</li><li><i class=\"b\"></i>Foglalt</li><li><i class=\"p\"></i>Jóváhagyásra vár</li><li><i class=\"s\"></i>Szertartás</li></ul></div>",
       "css": ".ds-tl { display:grid; gap:12px; font-family:Figtree, system-ui, sans-serif; } .ds-tl-bar { position:relative; height:32px; border-radius:6px; background:var(--c-success-soft,#e5f2e7); } .ds-tl-bar span { position:absolute; top:0; bottom:0; border-radius:6px; } .ds-tl .b { background:color-mix(in oklab, var(--c-text,#131a16) 70%, transparent); } .ds-tl .p { background:var(--c-warning,#6b4200); } .ds-tl .s { background:var(--c-primary,#005f3f); } .ds-tl-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0; padding:0; list-style:none; color:var(--c-muted,#414a45); font-size:0.9375rem; } .ds-tl-legend li { display:inline-flex; align-items:center; gap:8px; } .ds-tl-legend i { width:12px; height:12px; border-radius:2px; } .ds-tl-legend i.f { background:var(--c-success-soft,#e5f2e7); box-shadow:0 0 0 1px var(--c-border,#dce1de); }"
+    },
+    {
+      "name": "Tábla Time Tile",
+      "kind": "custom",
+      "refersTo": "tabla-time-tile",
+      "description": "A matt pale slot on the board; ring = next, hollow struck = cancelled, notched corner = changed, double frame = extra.",
+      "html": "<div class=\"ds-board\"><span class=\"ds-tile ds-next\">17:00</span> <span class=\"ds-tile\">18:00</span> <span class=\"ds-tile ds-mod\">08:00</span> <span class=\"ds-tile ds-can\"><s>07:00</s></span> <span class=\"ds-tile ds-add\">08:00</span></div>",
+      "css": ".ds-board{background:#1f2a26;padding:20px;display:flex;gap:18px;flex-wrap:wrap}.ds-tile{background:#f7f6f2;color:#16181a;font:700 2rem \"Barlow Semi Condensed\",system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;padding:6px 10px 4px;border-radius:2px;border:1px solid transparent;border-bottom:2px solid #c0bfb9;line-height:1}.ds-next{outline:3px solid #eb6346;outline-offset:3px}.ds-mod{clip-path:polygon(0 0,calc(100% - .7rem) 0,100% .7rem,100% 100%,0 100%)}.ds-can{background:transparent;color:#fff;border:1px solid #b6bdb9}.ds-can s{text-decoration-color:#eb6346;text-decoration-thickness:.09em}.ds-add{border:3px double #eb6346}"
+    },
+    {
+      "name": "Tábla Board Control",
+      "kind": "button",
+      "refersTo": "tabla-board-control",
+      "description": "Outlined board-voice button with 3 px corners; the current one is a solid tile.",
+      "html": "<div class=\"ds-bd\"><button class=\"ds-bc\">Az egész hét</button> <button class=\"ds-bc ds-cur\" aria-current=\"true\">Miserend</button></div>",
+      "css": ".ds-bd{background:#1f2a26;padding:16px;display:flex;gap:12px}.ds-bc{min-height:44px;padding:0 16px;background:transparent;color:#fff;border:1px solid #b6bdb9;border-radius:3px;font:600 1rem \"Barlow Semi Condensed\",system-ui,sans-serif}.ds-bc:hover{background:rgba(255,255,255,.1)}.ds-bc:focus-visible{outline:3px solid #fff;outline-offset:2px}.ds-cur{background:#f7f6f2;color:#16181a;border-color:#f7f6f2}"
+    },
+    {
+      "name": "Újság Service Ribbon",
+      "kind": "nav",
+      "refersTo": "ujsag-ribbon",
+      "description": "Full-width ink band above the masthead: day labels in spot-on-ink, times in mono, link to the full schedule.",
+      "html": "<div class=\"ds-ribbon\"><span><b>VASÁRNAP</b> 10:00 Istentisztelet · 10:15 Gyermekfoglalkozás</span><a href=\"#\">Teljes alkalomrend →</a></div>",
+      "css": ".ds-ribbon{background:#1b2a6b;color:#f3efe6;font:0.875rem/1.3 \"Martian Mono\",ui-monospace,Menlo,monospace;min-height:46px;padding:4px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}.ds-ribbon b{color:#f364a7;font-weight:600}.ds-ribbon a{color:#f3efe6;text-decoration:underline;text-decoration-color:#f364a7;text-decoration-thickness:2px;text-underline-offset:.35em}.ds-ribbon a:hover{text-decoration-thickness:4px}"
+    },
+    {
+      "name": "Újság Overprint Stamp",
+      "kind": "custom",
+      "refersTo": "ujsag-fact",
+      "description": "The home's one overprint: ink numeral multiplied over an offset spot block, mono caption below.",
+      "html": "<div class=\"ds-stamp\"><div class=\"ds-num\">13</div><div class=\"ds-cap\">Vasárnap dec. 13.</div></div>",
+      "css": ".ds-stamp{position:relative;isolation:isolate;display:grid;gap:12px;padding:0 6px 6px 0;background:#f3efe6;width:fit-content}.ds-stamp::before{content:\"\";position:absolute;z-index:0;top:1.55rem;left:1rem;width:7.4rem;height:5.1rem;background:#ee2a86}.ds-num{position:relative;z-index:1;display:grid;place-items:center;width:8.5rem;height:7.25rem;mix-blend-mode:multiply;color:#1b2a6b;font:800 7.25rem \"Bricolage Grotesque\",system-ui,sans-serif;letter-spacing:-.06em;line-height:1}.ds-cap{position:relative;z-index:1;font:.8125rem \"Martian Mono\",ui-monospace,monospace;text-transform:uppercase;color:#1b2a6b}"
+    },
+    {
+      "name": "Újság Mono Fact and Outline Control",
+      "kind": "button",
+      "refersTo": "ujsag-control-outline",
+      "description": "A mono fact under a 3 px spot bar, and the 2 px ink outline button that fills with ink on hover.",
+      "html": "<div class=\"ds-pp\"><div class=\"ds-fact\">10:00-12:00</div> <button class=\"ds-ob\">Naptár</button></div>",
+      "css": ".ds-pp{background:#f3efe6;padding:16px;display:flex;gap:24px;align-items:flex-start;color:#1b2a6b}.ds-fact{border-top:3px solid #ee2a86;padding-top:8px;font:.9375rem/1.35 \"Martian Mono\",ui-monospace,monospace;text-transform:uppercase}.ds-ob{min-height:44px;padding:0 16px;background:transparent;color:#1b2a6b;border:2px solid #1b2a6b;border-radius:2px;font:700 1rem \"Bricolage Grotesque\",system-ui,sans-serif;letter-spacing:-.01em}.ds-ob:hover{background:#1b2a6b;color:#f3efe6}.ds-ob:focus-visible{outline:3px solid #1b2a6b;outline-offset:3px}"
     }
   ],
   "narrative": {
@@ -498,6 +698,26 @@
         "name": "The One Primary Rule",
         "body": "One primary button per screen, in the page header (*Új esemény*, *Új kérés*). Actions repeated on every row of a list (*Foglalás* on each room) are small outline buttons; shortcut actions in the *Ma* header are outline too.",
         "section": "components"
+      },
+      {
+        "name": "The Roles-Turn-Around Rule",
+        "body": "Inside [data-board] text is board text, the primary is the tile and controls are outlined tiles; a component placed in the board needs no variant.",
+        "section": "church-worlds"
+      },
+      {
+        "name": "The Marker Is Not A Hue Rule",
+        "body": "In Tábla the marker colour never carries meaning alone; each use is a shape with its word beside it.",
+        "section": "church-worlds"
+      },
+      {
+        "name": "The Spot Is Never Body Text Rule",
+        "body": "In Újság the spot is a mark on paper; small spot words use the derived text shade.",
+        "section": "church-worlds"
+      },
+      {
+        "name": "The One Overprint Rule",
+        "body": "Spot multiplied over ink appears at most once per Újság page; on the home it is the day-numeral stamp.",
+        "section": "church-worlds"
       }
     ],
     "dos": [
@@ -526,6 +746,59 @@
       "**Don't** use pills for status; pills are for filter chips only.",
       "**Don't** add a second header bar above the content on desktop, pill tabs, or stacks of shadowed cards in Munkatér.",
       "**Don't** let the church colour reach navigation, buttons or current state, or enable dark mode in Munkatér before Phases 3 and 4 verify it."
+    ],
+    "worlds": [
+      {
+        "id": "tabla",
+        "northStar": "The Hymn Board",
+        "summary": "Schedule-led. Large pale slot tiles on a flat painted board (the church primary, default #1f2a26), near-white ground, ink #16181a, one marker (church accent, default #e8502f). Barlow Semi Condensed + Literata. Rails, not boxes. State is a mark: ring (next), strike (cancelled), notch (changed), double frame (extra).",
+        "signature": [
+          "board bleed",
+          "time tiles",
+          "Roles-turn-around inside [data-board]"
+        ],
+        "dos": [
+          "Do show the next service on the board in the first viewport, ringed, with the place and type beside it.",
+          "Do mark every exception with its shape and its word, and show the regular time it replaces, struck.",
+          "Do keep the board edge to edge and let it close the page as the footer.",
+          "Do separate lists with 1 px rails and one 1 px or 2 px ink rule above a column.",
+          "Do write social links, availability and today as words and marker squares."
+        ],
+        "donts": [
+          "Don't use grey fills, tinted chips, tinted rows or card backgrounds.",
+          "Don't use pills; status, category and today are written labels.",
+          "Don't put a coloured side stripe on a quote, card or alert.",
+          "Don't put symbols in the chrome: no cross or placeholder church illustration, no social glyphs, no green check.",
+          "Don't put a kicker above a card title.",
+          "Don't add shadows, glows, gradients or hover lift, or let the marker carry state as colour alone.",
+          "Don't offer the corner radius step."
+        ]
+      },
+      {
+        "id": "ujsag",
+        "northStar": "The Riso Bulletin",
+        "summary": "Community-led. Two inks on warm paper #f3efe6: ink (church primary, default #1b2a6b, all text) and spot (church accent, default #ee2a86, marks only). Bricolage Grotesque + Martian Mono. 3 px / 1.5 px ink rules. State is mono capitals in the spot with the regular time struck; today is a spot bar.",
+        "signature": [
+          "service ribbon",
+          "overprint stamp (one per page)",
+          "duotone images"
+        ],
+        "dos": [
+          "Do lead the front page with one lead gathering and never invent group data.",
+          "Do set every fact in mono and every invitation or name in the grotesque.",
+          "Do write state in mono capitals, strike the regular time in ink, and mark today and the next service with a spot bar.",
+          "Do separate with ink rules and let outlines, not fills, make controls.",
+          "Do print images as duotone, and let a page with no images stand finished."
+        ],
+        "donts": [
+          "Don't use more than one overprint per page.",
+          "Don't set body text or small text in the raw spot.",
+          "Don't use grey fills, pills, chips, cards, shadows, gradients or side stripes.",
+          "Don't build a grid of equal event cards or lead with a photo hero.",
+          "Don't put religious symbols in the chrome.",
+          "Don't make the ink lighter than 7:1 on paper or the spot lighter than 3:1."
+        ]
+      }
     ]
   }
 }

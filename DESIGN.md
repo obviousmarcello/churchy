@@ -34,6 +34,26 @@ colors:
   dark-muted: "#afb6b2"
   dark-border: "#2a2f2d"
   dark-border-strong: "#707673"
+  tabla-board: "#1f2a26"
+  tabla-tile: "#f7f6f2"
+  tabla-tile-raised: "#fbfbf9"
+  tabla-tile-sunken: "#ecebe5"
+  tabla-ink: "#16181a"
+  tabla-muted: "#4a4f52"
+  tabla-marker: "#e8502f"
+  tabla-marker-text: "#ba4026"
+  tabla-marker-on-board: "#eb6346"
+  tabla-rail: "#d9d8d0"
+  tabla-focus: "#1b4f9c"
+  ujsag-paper: "#f3efe6"
+  ujsag-paper-raised: "#f8f5ee"
+  ujsag-paper-sunken: "#e9e4d8"
+  ujsag-ink: "#1b2a6b"
+  ujsag-muted: "#35427a"
+  ujsag-spot: "#ee2a86"
+  ujsag-spot-text: "#be226b"
+  ujsag-spot-on-ink: "#f364a7"
+  ujsag-spot-contrast: "#000000"
 typography:
   display:
     fontFamily: "Figtree, Figtree Fallback, system-ui, sans-serif"
@@ -78,11 +98,56 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.3
+  tabla-heading:
+    fontFamily: "Barlow Semi Condensed, Barlow Semi Condensed Fallback, system-ui, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "0"
+  tabla-tile-figure:
+    fontFamily: "Barlow Semi Condensed, Barlow Semi Condensed Fallback, system-ui, sans-serif"
+    fontSize: "3.25rem"
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: "tnum, lnum"
+  tabla-reading:
+    fontFamily: "Literata, Literata Fallback, Iowan Old Style, Palatino Linotype, Georgia, serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  ujsag-display:
+    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, system-ui, sans-serif"
+    fontSize: "clamp(2.75rem, 1.5rem + 5.4vw, 4.75rem)"
+    fontWeight: 800
+    lineHeight: 0.92
+    letterSpacing: "-0.03em"
+  ujsag-section:
+    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  ujsag-body:
+    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  ujsag-fact:
+    fontFamily: "Martian Mono, Martian Mono Fallback, ui-monospace, Menlo, Consolas, monospace"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.35
+    letterSpacing: "0"
 rounded:
   sm: "4px"
   md: "6px"
   lg: "8px"
   xl: "12px"
+  tabla-tile: "2px"
+  tabla-control: "3px"
+  tabla-card: "4px"
+  ujsag-control: "2px"
+  ujsag-square: "0px"
 spacing:
   "1": "4px"
   "2": "8px"
@@ -198,11 +263,46 @@ components:
     backgroundColor: "{colors.success-soft}"
     rounded: "{rounded.md}"
     height: "32px"
+  tabla-time-tile:
+    backgroundColor: "{colors.tabla-tile}"
+    textColor: "{colors.tabla-ink}"
+    rounded: "{rounded.tabla-tile}"
+    padding: "6px 10px 4px"
+    typography: "{typography.tabla-tile-figure}"
+  tabla-time-tile-cancelled:
+    backgroundColor: "transparent"
+    textColor: "{colors.tabla-tile}"
+    rounded: "{rounded.tabla-tile}"
+  tabla-board-control:
+    backgroundColor: "transparent"
+    textColor: "{colors.tabla-tile}"
+    rounded: "{rounded.tabla-control}"
+    height: "44px"
+  tabla-board-control-current:
+    backgroundColor: "{colors.tabla-tile}"
+    textColor: "{colors.tabla-ink}"
+  ujsag-ribbon:
+    backgroundColor: "{colors.ujsag-ink}"
+    textColor: "{colors.ujsag-paper}"
+    height: "46px"
+    typography: "{typography.ujsag-fact}"
+  ujsag-control-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.ujsag-ink}"
+    rounded: "{rounded.ujsag-control}"
+    height: "44px"
+  ujsag-control-outline-active:
+    backgroundColor: "{colors.ujsag-ink}"
+    textColor: "{colors.ujsag-paper}"
+  ujsag-fact:
+    textColor: "{colors.ujsag-ink}"
+    typography: "{typography.ujsag-fact}"
+    padding: "8px 0 0"
 ---
 
 # Design System: Churchy (product world)
 
-<!-- Scope: Churchy's PRODUCT world only, the `[data-ui="admin"]` variant (packages/themes/src/css/admin.css): the platform pages (`/`, `/belepes`, `/site-builder-info`, `/piszkozat/[token]`), onboarding (`/uj-egyhaz`), and later the signed-in app and the portals. The church public-site themes (klasszikus.css, letisztult.css, kozossegi.css) are NOT part of this world; each will be replaced by its own direction round and documented separately. The miniature church site inside the landing preview pictures a church page, so it deliberately stays light and does not follow these tokens. -->
+<!-- Scope: Churchy's PRODUCT world (the `[data-ui="admin"]` variant, packages/themes/src/css/admin.css): the platform pages (`/`, `/belepes`, `/site-builder-info`, `/piszkozat/[token]`), onboarding (`/uj-egyhaz`), and the signed-in app and portals. The church public-site worlds are separate: Tábla (`[data-theme="tabla"]`, tabla.css) and Újság (`[data-theme="ujsag"]`, ujsag.css) are documented in the section "Church public-site worlds" below and use their own tokens, not these. The retired themes klasszikus, letisztult and kozossegi (retired 2026-12-04) have no stylesheet; stored configs that still carry them are mapped on read (see that section). The miniature church site inside the landing preview pictures a church page, so it deliberately stays light and does not follow the product tokens. -->
 <!-- Merge 2026-12-01 (Phase 2 of the redesign): adds the signed-in app, Munkatér (`/munkater/*` and `/admin/*` as one app; website editing is its Weboldal section), derived from the shipped shell (apps/web/components/app/) and daily screens. Existing tokens unchanged. -->
 
 ## Overview
@@ -455,6 +555,195 @@ The paper is the brightest thing in a dim room, so it is dimmed (`app/stage.css`
 - Pictures cannot take new colours: every `canvas` and `img` on the sheet (PDF pages, scanned scores, images) gets `filter: brightness(.82)`.
 - The highlighter marks keep their colours and multiply onto the dimmed paper.
 - The user's own choice of paper (white or tinted) stays. There is no dimming toggle yet; adding one means a sheet setting next to the paper choice.
+
+## Church public-site worlds
+
+Each church's public site is built in one of two worlds, chosen by `siteConfig.theme.themeId` (`tabla` or `ujsag`). They are not the product world: they use their own stylesheets (`packages/themes/src/css/tabla.css`, `ujsag.css`) scoped by `[data-theme]`, their own tokens (the frontmatter keys prefixed `tabla-` and `ujsag-`) and their own fonts, and the product's Figtree, green and 6 px radii never appear on a church page. Both were derived from the shipped stylesheets and components and checked against the final captures (Tábla: `apps/web/.impeccable/review/phase6c/`, print in `print-fix/`; Újság: `phase7b/`). Where a surface brief and the build disagree, the build is recorded here (see "Brief versus build").
+
+### Shared machinery
+
+- **Selection and structure.** `publicThemeStructure()` (`apps/web/server/public-theme.ts`, memoized per request) maps the site's `themeId` to `board` (Tábla), `bulletin` (Újság) or `default` (anything else). The header, page titles, home and schedule components branch on it, so the two worlds differ in structure, not only in tokens. `isBoardSite()` and `isBulletinSite()` are thin wrappers.
+- **Customisable versus fixed.** Two colours are the church's own: the primary (Tábla: the board; Újság: the ink) and the accent (Tábla: the marker; Újság: the spot), plus the logo in the masthead. Everything else is fixed: corners (the stored radius step is ignored; both worlds cut square), fonts, rules, shadows, the state-mark vocabulary and the neutrals. The runtime (`themeToCssVars()` in `packages/themes/src/css.ts`) writes `--c-primary`, `--c-accent`, their derived pairs and the font stacks; the stylesheet values equal the registry defaults (a unit test enforces it).
+- **Contrast validator** (`validateThemeConfig()` in `packages/themes/src/config.ts`). It returns an issue with the nearest passing shade as a suggestion, so a failing colour is never saved as is:
+  - Both worlds: the primary must reach 4.5:1 against the page surface and carry a readable foreground (the lower of the two ratios counts).
+  - Újság: the primary must reach 7:1 (AAA), because all text is printed in the ink; the accent must reach 3:1 against the paper, because it is only a mark.
+  - Tábla: the accent must reach 3:1 against the primary (the board), because the marker rings the next tile on the board.
+  - Derived, so never validated by hand: `--c-accent-text` (the accent darkened or lightened to 4.5:1 on the sunken surface, for small text on the light ground), `--c-accent-on-primary` (the accent shifted to 4.5:1 on the primary, for text on the board, the ribbon and the footer), and Újság's `--c-muted` (the ink pulled 12 % towards the paper, never below AA).
+- **Stored-config mapping** (`packages/themes/src/migrate.ts`, `migrateStoredTheme()`, pure, on every read). The retired ids `klasszikus`, `letisztult`, `kozossegi` become `ujsag` for a community-led denomination (`COMMUNITY_LED_DENOMINATIONS`: the Baptist preset `bapt`) and `tabla` for every other one; without a known denomination `kozossegi` becomes `ujsag` and the others `tabla`; an unknown id becomes `tabla`. A retired or unknown font pairing and the radius step become the new theme's defaults (`board` / `bulletin`, radius `none`). The church's colours are kept but run through the validator, so a failing one is replaced by the suggested shade. A config already on a launch theme is returned unchanged. Hero style is kept when valid.
+- **Shared rules.** Corners are square (Tábla 2 to 4 px, Újság 0 to 2 px); depth is rules and tone, not shadow (Tábla keeps one inset slot edge and overlay lift; Újság has no shadow at all); boxes become ruled sections (the `rounded-card.bg-surface-raised` of the public pages is restyled to a rule above, no frame, no fill, no padding at the sides); nothing lifts on hover (`--motion-lift` is 0); state is a mark and a written word, never a colour alone; the church page carries no religious symbol in its chrome (the placeholder church illustration is hidden in Tábla, social links are written words, availability ticks are marker squares); times use tabular lining numerals; the footer closes the page as a square band of the church's primary.
+
+### Tábla ("The Hymn Board", theme A, schedule-led)
+
+**Creative North Star: "The Hymn Board".** Service times are set like hymn numbers: large pale slot tiles on a flat painted board, read from across the room. The board sits at the top of every page (the home's first viewport answers "when is the next service?"), and below it the page is a near-white ground of ruled columns. Four colours carry everything and are used with total commitment: the board, the tile, the ink and one marker. It is used by schedule-led denominations (the Catholic, Lutheran and Reformed defaults).
+
+**Key Characteristics:**
+
+- Flat paint: no texture, no gradient, no shadow except the tile's 2 px slot edge and the lift of overlays.
+- One barlow board voice (uppercase lockup, tiles, headings, labels) against one book face for reading.
+- Rails, not boxes; state is a mark on the tile plus the written word.
+- The board is dark and edge to edge; the rest of the page is light.
+
+#### Colors (Tábla)
+
+- **Board** (`tabla-board`, #1f2a26): the church's primary, a green-black. The masthead, the schedule board, page hero bands and the footer. Customisable.
+- **Tile** (`tabla-tile`, #f7f6f2): near-white; the page ground and the time tiles. Raised #fbfbf9 and sunken #ecebe5 are its only steps.
+- **Ink** (`tabla-ink`, #16181a): all text on the light ground, and tile figures. Muted #4a4f52 for secondary text.
+- **Marker** (`tabla-marker`, #e8502f): the church's accent, vermilion. It rings the next tile, frames an extra one, strikes a cancelled one, and fills the small squares (today, changed time, availability). Customisable; must reach 3:1 on the board. As written text it is `tabla-marker-text` (#ba4026) on the light ground and `tabla-marker-on-board` (#eb6346) on the board.
+- **Rail** (`tabla-rail`, #d9d8d0): hairlines on the light ground; on the board, rails are the board text mixed 22 % into the board. Focus is #1b4f9c on the light ground and the board text colour on the board. Status colours (#a1261b, #2b6a3a, #7a4e00, #1f5282 on their soft grounds) exist for forms and alerts; the schedule does not use them to mark state.
+
+**The Roles-Turn-Around Rule.** Inside `[data-board]` the page's roles invert: text is board text, the primary is the tile, controls are outlined tiles, the accent text is the board mark. A component placed in the board needs no variant.
+
+**The Marker Is Not A Hue Rule.** The marker colour never carries meaning alone; each use is a shape (ring, strike, notch, double frame, square) with its word beside it.
+
+#### Typography (Tábla)
+
+- **Heading and board face:** Barlow Semi Condensed (500, 600, 700; with its size-adjusted fallback face), upright, no tracking at heading sizes, `text-wrap: balance`. Section titles 1.625rem / 600, card titles 1.25rem / 600.
+- **Reading face:** Literata (400, 600), for announcements, news and body text, at the product body size (1.0625rem) and a 62 to 68ch measure (`--measure` 68ch).
+- **Lockup:** the church name as a two-line uppercase lockup (bold, tracking 0.04em, 19 to 22 px) split by `mastheadLockup()` into the name and what kind of community it is; user names are never suffixed with generated text.
+- **Tile figures:** Barlow 700, tabular lining numerals; the large tile is 2rem on phones and 3.25rem (52 px) from `sm`, the medium tile 1.5rem and 2rem, the small tile 22 px.
+- **Labels** (category, today, status, changed): Barlow 600 to 700, 0.8125rem, uppercase, tracking 0.06em, written, never in a chip.
+- **Announcement sheet:** numbered lines, the numeral in Barlow 700 at 1.5rem, the text in Literata.
+
+#### Layout (Tábla)
+
+The board owns the top of the page. On the home, the masthead (lockup left, navigation right on a hairline rail), the page title and the rails `Ma` / `Holnap` / `Változás` are one `data-board="bleed"` block: the colour reaches the window edges from inside the centred 75rem column through a 100vmax spread shadow and a clip-path. Each rail row is a label at left and a row of time tiles with place and type beside them; "Az egész hét" unfolds the week in place (a `details`, no JavaScript). Away from the home the masthead shows the next service as a small tile. Below the board the near-white ground holds the announcement sheet (62 to 68ch) with earlier Sundays in a narrow aside, then news and events in two ruled columns, the map and the footer.
+
+#### Elevation and Shapes (Tábla)
+
+Flat. Shadow utilities are switched off on the church page; only overlays lift (`0 10px 28px -8px rgb(22 24 26 / .28)`). Corners: tiles and badges 2 px, controls and buttons 3 px, cards and overlays 4 px, images 2 px; boxes are replaced by a 1 px ink rule above (cards) or a 2 px ink rule (event dates, today's row).
+
+#### The state-mark vocabulary (Tábla)
+
+| State | Mark | Written beside it |
+| --- | --- | --- |
+| Next service | 3 px marker ring, 3 px offset, on the tile | "a következő" under it |
+| Cancelled | hollow tile, 1 px outline, figure struck through in the marker (0.09em) | the reason, with the date |
+| Changed (modified) | tile with the top-right corner notched (0.7rem cut) | the date, the word, the reason, and the regular time it replaces, struck |
+| Extra (added) | 3 px double frame in the marker | a "+" and the date |
+| Past | regular tile at 70 % opacity | none |
+| Today / status | a 0.5 rem marker square before the uppercase word; closed is a 2 px outlined square | the word |
+| Changed time in lists | a notched marker square before "Módosított időpont" | the word |
+
+#### Components and signature devices (Tábla)
+
+- **Board bleed.** The full-width board that holds masthead, title and the Ma / Holnap / Változás rails; the church's primary shows from window edge to window edge and the same board closes the page as the footer.
+- **Time tile.** A matt pale slot with a flat 2 px darker bottom edge (the slot edge), the figure in Barlow 700. Tiles do not float and have no hover state.
+- **Board controls.** Outlined buttons with 3 px corners, Barlow 600, a 1 px board-muted line; the current one is a solid tile. On the light ground the secondary button is a 1 px ink outline with the same face.
+- **Announcement sheet.** Numbered lines on 24 % ink rails in the reading face.
+- **Month and list switch.** Joined segments in a 1 px ink outline; the current one is solid ink with tile text.
+- **Event date.** A numeral (2rem, Barlow 700) over the uppercase weekday on a 2 px ink rule, not a filled block.
+- **Quotes.** A top ink hairline and italic reading face; no side stripe.
+
+#### Print (Tábla)
+
+The board prints as black on white (`--board` #fff, text #000, rails #999, marks #000, no bleed, no fill). Tiles are 1 px black outlined boxes with no fill, no ring and no notch (the state words carry the meaning); the page ground is white. The schedule's week fits one A4 page (`[data-print-page]`): 10 pt text, 12 pt tiles, a 22 pt title, rows kept unbroken. The captures in `print-fix/` (with and without background graphics) are identical in tone: nothing depends on a printed background.
+
+#### Do's and Don'ts (Tábla)
+
+**Do:**
+
+- **Do** show the next service on the board in the first viewport, ringed, with the place and type beside it.
+- **Do** mark every exception with its shape and its word, and show the regular time it replaces, struck.
+- **Do** keep the board edge to edge and let it close the page as the footer.
+- **Do** separate lists with 1 px rails and one 1 px or 2 px ink rule above a column; align text to the rule and heading above it.
+- **Do** write social links, availability and today as words and marker squares.
+
+**Don't:**
+
+- **Don't** use grey fills, tinted chips, tinted rows or card backgrounds: tiles are pale or hollow, everything else is paper.
+- **Don't** use pills; status, category and today are written labels, and chips are not rounded.
+- **Don't** put a coloured side stripe on a quote, card or alert; a rule goes above.
+- **Don't** put symbols in the chrome: no cross or placeholder church illustration, no social glyphs, no green check; the Reformed preset is aniconic and the theme is the same for all.
+- **Don't** put a kicker above a card title; its category line sits under it as a quiet label.
+- **Don't** add shadows, glows, gradients or hover lift, or let the marker carry state as colour alone.
+- **Don't** offer the corner radius step; a number tile is cut square.
+
+### Újság ("The Riso Bulletin", theme B, community-led)
+
+**Creative North Star: "The Riso Bulletin".** The site is the congregation's own two-colour newsletter, printed on a risograph in the church office: a front page that leads with the week's gathering, dated listings like a newspaper column, and the service times on an ink ribbon at the very top. Two inks on warm paper; one lead story, never a grid of equal cards. It is used by community-led denominations (the Baptist, Pentecostal and free-church defaults) and must read as a different church site from Tábla, not a recolour.
+
+**Key Characteristics:**
+
+- Two inks on warm paper: all text is ink, the spot is for marks, rules, blocks and large display only.
+- A heavy display grotesque for people and invitations, a wide mono for facts.
+- Heavy 3 px ink rules between sections, 1.5 px rules between rows; no cards, shadows or gradients.
+- State is mono capitals in the spot with the regular time struck in ink; today is a spot bar.
+
+#### Colors (Újság)
+
+- **Paper** (`ujsag-paper`, #f3efe6): the page. Raised #f8f5ee (form fields) and sunken #e9e4d8.
+- **Ink** (`ujsag-ink`, #1b2a6b): the church's primary, a navy. All text, rules, outlines, the ribbon and the footer band. Customisable; must reach 7:1 on paper. Secondary text is `ujsag-muted` (#35427a, derived: the ink pulled 12 % towards the paper).
+- **Spot** (`ujsag-spot`, #ee2a86): the church's accent, a fluorescent pink. Bars, underlines, the overprint block, large display. Customisable; must reach 3:1 on paper. Black is the text colour on a spot block (`ujsag-spot-contrast`). As small text it is `ujsag-spot-text` (#be226b) on paper and `ujsag-spot-on-ink` (#f364a7) on the ink.
+- Rules and outlines are the ink; list rules may be the ink mixed 34 % into paper. Focus is a 3 px ink ring with a 3 px paper gap, and a spot-on-ink ring on the ribbon and footer. Status colours exist for forms and alerts only.
+
+**The Spot Is Never Body Text Rule.** On paper the spot is a mark. Small spot-coloured words use the derived text shade, and nothing is set in the raw spot below display size.
+
+**The One Overprint Rule.** Spot multiplied over ink (the riso third tone) appears at most once per page: on the home it is the day-numeral stamp, and no other component on that page overprints.
+
+#### Typography (Újság)
+
+- **One family for headlines and reading:** Bricolage Grotesque (variable, optical-size axis), headings 800 with tracking -0.03em (h3 and h4 -0.015em), body 400 at 1.0625rem.
+- **Mono for facts:** Martian Mono (`--font-mono`, a theme token, not part of the stored pairing) for times, dates, places, metadata, the ribbon, status words and the announcement numerals. Uppercase at 0.75 to 0.9375rem, no tracking.
+- **Scale as built:** lead headline `clamp(2.75rem, 1.5rem + 5.4vw, 4.75rem)` / 800 / 0.92; masthead lockup `clamp(2.25rem, 1.35rem + 3.9vw, 4rem)` / 800 / 0.86 (two lines, the descriptor line in the spot text colour, with the address); section titles 1.875rem; listing day numerals 2.75rem / 800; the stamp numeral 7.25rem / 800 / -0.06em.
+- **Links:** ink, underlined with a 2 px spot bar (4 px on hover).
+
+#### Layout (Újság)
+
+Order top to bottom: the service ribbon (full-width ink band, mono, labels MA / HOLNAP / weekday in the spot-on-ink colour, "Teljes alkalomrend" link, at least 46 px tall on desktop, two lines at most on phones); the masthead (lockup, navigation right, on a 3 px ink rule; a `details` menu on phones); the front page, split by a 3 px vertical ink rule into the lead gathering at left (headline, a two-line lead, then when / time / where as mono facts under short spot bars) and "Következő alkalmak" at right (4 to 5 dated rows: numeral, mono weekday, title, mono time and place); under both, the regular gatherings as a row of short columns grouped by category ("Rendszeres alkalmaink"); then the service listing, announcements (sheet and earlier Sundays), news as bulletin columns separated by vertical ink rules, the people row, the map and the ink footer band. Sections are separated by full-width 3 px rules; list rows by 1.5 px rules. On phones everything stacks: ribbon, lockup, menu, lead headline, list.
+
+#### Elevation and Shapes (Újság)
+
+No shadows at all (`--shadow-*` are none; print has no shadows). Corners are square: 0 for cards, images, badges, tiles and overlays; 2 px for buttons and fields. Controls are outlines, not fills.
+
+#### The state-mark vocabulary (Újság)
+
+| State | Mark |
+| --- | --- |
+| Cancelled | the time and the title struck through in ink (2 px), and the word in mono capitals in the spot text colour |
+| Changed | the word and date in mono capitals in the spot text colour, the new time plain and the regular time struck in ink beside it |
+| Next service | the time sits on a spot bar (the `bulletin-today` highlighter, `inset 0 -0.38em 0`) and "a következő" is written in the mono facts line |
+| Today | a spot underline bar under the written word (`inset 0 -0.38em 0` to `-0.45em`), or a 3 px spot bar under today's table row |
+| Open / closed | a spot square; closed is a 2 px outlined square |
+| Label tones | `primary` and `accent` are a spot bar under the mono word; `warning` and `danger` are the word in spot text; nothing is a chip |
+
+#### Components and signature devices (Újság)
+
+- **Service ribbon.** The ink band above the masthead on every page: the answer to "when is the next service?" before anything else. Plain text and a link; no JavaScript, no state.
+- **Overprint stamp.** The one overprint of the home: the lead gathering's day numeral (7.25rem, ink, multiplied) over a spot block offset 0.4 rem behind it, an ink plate printed out of register, with a mono caption.
+- **Duotone images.** Pictures are grayscale with contrast 1.15, a spot layer multiplied over them and an ink floor lightened under them: ink in the shadows, spot in the lights. Pictures inside running text print in ink only. Zero images is the default and must look finished.
+- **Mono fact.** A 3 px spot bar above a mono uppercase line (when, time, where).
+- **Dated column row.** A heavy numeral over the mono weekday, the title and a mono time-and-place line, on a 1.5 px ink rule.
+- **Outline controls.** Secondary and outline buttons are a 2 px ink outline on paper; hover, pressed or current is the ink fill with paper text; ghost is text with a 3 px spot underline. Fields have a 2 px ink border on the raised paper. Filter chips are square 2 px ink outlines in mono capitals.
+- **Tables and the month grid.** A 3 px ink rule under the head, 1.5 px row rules, no tint; the month grid is a ruled table from 768 px and dated rows below.
+- **Announcement sheet.** Numbered lines (two-digit mono numerals) on 1.5 px ink rules.
+- **Avatars and icon tiles.** An ink-outlined square with an 800-weight initial, no tint.
+
+#### Print (Újság)
+
+Paper is white, ink and spot both print black (`--c-primary`, `--c-text`, `--c-accent` #000, muted #333), the ribbon loses its fill and becomes a 2 px black rule, and the overprint, the stamp's block and the duotone layers are not printed. Today's bar becomes a 2 pt underline. The schedule's week fits one A4 page in two columns (`.bulletin-week`, 10 pt, 24 pt title, rows unbroken).
+
+#### Do's and Don'ts (Újság)
+
+**Do:**
+
+- **Do** lead the front page with one lead gathering; build "community" from events, categories, recurring events, news, announcements and staff, and never invent group data.
+- **Do** set every fact (time, date, place, category) in mono and every invitation or name in the grotesque.
+- **Do** write state in mono capitals, strike the regular time in ink, and mark today and the next service with a spot bar.
+- **Do** separate with ink rules (3 px between sections, 1.5 px between rows) and let outlines, not fills, make controls.
+- **Do** print images as duotone, and let a page with no images stand finished.
+
+**Don't:**
+
+- **Don't** use more than one overprint per page; the stamp is the home's, and no image, ribbon or list may multiply the spot over the ink beside it.
+- **Don't** set body text or small text in the raw spot; use the derived spot text colour.
+- **Don't** use grey fills, pills, chips, cards, shadows, gradients or side stripes; labels are mono words, controls are outlines.
+- **Don't** build a grid of equal event cards or lead with a photo hero.
+- **Don't** put symbols in the chrome (no religious marks; social links keep their small glyphs only where the footer shows them, on the ink band).
+- **Don't** make the church's ink lighter than 7:1 on paper, or the spot lighter than 3:1.
+
+### Brief versus build
+
+Where the surface briefs and the shipped build differ, this document follows the build. Tábla: the brief names the marker #c23b22 and 2 px corners; the build defaults the marker to #e8502f (with #ba4026 as its small-text shade) and has 2, 3 and 4 px corners by role, and the large tile figure is 2rem on phones, not 40 px. Újság: the brief names the spot #ff5aa5; the build defaults to #ee2a86, and the brief's 56 to 64 px lockup is `clamp(2.25rem, …, 4rem)`.
 
 ## Do's and Don'ts
 
