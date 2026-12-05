@@ -519,6 +519,21 @@
 [data-theme="tabla"] main :is(a, button).rounded-button.bg-primary-soft:hover {
   background: var(--c-surface-sunken);
 }
+/* … except on a band of board (a page hero): there it is outlined in the light colour. */
+[data-theme="tabla"]
+  main
+  :is([data-hero-pattern], [data-hero="image-full"])
+  :is(a, button).rounded-button.bg-primary-soft {
+  background: transparent;
+  color: var(--hero-fg);
+  border-color: var(--hero-fg);
+}
+[data-theme="tabla"]
+  main
+  :is([data-hero-pattern], [data-hero="image-full"])
+  :is(a, button).rounded-button.bg-primary-soft:hover {
+  background: color-mix(in oklab, var(--hero-fg) 14%, transparent);
+}
 
 /* Footer social links are written, not glyphs. */
 [data-theme="tabla"] footer [data-testid="footer-social"] svg {

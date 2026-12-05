@@ -208,7 +208,8 @@ test.describe("runtime theming (no rebuild)", () => {
     const radius = await primaryButton(page).evaluate(
       (el) => getComputedStyle(el).borderTopLeftRadius,
     );
-    expect(radius).toBe("16px");
+    // Tábla cuts its corners square whatever the step (3 px buttons).
+    expect(radius).toBe("3px");
     const vars = await page.locator("#showcase-scope").evaluate((el) => ({
       primary: el.style.getPropertyValue("--c-primary"),
       accent: el.style.getPropertyValue("--c-accent"),
@@ -230,6 +231,8 @@ test.describe("runtime theming (no rebuild)", () => {
     await page.waitForLoadState("networkidle"); // hydrated: the playground is a client form
     const before = await bgOf(primaryButton(page));
     await page.getByTestId("playground-primary").fill("#005f73");
+    // Tábla also holds the marker to 3:1 on the board, so pick a light one.
+    await page.getByTestId("playground-accent").fill("#f2c14e");
     await page.getByTestId("playground-apply").click();
     await page.mouse.move(0, 0); // leave the hover state
     await expect.poll(() => bgOf(primaryButton(page))).toBe("rgb(0, 95, 115)");
