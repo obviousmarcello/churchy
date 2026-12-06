@@ -16,7 +16,10 @@ import { createClock, localToIso } from "./clock";
 type AnySchema = { safeParse: (v: unknown) => { success: boolean; error?: { issues: unknown[] } } };
 
 /** One contract schema per collection of the dataset (songHymnalRefs are embedded in songs). */
-const SCHEMAS: Record<Exclude<keyof MockDataset, "songHymnalRefs">, AnySchema> = {
+const SCHEMAS: Record<
+  Exclude<keyof MockDataset, "songHymnalRefs" | "hrAnonymousCodes">,
+  AnySchema
+> = {
   tenants: C.TenantSchema,
   domains: C.DomainSchema,
   redirects: C.RedirectSchema,
@@ -67,6 +70,8 @@ const SCHEMAS: Record<Exclude<keyof MockDataset, "songHymnalRefs">, AnySchema> =
   hrTickets: C.HrTicketSchema,
   hrTicketMessages: C.HrTicketMessageSchema,
   hrApprovals: C.HrApprovalSchema,
+  docFolders: C.DocFolderSchema,
+  docFiles: C.DocFileSchema,
   absences: C.AbsenceSchema,
   staffProfiles: C.StaffProfileSchema,
   leaveEntitlements: C.LeaveEntitlementSchema,
@@ -104,7 +109,9 @@ describe("demo dataset — contract validity (AC2)", () => {
   }
 
   it("covers every collection of MockDataset", () => {
-    const keys = Object.keys(emptyDataset()).filter((k) => k !== "songHymnalRefs");
+    const keys = Object.keys(emptyDataset()).filter(
+      (k) => k !== "songHymnalRefs" && k !== "hrAnonymousCodes",
+    );
     expect(Object.keys(SCHEMAS).sort()).toEqual(keys.sort());
   });
 
@@ -871,4 +878,45 @@ describe("demo dataset — room bookings on every weekday", () => {
       }
     }
   });
+});
+
+describe("demo dataset — internal documents library (FR-507, D-79)", () => {
+  for (const church of CHURCHES) {
+    describe(church.name, () => {
+      const folders = of(DS.docFolders, church.id);
+      const files = of(DS.docFiles, church.id);
+
+      it("has open, role-limited, team-limited and restricted folders with files in each", () => {
+        expect(folders.length).toBeGreaterThanOrEqual(5);
+        expect(folders.some((f) => f.access.everyone && !f.restricted)).toBe(true);
+        expect(folders.some((f) => !f.access.everyone && f.access.roles.length > 0)).toBe(true);
+        expect(folders.some((f) => f.access.teamIds.length > 0)).toBe(true);
+        expect(folders.some((f) => f.restricted)).toBe(true);
+        for (const folder of folders) {
+          expect(files.some((f) => f.folderId === folder.id)).toBe(true);
+        }
+      });
+
+      it("keeps files on private media of the same church with searchable text", () => {
+        for (const file of files) {
+          const media = DS.media.find((m) => m.id === file.mediaId);
+          expect(media?.tenantId).toBe(church.id);
+          expect(media?.visibility).toBe("private");
+          expect(file.searchText.length).toBeGreaterThan(40);
+        }
+        for (const folder of folders.filter((f) => f.access.teamIds.length > 0)) {
+          for (const teamId of folder.access.teamIds) {
+            expect(DS.teams.find((t) => t.id === teamId)?.tenantId).toBe(church.id);
+          }
+        }
+      });
+
+      it("restricted folders list explicit roles, never everybody", () => {
+        for (const folder of folders.filter((f) => f.restricted)) {
+          expect(folder.access.everyone).toBe(false);
+          expect(folder.access.roles).toContain("hrHandler");
+        }
+      });
+    });
+  }
 });

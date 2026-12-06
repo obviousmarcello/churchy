@@ -15,6 +15,8 @@ import {
   BookingSeriesSchema,
   CalendarSchema,
   DealSchema,
+  DocFileSchema,
+  DocFolderSchema,
   DomainSchema,
   EventSchema,
   FormDefinitionSchema,
@@ -73,7 +75,9 @@ type Parser = {
 };
 
 /** One contract schema per dataset collection (compile error if a collection is added). */
-export const COLLECTION_SCHEMAS: { [K in keyof MockDataset]: Parser } = {
+export const COLLECTION_SCHEMAS: {
+  [K in Exclude<keyof MockDataset, "hrAnonymousCodes">]: Parser;
+} = {
   tenants: TenantSchema,
   domains: DomainSchema,
   redirects: RedirectSchema,
@@ -98,6 +102,8 @@ export const COLLECTION_SCHEMAS: { [K in keyof MockDataset]: Parser } = {
   calendars: CalendarSchema,
   events: EventSchema,
   pages: PageSchema,
+  docFolders: DocFolderSchema,
+  docFiles: DocFileSchema,
   media: MediaSchema,
   formDefinitions: FormDefinitionSchema,
   pastoralRequests: PastoralRequestSchema,
@@ -138,7 +144,7 @@ export type ValidationIssue = { collection: string; index: number; message: stri
 /** Validates every row of every collection; returns all issues (empty = valid). */
 export function validateDataset(ds: MockDataset): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  for (const key of Object.keys(COLLECTION_SCHEMAS) as (keyof MockDataset)[]) {
+  for (const key of Object.keys(COLLECTION_SCHEMAS) as (keyof typeof COLLECTION_SCHEMAS)[]) {
     const schema = COLLECTION_SCHEMAS[key];
     (ds[key] as unknown[]).forEach((row, index) => {
       const result = schema.safeParse(row);

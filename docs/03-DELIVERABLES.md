@@ -879,6 +879,9 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
   3. Anonymous mode stores no requester identity (DB inspection test) and supports replies via one-time access code.
   4. Handover makes ticket read-only and records recipient and date.
 - **Verification:** integration + security review.
+- **Status (2026-12-06):**
+  - **UI part (mock):** AC1 (404 per role: e2e `hr.spec.ts`, `hr-confidential.spec.ts`; policy cells in `MATRIX.md`), AC2 (reason on every open; the read log is an in-memory demo store, **not** `audit_log`), AC3 (no requester stored in the mock; hashed one-time code; reply through the code) and AC4 (handover read-only) work against the mock adapter. The module `ws.hr.confidential` can be switched off: tickets are unreachable (404), content is kept, access never loosens.
+  - **BE part (open):** `audit_log` writes for 100 % of reads, the DB inspection test of AC3, encryption at rest, the public rate-limited anonymous lookup endpoint (scrypt/argon2 code hash), RLS isolation tests. **Do not open to real users before these pass (DoD #10); needs the `security-review` label.**
 
 ### D-75 Staff records, documents, onboarding/offboarding
 - **Traces:** FR-908, FR-909 · SDD §25.1 · **Priority:** P1 · **Est.:** 5 pd
@@ -962,7 +965,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
 
 | ID | Deliverable | Traces | Pri. | Est. | Key measurable acceptance criteria |
 |---|---|---|---|---|---|
-| D-79 | Internal documents library | FR-507 | P1 | 3 pd | Folders with team/role access; unauthorized access returns 404 (policy tests); full-text search over PDF text. |
+| D-79 | Internal documents library | FR-507 | P1 | 3 pd | Folders with team/role access; unauthorized access returns 404 (policy tests); full-text search over PDF text. **Status (2026-12-06):** UI part (mock) built at `/munkater/dokumentumok` with policy actions `docs.open`/`docs.manage`/`docs.folder.read` (every cell tested), accent-insensitive search over extracted PDF text, upload with type/size/quota checks and audited downloads; BE part open: `doc_folders`/`doc_files` tables with RLS, Postgres full-text index, private storage with signed URLs, encryption of restricted folders and `audit_log` downloads (D-75 AC1), SDD §20.4. |
 | D-80 | Internal notice board | FR-508 | P2 | 2 pd | Posts targeted to roles/teams; read confirmation report shows % read per post; push on publish. |
 | D-81 | External room rental requests | FR-709 | P2 | 4 pd | Public form creates pending booking; requester data encrypted; requester notified of decision within ≤ 60 s of approval; spam protection as D-28. |
 | D-82 | Public song numbers & lyrics export | FR-811, FR-813 | P2 | 3 pd | Only titles/hymnal numbers published on the service detail (no attachments — negative test); lyrics export only for songs whose licence field allows it. |

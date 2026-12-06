@@ -28,7 +28,7 @@ export const APP_NAV_GROUPS = [
     ],
   },
   { id: "people", items: ["directory", "teams", "musicCourses"] },
-  { id: "hr", items: ["hr", "absences"] },
+  { id: "hr", items: ["hr", "hrConfidential", "absences", "docs"] },
   {
     id: "website",
     items: [

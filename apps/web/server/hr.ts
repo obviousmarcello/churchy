@@ -17,6 +17,7 @@ import {
 } from "@churchy/hr";
 import { formatPersonName } from "@churchy/hu";
 import { can } from "@churchy/policy";
+import { moduleOnFor } from "@/server/modules";
 import { leaderPersonIds } from "@/server/session";
 import { getMemberEnv, type WorkspaceEnv } from "@/server/workspace";
 import { requireWorkspaceModule } from "@/server/workspace-nav";
@@ -27,7 +28,14 @@ import { requireWorkspaceModule } from "@/server/workspace-nav";
  */
 
 export interface HrEnv extends WorkspaceEnv {
+  /**
+   * The church's categories. With *Bizalmas ügyek* (`ws.hr.confidential`) off the confidential
+   * ones are left out: they are not offered, and their tickets resolve to no category, so every
+   * screen answers 404 for them (the content is kept, see SDD §25.4).
+   */
   readonly categories: readonly HrCategory[];
+  /** `ws.hr.confidential` is on (plan and switch). */
+  readonly confidentialOn: boolean;
   readonly people: ReadonlyMap<string, Person>;
   readonly profiles: ReadonlyMap<string, StaffProfile>;
   readonly calendar: WorkdayCalendar;
@@ -41,17 +49,21 @@ export const getHrEnv = cache(async (): Promise<HrEnv> => {
   const env = await getMemberEnv();
   const { repos, ctx, today } = env;
   const year = Number(today.slice(0, 4));
-  const [categories, people, profiles, members, absences, ...years] = await Promise.all([
-    repos.hr.listCategories(ctx),
-    repos.people.list(ctx),
-    repos.absences.listStaffProfiles(ctx),
-    repos.members.list(ctx),
-    repos.absences.list(ctx, { from: today, to: today, statuses: ["approved"] }),
-    ...[year - 1, year, year + 1].map((y) => repos.absences.listWorkdayCalendar(ctx, y)),
-  ]);
+  const [allCategories, people, profiles, members, absences, confidentialOn, ...years] =
+    await Promise.all([
+      repos.hr.listCategories(ctx),
+      repos.people.list(ctx),
+      repos.absences.listStaffProfiles(ctx),
+      repos.members.list(ctx),
+      repos.absences.list(ctx, { from: today, to: today, statuses: ["approved"] }),
+      moduleOnFor("ws.hr.confidential"),
+      ...[year - 1, year, year + 1].map((y) => repos.absences.listWorkdayCalendar(ctx, y)),
+    ]);
+  const categories = confidentialOn ? allCategories : allCategories.filter((c) => !c.confidential);
   return {
     ...env,
     categories,
+    confidentialOn,
     people: new Map(people.map((p) => [p.id, p])),
     profiles: new Map(profiles.map((p) => [p.personId, p])),
     calendar: buildWorkdayCalendar(years.flat()),

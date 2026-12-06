@@ -123,12 +123,10 @@ function useFormAction(action: FormAction) {
 export function ReplyForm({
   action,
   canNote,
-  grant,
   canAttach = true,
 }: {
   action: FormAction;
   canNote: boolean;
-  grant?: string;
   /** The diocesan portal does not attach library documents of a parish. */
   canAttach?: boolean;
 }) {
@@ -137,7 +135,6 @@ export function ReplyForm({
   const errors = state.status === "invalid" ? state.errors : {};
   return (
     <form action={formAction} noValidate className="flex flex-col gap-3" data-testid="reply-form">
-      {grant ? <input type="hidden" name="grant" value={grant} /> : null}
       {state.status === "denied" ? (
         <Alert tone="danger" role="alert" title={t("failed")}>
           <p>{t("failedBody")}</p>

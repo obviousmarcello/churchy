@@ -61,6 +61,8 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
   const worshipOn = modules.has("ws.worship");
   const roomsOn = modules.has("ws.rooms");
   const hrOn = modules.has("ws.hr");
+  // With *Bizalmas ügyek* off, confidential tickets are unreachable, so the home screen omits them.
+  const confidentialOn = hrOn && modules.has("ws.hr.confidential");
   const layers: Layer[] = [
     ...(calendarOn ? (["events"] as const) : []),
     ...(worshipOn ? (["services", "assignments"] as const) : []),
@@ -154,7 +156,9 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
       repos.hr.listCategories(ctx),
     ]);
     const names = new Map(categories.map((c) => [c.id, c]));
-    for (const t of tickets.filter((x) => OPEN_TICKET.includes(x.status))) {
+    for (const t of tickets.filter(
+      (x) => OPEN_TICKET.includes(x.status) && (confidentialOn || !x.confidential),
+    )) {
       const category = names.get(t.categoryId);
       requests.push({
         kind: "hr",

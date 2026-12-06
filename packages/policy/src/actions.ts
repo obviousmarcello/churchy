@@ -73,6 +73,19 @@ export interface TeamResource extends TenantResource {
   readonly teamId: string;
 }
 
+/** A folder of the internal documents library (FR-507, D-79) with its access list. */
+export interface DocFolderResource extends TenantResource {
+  readonly folderId: string;
+  readonly access: {
+    /** Every workspace member may read. Ignored for a restricted folder. */
+    readonly everyone: boolean;
+    readonly roles: readonly WorkspaceRole[];
+    readonly teamIds: readonly string[];
+  };
+  /** Staff documents (D-75): only the access list reads them, not even the library managers. */
+  readonly restricted: boolean;
+}
+
 /** An HR category (`hr_categories`). `key` is used for diocesan delegation, `id` for scopes. */
 export interface HrCategoryRef {
   readonly id: string;
@@ -181,6 +194,9 @@ export const WORKSPACE_TENANT_ACTIONS = [
   "music.people.emails.view",
   "music.group.manageLed",
   "music.course.editLed",
+  // Internal documents library (FR-507, D-79).
+  "docs.open",
+  "docs.manage",
 ] as const;
 export type WorkspaceTenantAction = (typeof WORKSPACE_TENANT_ACTIONS)[number];
 
@@ -189,6 +205,8 @@ export const HR_TENANT_ACTIONS = [
   "hr.payroll.export",
   "hr.report.view",
   "hr.absence.viewCalendar",
+  /** The inbox of confidential matters (D-74): a handler with at least one confidential category. */
+  "hr.confidential.inbox",
 ] as const;
 export type HrTenantAction = (typeof HR_TENANT_ACTIONS)[number];
 
@@ -234,6 +252,7 @@ export type ResourceByAction = Record<ContentAction, TenantResource> &
     "servicePlan.approve": ServicePlanResource;
     "servicePlan.view": ServicePlanResource;
     "attachment.view": ServicePlanResource;
+    "docs.folder.read": DocFolderResource;
     "assignment.manage": TeamResource;
     "hr.ticket.create": HrSubmitResource;
     "hr.ticket.read": HrTicketResource;
@@ -276,6 +295,7 @@ export const WORKSPACE_ACTIONS = [
   "servicePlan.view",
   "attachment.view",
   "assignment.manage",
+  "docs.folder.read",
 ] as const satisfies readonly Action[];
 
 /** HR actions (SDD §21.2, §25, §25.7) — every action whose name starts with `hr.`. */

@@ -1,7 +1,10 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { EmptyState, Alert, ButtonLink } from "@churchy/ui";
 import { slaStatus, ticketStats, type TicketStatus } from "@churchy/hr";
 import { can } from "@churchy/policy";
 import { TicketRow } from "@/components/hr/badges";
+import { PostButton } from "@/components/hr/anonymous-forms";
 import { getT } from "@/i18n/server";
 import {
   accessOf,
@@ -12,6 +15,8 @@ import {
   mayView,
   personLabel,
 } from "@/server/hr";
+import { dismissAnonymousCode } from "@/server/hr-actions";
+import { ANONYMOUS_CODE_COOKIE, unpackCredentials } from "@/server/hr-anonymous";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("munkater.hr.list"), getT("common")]);
@@ -47,6 +52,9 @@ export default async function HrPage({
       if (category === undefined) return [];
       const access = accessOf(env, ticket, category);
       if (!mayView(access)) return [];
+      // Confidential tickets of others live in the *Bizalmas ügyek* inbox, behind the reason step:
+      // their subject never shows in a list.
+      if (ticket.confidential && !access.mine) return [];
       return [
         (async () => {
           const approvals =
@@ -123,8 +131,13 @@ export default async function HrPage({
         env.calendar,
       )
     : null;
-  const anonymousRef = typeof query["nevtelen"] === "string" ? query["nevtelen"] : null;
-  const anonymousCode = typeof query["kod"] === "string" ? query["kod"] : null;
+  // The one-time code of a ticket just sent anonymously: shown until the sender dismisses it.
+  const fresh = unpackCredentials((await cookies()).get(ANONYMOUS_CODE_COOKIE)?.value);
+  const anonymousRef = fresh?.reference ?? null;
+  const anonymousCode = fresh?.code ?? null;
+  const showInbox =
+    env.confidentialOn && can(env.actor, "hr.confidential.inbox", { tenantId: env.tenantId });
+  const canFollowUp = env.confidentialOn || env.categories.some((c) => c.allowAnonymous);
 
   return (
     <div className="flex flex-col gap-6" data-testid="hr-home">
@@ -142,10 +155,42 @@ export default async function HrPage({
         ) : null}
       </header>
 
+      {showInbox || canFollowUp ? (
+        <nav aria-label={t("related")} className="flex flex-wrap gap-x-6 gap-y-1">
+          {showInbox ? (
+            <Link
+              href="/munkater/hr/bizalmas"
+              className="inline-flex min-h-11 items-center font-semibold"
+              data-testid="link-confidential"
+            >
+              {t("confidentialInbox")}
+            </Link>
+          ) : null}
+          {canFollowUp ? (
+            <Link
+              href="/munkater/hr/nevtelen"
+              className="inline-flex min-h-11 items-center font-semibold"
+              data-testid="link-anonymous"
+            >
+              {t("followAnonymous")}
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
+
       {anonymousRef !== null && anonymousCode !== null ? (
         <div data-testid="anonymous-code">
           <Alert tone="success" title={t("anonymousSent")}>
-            <p>{t("anonymousBody", { reference: anonymousRef, code: anonymousCode })}</p>
+            <p>{t("anonymousBody", { reference: anonymousRef })}</p>
+            <p
+              className="my-3 text-fs-6 font-bold tracking-widest tabular-nums"
+              data-testid="access-code"
+            >
+              {anonymousCode}
+            </p>
+            <PostButton action={dismissAnonymousCode} testId="code-dismiss">
+              {t("anonymousDismiss")}
+            </PostButton>
           </Alert>
         </div>
       ) : null}
