@@ -256,14 +256,16 @@ Fail the phase if any of these ship without a written, owner-approved reason:
 ## 8. Open decisions (owner)
 
 1. Final **typeface** (from the §3.2 shortlist after rendering tests) and the **accent colour**. Both are decided in Phase 1 with screenshots, not in the abstract.
-2. **Name of the merged app**: "Munkatér" for everything, with _Weboldal_ as one section? Or another name?
-3. **URL consolidation**: keep `/admin/*` and `/munkater/*` forever, or move under one prefix with redirects (Phase 3 or later)?
-4. **Public vs. internal events**: one model or two (needs an SDD check)?
+2. ~~**Name of the merged app**~~: decided 2026-12-06, **Munkatér** for everything.
+3. ~~**URL consolidation**~~: decided 2026-12-06, everything moves under **`/munkater`**; old `/admin/*` URLs redirect permanently.
+4. ~~**Public vs. internal events**~~: decided 2026-12-06, **one**. The data model is already one (`events` with `visibility`, SDD ADR-9/ADR-16, one `repos.events`), so this is a UI merge: one Események section with a visibility switch.
 5. ~~**PRD FR-104**~~: decided 2026-12-04, 2 at launch, a 3rd after GA.
 6. ~~**Roll service access**~~: `impeccable.style` allowed in the environment on 2026-12-04.
 7. **Theme structures** (decided 2026-12-04): theme A is **schedule-led** (the week's services and this Sunday's announcements are the front page), theme B is **community-led** (events, groups and people first, the schedule as a strong strip).
 
 ## Comments
+
+- 2026-12-06: Owner decided the app name (Munkatér), URLs (all under `/munkater`, `/admin` redirects) and one events section. Phases 3–8 shipped to dev/uat/prod at `c71ebb7`.
 
 - 2026-12-04: Phases 3–5 and 8 built and in review. Owner decided the theme structures (A schedule-led, B community-led), FR-104 (2 at launch, 3rd after GA) and allowed the catalog host.
 - 2026-12-01: Interview complete; product world = category standard (owner's choice over the rolled print-shop world and the letterboard world). Plan written; no code changed.
