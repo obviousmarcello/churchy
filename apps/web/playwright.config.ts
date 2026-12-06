@@ -29,6 +29,37 @@ const demoEnv = (extra: Record<string, string> = {}) => ({
   ...extra,
 });
 
+/** Specs that also run on a phone (see the `mobile` project). */
+const MOBILE_SPECS = new RegExp(
+  `[\\\\/](${[
+    "admin-shell",
+    "announcements",
+    "content-crud",
+    "demo",
+    "events",
+    "home",
+    "hr",
+    "landing-login",
+    "locations-contact",
+    "music-live",
+    "music-projection",
+    "music-rehearsal",
+    "music-scripture",
+    "music-sheet",
+    "music-songs",
+    "news",
+    "pages-staff-rites",
+    "requests",
+    "rooms",
+    "service-schedule",
+    "showcase",
+    "smoke",
+    "workspace",
+    "workspace-a11y",
+    "worship",
+  ].join("|")})\\.spec\\.ts$`,
+);
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -48,13 +79,14 @@ export default defineConfig({
     timezoneId: "Europe/Budapest",
   },
   projects: [
-    // outbox.spec.ts runs serially in the desktop project only; server-wide and process-spawning
-    // specs run once, in the desktop project.
+    // Every spec runs in desktop. The phone project runs only the specs whose result depends on
+    // the layout (navigation, list-detail screens, public pages, stage, forms people fill in on a
+    // phone); logic-only specs (permissions, redirects, CRUD rules) behave the same at any width.
+    // Add a spec here when it checks something phone-specific.
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore:
-        /(visual|outbox|dev-routes-hidden|demo-off|demo-startup|demo-banner|demo-reset)\.spec\.ts/,
+      testMatch: MOBILE_SPECS,
     },
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /visual\.spec\.ts/ },
     // Visual regression runs once, at explicit viewport widths (360 / 768 / 1024 / 1440).

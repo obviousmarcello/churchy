@@ -140,6 +140,7 @@ pnpm --filter @churchy/policy matrix   # regenerate packages/policy/MATRIX.md (a
 pnpm worker           # background jobs (pg-boss): notifications, song-rights research, cleanups; needs DATABASE_URL/PGBOSS_DATABASE_URL + Supabase env, off in demo (docs/runbooks/jobs-worker.md)
 pnpm test:contract    # contract suites (*.contract.test.ts) against mock (and DB when DATABASE_URL is set)
 pnpm e2e              # Playwright against `next start` on :3100 — run `pnpm build` first; pass --trace off unless debugging
+                      # every spec runs in `desktop`; `mobile` runs only the layout-sensitive specs (MOBILE_SPECS in apps/web/playwright.config.ts)
 pnpm --filter @churchy/db db:generate  # Drizzle schema → migrations/NNNN_*.sql (also write migrations/down/<tag>.sql)
 pnpm --filter @churchy/db db up|down [n]|reset|status|seed  # migrations & D-91 demo seed (DATABASE_URL from env)
 pnpm --filter @churchy/db db auth-stub # plain Postgres only: minimal auth.users (Supabase owns it)
