@@ -97,9 +97,16 @@ test.describe("HR requests (D-71, D-72)", () => {
 
 test.describe("Confidential tickets (D-74)", () => {
   test("only the named handler opens it, with a reason; others get 404", async ({ page }) => {
-    await as(page, "bizalmas", "/munkater/hr");
-    const row = page.getByTestId("ticket-row").filter({ hasText: "Bizalmas bejelentés" }).first();
-    const href = (await row.getByRole("link").getAttribute("href")) as string;
+    await as(page, "bizalmas", "/munkater/hr/bizalmas");
+    await expect(page.getByTestId("hr-confidential-inbox")).toBeVisible();
+    // The inbox lists reference and category, never the subject.
+    await expect(page.getByTestId("hr-confidential-inbox")).not.toContainText("Bizalmas bejelentés");
+    await axe(page);
+    const href = (await page
+      .getByTestId("confidential-row")
+      .first()
+      .getByRole("link")
+      .getAttribute("href")) as string;
     await page.goto(href);
     await expect(page.getByTestId("hr-gate")).toBeVisible();
     await expect(page.getByTestId("hr-ticket")).toHaveCount(0);
@@ -107,7 +114,10 @@ test.describe("Confidential tickets (D-74)", () => {
     await page.getByLabel("Betekintés oka").fill("Az ügy áttekintése a heti egyeztetés előtt");
     await page.getByTestId("reason-submit").click();
     await expect(page.getByTestId("hr-ticket")).toBeVisible();
+    // The reason is not in the URL and the opening and the read are in the log.
+    expect(page.url()).not.toContain("betekintes");
     await expect(page.getByTestId("read-log")).toContainText("heti egyeztetés");
+    await expect(page.getByTestId("read-entry").first()).toBeVisible();
     await axe(page);
 
     for (const persona of ["hr", "vezeto"] as const) {
@@ -116,17 +126,13 @@ test.describe("Confidential tickets (D-74)", () => {
       expect(response?.status()).toBe(404);
       await expect(page.getByTestId("hr-ticket")).toHaveCount(0);
       await expect(page.getByTestId("hr-gate")).toHaveCount(0);
+      expect((await page.goto("/munkater/hr/bizalmas"))?.status()).toBe(404);
     }
   });
 
   test("the reason is required", async ({ page }) => {
-    await as(page, "bizalmas", "/munkater/hr");
-    await page
-      .getByTestId("ticket-row")
-      .filter({ hasText: "Bizalmas bejelentés" })
-      .first()
-      .getByRole("link")
-      .click();
+    await as(page, "bizalmas", "/munkater/hr/bizalmas");
+    await page.getByTestId("confidential-row").first().getByRole("link").click();
     await page.getByTestId("reason-submit").click();
     await expect(page.getByTestId("hr-gate")).toBeVisible();
     await expect(page.getByText("Írd le a betekintés okát")).toBeVisible();
@@ -139,7 +145,9 @@ test.describe("Confidential tickets (D-74)", () => {
     await page.getByLabel("Névtelenül küldöm").check();
     await page.getByTestId("form-submit").click();
     await expect(page.getByTestId("anonymous-code")).toContainText("HR-");
-    await expect(page.getByTestId("anonymous-code")).toContainText(/\d{6}/);
+    await expect(page.getByTestId("access-code")).toHaveText(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    // The code is never in the URL.
+    expect(page.url()).not.toMatch(/[A-Z0-9]{4}-[A-Z0-9]{4}/);
   });
 });
 

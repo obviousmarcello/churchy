@@ -31,6 +31,8 @@ export type NavKey =
   | "sections.musicCourses"
   | "sections.absences"
   | "sections.hr"
+  | "sections.hrConfidential"
+  | "sections.docs"
   | "sections.news"
   | "sections.events"
   | "sections.pages"
@@ -278,6 +280,24 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
               category: { id: "", key: "", confidential: false, whoCanSubmit: "volunteers" },
             }),
           },
+        },
+        {
+          id: "hrConfidential",
+          label: t("sections.hrConfidential"),
+          href: "/munkater/hr/bizalmas",
+          // *Bizalmas ügyek* (D-74): only a handler scoped to a confidential category; the
+          // module must be on (the page checks `ws.hr` as well).
+          module: "ws.hr.confidential",
+          requires: { action: "hr.confidential.inbox" },
+        },
+        {
+          id: "docs",
+          label: t("sections.docs"),
+          // *Belső dokumentumtár* (FR-507, D-79). Every workspace role may open it; the folders
+          // listed are those the actor may read (`docs.folder.read`).
+          href: "/munkater/dokumentumok",
+          module: "ws.docs",
+          requires: { action: "docs.open" },
         },
       ],
     },

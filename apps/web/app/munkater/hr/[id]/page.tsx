@@ -32,7 +32,7 @@ import {
   startApproval,
   takeTicket,
 } from "@/server/hr-actions";
-import { activeGrant, readsOfTicket } from "@/server/hr-audit";
+import { accessesOfTicket, activeGrantFor, logConfidentialRead } from "@/server/hr-audit";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("munkater.hr.detail"), getT("common")]);
@@ -57,11 +57,11 @@ export default async function TicketPage({
   // Anyone else (the leader, other HR handlers, platform support) gets the same 404.
   if (!mayView(access)) notFound();
 
-  // Confidential tickets open only after a reason was given (D-74).
+  // Confidential tickets open only after a reason was given (D-74), and every render of one is
+  // an entry of the access log: the reason of a handler, "own ticket" for the requester.
   const personId = env.me?.personId ?? "";
-  const grantId = typeof query["betekintes"] === "string" ? query["betekintes"] : undefined;
   const needsReason = ticket.confidential && !access.mine;
-  const grant = needsReason ? activeGrant(grantId, ticket.id, personId, env.now) : undefined;
+  const grant = needsReason ? await activeGrantFor(ticket.id, personId, env.now) : undefined;
   if (needsReason && grant === undefined) {
     const t = await getT("munkater.hr.confidential");
     return (
@@ -76,12 +76,22 @@ export default async function TicketPage({
       </div>
     );
   }
+  if (ticket.confidential) {
+    await logConfidentialRead({
+      tenantId: env.tenantId,
+      ticketId: ticket.id,
+      reference: ticket.reference,
+      personId,
+      kind: access.mine ? "requester" : "view",
+      reason: grant?.reason ?? "",
+      at: env.now.toISOString(),
+    });
+  }
   return (
     <TicketView
       env={env}
       ticket={ticket}
       category={category}
-      grant={grant?.id}
       justSent={query["elkuldve"] === "1"}
     />
   );
@@ -91,13 +101,11 @@ async function TicketView({
   env,
   ticket,
   category,
-  grant,
   justSent,
 }: {
   env: HrEnv;
   ticket: HrTicket;
   category: HrCategory;
-  grant: string | undefined;
   justSent: boolean;
 }) {
   const [t, status, controls, conf] = await Promise.all([
@@ -156,7 +164,8 @@ async function TicketView({
         ]),
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
-  const reads = ticket.confidential && access.handle ? readsOfTicket(env.tenantId, ticket.id) : [];
+  const reads =
+    ticket.confidential && access.handle ? await accessesOfTicket(env.tenantId, ticket.id) : [];
 
   return (
     <div
@@ -391,7 +400,6 @@ async function TicketView({
           <ReplyForm
             action={replyTicket.bind(null, ticket.id)}
             canNote={access.handle && !access.mine}
-            grant={grant}
           />
         ) : null}
       </section>
@@ -417,8 +425,9 @@ async function TicketView({
           </h2>
           <ul>
             {reads.map((r) => (
-              <li key={r.id}>
-                <FormattedDateTime value={r.at} /> — {personLabel(env, r.personId)}: {r.reason}
+              <li key={r.id} data-testid="read-entry" data-kind={r.kind}>
+                <FormattedDateTime value={r.at} /> — {personLabel(env, r.personId)} (
+                {conf(`kind.${r.kind}`)}){r.reason !== "" ? `: ${r.reason}` : ""}
               </li>
             ))}
           </ul>

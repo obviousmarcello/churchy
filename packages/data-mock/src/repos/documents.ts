@@ -48,11 +48,10 @@ export function mockDocuments({ store }: RepoDeps): DocumentsRepo {
     async upsertFolder(ctx, input) {
       const tenantId = writeTenant(ctx);
       const { id, ...data } = parseInput(DocFolderInputSchema, input);
-      const existing = id === undefined ? undefined : own(d().docFolders, tenantId, id, "DocFolder");
+      const existing =
+        id === undefined ? undefined : own(d().docFolders, tenantId, id, "DocFolder");
       if (
-        folders(tenantId).some(
-          (f) => f.id !== id && huCollator.compare(f.name, data.name) === 0,
-        )
+        folders(tenantId).some((f) => f.id !== id && huCollator.compare(f.name, data.name) === 0)
       ) {
         throw conflict("A folder with this name exists already", { field: "name" });
       }
@@ -161,4 +160,3 @@ export function mockDocuments({ store }: RepoDeps): DocumentsRepo {
     },
   };
 }
-

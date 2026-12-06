@@ -59,7 +59,9 @@
         "billing": "Számlázás",
         "musicMixer": "Keverőpult",
         "musicRehearsal": "Próba",
-        "musicCourses": "Tudástér"
+        "musicCourses": "Tudástér",
+        "hrConfidential": "Bizalmas ügyek",
+        "docs": "Dokumentumok"
       },
       "contact": "{contactPage.nom}"
     },
@@ -3469,7 +3471,7 @@
           },
           "hr_confidential": {
             "title": "Bizalmas bejelentések",
-            "help": "Szigorúbb védelemmel kezelt bejelentések."
+            "help": "Bizalmas kategóriák és bejelentések, névtelen bejelentéssel. Kikapcsolva senki sem éri el őket, de a tartalmuk megmarad."
           },
           "docs": {
             "title": "Belső dokumentumok",
@@ -4482,7 +4484,7 @@
         "lead": "Szabadság, költségtérítés, igények és bizalmas bejelentések egy helyen.",
         "newRequest": "Új kérés",
         "anonymousSent": "Névtelen bejelentés elküldve",
-        "anonymousBody": "Hivatkozási szám: {reference}. Egyszeri hozzáférési kódja: {code}. Jegyezze fel, később nem jelenítjük meg újra.",
+        "anonymousBody": "Hivatkozási szám: {reference}. Az egyszeri hozzáférési kódod lent látod. Jegyezd fel, mert később nem jelenítjük meg újra.",
         "dashboard": "Áttekintés",
         "dashboardSummary": "Nyitott kérések: {open, number}. Határidőn túli: {overdue, number}. Medián megoldási idő: {median} munkaóra.",
         "colCategory": "Kategória",
@@ -4497,7 +4499,11 @@
         "emptyFiltered": "Nincs ilyen állapotú kérés.",
         "mine": "Saját kéréseim",
         "emptyMine": "Még nem küldtél kérést.",
-        "anonymous": "névtelen"
+        "anonymous": "névtelen",
+        "anonymousDismiss": "Feljegyeztem, elrejtem",
+        "related": "Kapcsolódó oldalak",
+        "confidentialInbox": "Bizalmas ügyek",
+        "followAnonymous": "Névtelen bejelentés követése"
       },
       "status": {
         "uj": "Új",
@@ -4584,7 +4590,13 @@
         "gateBody": "Az ügy tartalma és címe csak ezután jelenik meg, és a megnyitás bekerül a naplóba.",
         "handedTitle": "Az ügy átadásra került",
         "handedBody": "Átvevő: {recipient}. Az ügy csak olvasható. Dátum:",
-        "readLog": "Betekintési napló"
+        "readLog": "Betekintési napló",
+        "kind": {
+          "open": "megnyitás",
+          "view": "megtekintés",
+          "action": "művelet",
+          "requester": "bejelentő"
+        }
       },
       "detail": {
         "title": "Kérés",
@@ -4631,6 +4643,45 @@
         "attachment": "Melléklet",
         "history": "Állapotváltozások",
         "statusNow": "Jelenlegi állapot: {status}"
+      },
+      "anonymous": {
+        "title": "Névtelen bejelentés követése",
+        "lead": "Add meg a bejelentésed hivatkozási számát és az egyszeri hozzáférési kódot. Nem tárolunk rólad semmit, ami alapján kiderülhetne, ki vagy.",
+        "threadTitle": "Névtelen bejelentés",
+        "reference": "Hivatkozási szám",
+        "referenceHelp": "A beküldés után kaptad, például HR-2026-0001.",
+        "code": "Hozzáférési kód",
+        "codeHelp": "Nyolc karakter, például ABCD-2345. Csak egyszer jelent meg.",
+        "open": "Megnyitás",
+        "failed": "Nem sikerült megnyitni",
+        "failedBody": "A hivatkozási szám és a kód nem tartozik össze.",
+        "locked": "Túl sok sikertelen próbálkozás. Várj egy kicsit, és próbáld újra.",
+        "notFound": "A hivatkozási szám és a kód nem tartozik össze.",
+        "required": "Írj üzenetet.",
+        "message": "Válaszod",
+        "send": "Küldés",
+        "anonymousBadge": "Névtelen",
+        "handedOver": "Átadva",
+        "handedOverBody": "Az ügyet átadtuk, ezért már csak olvasható.",
+        "sent": "Az üzeneted elküldtük.",
+        "thread": "Beszélgetés",
+        "noMessages": "Még nincs üzenet.",
+        "you": "Te",
+        "handler": "Ügyintéző",
+        "leave": "Kilépés a beszélgetésből"
+      },
+      "inbox": {
+        "title": "Bizalmas ügyek",
+        "lead": "Azok az ügyek, amelyeket te kezelhetsz. A tárgyuk itt nem látszik, és minden megnyitáshoz meg kell adnod az okot.",
+        "noticeTitle": "Minden betekintés naplózódik",
+        "noticeBody": "Az ügy tartalmát csak az ok megadása után látod. A megnyitást és minden további olvasást rögzítjük.",
+        "empty": "Nincs hozzád rendelt bizalmas ügy.",
+        "anonymous": "névtelen",
+        "handedOver": "átadva",
+        "received": "Beérkezett",
+        "neverOpened": "Még nem nyitották meg",
+        "lastOpened": "Utoljára megnyitva",
+        "reads": "{count, plural, one {# betekintés} other {# betekintés}}"
       }
     },
     "absence": {
@@ -4659,6 +4710,105 @@
       "askSubstitute": "Felkérem",
       "failed": "A felkérés nem sikerült",
       "failedBody": "A beosztás közben megváltozott, vagy nincs jogosultsága hozzá."
+    },
+    "docs": {
+      "list": {
+        "title": "Dokumentumok",
+        "lead": "Szabályzatok, munkaköri leírások és sablonok egy helyen. Csak azokat a mappákat látod, amelyeket megnyithatsz.",
+        "newFolder": "Új mappa",
+        "searchLabel": "Keresés a dokumentumokban",
+        "searchHelp": "A címekben és a PDF-ek szövegében keres, ékezetek nélkül is.",
+        "search": "Keresés",
+        "results": "{count, plural, =0 {Nincs találat} other {# találat}} erre: „{query}”",
+        "noResults": "Nem találtunk ilyen dokumentumot a számodra elérhető mappákban.",
+        "foundInTitle": "a címben",
+        "foundInText": "a szövegben",
+        "folders": "Mappák",
+        "empty": "Még nincs mappa, amelyet megnyithatnál.",
+        "restricted": "Korlátozott",
+        "limited": "Kijelölt csoportnak",
+        "fileCount": "{count, plural, =0 {nincs fájl} other {# fájl}}",
+        "updated": "Frissítve:"
+      },
+      "category": {
+        "policy": "Szabályzat",
+        "job_description": "Munkaköri leírás",
+        "template": "Sablon",
+        "other": "Egyéb"
+      },
+      "form": {
+        "newTitle": "Új mappa",
+        "editTitle": "Mappa beállításai",
+        "deniedTitle": "Nem sikerült menteni",
+        "deniedBody": "Ehhez nincs jogosultságod, vagy a mappa már nem létezik.",
+        "name": "Mappa neve",
+        "description": "Leírás",
+        "descriptionHelp": "Egy-két mondat arról, mi kerül ide.",
+        "optional": "(nem kötelező)",
+        "audience": "Ki nyithatja meg?",
+        "audienceHelp": "A mappát és a benne lévő fájlokat csak ők látják, másnak a keresésben sem jelennek meg.",
+        "everyone": "A munkatér minden tagja",
+        "selected": "Csak a kijelöltek",
+        "roles": "Szerepkörök",
+        "teams": "Csapatok",
+        "restricted": "Korlátozott személyi mappa",
+        "restrictedHelp": "Például szerződések. Csak a kijelöltek nyithatják meg, a dokumentumtár vezetői sem, és minden letöltést naplózunk.",
+        "save": "Mentés",
+        "cancel": "Mégse"
+      },
+      "upload": {
+        "deniedTitle": "Nem sikerült feltölteni",
+        "deniedBody": "Ehhez nincs jogosultságod, vagy a mappa már nem létezik.",
+        "file": "Fájl",
+        "fileHelp": "PDF, Word, Excel, szöveg vagy kép, legfeljebb 10 MB.",
+        "title": "Cím",
+        "titleHelp": "Ha üresen hagyod, a fájl nevét használjuk.",
+        "optional": "(nem kötelező)",
+        "category": "Fajta",
+        "submit": "Feltöltés"
+      },
+      "delete": {
+        "confirm": "Törlés megerősítése",
+        "yes": "Igen, törlöm",
+        "no": "Mégse",
+        "failed": "Nem sikerült törölni",
+        "failedBody": "Próbáld újra, vagy frissítsd az oldalt."
+      },
+      "errors": {
+        "nameRequired": "Add meg a mappa nevét.",
+        "nameTooLong": "A név legfeljebb 120 karakter lehet.",
+        "descriptionTooLong": "A leírás legfeljebb 500 karakter lehet.",
+        "restrictedNeedsAudience": "Jelölj ki legalább egy szerepkört vagy csapatot, különben senki sem nyithatná meg.",
+        "audienceRequired": "Jelölj ki legalább egy szerepkört vagy csapatot.",
+        "nameTaken": "Már van ilyen nevű mappa.",
+        "fileRequired": "Válassz ki egy fájlt.",
+        "fileTooLarge": "A fájl legfeljebb 10 MB lehet.",
+        "fileType": "Ez a fájltípus nem tölthető fel.",
+        "categoryRequired": "Válassz fajtát.",
+        "titleTooLong": "A cím legfeljebb 160 karakter lehet.",
+        "quota": "Elfogyott a tárhelyed. Törölj fájlokat, vagy válts nagyobb csomagra."
+      },
+      "folder": {
+        "breadcrumb": "Útvonal",
+        "back": "Vissza a dokumentumokhoz",
+        "restricted": "Korlátozott",
+        "whoCanOpen": "Megnyithatja",
+        "everyone": "a munkatér minden tagja",
+        "settings": "Beállítások",
+        "uploaded": "A fájlt feltöltöttük.",
+        "restrictedTitle": "Személyi iratok",
+        "restrictedBody": "Ezt a mappát csak a kijelöltek nyithatják meg. A fájlokat titkosítva tároljuk, és minden letöltés bekerül a naplóba.",
+        "files": "Fájlok",
+        "empty": "Ebben a mappában még nincs fájl.",
+        "deleteFile": "Törlés",
+        "upload": "Új fájl feltöltése",
+        "downloadLog": "Letöltési napló",
+        "downloadLogHelp": "Ki, melyik fájlt és mikor töltötte le. A tartalmat nem naplózzuk.",
+        "noDownloads": "Még nem töltöttek le fájlt ebből a mappából.",
+        "unknown": "Ismeretlen",
+        "deletedFile": "törölt fájl",
+        "deleteFolder": "Üres mappa törlése"
+      }
     }
   },
   "music": {

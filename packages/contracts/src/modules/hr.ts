@@ -161,6 +161,8 @@ export interface AnonymousTicketView {
   readonly status: HrTicketStatus;
   readonly subject: string;
   readonly createdAt: string;
+  /** The category is confidential (the *Bizalmas ügyek* module gates the thread). */
+  readonly confidential: boolean;
   /** After *Átadás* the thread is read-only. */
   readonly handedOver: boolean;
   /** Messages without the internal notes; `fromRequester` marks the code holder's own replies. */

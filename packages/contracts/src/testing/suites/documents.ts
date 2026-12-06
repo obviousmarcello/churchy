@@ -43,7 +43,10 @@ export const documentsContract = defineContractSuite("documents", (t) => {
       restricted: true,
       access: { everyone: false, roles: ["leader", "hrHandler"], teamIds: [] },
     });
-    const renamed = await t.repo.upsertFolder(t.ctx.a, { id: created.id, name: "Munkaköri leírások 2" });
+    const renamed = await t.repo.upsertFolder(t.ctx.a, {
+      id: created.id,
+      name: "Munkaköri leírások 2",
+    });
     expect(renamed.id).toBe(created.id);
     // An update without an access list falls back to the defaults, like a new folder.
     expect(renamed.access.everyone).toBe(true);
@@ -87,9 +90,9 @@ export const documentsContract = defineContractSuite("documents", (t) => {
     expect(moved).toMatchObject({ folderId: b.id, title: "Igazolás sablon", category: "template" });
     expect(ids(await t.repo.listFiles(t.ctx.a, { folderId: b.id }))).toEqual([file.id]);
     expect(await t.repo.listFiles(t.ctx.a, { folderId: a.id })).toEqual([]);
-    expect(ids(await t.repo.listFiles(t.ctx.a, { category: "template", folderIds: [b.id] }))).toEqual([
-      file.id,
-    ]);
+    expect(
+      ids(await t.repo.listFiles(t.ctx.a, { category: "template", folderIds: [b.id] })),
+    ).toEqual([file.id]);
     await expectContractError(t.repo.deleteFolder(t.ctx.a, b.id), "CONFLICT");
     await t.repo.deleteFile(t.ctx.a, file.id);
     await t.repo.deleteFolder(t.ctx.a, b.id);
@@ -100,7 +103,11 @@ export const documentsContract = defineContractSuite("documents", (t) => {
     const open = await folder();
     const closed = await folder();
     const byTitle = await upload(open.id, "Tűzvédelmi szabályzat");
-    const byText = await upload(open.id, "Házirend", "Az épületben a menekülési útvonal szabadon tartandó.");
+    const byText = await upload(
+      open.id,
+      "Házirend",
+      "Az épületben a menekülési útvonal szabadon tartandó.",
+    );
     const secret = await upload(closed.id, "Bérjegyzék", "menekülési segély és tűzvédelem");
 
     const title = await t.repo.search(t.ctx.a, { text: "TUZVEDELMI szabalyzat" });
@@ -139,7 +146,10 @@ export const documentsContract = defineContractSuite("documents", (t) => {
       expect(await t.repo.listFiles(ctx)).toEqual([]);
       expect(await t.repo.search(ctx, { text: "titkos" })).toEqual([]);
     }
-    await expectContractError(t.repo.upsertFolder(t.ctx.b, { id: f.id, name: "Idegen" }), "NOT_FOUND");
+    await expectContractError(
+      t.repo.upsertFolder(t.ctx.b, { id: f.id, name: "Idegen" }),
+      "NOT_FOUND",
+    );
     await expectContractError(t.repo.updateFile(t.ctx.b, file.id, { title: "X" }), "NOT_FOUND");
     await expectContractError(t.repo.deleteFile(t.ctx.b, file.id), "NOT_FOUND");
     await expectContractError(t.repo.deleteFolder(t.ctx.b, f.id), "NOT_FOUND");

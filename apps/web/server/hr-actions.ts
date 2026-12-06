@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { HrCategory, HrTicket } from "@churchy/contracts";
 import {
@@ -13,9 +14,11 @@ import {
 import { fieldErrors, readSubmission } from "@/lib/requests/form";
 import type { FormState } from "@/lib/admin/content-form";
 import { getT } from "@/i18n/server";
-import { logConfidentialRead } from "@/server/hr-audit";
+import { activeGrantFor, logConfidentialRead } from "@/server/hr-audit";
+import { getRequestNow } from "@/server/clock";
+import { ANONYMOUS_CODE_COOKIE, packCredentials } from "@/server/hr-anonymous";
 import { accessOf, chainOf, getHrEnv, ticketResource } from "@/server/hr";
-import { moduleOnFor } from "@/server/modules";
+import { moduleOnFor, tenantIfModule } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -30,6 +33,34 @@ import { getRequestContext } from "@/server/session";
 
 type Outcome = "ok" | "invalid" | "conflict";
 const CONCEAL = { conceal: true } as const;
+
+/** A confidential category is out of reach while the *Bizalmas ügyek* module is off. */
+const unreachable = async (category: { confidential: boolean }): Promise<boolean> =>
+  category.confidential && !(await moduleOnFor("ws.hr.confidential"));
+
+/**
+ * Confidential tickets: besides `can()`, a handler needs a reason given in the last 30 minutes
+ * (*Betekintés oka*), and each action is written to the access log. The requester acts on their
+ * own ticket without a reason; that is logged too. `false`: no valid reason, nothing happens.
+ */
+async function confidentialGate(scope: PolicyScope, ticket: HrTicket): Promise<boolean> {
+  if (!ticket.confidential) return true;
+  const me = scope.ctx.actor.personId ?? "";
+  const requester = ticket.requesterPersonId !== null && ticket.requesterPersonId === me;
+  const now = await getRequestNow();
+  const grant = requester ? undefined : await activeGrantFor(ticket.id, me, now);
+  if (!requester && grant === undefined) return false;
+  await logConfidentialRead({
+    tenantId: ticket.tenantId,
+    ticketId: ticket.id,
+    reference: ticket.reference,
+    personId: me,
+    kind: requester ? "requester" : "action",
+    reason: grant?.reason ?? "",
+    at: now.toISOString(),
+  });
+  return true;
+}
 
 async function loadTicket(scope: PolicyScope, id: string) {
   const repos = await getRequestRepositories();
@@ -46,7 +77,7 @@ async function forTicket(scope: PolicyScope, id: string, ..._rest: unknown[]) {
   if (!(await moduleOnFor("ws.hr"))) return null;
   const loaded = await loadTicket(scope, id);
   const { tenantId } = await getRequestContext();
-  return loaded === null || tenantId === undefined
+  return loaded === null || tenantId === undefined || (await unreachable(loaded.category))
     ? null
     : ticketResource(tenantId, loaded.ticket, loaded.category);
 }
@@ -62,7 +93,7 @@ async function forCategory(scope: PolicyScope, categoryId: string, ..._rest: unk
     (c) => c.id === categoryId && c.active,
   );
   const { tenantId } = await getRequestContext();
-  return category === undefined || tenantId === undefined
+  return category === undefined || tenantId === undefined || (await unreachable(category))
     ? null
     : {
         tenantId,
@@ -74,13 +105,6 @@ async function forCategory(scope: PolicyScope, categoryId: string, ..._rest: unk
         },
       };
 }
-
-/** Demo access code for an anonymous complaint (a real one is random and stored hashed). */
-const anonymousCode = (ticketId: string): string => {
-  let h = 7;
-  for (const ch of ticketId) h = (h * 31 + ch.charCodeAt(0)) % 1_000_000;
-  return String(h).padStart(6, "0");
-};
 
 export const submitTicket = withPolicy(
   "hr.ticket.create",
@@ -171,7 +195,17 @@ export const submitTicket = withPolicy(
       });
     }
     if (anonymous) {
-      redirect(`/munkater/hr?nevtelen=${created.reference}&kod=${anonymousCode(created.id)}`);
+      // The one-time code is shown once, on the next screen, through a short-lived cookie that
+      // only the server reads: it never appears in a URL, a log or the browser history.
+      const code = await repos.hr.issueAnonymousCode(scope.ctx, created.id);
+      (await cookies()).set(ANONYMOUS_CODE_COOKIE, packCredentials(created.reference, code), {
+        httpOnly: true,
+        sameSite: "strict",
+        secure: process.env["NODE_ENV"] === "production",
+        path: "/munkater/hr",
+        maxAge: 600,
+      });
+      redirect("/munkater/hr?nevtelen=1");
     }
     redirect(`/munkater/hr/${created.id}?elkuldve=1`);
   },
@@ -199,6 +233,7 @@ export const takeTicket = withPolicy(
   forTicket,
   async (scope, id: string): Promise<Outcome> => {
     const loaded = (await loadTicket(scope, id))!;
+    if (!(await confidentialGate(scope, loaded.ticket))) return "conflict";
     return move(scope, loaded.ticket, "folyamatban", {
       assigneePersonId: scope.ctx.actor.personId,
     });
@@ -244,6 +279,7 @@ async function decide(
   const repos = await getRequestRepositories();
   const env = await getHrEnv();
   const { ticket, category } = (await loadTicket(scope, id))!;
+  if (!(await confidentialGate(scope, ticket))) return "conflict";
   if (ticket.status !== "jovahagyasra_var") return "conflict";
   const approvals = await repos.hr.listApprovals(scope.ctx, id);
   const { progress } = chainOf(env, ticket, category, approvals);
@@ -301,6 +337,7 @@ export const closeTicket = withPolicy(
   async (scope, id: string): Promise<Outcome> => {
     const repos = await getRequestRepositories();
     const { ticket, category } = (await loadTicket(scope, id))!;
+    if (!(await confidentialGate(scope, ticket))) return "conflict";
     const result = await move(scope, ticket, "lezart");
     if (result !== "ok") return result;
     // A chain-less absence category (e.g. a sick-leave notice) is recorded when the handler closes.
@@ -329,6 +366,8 @@ export const handOverTicket = withPolicy(
     void previous;
     const repos = await getRequestRepositories();
     const t = await getT("munkater.hr.errors");
+    const target = (await loadTicket(scope, id))!;
+    if (!(await confidentialGate(scope, target.ticket))) return { status: "denied" };
     const recipient = String(form.get("recipient") ?? "").trim();
     const summary = String(form.get("summary") ?? "").trim();
     if (recipient === "") {
@@ -366,6 +405,7 @@ export const replyTicket = withPolicy(
       return { status: "invalid", errors: { body: t("required") }, values: { body } };
     const env = await getHrEnv();
     const { ticket, category } = (await loadTicket(scope, id))!;
+    if (!(await confidentialGate(scope, ticket))) return { status: "denied" };
     const access = accessOf(env, ticket, category);
     // Internal notes: handlers only, never the requester (also enforced when listing).
     const internal = form.get("internal") === "on" && access.handle;
@@ -376,19 +416,15 @@ export const replyTicket = withPolicy(
       attachmentMediaIds = docs.items.slice(0, 1).map((m) => m.id);
     }
     await repos.hr.addMessage(scope.ctx, id, { body, internal, attachmentMediaIds });
-    redirect(`/munkater/hr/${id}${await grantSuffix(form)}#uzenetek`);
+    redirect(`/munkater/hr/${id}#uzenetek`);
   },
   CONCEAL,
 );
 
-async function grantSuffix(form: FormData): Promise<string> {
-  const grant = form.get("grant");
-  return typeof grant === "string" && grant !== ""
-    ? `?betekintes=${encodeURIComponent(grant)}`
-    : "";
-}
-
-/** *Betekintés oka*: every opening of a confidential ticket needs a reason and is logged. */
+/**
+ * *Betekintés oka*: every opening of a confidential ticket needs a reason and is logged. The
+ * reason is valid for 30 minutes for this person and this ticket (`activeGrantFor`).
+ */
 export const openConfidential = withPolicy(
   "hr.ticket.read",
   forTicket,
@@ -406,15 +442,27 @@ export const openConfidential = withPolicy(
     }
     const env = await getHrEnv();
     const { ticket } = (await loadTicket(scope, id))!;
-    const row = logConfidentialRead({
+    await logConfidentialRead({
       tenantId: env.tenantId,
       ticketId: id,
       reference: ticket.reference,
       personId: scope.ctx.actor.personId ?? "",
+      kind: "open",
       reason: reason.slice(0, 300),
       at: env.now.toISOString(),
     });
-    redirect(`/munkater/hr/${id}?betekintes=${encodeURIComponent(row.id)}`);
+    redirect(`/munkater/hr/${id}`);
+  },
+  CONCEAL,
+);
+
+/** The requester wrote the one-time code down: the confirmation screen stops showing it. */
+export const dismissAnonymousCode = withPolicy(
+  "directory.open",
+  tenantIfModule("ws.hr"),
+  async (): Promise<"ok"> => {
+    (await cookies()).delete({ name: ANONYMOUS_CODE_COOKIE, path: "/munkater/hr" });
+    return "ok";
   },
   CONCEAL,
 );

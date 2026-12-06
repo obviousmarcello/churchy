@@ -173,7 +173,12 @@ export const hrContract = defineContractSuite("hr", (t) => {
     // A handler's reply and an internal note: the code holder sees only the reply.
     await t.repo.addMessage(t.ctx.a, anon.id, { body: "Köszönjük, foglalkozunk vele." });
     await t.repo.addMessage(t.ctx.a, anon.id, { body: "Belső jegyzet", internal: true });
-    const reply = await t.repo.replyWithAnonymousCode(t.ctx.a, anon.reference, code, "Egy kiegészítés.");
+    const reply = await t.repo.replyWithAnonymousCode(
+      t.ctx.a,
+      anon.reference,
+      code,
+      "Egy kiegészítés.",
+    );
     expect(reply.authorPersonId).toBeNull();
 
     // Case, spaces and the hyphen do not matter when the code is typed.

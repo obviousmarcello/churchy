@@ -119,12 +119,19 @@ function v<A extends Action>(
 
 const tenant = { tenantId: TENANT };
 /** A documents folder; unlisted fields default to "closed, nobody listed". */
-const docFolder = (
-  access: { everyone?: boolean; roles?: WorkspaceRole[]; teamIds?: string[]; restricted?: boolean },
-) => ({
+const docFolder = (access: {
+  everyone?: boolean;
+  roles?: WorkspaceRole[];
+  teamIds?: string[];
+  restricted?: boolean;
+}) => ({
   tenantId: TENANT,
   folderId: "f-1",
-  access: { everyone: access.everyone ?? false, roles: access.roles ?? [], teamIds: access.teamIds ?? [] },
+  access: {
+    everyone: access.everyone ?? false,
+    roles: access.roles ?? [],
+    teamIds: access.teamIds ?? [],
+  },
   restricted: access.restricted ?? false,
 });
 const event = (visibility: EventVisibility, teamId?: string) => ({

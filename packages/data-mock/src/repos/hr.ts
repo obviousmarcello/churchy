@@ -392,6 +392,7 @@ export function mockHr({ store }: RepoDeps): HrRepo {
         status: ticket.status,
         subject: ticket.subject,
         createdAt: ticket.createdAt,
+        confidential: ticket.confidential,
         handedOver: ticket.handover !== null,
         messages: d()
           .hrTicketMessages.filter((m) => m.ticketId === ticket.id && !m.internal)
