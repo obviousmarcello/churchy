@@ -13,6 +13,7 @@ import type {
   Subscription,
   Tenant,
   TenantRepo,
+  TenantSummary,
 } from "@churchy/contracts";
 import {
   BillingAccountInputSchema,
@@ -83,6 +84,35 @@ export function mockTenants({ store }: RepoDeps): TenantRepo {
       requirePlatform(ctx);
       const tenant = d().tenants.find((t) => t.slug === slug);
       return tenant ? resolution(tenant) : null;
+    },
+    async listAll(ctx) {
+      requirePlatform(ctx);
+      if (isAnonymous(ctx)) {
+        throw new ContractError("FORBIDDEN", "Listing all churches needs a signed-in operator");
+      }
+      return d()
+        .tenants.map(
+          ({
+            id,
+            slug,
+            name,
+            denomination,
+            status,
+            planKey,
+            wsTier,
+            launchedAt,
+          }): TenantSummary => ({
+            id,
+            slug,
+            name,
+            denomination,
+            status,
+            planKey,
+            wsTier,
+            launchedAt,
+          }),
+        )
+        .sort((a, b) => huCollator.compare(a.name, b.name) || a.slug.localeCompare(b.slug));
     },
     async findByHostname(ctx, hostname) {
       requirePlatform(ctx);

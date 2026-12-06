@@ -33,6 +33,21 @@ export const tenantsContract = defineContractSuite("tenants", (t) => {
     await expectContractError(t.repo.findBySlug(t.ctx.a, slug), "CONTEXT");
   });
 
+  it("lists every church as a summary for a platform operator only", async () => {
+    const all = await t.repo.listAll(t.ctx.platform);
+    const ids = all.map((x) => x.id);
+    expect(ids).toEqual(expect.arrayContaining([t.env.tenantA, t.env.tenantB]));
+    expect(Object.keys(all[0]!).sort()).toEqual(
+      ["denomination", "id", "launchedAt", "name", "planKey", "slug", "status", "wsTier"].sort(),
+    );
+    const names = all.map((x) => x.name);
+    const collator = new Intl.Collator("hu", { sensitivity: "base" });
+    expect([...names].sort(collator.compare)).toEqual(names);
+    await expectContractError(t.repo.listAll(t.ctx.a), "CONTEXT");
+    await expectContractError(t.repo.listAll(t.ctx.org), "CONTEXT");
+    await expectContractError(t.repo.listAll({ actor: t.ctx.anonA.actor }), "FORBIDDEN");
+  });
+
   it("stores site-config overrides and validates them", async () => {
     const updated = await t.repo.updateSiteConfig(t.ctx.a, {
       identity: { shortName: "Belvárosi Plébánia" },

@@ -35,6 +35,7 @@ export async function OperatorFrame({
   const nav = buildOperatorNav(
     {
       siteBuilder: op("items.siteBuilder"),
+      tenants: op("items.tenants"),
       outbox: op("items.outbox"),
       components: op("items.components"),
       media: op("items.media"),

@@ -5,6 +5,7 @@ import {
   limitStatus,
   planChangeFor,
   type Entitlements,
+  type PlanChange,
   type LimitStatus,
 } from "@/lib/plans/entitlements";
 import { tierStatus, type TierStatus } from "@/lib/workspace/plan-tier";
@@ -67,6 +68,37 @@ export function upgradeOver(view: PlanView, plan: Plan): boolean {
   return isUpgrade(plan, plan.kind === "website" ? view.current.website : view.current.workspace);
 }
 
+/**
+ * Stores a plan choice for the church `ctx` names: the tenant's plan/tier from `planChangeFor()` and
+ * the subscriptions the billing screen shows, kept in line (same kind only). Shared by the owner's
+ * *Csomag* page and the platform console (which has already checked who may change what).
+ */
+export async function applyPlanChoice(
+  repos: Repositories,
+  ctx: Ctx,
+  plan: Plan,
+  catalog: readonly Plan[],
+): Promise<PlanChange> {
+  const change = planChangeFor(plan);
+  await repos.tenants.update(ctx, change);
+
+  const kindOf = (key: string) => catalog.find((p) => p.key === key)?.kind;
+  for (const sub of await repos.billing.listSubscriptions(ctx)) {
+    if (sub.status === "cancelled") continue;
+    const kind = kindOf(sub.planKey);
+    if (kind === plan.kind) {
+      await repos.billing.updateSubscription(
+        ctx,
+        sub.id,
+        plan.priceMonthly === 0 ? { status: "cancelled" } : { planKey: plan.key, status: "active" },
+      );
+    } else if (kind === "workspace" && change.wsTier === "none") {
+      await repos.billing.updateSubscription(ctx, sub.id, { status: "cancelled" });
+    }
+  }
+  return change;
+}
+
 export type PlanChangeOutcome = "ok" | "notFound" | "notAllowed" | "covered";
 
 /**
@@ -89,24 +121,7 @@ export async function changePlan(
   if (ent.coveredByDeal) return "covered";
   if (plan.kind === "workspace" && !ent.workspaceAllowed) return "notAllowed";
 
-  const change = planChangeFor(plan);
-  await repos.tenants.update(scope.ctx, change);
-
-  // Keep the subscriptions the billing screen shows in line with the plan (same kind only).
-  const kindOf = (key: string) => catalog.find((p) => p.key === key)?.kind;
-  for (const sub of await repos.billing.listSubscriptions(scope.ctx)) {
-    if (sub.status === "cancelled") continue;
-    const kind = kindOf(sub.planKey);
-    if (kind === plan.kind) {
-      await repos.billing.updateSubscription(
-        scope.ctx,
-        sub.id,
-        plan.priceMonthly === 0 ? { status: "cancelled" } : { planKey: plan.key, status: "active" },
-      );
-    } else if (kind === "workspace" && change.wsTier === "none") {
-      await repos.billing.updateSubscription(scope.ctx, sub.id, { status: "cancelled" });
-    }
-  }
+  await applyPlanChoice(repos, scope.ctx, plan, catalog);
   console.info(
     JSON.stringify({ type: "audit.plan.changed", tenantId: scope.context.tenantId ?? null }),
   );

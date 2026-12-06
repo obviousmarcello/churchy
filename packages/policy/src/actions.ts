@@ -205,7 +205,13 @@ export type OrgAction = (typeof ORG_ACTIONS)[number];
  * Platform console actions (SDD ADR-21): granted to platform operators (`PlatformActor`) only, never
  * to a church or diocese actor, whatever its roles (also not to an impersonating support actor).
  */
-export const PLATFORM_ACTIONS = ["platform.siteBuilder.use"] as const;
+export const PLATFORM_ACTIONS = [
+  "platform.siteBuilder.use",
+  /** Per-church screen: the list of churches and one church's plan, tier and module state. */
+  "platform.tenant.view",
+  /** Per-church screen: change a church's plan, Munkatér tier and module switches. */
+  "platform.tenant.manage",
+] as const;
 export type PlatformAction = (typeof PLATFORM_ACTIONS)[number];
 
 /** Maps every action to the resource it is checked against. */

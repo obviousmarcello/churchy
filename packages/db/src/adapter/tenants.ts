@@ -18,6 +18,8 @@ import {
   TenantCreateInputSchema,
   TenantUpdateInputSchema,
   ctxScope,
+  huCollator,
+  isAnonymous,
   parseInput,
   requirePlatform,
   type Domain,
@@ -25,6 +27,7 @@ import {
   type Redirect,
   type Tenant,
   type TenantRepo,
+  type TenantSummary,
 } from "@churchy/contracts";
 import { and, eq, ne, sql } from "drizzle-orm";
 import type { Tx } from "../client";
@@ -124,6 +127,41 @@ export function dbTenants({ base, platform }: DbDeps): TenantRepo {
         )[0];
         return row === undefined ? null : resolution(tx, row);
       });
+    },
+
+    async listAll(ctx) {
+      requirePlatform(ctx);
+      if (isAnonymous(ctx)) {
+        throw new ContractError("FORBIDDEN", "Listing all churches needs a signed-in operator");
+      }
+      // Platform role: `platform_read` on tenants is unconditional (0025), so no policy change is
+      // needed. Only summary columns are selected; the site configuration never leaves the DB here.
+      const rows = await platform.run(ctx, (tx) =>
+        tx
+          .select({
+            id: tenants.id,
+            slug: tenants.slug,
+            name: tenants.name,
+            denomination: tenants.denomination,
+            status: tenants.status,
+            planKey: tenants.planKey,
+            wsTier: tenants.wsTier,
+            launchedAt: tenants.launchedAt,
+          })
+          .from(tenants),
+      );
+      return rows
+        .map((row): TenantSummary => ({
+          id: row.id,
+          slug: row.slug,
+          name: row.name,
+          denomination: row.denomination as Tenant["denomination"],
+          status: row.status as Tenant["status"],
+          planKey: row.planKey,
+          wsTier: row.wsTier as Tenant["wsTier"],
+          launchedAt: isoInstantOrNull(row.launchedAt),
+        }))
+        .sort((a, b) => huCollator.compare(a.name, b.name) || a.slug.localeCompare(b.slug));
     },
 
     async findByHostname(ctx, hostname) {
