@@ -284,6 +284,22 @@ export const TenantSchema = z.object({
 });
 export type Tenant = z.infer<typeof TenantSchema>;
 
+/**
+ * One row of the platform console's church list: identity, plan, tier and status only. No site
+ * configuration, no content, no personal data (the operator must not see those there).
+ */
+export const TenantSummarySchema = TenantSchema.pick({
+  id: true,
+  slug: true,
+  name: true,
+  denomination: true,
+  status: true,
+  planKey: true,
+  wsTier: true,
+  launchedAt: true,
+});
+export type TenantSummary = z.infer<typeof TenantSummarySchema>;
+
 export const TenantCreateInputSchema = z.object({
   slug: SlugSchema,
   name: TextSchema,
@@ -352,6 +368,11 @@ export interface TenantRepo {
   findBySlug(ctx: Ctx, slug: string): Promise<HostResolution | null>;
   /** Platform ctx only: look a tenant up by a **verified** custom domain (`www.` stripped by caller). */
   findByHostname(ctx: Ctx, hostname: string): Promise<HostResolution | null>;
+  /**
+   * Platform ctx with a signed-in actor only (the platform console): every church as a summary
+   * (no site configuration), sorted by name with Hungarian collation. FORBIDDEN for anonymous.
+   */
+  listAll(ctx: Ctx): Promise<TenantSummary[]>;
   /** Platform or organization ctx (bulk provisioning): create a tenant. CONFLICT on slug clash. */
   create(ctx: Ctx, input: TenantCreateInput): Promise<Tenant>;
   /** Tenant ctx: update tenant-level fields. */

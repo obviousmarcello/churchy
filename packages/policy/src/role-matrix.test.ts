@@ -527,3 +527,33 @@ describe("platform console actions", () => {
     expect(can({ ...actor, impersonatedBy: "u-operator" }, action, resource)).toBe(false);
   });
 });
+
+describe("platform per-church screen (platform.tenant.*)", () => {
+  const resource = { kind: "platform" } as never;
+  const ACTIONS_UNDER_TEST = ["platform.tenant.view", "platform.tenant.manage"] as const;
+
+  it.each(ACTIONS_UNDER_TEST)("%s: only the platform operator is allowed", (action) => {
+    expect(can({ kind: "platform", userId: "u-operator" }, action, resource)).toBe(true);
+    expect(can({ kind: "anonymous" }, action, resource)).toBe(false);
+  });
+
+  it.each(ACTIONS_UNDER_TEST)("%s: a church owner and admin are denied", (action) => {
+    for (const roles of [["owner"], ["admin"], ["owner", "admin"]] as const) {
+      const actor = tenantActor({
+        tenantId: TENANT,
+        userId: "u-church",
+        personId: SELF,
+        websiteRoles: [...roles],
+        workspaceRoles: [...WORKSPACE_ROLES],
+      });
+      expect(can(actor, action, resource)).toBe(false);
+    }
+  });
+
+  it.each(ACTIONS_UNDER_TEST)("%s: every diocesan role is denied", (action) => {
+    for (const role of ORG_ROLES) {
+      expect(can(diocesanActor([role]), action, resource)).toBe(false);
+    }
+    expect(can(diocesanActor([...ORG_ROLES]), action, resource)).toBe(false);
+  });
+});

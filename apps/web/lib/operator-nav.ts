@@ -3,6 +3,7 @@ import type { PermissionNavItem } from "./permissions/nav";
 /** Labels of the operator navigation (from `platform.operator.items`). */
 export interface OperatorNavLabels {
   siteBuilder: string;
+  tenants: string;
   outbox: string;
   components: string;
   media: string;
@@ -38,6 +39,15 @@ export function buildOperatorNav(
         href: "/platform/webhely-epito",
         requires: {
           action: "platform.siteBuilder.use",
+          resource: () => ({ kind: "platform" as const }),
+        },
+      },
+      {
+        id: "tenants",
+        label: labels.tenants,
+        href: "/platform/egyhazak",
+        requires: {
+          action: "platform.tenant.view",
           resource: () => ({ kind: "platform" as const }),
         },
       },
