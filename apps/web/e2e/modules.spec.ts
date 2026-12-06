@@ -24,6 +24,7 @@ const WORKSPACE: Case[] = [
   { label: "Naptárak", nav: "calendar", route: "/munkater/naptar" },
   { label: "Névjegyzék", nav: "directory", route: "/munkater/nevjegyzek" },
   { label: "Csapatok", nav: "teams", route: "/munkater/csapatok" },
+  { label: "Szolgálati beosztás", nav: "rota", route: "/munkater/beosztas" },
 ];
 
 const WEBSITE: Case[] = [

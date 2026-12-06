@@ -4,6 +4,8 @@
  */
 import {
   AbsenceSchema,
+  BoardPostSchema,
+  BoardReceiptSchema,
   AnnouncementSchema,
   ArrangementSchema,
   AssignmentSchema,
@@ -132,6 +134,8 @@ export const COLLECTION_SCHEMAS: {
   hrTicketMessages: HrTicketMessageSchema,
   hrApprovals: HrApprovalSchema,
   absences: AbsenceSchema,
+  boardPosts: BoardPostSchema,
+  boardReceipts: BoardReceiptSchema,
   staffProfiles: StaffProfileSchema,
   leaveEntitlements: LeaveEntitlementSchema,
   workdayCalendar: WorkdayCalendarEntrySchema,

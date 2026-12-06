@@ -61,6 +61,11 @@ const PARAMS: Record<EmailTemplateKey, EmailParams> = {
     startsAt: "2026-11-29T09:00:00Z",
     link: "/munkater/esemenyek/ev-1",
   },
+  "board.published": {
+    postId: "board-1",
+    requiresConfirmation: true,
+    link: "/munkater/hirek/board-1",
+  },
   "member.invitation": { link: "/belepes" },
   "billing.paymentFailed": { link: "/munkater/beallitasok/szamlazas" },
   "contact.message": {

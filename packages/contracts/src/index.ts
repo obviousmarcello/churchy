@@ -32,4 +32,5 @@ export * from "./modules/absences";
 export * from "./modules/notifications";
 export * from "./modules/contact";
 export * from "./modules/documents";
+export * from "./modules/board";
 export * from "./modules/import";

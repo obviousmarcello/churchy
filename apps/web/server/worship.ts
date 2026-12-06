@@ -82,9 +82,17 @@ export async function loadUpcomingServices(
   env: WorkspaceEnv,
   weeks = 5,
 ): Promise<UpcomingService[]> {
-  const { repos, ctx, today } = env;
-  const to = addDays(today, weeks * 7);
-  const window = dayWindow(today, to);
+  return loadServices(env, env.today, addDays(env.today, weeks * 7));
+}
+
+/** The schedule engine's services between two civil dates (inclusive), with the plan of each. */
+export async function loadServices(
+  env: WorkspaceEnv,
+  from: string,
+  to: string,
+): Promise<UpcomingService[]> {
+  const { repos, ctx } = env;
+  const window = dayWindow(from, to);
   const [locations, data, occurrences] = await Promise.all([
     repos.locations.list(ctx),
     repos.schedule.getScheduleData(ctx),
@@ -94,7 +102,7 @@ export async function loadUpcomingServices(
     occurrenceIds: occurrences.map((o) => o.id),
   });
   const names = new Map(locations.map((l) => [l.id, l.name]));
-  return resolve(scheduleInput({ locations, data }), today, to)
+  return resolve(scheduleInput({ locations, data }), from, to)
     .filter((s) => s.status !== "cancelled")
     .map((s) => {
       const occ = occurrences.find(

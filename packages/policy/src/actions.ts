@@ -86,6 +86,23 @@ export interface DocFolderResource extends TenantResource {
   readonly restricted: boolean;
 }
 
+/**
+ * Who an internal notice-board post is for (FR-508, D-80): everybody, workspace roles and/or
+ * teams. An empty audience reaches nobody (only its author and the leader see the post).
+ */
+export interface BoardAudience {
+  readonly everyone: boolean;
+  readonly roles: readonly WorkspaceRole[];
+  readonly teamIds: readonly string[];
+}
+
+/** An internal notice-board post (*Belső hírek*), as far as permissions are concerned. */
+export interface BoardPostResource extends TenantResource {
+  readonly audience: BoardAudience;
+  /** The author's person record (an author always sees their own post). */
+  readonly authorPersonId?: string | null;
+}
+
 /** An HR category (`hr_categories`). `key` is used for diocesan delegation, `id` for scopes. */
 export interface HrCategoryRef {
   readonly id: string;
@@ -169,6 +186,8 @@ export const WORKSPACE_TENANT_ACTIONS = [
   "directory.open",
   "calendarEvent.publish",
   "song.edit",
+  /** The duty rota (*Szolgálati beosztás*, `ws.rota`, FR-812): who serves when is open to the workspace. */
+  "rota.view",
   // Music module (merged Music Sheet DB, docs/music-merge/PLAN.md §5.9, owner decision 2026-11-24).
   "music.song.view",
   "music.song.manage",
@@ -254,6 +273,9 @@ export type ResourceByAction = Record<ContentAction, TenantResource> &
     "attachment.view": ServicePlanResource;
     "docs.folder.read": DocFolderResource;
     "assignment.manage": TeamResource;
+    "rota.swap": TeamResource;
+    "board.view": BoardPostResource;
+    "board.manage": BoardPostResource;
     "hr.ticket.create": HrSubmitResource;
     "hr.ticket.read": HrTicketResource;
     "hr.ticket.reply": HrTicketResource;
@@ -296,6 +318,9 @@ export const WORKSPACE_ACTIONS = [
   "attachment.view",
   "assignment.manage",
   "docs.folder.read",
+  "rota.swap",
+  "board.view",
+  "board.manage",
 ] as const satisfies readonly Action[];
 
 /** HR actions (SDD §21.2, §25, §25.7) — every action whose name starts with `hr.`. */

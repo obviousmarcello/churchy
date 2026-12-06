@@ -27,6 +27,7 @@ export const EMAIL_TEMPLATE_KEYS = [
   "music.eventAdded",
   "music.eventReminder",
   "music.setlist",
+  "board.published",
 ] as const;
 
 export type EmailTemplateKey = (typeof EMAIL_TEMPLATE_KEYS)[number];

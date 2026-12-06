@@ -816,6 +816,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
   3. Swap requests: first eligible acceptance wins (concurrency test); leader notified.
   4. Reminders 3 days and 1 day before; generic rota for ≥ 3 non-music teams on demo tenants.
 - **Verification:** unit + integration + E2E.
+- **Progress, generic rota (UI/mock part, module `ws.rota`):** screen `/munkater/beosztas` (month × positions per non-music team, SDD §24.4), assign through the ranking, *Hónap kitöltése* (AC2, bulk part), swap and answer (AC3 UI), *Szolgálataim* and to-dos on *Ma*; AC4 generic rota: ≥ 3 non-music teams per demo church (`seed/build-rota.ts`, tested). Policy `rota.view` / `rota.swap`. **Left to the BE part:** DB adapter (`assignments` with `plan_id` null and the `rota.swap` team scope under RLS), AC1 generated 200-case set against the DB, signed one-tap links, the swap concurrency (row lock) test, the 3-day and 1-day reminders.
 
 ### D-68 Review & approval workflow, comments, change notifications
 - **Traces:** FR-807 · SDD §24.3 · **Priority:** P0 · **Est.:** 4 pd
@@ -966,7 +967,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
 | ID | Deliverable | Traces | Pri. | Est. | Key measurable acceptance criteria |
 |---|---|---|---|---|---|
 | D-79 | Internal documents library | FR-507 | P1 | 3 pd | Folders with team/role access; unauthorized access returns 404 (policy tests); full-text search over PDF text. **Status (2026-12-06):** UI part (mock) built at `/munkater/dokumentumok` with policy actions `docs.open`/`docs.manage`/`docs.folder.read` (every cell tested), accent-insensitive search over extracted PDF text, upload with type/size/quota checks and audited downloads; BE part open: `doc_folders`/`doc_files` tables with RLS, Postgres full-text index, private storage with signed URLs, encryption of restricted folders and `audit_log` downloads (D-75 AC1), SDD §20.4. |
-| D-80 | Internal notice board | FR-508 | P2 | 2 pd | Posts targeted to roles/teams; read confirmation report shows % read per post; push on publish. |
+| D-80 | Internal notice board | FR-508 | P2 | 2 pd | Posts targeted to roles/teams; read confirmation report shows % read per post; push on publish. **UI/mock part built** (`/munkater/hirek`, module `ws.board`, policy `board.view` / `board.manage`, repository `board`, push template `board.published`; the three demo churches have seed posts, the Baptist one moved to the L300 tier so the module can be shown). **Left to the BE part:** DB adapter with `board_posts` / `board_receipts` and audience RLS, the real push delivery, the access test that a post is not readable outside its audience. |
 | D-81 | External room rental requests | FR-709 | P2 | 4 pd | Public form creates pending booking; requester data encrypted; requester notified of decision within ≤ 60 s of approval; spam protection as D-28. |
 | D-82 | Public song numbers & lyrics export | FR-811, FR-813 | P2 | 3 pd | Only titles/hymnal numbers published on the service detail (no attachments — negative test); lyrics export only for songs whose licence field allows it. |
 | D-83 | Two-way calendar sync | FR-606 (P2 part) | P2 | 8 pd | Google & Microsoft 365 two-way sync for personal calendars; changes propagate ≤ 5 min both ways; no internal-only data leaves without user opt-in. |

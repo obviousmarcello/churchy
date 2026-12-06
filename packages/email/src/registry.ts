@@ -5,6 +5,7 @@ import {
   AssignmentSwapAccepted,
   AssignmentSwapRequested,
 } from "./templates/assignment";
+import { BoardPublished } from "./templates/board";
 import { BookingDecided, BookingRequested } from "./templates/booking";
 import { ContactMessage } from "./templates/contact";
 import { MusicEventAdded, MusicEventReminder, MusicSetlist } from "./templates/music";
@@ -34,6 +35,7 @@ export const EMAIL_TEMPLATES: Readonly<Record<EmailTemplateKey, EmailTemplate>> 
   "music.eventAdded": MusicEventAdded,
   "music.eventReminder": MusicEventReminder,
   "music.setlist": MusicSetlist,
+  "board.published": BoardPublished,
 };
 
 export function isEmailTemplateKey(value: string): value is EmailTemplateKey {

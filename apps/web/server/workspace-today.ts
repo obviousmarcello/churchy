@@ -18,6 +18,18 @@ export interface TodoItem {
   startsAt: string;
   position: string;
   team: string;
+  /** The plan the duty belongs to; `null` for a duty of the rota (answered through `ws.rota`). */
+  planId: string | null;
+}
+
+/** One of my duties in the rota (D-67 generic part): the next weeks, not yet to be answered. */
+export interface DutyItem {
+  id: string;
+  startsAt: string;
+  position: string;
+  team: string;
+  teamId: string;
+  status: "accepted" | "swap_requested";
 }
 
 export type ApprovalItem =
@@ -38,6 +50,7 @@ export interface RequestItem {
 export interface TodayData {
   givenName: string | null;
   todos: TodoItem[];
+  duties: DutyItem[];
   approvals: ApprovalItem[];
   today: CalendarEntry[];
   week: { date: string; entries: CalendarEntry[] }[];
@@ -59,13 +72,15 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
   const modules = await getModuleState();
   const calendarOn = modules.has("ws.calendar");
   const worshipOn = modules.has("ws.worship");
+  const rotaOn = modules.has("ws.rota");
   const roomsOn = modules.has("ws.rooms");
   const hrOn = modules.has("ws.hr");
   // With *Bizalmas ügyek* off, confidential tickets are unreachable, so the home screen omits them.
   const confidentialOn = hrOn && modules.has("ws.hr.confidential");
   const layers: Layer[] = [
     ...(calendarOn ? (["events"] as const) : []),
-    ...(worshipOn ? (["services", "assignments"] as const) : []),
+    ...(worshipOn ? (["services"] as const) : []),
+    ...(worshipOn || rotaOn ? (["assignments"] as const) : []),
     ...(roomsOn ? (["bookings"] as const) : []),
     "holidays",
   ];
@@ -75,27 +90,42 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
   const mine = { ...sources, bookings: sources.bookings.filter((b) => b.mine) };
   const byDay = groupByDay(buildEntries(mine, layers, []), today, weekEnd);
 
-  // To-dos: assignment requests waiting for my answer.
+  // To-dos: assignment requests waiting for my answer (of a plan: worship planning; else the rota).
   const todos: TodoItem[] = [];
-  if (personId !== null && worshipOn) {
-    const rows = await repos.assignments.list(ctx, {
-      personId,
-      from: windowFrom,
-      to: `${horizon}T00:00:00Z`,
-      statuses: ["requested"],
-    });
+  const duties: DutyItem[] = [];
+  if (personId !== null && (worshipOn || rotaOn)) {
+    const rows = (
+      await repos.assignments.list(ctx, {
+        personId,
+        from: windowFrom,
+        to: `${horizon}T00:00:00Z`,
+        statuses: ["requested", "accepted", "swap_requested"],
+      })
+    ).filter((a) => (a.planId === null ? rotaOn : worshipOn));
     const teams = new Map((await repos.teams.list(ctx)).map((t) => [t.id, t.name]));
     const positions = new Map<string, string>();
     for (const teamId of new Set(rows.map((r) => r.teamId))) {
       for (const p of await repos.teams.listPositions(ctx, teamId)) positions.set(p.id, p.name);
     }
     for (const a of rows) {
-      todos.push({
-        id: a.id,
-        startsAt: a.startsAt,
-        position: positions.get(a.positionId) ?? "",
-        team: teams.get(a.teamId) ?? "",
-      });
+      const position = positions.get(a.positionId) ?? "";
+      const team = teams.get(a.teamId) ?? "";
+      if (a.status === "requested") {
+        todos.push({ id: a.id, startsAt: a.startsAt, position, team, planId: a.planId });
+      } else if (
+        a.planId === null &&
+        (a.status === "accepted" || a.status === "swap_requested") &&
+        a.startsAt < `${addDays(today, 28)}T00:00:00Z`
+      ) {
+        duties.push({
+          id: a.id,
+          startsAt: a.startsAt,
+          position,
+          team,
+          teamId: a.teamId,
+          status: a.status,
+        });
+      }
     }
   }
 
@@ -199,6 +229,7 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
   return {
     givenName: person?.givenName ?? null,
     todos,
+    duties,
     approvals,
     today: byDay.get(today) ?? [],
     week: [...byDay.entries()]

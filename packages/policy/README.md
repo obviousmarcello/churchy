@@ -118,6 +118,13 @@ Further rules:
 - A ticket with `handedOver: true` (_Átadás_) is read-only: `reply` and `handle` are denied.
 - Website roles alone grant no workspace capability, and workspace roles alone grant no website
   capability.
+- Duty rota (`ws.rota`, owner decision 2026-12-06): `rota.view` is open to every workspace role;
+  assigning people reuses `assignment.manage`; `rota.swap` (ask for a swap, take one over) needs
+  membership of the resource's team (the leader: any team).
+- Notice board (`ws.board`): `board.view` is per post (`audience`: everybody, roles, teams, plus
+  the author): the leader sees every post, anybody else only those addressed to them.
+  `board.manage` (write, publish, read report) is the leader's, and a team leader's for posts
+  addressed only to teams they lead (never to everybody or to a role).
 
 ## Organization roles (SDD §25.7)
 

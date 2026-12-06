@@ -91,7 +91,7 @@ type Env = {
   values: FormValues;
 };
 
-async function errorMessages(): Promise<ErrorMessages> {
+export async function errorMessages(): Promise<ErrorMessages> {
   const t = await getT("admin.content.errors");
   return {
     required: t("required"),

@@ -18,6 +18,8 @@ import { buildPeople } from "./build-people";
 import { buildBookings, buildPlans, buildRooms, buildSongs } from "./build-workspace";
 import { buildHr } from "./build-hr";
 import { buildDocs } from "./build-docs";
+import { buildBoard } from "./build-board";
+import { buildRota } from "./build-rota";
 import type { ChurchSpec } from "./types";
 
 export function buildChurch(
@@ -69,6 +71,8 @@ export function buildChurch(
   buildBookings(b);
   buildHr(b);
   buildDocs(b);
+  buildRota(b);
+  buildBoard(b);
   buildOwnBilling(b);
   return { ds: b.ds, personas: Object.fromEntries(b.personaUser) };
 }

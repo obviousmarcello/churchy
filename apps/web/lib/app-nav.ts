@@ -30,6 +30,8 @@ export type NavKey =
   | "sections.musicRehearsal"
   | "sections.musicCourses"
   | "sections.absences"
+  | "sections.board"
+  | "sections.rota"
   | "sections.hr"
   | "sections.hrConfidential"
   | "sections.docs"
@@ -145,6 +147,22 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           requires: { action: "directory.open" },
         },
         {
+          id: "board",
+          label: t("sections.board"),
+          // Internal news (FR-508, D-80): everybody the post is addressed to reads it; the list
+          // itself is filtered with `board.view` per post, so the nav asks for the broadest one.
+          href: "/munkater/hirek",
+          module: "ws.board",
+          requires: {
+            action: "board.view",
+            resource: (ctx) => ({
+              tenantId: tenantIdOf(ctx),
+              audience: { everyone: true, roles: [], teamIds: [] },
+              authorPersonId: null,
+            }),
+          },
+        },
+        {
           id: "calendar",
           label: t("sections.calendar"),
           href: "/munkater/naptar",
@@ -209,6 +227,14 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           href: "/munkater/liturgia",
           module: "ws.worship",
           requires: { action: "directory.open" },
+        },
+        {
+          id: "rota",
+          label: t("sections.rota"),
+          // The duty rota of the non-music teams (FR-812, D-67): every workspace role has one.
+          href: "/munkater/beosztas",
+          module: "ws.rota",
+          requires: { action: "rota.view", resource: (ctx) => ({ tenantId: tenantIdOf(ctx) }) },
         },
         {
           id: "songs",

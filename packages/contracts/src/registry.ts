@@ -3,6 +3,7 @@ import type { AnnouncementRepo } from "./modules/announcements";
 import type { AssignmentRepo } from "./modules/assignments";
 import type { AttachmentRepo } from "./modules/attachments";
 import type { BillingRepo } from "./modules/billing";
+import type { BoardRepo } from "./modules/board";
 import type { BookingRepo } from "./modules/bookings";
 import type { ContactRepo } from "./modules/contact";
 import type { DocumentsRepo } from "./modules/documents";
@@ -51,6 +52,7 @@ export interface Repositories {
   notifications: NotificationRepo;
   contact: ContactRepo;
   documents: DocumentsRepo;
+  board: BoardRepo;
 }
 
 export type DataModule = keyof Repositories;
@@ -81,6 +83,7 @@ export const DATA_MODULES = [
   "notifications",
   "contact",
   "documents",
+  "board",
 ] as const satisfies readonly DataModule[];
 
 // Compile-time check that DATA_MODULES lists every key of Repositories.
