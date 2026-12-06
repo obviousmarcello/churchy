@@ -114,7 +114,10 @@ test.describe("schedule: exceptions", () => {
     await expect(page.getByTestId("upcoming-exceptions")).toContainText("Búcsú ünnepe");
 
     await page.goto(`/miserend?datum=${date}`);
-    await expect(page.locator('[data-badge="exception"]').first()).toContainText("Elmarad");
+    // The seed may hold other exceptions that day (e.g. an extra service), so look for ours.
+    await expect(
+      page.locator('[data-badge="exception"]', { hasText: "Elmarad" }).first(),
+    ).toBeVisible();
     await expect(page.getByText("Búcsú ünnepe").first()).toBeVisible();
   });
 
