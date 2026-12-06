@@ -95,7 +95,9 @@ test.describe("Documents library (D-79)", () => {
 
     // Platform support (impersonation) is not let in either.
     await switchPersona(page, "uzemelteto");
-    expect((await page.goto(href))?.status()).not.toBe(200);
+    await page.goto(href);
+    await expect(page.getByTestId("docs-folder-page")).toHaveCount(0);
+    await expect(page.getByTestId("docs-file")).toHaveCount(0);
   });
 
   test("a manager creates a folder, uploads a file, downloads it (logged) and deletes it", async ({
@@ -120,7 +122,9 @@ test.describe("Documents library (D-79)", () => {
     });
     await page.getByLabel("Cím").fill("Teszt dokumentum");
     await page.getByTestId("upload-submit").click();
-    await expect(page.getByTestId("docs-file").filter({ hasText: "Teszt dokumentum" })).toBeVisible();
+    await expect(
+      page.getByTestId("docs-file").filter({ hasText: "Teszt dokumentum" }),
+    ).toBeVisible();
     await axe(page);
 
     const href = (await page
@@ -190,9 +194,8 @@ test.describe("Documents module switch (D-25)", () => {
     };
 
     await toggle(false);
-    await expect(
-      page.getByTestId("app-nav").locator('[data-section="docs"]'),
-    ).toHaveCount(0);
+    await page.goto("/munkater");
+    await expect(page.getByTestId("app-nav").locator('[data-section="docs"]')).toHaveCount(0);
     expect((await page.goto("/munkater/dokumentumok"))?.status()).toBe(404);
     expect((await page.goto(folderPath))?.status()).toBe(404);
 

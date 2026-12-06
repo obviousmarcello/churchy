@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { HrCategory, HrTicket } from "@churchy/contracts";
 import {
@@ -379,6 +380,7 @@ export const handOverTicket = withPolicy(
     }
     const env = await getHrEnv();
     await repos.hr.handOver(scope.ctx, id, { recipient, date: env.today, summary });
+    revalidatePath(`/munkater/hr/${id}`);
     redirect(`/munkater/hr/${id}`);
   },
   CONCEAL,
@@ -416,6 +418,8 @@ export const replyTicket = withPolicy(
       attachmentMediaIds = docs.items.slice(0, 1).map((m) => m.id);
     }
     await repos.hr.addMessage(scope.ctx, id, { body, internal, attachmentMediaIds });
+    // Same path as the open page: without this the client keeps the stale thread until a reload.
+    revalidatePath(`/munkater/hr/${id}`);
     redirect(`/munkater/hr/${id}#uzenetek`);
   },
   CONCEAL,

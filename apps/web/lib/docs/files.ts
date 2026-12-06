@@ -26,5 +26,5 @@ export function formatFileSize(bytes: number): string {
     value /= 1024;
     unit += 1;
   }
-  return `${formatDecimal(value, { fractionDigits: unit === 0 ? 0 : 1 })} ${UNITS[unit]}`;
+  return `${formatDecimal(Math.round(value * 10) / 10)} ${UNITS[unit]}`;
 }

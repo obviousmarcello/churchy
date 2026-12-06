@@ -723,7 +723,7 @@ type WorkspaceModuleKey = 'ws.calendar' | 'ws.directory' | 'ws.teams' | 'ws.room
 
 ### 20.2 Navigation (mobile bottom bar / desktop sidebar)
 
-**Ma · Naptár · Szolgálatok · Termek · Kérések** · *Továbbiak ▾* (Emberek, Dokumentumok, Értesítések, Profilom, Weboldal, Beállítások). Items the user can't use or modules that are off are hidden.
+**Ma · Naptár · Szolgálatok · Termek · Kérések** · *Továbbiak ▾* (Emberek, Dokumentumok, Értesítések, Profilom, Weboldal, Beállítások). Items the user can't use or modules that are off are hidden. *Dokumentumok* (`/munkater/dokumentumok`, module `ws.docs`) and *Bizalmas ügyek* (`/munkater/hr/bizalmas`, module `ws.hr.confidential`, only for scoped handlers) sit in the HR group of the full navigation.
 
 ### 20.3 „Ma” (Today) home
 
@@ -758,6 +758,14 @@ type WorkspaceModuleKey = 'ws.calendar' | 'ws.directory' | 'ws.teams' | 'ws.room
 ```
 
 Sections appear only when they have content; for a leader, an *Jóváhagyásra vár* (awaiting my approval) block appears at the top.
+
+### 20.4 Internal documents library (*Belső dokumentumtár*, FR-507, D-79)
+
+- **Routes:** `/munkater/dokumentumok` (folders the actor may open + search `?q=`), `/uj` (new folder), `/<folderId>` (files, upload, download log for managers), `/<folderId>/beallitasok` (name, audience), `/fajl/<id>` (download, `GET` route handler). The layout calls `requireModule("ws.docs")`: with the module off every route is a 404.
+- **Data model (BE part):** `doc_folders(id, tenant_id, name, description, access jsonb {everyone, roles[], team_ids[]}, restricted bool)` and `doc_files(id, tenant_id, folder_id, title, category, media_id → media (visibility = private), filename, mime_type, bytes, search_text, uploaded_by)`. Both are tenant tables with the `tenant_isolation` policy. `search_text` is extracted from the PDF at upload (pdf.js on the server) and indexed with a Hungarian `unaccent` GIN `tsvector`; the contract (`DocumentsRepo.search`) is accent- and case-insensitive and matches every word. The bytes live in the media/storage layer (private bucket, signed URLs, storage quota `entitlements().storageGb`).
+- **Access:** `can("docs.open")` opens the module (every workspace member); `can("docs.folder.read", folderResource)` decides per folder (the access list: everyone, listed roles, members/leads of listed teams; *Vezető* and *HR-felelős* read every non-restricted folder); `can("docs.manage")` creates folders and uploads/deletes (*Vezető*, *HR-felelős*), and additionally needs read access to the folder. A folder the actor cannot read is **not listed, not searched and answers 404** (the server passes only readable `folderIds` to `search`; the repository never sees roles).
+- **Restricted folders** (*Személyi iratok*, D-75 AC1): only the access list reads them (not the managers of the library, not platform impersonation); in the BE the files are encrypted at rest (§28) and every download is written to `audit_log` (file, folder, person, time; never the content). Downloads of every folder are logged; managers see the log of a folder.
+- **Phase A:** uploads are validated (type list, 10 MB, quota) and PDF text is extracted, but the stored object is the demo placeholder PDF; the download log is an in-memory per-demo-session store (`apps/web/server/docs-audit.ts`) standing in for `audit_log`.
 
 ## 21. People, teams & workspace roles
 
@@ -1013,6 +1021,14 @@ workingDays(person, from, to, halfDays) =
 - Opening a confidential ticket requires entering a reason (*„Betekintés oka”*); each read is written to `audit_log` (NFR-17).
 - An optional **anonymous** mode for complaints stores no requester identity; replies go through a one-time access code shown at submission.
 - *Átadás* (handover) records the external body, date and what was handed over; the ticket becomes read-only.
+
+**Implementation notes (D-74, UI/mock; the BE part is open)**
+
+- **Module `ws.hr.confidential`.** With it off: confidential categories are not offered, confidential tickets resolve to no category and answer **404 for everyone, including the requester and the scoped handler**, `/munkater/hr/bizalmas` and the anonymous follow-up of confidential tickets are 404, and they are left out of *Ma* ("my requests"). **Nothing is deleted or exposed**: the policy is unchanged (regular HR handlers and *Vezető* still cannot read them), the retention purge still applies, and switching the module on again restores access exactly as before. A switch-off therefore never loosens access.
+- **Reading.** `hr.confidential.inbox` (scoped *Bizalmas ügyek kezelője* with at least one category) opens `/munkater/hr/bizalmas`, which lists reference, category and status but never the subject. The ticket opens only after a reason; a reason is valid for 30 minutes per person and ticket, and every render and every action (reply, take, close, handover) is written to the read log (`open`, `view`, `action`, `requester`). The reason is a form field, never part of the URL. Other lists (HR inbox, *Ma*, diocesan portal) never show the subject of a confidential ticket.
+- **Anonymous mode.** No requester id is stored. At submission a random `XXXX-XXXX` code is generated; only its salted SHA-256 hash is kept (the BE uses scrypt/argon2). The code is shown once on the confirmation screen through a short-lived `httpOnly`, `SameSite=Strict` cookie (never in a URL) and can be dismissed. The requester follows the thread at `/munkater/hr/nevtelen` with reference + code (5 failed attempts per 15 minutes are blocked; a wrong code and an unknown reference give the same answer) and sees only the replies of the handlers (never internal notes or names). After the handover the thread is read-only.
+- **Diocesan portal.** Confidential tickets and categories are excluded from the diocesan inbox regardless of the module state; the org confidential handler path stays off until the BE part (§25.7).
+- **Not done in Phase A:** the audit log is an in-memory demo store; the anonymous lookup needs a public (unauthenticated) endpoint with platform rate limiting in the BE; encryption at rest of confidential tickets and messages (§28) and `audit_log` writes are BE part.
 
 ### 25.5 Notifications & SLA
 

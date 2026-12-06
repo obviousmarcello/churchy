@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   // .wasm/.data files and contrib extensions resolve next to it (packages/db/src/local).
   serverExternalPackages: ["@electric-sql/pglite"],
   poweredByHeader: false,
+  // Library uploads (D-79) are up to 10 MB: the server action body and the proxy buffer must take them.
+  experimental: { serverActions: { bodySizeLimit: "12mb" }, proxyClientMaxBodySize: "12mb" },
   // Moved URLs (surfaces merged into the Munkatér app): permanent, see lib/legacy-redirects.ts.
   async redirects() {
     return [...LEGACY_REDIRECTS];

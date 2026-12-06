@@ -165,7 +165,9 @@ async function TicketView({
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
   const reads =
-    ticket.confidential && access.handle ? await accessesOfTicket(env.tenantId, ticket.id) : [];
+    ticket.confidential && access.read && !access.mine
+      ? await accessesOfTicket(env.tenantId, ticket.id)
+      : [];
 
   return (
     <div

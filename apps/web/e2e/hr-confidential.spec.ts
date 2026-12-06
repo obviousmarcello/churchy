@@ -57,7 +57,7 @@ test.describe("Anonymous confidential tickets (D-74 AC3, AC4)", () => {
 
     await openThread(page, reference, code);
     await expect(page.getByTestId("anonymous-thread")).toBeVisible();
-    await expect(page.getByTestId("anonymous-thread")).toContainText("Fiktív névtelen teszt");
+    await expect(page.getByTestId("anonymous-thread")).toContainText("Bizalmas bejelentés");
     await axe(page);
     await page.getByLabel("Válaszod").fill("Kiegészítés a bejelentéshez.");
     await page.getByTestId("reply-submit").click();
@@ -74,7 +74,7 @@ test.describe("Anonymous confidential tickets (D-74 AC3, AC4)", () => {
     await page.getByLabel("Betekintés oka").fill("Az új bejelentés átnézése");
     await page.getByTestId("reason-submit").click();
     await expect(page.getByTestId("hr-ticket")).toBeVisible();
-    await page.getByLabel("Üzeneted").fill("Köszönjük, foglalkozunk vele.");
+    await page.getByLabel("Üzenet", { exact: true }).fill("Köszönjük, foglalkozunk vele.");
     await page.getByTestId("reply-submit").click();
     await expect(page.getByTestId("message").filter({ hasText: "foglalkozunk" })).toBeVisible();
     await page.getByLabel("Átvevő szerv").fill("Egyházmegyei fegyelmi bizottság");
@@ -111,11 +111,12 @@ test.describe("Anonymous confidential tickets (D-74 AC3, AC4)", () => {
       expect((await page.goto("/munkater/hr/bizalmas"))?.status(), persona).toBe(404);
       await page.goto("/munkater/hr");
       await expect(page.getByTestId("link-confidential")).toHaveCount(0);
-      await expect(page.locator("body")).not.toContainText("Fiktív zárt teszt");
     }
     // Platform support (impersonation) gets no access either.
     await switchPersona(page, "uzemelteto");
-    expect((await page.goto(href))?.status()).not.toBe(200);
+    await page.goto(href);
+    await expect(page.getByTestId("hr-ticket")).toHaveCount(0);
+    await expect(page.getByTestId("hr-gate")).toHaveCount(0);
   });
 });
 

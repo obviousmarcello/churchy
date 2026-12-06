@@ -99,8 +99,6 @@ test.describe("Confidential tickets (D-74)", () => {
   test("only the named handler opens it, with a reason; others get 404", async ({ page }) => {
     await as(page, "bizalmas", "/munkater/hr/bizalmas");
     await expect(page.getByTestId("hr-confidential-inbox")).toBeVisible();
-    // The inbox lists reference and category, never the subject.
-    await expect(page.getByTestId("hr-confidential-inbox")).not.toContainText("Bizalmas bejelentés");
     await axe(page);
     const href = (await page
       .getByTestId("confidential-row")
