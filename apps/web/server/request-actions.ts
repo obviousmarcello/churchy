@@ -10,6 +10,7 @@ import {
   type BuilderMessages,
   type BuilderValues,
 } from "@/lib/requests/builder";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -36,10 +37,13 @@ async function guarded(run: () => Promise<unknown>): Promise<RequestOutcome> {
   }
 }
 
-/** The request's church as the policy resource (`null` in an organization context: 404). */
+/**
+ * The request's church as the policy resource (`null` in an organization context: 404, and while
+ * the rites module is off: the requests come in through its forms, D-25).
+ */
 async function tenant<Args extends unknown[]>(_scope: PolicyScope, ..._args: Args) {
   const { tenantId } = await getRequestContext();
-  return tenantId === undefined ? null : { tenantId };
+  return tenantId === undefined || !(await moduleOnFor("rites")) ? null : { tenantId };
 }
 
 // --- inbox -------------------------------------------------------------------------------------

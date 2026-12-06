@@ -162,19 +162,25 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           href: "/munkater/esemenyek",
           requiresAny: [
             { action: "music.event.view", module: "ws.music.events" },
-            { action: "event.create", resource: (ctx) => ({ tenantId: tenantIdOf(ctx) }) },
+            {
+              action: "event.create",
+              module: "events",
+              resource: (ctx) => ({ tenantId: tenantIdOf(ctx) }),
+            },
           ],
         },
         {
           id: "directory",
           label: t("sections.directory"),
           href: "/munkater/nevjegyzek",
+          module: "ws.directory",
           requires: { action: "directory.open" },
         },
         {
           id: "teams",
           label: t("sections.teams"),
           href: "/munkater/csapatok",
+          module: "ws.teams",
           requires: { action: "directory.open" },
         },
         {
@@ -284,12 +290,14 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           id: "news",
           label: t("sections.news"),
           href: "/munkater/weboldal/hirek",
+          module: "news",
           requires: { action: "news.create" },
         },
         {
           id: "announcements",
           label: t("sections.announcements"),
           href: "/munkater/weboldal/hirdetesek",
+          module: "announcements",
           requires: { action: "announcement.create" },
         },
         {
@@ -302,6 +310,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           id: "staff",
           label: t("sections.staff"),
           href: "/munkater/weboldal/munkatarsak",
+          module: "staff",
           // The staff page is page content (SDD §11.3 row "Pages, news, …").
           requires: { action: "page.edit" },
         },
@@ -309,24 +318,30 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           id: "locations",
           label: t("sections.locations"),
           href: "/munkater/weboldal/helyszinek",
+          module: "locations",
           requires: { action: "location.manage" },
         },
         {
           id: "adminRooms",
           label: t("sections.adminRooms"),
           href: "/munkater/beallitasok/termek",
+          // Room setup serves the room booking (SDD §23.2), so it is part of the workspace module.
+          module: "ws.rooms",
           requires: { action: "location.manage" },
         },
         {
           id: "schedule",
           label: t("sections.schedule"),
           href: "/munkater/weboldal/rend",
+          module: "schedule",
           requires: { action: "schedule.edit" },
         },
         {
           id: "requests",
           label: t("sections.requests"),
           href: "/munkater/weboldal/kerelmek",
+          // Requests come in through the rites' request forms.
+          module: "rites",
           requires: { action: "pastoralRequest.read" },
         },
         {

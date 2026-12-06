@@ -12,6 +12,7 @@ import { deleteEvent, setEventStatus, updateEvent } from "@/server/content-actio
 import { adminData, canInChurch } from "@/server/content-admin";
 import { eventValues } from "@/server/content-fields";
 import { loadEventRights } from "@/server/event-editor";
+import { requireModule } from "@/server/modules";
 import { getEvent } from "@/server/music/models/events";
 import { deleteEventAction, updateEventAction } from "../../actions";
 import { EventEditorForm } from "../../event-editor-form";
@@ -114,7 +115,8 @@ export default async function Page({
     );
   }
 
-  // A website event (public, or internal in a website calendar).
+  // A website event (public, or internal in a website calendar): part of the events module.
+  await requireModule("events");
   if (!(await canInChurch("event.edit"))) notFound();
   const { ctx, repos } = await adminData();
   const event = await repos.events.get(ctx, id);

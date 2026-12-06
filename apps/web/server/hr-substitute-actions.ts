@@ -1,5 +1,6 @@
 "use server";
 
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -11,6 +12,7 @@ import { getRequestContext } from "@/server/session";
  * asked for the same position.
  */
 async function forAssignment(scope: PolicyScope, assignmentId: string, ..._rest: unknown[]) {
+  if (!(await moduleOnFor("ws.hr.leave"))) return null;
   const repos = await getRequestRepositories();
   const assignment = await repos.assignments.get(scope.ctx, assignmentId);
   const { tenantId } = await getRequestContext();

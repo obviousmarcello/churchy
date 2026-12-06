@@ -71,7 +71,7 @@ export default async function Page({
     ),
   );
 
-  const ws = tierStatus(ent.wsTier, activeWorkspaceUsers(members));
+  const ws = tierStatus(ent, activeWorkspaceUsers(members));
   const editors = limitStatus(activeEditors(members), ent.maxEditors);
 
   const upgradeLink = (

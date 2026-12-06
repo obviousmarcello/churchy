@@ -57,7 +57,7 @@ export async function getPlanView(): Promise<PlanView> {
     current: { website: byKey(ent.websitePlanKey), workspace: byKey(ent.workspacePlanKey) },
     storage: limitStatus(bytes / GB, ent.storageGb),
     editors: limitStatus(activeEditors(members), ent.maxEditors),
-    workspaceUsers: tierStatus(ent.wsTier, activeWorkspaceUsers(members)),
+    workspaceUsers: tierStatus(ent, activeWorkspaceUsers(members)),
     subscription: subscriptions.find((s) => s.status !== "cancelled") ?? null,
   };
 }

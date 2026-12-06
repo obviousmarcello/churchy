@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Announcement, Ctx, Tenant } from "@churchy/contracts";
 import { effectiveConfig, type EffectiveConfig } from "@churchy/presets";
 import { publicFile, type PublicFile } from "@/lib/announcements/view";
+import { getRequestEntitlements } from "@/server/entitlements";
 import { getPublicCtx } from "@/server/public-site";
 import { getRequestRepositories } from "@/server/repositories";
 
@@ -22,10 +23,14 @@ export const getPublicAnnouncementSite = cache(async (): Promise<PublicAnnouncem
   const repos = await getRequestRepositories();
   const tenant = await repos.tenants.current(ctx);
   if (tenant === null) return null;
+  // The modules of the public site are the church's switches **and** its plan (D-25, D-87), so
+  // the navigation, home sections, sitemap and pages all agree.
+  const ent = await getRequestEntitlements();
   const config = effectiveConfig({
     name: tenant.name,
     denomination: tenant.denomination,
     siteConfig: tenant.siteConfig,
+    planModules: ent.modules,
   });
   return { ctx, tenant, config };
 });

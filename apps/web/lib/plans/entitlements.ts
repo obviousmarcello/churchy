@@ -74,7 +74,10 @@ export function includesModule(e: Entitlements, key: ModuleKey): boolean {
 }
 
 /** Whether the plan includes the workspace module. */
-export function includesWorkspaceModule(e: Entitlements, key: WorkspaceModuleKey): boolean {
+export function includesWorkspaceModule(
+  e: Pick<Entitlements, "wsModules">,
+  key: WorkspaceModuleKey,
+): boolean {
   return e.wsModules.includes(key);
 }
 

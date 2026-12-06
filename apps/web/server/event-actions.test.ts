@@ -12,6 +12,9 @@ import { actorFromIdentity, resetActorResolver, setActorResolver } from "./sessi
  * here on the server and not only by the editor hiding the *Nyilvános* option.
  */
 
+// The module gate reads the plans through `server/platform-db` (server-only, not loadable here).
+vi.mock("server-only", () => ({}));
+
 const jar = new Map<string, string>();
 vi.mock("next/headers", () => ({
   cookies: async () => ({

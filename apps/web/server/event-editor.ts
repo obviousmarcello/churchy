@@ -2,6 +2,7 @@ import "server-only";
 
 import type { EditorRights } from "@/lib/events/editor-rights";
 import { canInChurch } from "@/server/content-admin";
+import { moduleOnFor } from "@/server/modules";
 import { getCurrentUser, type CurrentUser } from "@/server/music/auth";
 import { isWorkspaceModuleOn } from "@/server/workspace-nav";
 
@@ -20,15 +21,21 @@ export interface EventRights {
   readonly canCreateSite: boolean;
   /** `event.delete`. */
   readonly canDeleteSite: boolean;
+  /** The website *events* module is on (switch and plan): website events exist for this church. */
+  readonly siteModuleOn: boolean;
 }
 
 /** The actor's rights in the events section; never throws for a missing module or role. */
 export async function loadEventRights(): Promise<EventRights> {
-  const [canCreateSite, canDeleteSite, moduleOn] = await Promise.all([
+  const [mayCreate, mayDelete, moduleOn, siteModuleOn] = await Promise.all([
     canInChurch("event.create"),
     canInChurch("event.delete"),
     isWorkspaceModuleOn("ws.music.events"),
+    moduleOnFor("events"),
   ]);
+  // Modules gate on top of `can()` (D-25): website events need the events module as well.
+  const canCreateSite = mayCreate && siteModuleOn;
+  const canDeleteSite = mayDelete && siteModuleOn;
   let musicUser: CurrentUser | null = null;
   let canManageMusic = false;
   if (moduleOn) {
@@ -41,7 +48,7 @@ export async function loadEventRights(): Promise<EventRights> {
       musicUser = null;
     }
   }
-  return { musicUser, canManageMusic, canCreateSite, canDeleteSite };
+  return { musicUser, canManageMusic, canCreateSite, canDeleteSite, siteModuleOn };
 }
 
 /** The new-event rights (visibility choices): internal events go where the actor may create them. */

@@ -48,6 +48,8 @@ export type ModuleKey = z.infer<typeof ModuleKeySchema>;
 /** Workspace modules (SDD §20.1). */
 export const WorkspaceModuleKeySchema = z.enum([
   "ws.calendar",
+  "ws.directory",
+  "ws.teams",
   "ws.rooms",
   "ws.worship",
   "ws.rota",

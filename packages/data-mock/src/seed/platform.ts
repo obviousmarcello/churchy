@@ -46,6 +46,8 @@ const ALL_MODULES: ModuleKey[] = [
 ];
 export const WS_S50: WorkspaceModuleKey[] = [
   "ws.calendar",
+  "ws.directory",
+  "ws.teams",
   "ws.rooms",
   "ws.worship",
   "ws.rota",

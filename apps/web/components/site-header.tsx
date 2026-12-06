@@ -89,20 +89,23 @@ export async function SiteHeader({ currentHref }: { currentHref?: string } = {})
  * service (or without the schedule module) the button names the schedule page itself.
  */
 export async function PublicSiteHeader({ currentHref }: { currentHref?: string } = {}) {
-  const [site, t, chrome, items, view, now, repos, siteHref, actor, siteBase] = await Promise.all([
-    getPublicSite(),
-    getT("common"),
-    getT("public.chrome"),
-    headerNav(currentHref),
-    getHomeNextServices(),
-    getRequestNow(),
-    getRequestRepositories(),
-    getSiteHref(),
-    getActor(),
-    getSiteBase(),
-  ]);
+  const [site, t, chrome, items, view, now, repos, siteHref, actor, siteBase, modules] =
+    await Promise.all([
+      getPublicSite(),
+      getT("common"),
+      getT("public.chrome"),
+      headerNav(currentHref),
+      getHomeNextServices(),
+      getRequestNow(),
+      getRequestRepositories(),
+      getSiteHref(),
+      getActor(),
+      getSiteBase(),
+      getEnabledPublicModules(),
+    ]);
   if (site === null) return SiteHeader({ ...(currentHref ? { currentHref } : {}) });
-  const { identity, modules } = site.config;
+  // The call to action follows the enabled set (switch and plan, D-25), not the stored switches.
+  const { identity } = site.config;
   const name = identity.shortName || identity.name;
   const logoMedia = identity.logoMediaId
     ? await repos.media.get(site.ctx, identity.logoMediaId)
@@ -187,7 +190,7 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
         }}
         nav={navItems}
         next={
-          modules.schedule && next && when && currentHref !== "/"
+          modules.has("schedule") && next && when && currentHref !== "/"
             ? {
                 href: siteHref(termRoutePath(chrome, "serviceSchedule")),
                 caption: chrome("ctaCaption"),
@@ -205,7 +208,7 @@ export async function PublicSiteHeader({ currentHref }: { currentHref?: string }
       />
     );
   }
-  const cta = modules.schedule
+  const cta = modules.has("schedule")
     ? {
         href: siteHref(termRoutePath(chrome, "serviceSchedule")),
         icon: <ClockIcon />,

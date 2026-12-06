@@ -713,11 +713,12 @@ Flows:
 - Workspace modules are tenant-level flags (plan-dependent), parallel to the website modules in §5.5:
 
 ```ts
-type WorkspaceModuleKey = 'ws.calendar' | 'ws.rooms' | 'ws.worship' | 'ws.rota'
-  | 'ws.hr' | 'ws.hr.leave' | 'ws.hr.confidential' | 'ws.docs' | 'ws.board';
+type WorkspaceModuleKey = 'ws.calendar' | 'ws.directory' | 'ws.teams' | 'ws.rooms'
+  | 'ws.worship' | 'ws.rota' | 'ws.hr' | 'ws.hr.leave' | 'ws.hr.confidential' | 'ws.docs' | 'ws.board';
 ```
 
-- **Plan tiers:** the workspace is a flat-priced add-on per church (PRD §14.1). `tenants.ws_tier` (`none / s50 / m150 / l300`) enables the workspace modules and caps active workspace users; inviting beyond 90 % shows a Hungarian warning, at 100 % new invitations are blocked (deactivated users don't count).
+- **A module is on when the plan includes it *and* the church has it switched on (D-25).** `entitlements()` (§5.5, D-87) is the only source of what a plan includes (`wsModules`, `maxWorkspaceUsers`); the stored `tenants.ws_tier` only selects which workspace plan applies and never decides module access itself. The switch (`siteConfig.workspaceModules`) can only turn off what the plan includes; music modules are off until switched on and need their parent. `server/modules.ts` answers this once: the nav (`moduleNavGate`), pages (`requireModule` in layouts) and server actions (`withModule` in the `withPolicy` resolver, 404) all use it, so a module that is off is blocked, not only hidden, and `can()` still decides who may use it. `ws.directory` (Névjegyzék) and `ws.teams` (Csapatok) gate their pages and the team management actions; worship planning only reads team data and does not depend on `ws.teams`.
+- **Plan tiers:** the workspace is a flat-priced add-on per church (PRD §14.1). The plan of `tenants.ws_tier` (`none / s50 / m150 / l300`) enables the workspace modules and caps active workspace users; inviting beyond 90 % shows a Hungarian warning, at 100 % new invitations are blocked (deactivated users don't count).
 - Workspace pages are dynamic, never CDN-cached, `Cache-Control: private, no-store` except static assets; served with `X-Robots-Tag: noindex`.
 
 ### 20.2 Navigation (mobile bottom bar / desktop sidebar)

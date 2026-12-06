@@ -14,7 +14,7 @@ import { LEGAL_PATHS, officeHoursSummary, socialLinks, type HoursGroup } from "@
 import { toHuAddress } from "@/lib/locations";
 import { CONTACT_PATH } from "@/lib/seo";
 import { termRoutePath } from "@/lib/term-routes";
-import { getPublicSite } from "@/server/public-seo";
+import { getEnabledPublicModules, getPublicSite } from "@/server/public-seo";
 import { isDraftSiteBase, loginHref } from "@/lib/site-base";
 import { getSiteBase, getSiteHref } from "@/server/site-base";
 import { SOCIAL_ICONS } from "./social-icons";
@@ -29,13 +29,14 @@ const daysOf = (g: HoursGroup) => (g.from === g.to ? day(g.from) : `${day(g.from
  * public layout; hidden when printing.
  */
 export async function SiteFooter() {
-  const [site, t, common, staff, href, siteBase] = await Promise.all([
+  const [site, t, common, staff, href, siteBase, modules] = await Promise.all([
     getPublicSite(),
     getT("public.footer"),
     getT("common"),
     getT("public.staff"),
     getSiteHref(),
     getSiteBase(),
+    getEnabledPublicModules(),
   ]);
   if (site === null) return null;
   const { tenant, config } = site;
@@ -100,7 +101,7 @@ export async function SiteFooter() {
       children: (
         <div className="grid gap-4">
           <ul className="grid" data-testid="footer-links">
-            {config.modules.giving ? (
+            {modules.has("giving") ? (
               <li>
                 <FooterLink href={href(termRoutePath(t, "givingSection"))}>
                   {t("support")}

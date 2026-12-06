@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isContractError, type PlanItemInput } from "@churchy/contracts";
 import { can } from "@churchy/policy";
 import { findTransition } from "@/lib/worship/plan-flow";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -22,7 +23,9 @@ type Outcome = "ok" | "invalid" | "notFound";
 
 async function forPlan(_scope: PolicyScope, ..._args: unknown[]) {
   const { tenantId } = await getRequestContext();
-  return tenantId === undefined ? null : { tenantId, teamId: null };
+  return tenantId === undefined || !(await moduleOnFor("ws.worship"))
+    ? null
+    : { tenantId, teamId: null };
 }
 
 async function guarded(run: () => Promise<void>): Promise<Outcome> {
@@ -139,7 +142,9 @@ export const decidePlan = withPolicy(
   "servicePlan.approve",
   async (_scope: PolicyScope, _planId: string, _decision: "approve" | "return") => {
     const { tenantId } = await getRequestContext();
-    return tenantId === undefined ? null : { tenantId, teamId: null, musicLeaderMayApprove: false };
+    return tenantId === undefined || !(await moduleOnFor("ws.worship"))
+      ? null
+      : { tenantId, teamId: null, musicLeaderMayApprove: false };
   },
   async (scope, planId: string, decision: "approve" | "return") =>
     moveStatus(scope, planId, decision === "approve" ? "approved" : "draft"),
@@ -152,7 +157,7 @@ export const decidePlan = withPolicy(
 /** Anyone who may view the plan may comment on it (D-68 AC2); the plan decides who that is. */
 async function viewResource(scope: PolicyScope, planId: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.worship"))) return null;
   const repos = await getRequestRepositories();
   const loaded = await repos.servicePlans.get(scope.ctx, planId);
   if (loaded === null) return null;
@@ -187,7 +192,7 @@ export const resolvePlanComment = withPolicy(
 
 async function forTeam(_scope: PolicyScope, teamId: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
-  return tenantId === undefined ? null : { tenantId, teamId };
+  return tenantId === undefined || !(await moduleOnFor("ws.worship")) ? null : { tenantId, teamId };
 }
 
 /** Leader of the team (or music leader / church leader) puts a person on a position. */
@@ -222,7 +227,7 @@ export const assignPerson = withPolicy(
 
 async function assignmentView(scope: PolicyScope, id: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.worship"))) return null;
   const repos = await getRequestRepositories();
   const a = await repos.assignments.get(scope.ctx, id);
   return a === null ? null : { tenantId, teamId: a.teamId, assignedPersonIds: [a.personId] };
@@ -248,7 +253,7 @@ export const takeOverAssignment = withPolicy(
   "servicePlan.view",
   async (scope: PolicyScope, id: string) => {
     const { tenantId } = await getRequestContext();
-    if (tenantId === undefined) return null;
+    if (tenantId === undefined || !(await moduleOnFor("ws.worship"))) return null;
     const repos = await getRequestRepositories();
     const a = await repos.assignments.get(scope.ctx, id);
     // The actor must be a member of the team: view through the own-team grant.

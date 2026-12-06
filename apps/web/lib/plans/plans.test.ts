@@ -190,7 +190,7 @@ describe("module toggles (D-25 test matrix: every module on and off)", () => {
     expect(rows.find((r) => r.key === "news")).toMatchObject({ entitled: true, enabled: true });
     expect(rows.find((r) => r.key === "events")).toMatchObject({ entitled: true, enabled: false });
     expect(rows.find((r) => r.key === "sermons")).toMatchObject({ entitled: false });
-    const wsRows = workspaceModuleRows("s50", { "ws.rooms": false }, e);
+    const wsRows = workspaceModuleRows(e, { "ws.rooms": false });
     expect(wsRows.find((r) => r.key === "ws.calendar")).toMatchObject({
       entitled: true,
       enabled: true,
@@ -216,6 +216,24 @@ describe("no direct plan-key checks (D-87 AC1)", () => {
       return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
     });
   }
+
+  it("keeps no per-tier module or cap list outside entitlements() (TIER_MODULES must not come back)", () => {
+    const root = join(__dirname, "../..");
+    const offenders = sourceFiles(root)
+      .filter((f) => !f.endsWith(join("lib", "plans", "entitlements.ts")))
+      .filter((f) => {
+        const text = readFileSync(f, "utf8");
+        return (
+          // Per-tier tables, and reads of the plan's module list or tier name outside `entitlements()`.
+          /\bTIER_(MODULES|CAPS)\b/.test(text) ||
+          /\.(wsModules|modules)\.(includes|has|some|indexOf)\(/.test(text) ||
+          /\bwsTier\s*[!=]==?\s*["'`](s50|m150|l300)["'`]/.test(text) ||
+          /Record<WsTier,/.test(text)
+        );
+      })
+      .map((f) => relative(root, f));
+    expect(offenders).toEqual([]);
+  });
 
   it("never compares planKey or a plan literal outside entitlements()", () => {
     const root = join(__dirname, "../..");

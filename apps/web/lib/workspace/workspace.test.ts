@@ -75,29 +75,36 @@ describe("contact visibility (4 levels)", () => {
 });
 
 describe("workspace plan tiers", () => {
-  it("caps and levels per tier", () => {
-    expect(tierStatus("none", 0).level).toBe("disabled");
-    for (const [tier, cap] of [
+  it("caps and levels follow the plan's user cap (entitlements)", () => {
+    expect(tierStatus({ wsTier: "none", maxWorkspaceUsers: null }, 0).level).toBe("disabled");
+    for (const [wsTier, cap] of [
       ["s50", 50],
       ["m150", 150],
       ["l300", 300],
     ] as const) {
-      expect(tierStatus(tier, Math.ceil(cap * 0.9) - 1)).toMatchObject({
+      const ent = { wsTier, maxWorkspaceUsers: cap };
+      expect(tierStatus(ent, Math.ceil(cap * 0.9) - 1)).toMatchObject({
         level: "ok",
         canInvite: true,
       });
-      expect(tierStatus(tier, Math.ceil(cap * 0.9))).toMatchObject({
+      expect(tierStatus(ent, Math.ceil(cap * 0.9))).toMatchObject({
         level: "warning",
         canInvite: true,
       });
-      expect(tierStatus(tier, cap)).toMatchObject({ level: "full", canInvite: false });
+      expect(tierStatus(ent, cap)).toMatchObject({ level: "full", canInvite: false });
     }
   });
-  it("modules follow the tier and switches", () => {
-    expect(moduleEnabled("none", undefined, "ws.calendar")).toBe(false);
-    expect(moduleEnabled("s50", undefined, "ws.docs")).toBe(false);
-    expect(moduleEnabled("m150", undefined, "ws.docs")).toBe(true);
-    expect(moduleEnabled("m150", { "ws.docs": false }, "ws.docs")).toBe(false);
+  it("the cap is the plan's, not a constant of the tier name", () => {
+    expect(tierStatus({ wsTier: "s50", maxWorkspaceUsers: 10 }, 10).level).toBe("full");
+  });
+  it("modules follow the plan's module list and the switches", () => {
+    const s50 = { wsModules: ["ws.calendar" as const] };
+    const m150 = { wsModules: ["ws.calendar" as const, "ws.docs" as const] };
+    expect(moduleEnabled({ wsModules: [] }, undefined, "ws.calendar")).toBe(false);
+    expect(moduleEnabled(s50, undefined, "ws.calendar")).toBe(true);
+    expect(moduleEnabled(s50, undefined, "ws.docs")).toBe(false);
+    expect(moduleEnabled(m150, undefined, "ws.docs")).toBe(true);
+    expect(moduleEnabled(m150, { "ws.docs": false }, "ws.docs")).toBe(false);
   });
 });
 

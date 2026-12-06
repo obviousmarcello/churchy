@@ -2896,6 +2896,14 @@
             "title": "Naptárak",
             "help": "Közös és személyes naptárak a munkatársaknak."
           },
+          "directory": {
+            "title": "Névjegyzék",
+            "help": "A munkatársak és önkéntesek elérhetőségei, csapattagságai."
+          },
+          "teams": {
+            "title": "Csapatok",
+            "help": "Csapatok, tagjaik és a pozíciók, amelyekre beoszthatók."
+          },
           "rooms": {
             "title": "Teremfoglalás",
             "help": "Termek, foglalási kérések és jóváhagyás."
@@ -3431,6 +3439,14 @@
             "title": "Naptárak",
             "help": "Közös és személyes naptárak a munkatársaknak."
           },
+          "directory": {
+            "title": "Névjegyzék",
+            "help": "A munkatársak és önkéntesek elérhetőségei, csapattagságai."
+          },
+          "teams": {
+            "title": "Csapatok",
+            "help": "Csapatok, tagjaik és a pozíciók, amelyekre beoszthatók."
+          },
           "rooms": {
             "title": "Teremfoglalás",
             "help": "Termek, foglalási kérések és jóváhagyás."
@@ -3676,6 +3692,8 @@
         },
         "workspace": {
           "calendar": "Naptárak (munkatér)",
+          "directory": "Névjegyzék (munkatér)",
+          "teams": "Csapatok (munkatér)",
           "rooms": "Teremfoglalás (munkatér)",
           "worship": "Szolgálattervezés (munkatér)",
           "rota": "Szolgálati beosztás (munkatér)",

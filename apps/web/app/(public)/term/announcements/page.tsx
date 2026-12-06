@@ -16,6 +16,7 @@ import {
   parseWeekParam,
 } from "@/lib/announcements/view";
 import { TERM_ROUTE_HEADER, termRoutePath } from "@/lib/term-routes";
+import { requirePublicModule } from "@/server/plans";
 import { getPublicAnnouncementSite } from "@/server/public-announcements";
 import { getRequestRepositories } from "@/server/repositories";
 import { publicThemeStructure } from "@/server/public-theme";
@@ -83,7 +84,8 @@ export default async function AnnouncementsPage({
   ]);
   // The week view and archive set in the board idiom serve both redesigned themes.
   const board = structure !== "default";
-  if (site === null || !site.config.modules.announcements) notFound();
+  await requirePublicModule("announcements");
+  if (site === null) notFound();
   const { ctx, tenant, config } = site;
   const repos = await getRequestRepositories();
   const sectionPath = termRoutePath(t, "announcementsSection");

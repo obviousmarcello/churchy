@@ -8,6 +8,7 @@ import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import { ritePath, ritesPath, ritesSectionPage } from "@/lib/pages/public-pages";
 import { TERM_ROUTE_HEADER } from "@/lib/term-routes";
+import { requirePublicModule } from "@/server/plans";
 import { getPublicSite, getPublishedPage, listPublishedPages } from "@/server/public-pages";
 import { PublicPageHeader } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
@@ -43,7 +44,9 @@ export default async function RitesPage() {
     listPublishedPages(),
     getSiteHref(),
   ]);
-  if (site === null || !site.config.modules.rites) notFound();
+  // Switch **and** plan (D-25, D-87): the rites pages are a 404 while the module is off.
+  await requirePublicModule("rites");
+  if (site === null) notFound();
   const introSummary = ritesSectionPage(pages);
   const intro = introSummary ? await getPublishedPage(introSummary.slug) : null;
   const path = ritesPath(t);

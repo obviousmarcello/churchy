@@ -53,6 +53,13 @@ export interface TenantConfigSource {
   denomination: Denomination;
   /** `tenants.site_config` — overrides only (validated with `SiteConfigOverridesSchema`). */
   siteConfig?: SiteConfigOverridesInput;
+  /**
+   * Website modules the church's plan includes (`entitlements().modules`). Given, a module outside
+   * the plan is off whatever the church switched, so the navigation and the home sections drop it
+   * too (D-25, D-87: switch **and** plan). Omitted: the stored switches decide alone (previews,
+   * the toggles screen, which shows plan and switch separately).
+   */
+  planModules?: readonly ModuleKey[];
 }
 
 /**
@@ -139,6 +146,11 @@ export function effectiveConfig(source: TenantConfigSource): EffectiveConfig {
     },
   );
   const modules = merged.modules as Record<ModuleKey, boolean>;
+  if (source.planModules !== undefined) {
+    for (const key of ModuleKeySchema.options) {
+      if (!source.planModules.includes(key)) modules[key] = false;
+    }
+  }
   // A term is replaced as a whole, never merged field by field: an override without `plural`
   // must not inherit the preset's plural of a different word.
   const terminology = structuredClone({

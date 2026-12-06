@@ -1,9 +1,4 @@
-import type {
-  ModuleKey,
-  SiteConfigOverrides,
-  WorkspaceModuleKey,
-  WsTier,
-} from "@churchy/contracts";
+import type { ModuleKey, SiteConfigOverrides, WorkspaceModuleKey } from "@churchy/contracts";
 import { ModuleKeySchema, WorkspaceModuleKeySchema } from "@churchy/contracts";
 import { moduleEnabled } from "@/lib/workspace/plan-tier";
 import { includesModule, includesWorkspaceModule, type Entitlements } from "./entitlements";
@@ -47,14 +42,13 @@ export function websiteModuleRows(
 
 /** Workspace modules; `overrides` are the stored `workspaceModules` (an explicit `false` is off). */
 export function workspaceModuleRows(
-  tier: WsTier,
-  overrides: Partial<Record<WorkspaceModuleKey, boolean>> | undefined,
   ent: Entitlements,
+  overrides: Partial<Record<WorkspaceModuleKey, boolean>> | undefined,
 ): ModuleRow<WorkspaceModuleKey>[] {
   return WORKSPACE_MODULE_KEYS.map((key) => ({
     key,
     entitled: includesWorkspaceModule(ent, key),
-    enabled: moduleEnabled(tier, overrides, key),
+    enabled: moduleEnabled(ent, overrides, key),
   }));
 }
 
@@ -87,6 +81,8 @@ export function applyModuleToggles(
 /** Message id of a workspace module (`ws.hr.leave` → `hr_leave`; dots are nesting in messages). */
 const WORKSPACE_IDS = {
   "ws.calendar": "calendar",
+  "ws.directory": "directory",
+  "ws.teams": "teams",
   "ws.rooms": "rooms",
   "ws.worship": "worship",
   "ws.rota": "rota",

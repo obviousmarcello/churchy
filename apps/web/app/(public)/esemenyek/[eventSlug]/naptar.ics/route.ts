@@ -7,6 +7,7 @@ import {
   getPublicLocations,
   getPublicTenantName,
 } from "@/server/public-events";
+import { getEnabledPublicModules } from "@/server/plans";
 import { siteOrigin } from "@/server/site-base";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,10 @@ export async function GET(
   { params }: { params: Promise<{ eventSlug: string }> },
 ): Promise<Response> {
   const { eventSlug } = await params;
+  // Part of the events module (switch and plan, D-25).
+  if (!(await getEnabledPublicModules()).has("events")) {
+    return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
   const family = await getPublicEventFamily(decodeURIComponent(eventSlug), new Date());
   if (family === null) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });

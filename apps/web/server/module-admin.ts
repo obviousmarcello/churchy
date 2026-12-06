@@ -45,7 +45,7 @@ export async function getModulesView(): Promise<ModulesView | null> {
     siteConfig: tenant.siteConfig,
   });
   const website = websiteModuleRows(config.modules, ent);
-  const workspace = workspaceModuleRows(ent.wsTier, tenant.siteConfig.workspaceModules, ent);
+  const workspace = workspaceModuleRows(ent, tenant.siteConfig.workspaceModules);
   const values: Record<string, string> = {};
   const fields: FieldDef[] = [];
   const websiteOn = website.filter((r) => r.entitled);

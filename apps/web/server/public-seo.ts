@@ -1,8 +1,12 @@
+import { cache } from "react";
+import type { ModuleKey } from "@churchy/contracts";
 import { getTerms } from "@/i18n/terms";
 import { demoModeEnabled } from "@/lib/demo/flag";
 import { eventPath } from "@/lib/events/public-event";
 import { canonicalPagePath } from "@/lib/pages/public-pages";
 import { churchJsonLd, sitemapEntries, type SitemapEntry } from "@/lib/seo";
+import { includesModule } from "@/lib/plans/entitlements";
+import { getRequestEntitlements } from "@/server/entitlements";
 import { getPublicAnnouncementSite } from "@/server/public-announcements";
 import { aheadWindow, getPublicLocations, publicOccurrences } from "@/server/public-events";
 import { getRequestRepositories } from "@/server/repositories";
@@ -16,6 +20,20 @@ import { siteOrigin } from "@/server/site-base";
 
 /** The request's church, its anonymous ctx and effective config (memoized per request). */
 export const getPublicSite = getPublicAnnouncementSite;
+
+/**
+ * The website modules that are on for the public site (D-25): switched on in the church's
+ * settings **and** included in its plan (a downgrade hides paid modules, content is kept). The one
+ * set the navigation, the pages, the home sections, the sitemap and the structured data share.
+ */
+export const getEnabledPublicModules = cache(async (): Promise<ReadonlySet<ModuleKey>> => {
+  const [site, ent] = await Promise.all([getPublicSite(), getRequestEntitlements()]);
+  if (site === null) return new Set();
+  const on = (Object.entries(site.config.modules) as [ModuleKey, boolean][])
+    .filter(([key, enabled]) => enabled && includesModule(ent, key))
+    .map(([key]) => key);
+  return new Set(on);
+});
 
 /** Whether search engines may index this deployment: never the demo (D-92 AC3). */
 export function siteIndexable(): boolean {
@@ -40,15 +58,16 @@ async function allPages<T>(
 
 /** Every public URL of the request's church (`/sitemap.xml`). */
 export async function getSitemapEntries(now = new Date()): Promise<SitemapEntry[]> {
-  const [site, repos, terms, origin] = await Promise.all([
+  const [site, repos, terms, origin, enabled] = await Promise.all([
     getPublicSite(),
     getRequestRepositories(),
     getTerms(),
     siteOrigin(),
+    getEnabledPublicModules(),
   ]);
   if (site === null) return [];
-  const { ctx, config } = site;
-  const on = (m: keyof typeof config.modules) => config.modules[m] === true;
+  const { ctx } = site;
+  const on = (m: ModuleKey) => enabled.has(m);
   const read = <T>(enabled: boolean, load: () => Promise<T[]>) =>
     enabled ? load() : Promise.resolve([] as T[]);
 
@@ -67,7 +86,7 @@ export async function getSitemapEntries(now = new Date()): Promise<SitemapEntry[
   return sitemapEntries({
     origin,
     terms,
-    modules: config.modules,
+    modules: Object.fromEntries([...enabled].map((key) => [key, true])),
     posts,
     events,
     locations,
@@ -85,14 +104,15 @@ const JSON_LD_EVENTS = 5;
  * `<script type="application/ld+json">`.
  */
 export async function getChurchJsonLd(now = new Date()): Promise<Record<string, unknown> | null> {
-  const [site, origin, locations] = await Promise.all([
+  const [site, origin, locations, enabled] = await Promise.all([
     getPublicSite(),
     siteOrigin(),
     getPublicLocations(),
+    getEnabledPublicModules(),
   ]);
   if (site === null) return null;
   const { tenant, config } = site;
-  const occurrences = config.modules.events
+  const occurrences = enabled.has("events")
     ? (await publicOccurrences(aheadWindow(now))).filter((o) => o.endMs > now.getTime())
     : [];
   return churchJsonLd({

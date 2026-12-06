@@ -61,7 +61,7 @@ export default async function Page() {
     !ent.coveredByDeal &&
     (await canServer("site.domain.manage", { tenantId: context.tenantId ?? "" }));
   const websiteRows = websiteModuleRows(config?.modules ?? {}, ent);
-  const wsRows = workspaceModuleRows(ent.wsTier, tenant?.siteConfig.workspaceModules, ent);
+  const wsRows = workspaceModuleRows(ent, tenant?.siteConfig.workspaceModules);
   const upgradeHint = (key: "storage" | "editors" | "workspace") => (
     <Link href="#plans" className="font-semibold text-primary underline">
       {t(`limits.upgrade.${key}`)}

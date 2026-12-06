@@ -11,6 +11,7 @@ import {
 import { validate, formValues, repositoryErrors, type FormState } from "@/lib/admin/content-form";
 import { bodyFromText, instantFromLocalInput, uniqueSlug } from "@/lib/admin/content";
 import { mayEditEvent } from "@/lib/workspace/event-access";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -52,7 +53,7 @@ async function eventResource(_scope: PolicyScope, ...args: unknown[]) {
   const form = args.at(-1);
   if (!(form instanceof FormData)) return null;
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.calendar"))) return null;
   const visibility = EventVisibilitySchema.safeParse(form.get("visibility"));
   if (!visibility.success) return null;
   const team = form.get("teamId");
@@ -222,7 +223,7 @@ export const updateWorkspaceEvent = withPolicy(
 /** Deleting: the same capability as editing, on the event's own visibility. */
 async function deleteResource(scope: PolicyScope, id: string) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.calendar"))) return null;
   const repos = await getRequestRepositories();
   const event = await repos.events.get(scope.ctx, id);
   if (event === null) return null;

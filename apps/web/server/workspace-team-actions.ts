@@ -7,6 +7,7 @@ import {
   isContractError,
 } from "@churchy/contracts";
 import { formValues, repositoryErrors, validate, type FormState } from "@/lib/admin/content-form";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -25,7 +26,7 @@ type Outcome = "ok" | "invalid" | "notFound";
 
 async function forTeam(_scope: PolicyScope, teamId: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
-  return tenantId === undefined ? null : { tenantId, teamId };
+  return tenantId === undefined || !(await moduleOnFor("ws.teams")) ? null : { tenantId, teamId };
 }
 const forForm = forTeam as (
   scope: PolicyScope,
