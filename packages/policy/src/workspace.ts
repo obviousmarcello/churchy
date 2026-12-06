@@ -1,6 +1,7 @@
 import type {
   CalendarEventResource,
   DirectoryPersonResource,
+  DocFolderResource,
   MusicAreaResource,
   Resource,
   RoomResource,
@@ -24,6 +25,9 @@ import { WORKSPACE_ROLES } from "./roles";
  * - `ifConfigured`: the tenant lets music leaders approve plans
  * - `assigned`: the actor is assigned to the plan / occurrence
  * - `assignedOrOwnTeam`: assigned, or a member of the owning team
+ * - `folderAccess`: a documents folder the actor's role or team is listed on, or that is open to
+ *   everybody; library managers (`leader`, `hrHandler`) also read every folder that is not
+ *   restricted; support access never reads a restricted folder
  */
 export type WorkspaceGrant =
   | "all"
@@ -34,7 +38,8 @@ export type WorkspaceGrant =
   | "scopedRooms"
   | "ifConfigured"
   | "assigned"
-  | "assignedOrOwnTeam";
+  | "assignedOrOwnTeam"
+  | "folderAccess";
 
 type WorkspaceMatrixAction =
   | WorkspaceTenantAction
@@ -46,7 +51,8 @@ type WorkspaceMatrixAction =
   | "servicePlan.approve"
   | "servicePlan.view"
   | "attachment.view"
-  | "assignment.manage";
+  | "assignment.manage"
+  | "docs.folder.read";
 
 const EVERY_ROLE = Object.fromEntries(WORKSPACE_ROLES.map((role) => [role, "all"])) as Record<
   WorkspaceRole,
@@ -250,6 +256,30 @@ export const WORKSPACE_MATRIX: readonly MatrixRow<
     grants: { leader: "all", musicLeader: "all" },
   },
   {
+    capability: "Documents library: open it (navigation)",
+    actions: ["docs.open"],
+    grants: EVERY_ROLE,
+  },
+  {
+    capability: "Documents library: manage folders and files (not restricted folders' contents)",
+    actions: ["docs.manage"],
+    grants: { leader: "all", hrHandler: "all" },
+  },
+  {
+    capability: "Documents library: read a folder (its access list; managers read the open ones)",
+    actions: ["docs.folder.read"],
+    grants: {
+      leader: "folderAccess",
+      employee: "folderAccess",
+      volunteer: "folderAccess",
+      teamLeader: "folderAccess",
+      musicLeader: "folderAccess",
+      roomManager: "folderAccess",
+      hrHandler: "folderAccess",
+      confidentialHandler: "folderAccess",
+    },
+  },
+  {
     capability: "View plans & attachments",
     actions: ["servicePlan.view", "attachment.view"],
     grants: {
@@ -273,6 +303,26 @@ function roomPolicyAdmits(role: WorkspaceRole, room: RoomResource): boolean {
   if (who === "all_workspace") return true;
   if (who === "all_staff") return role !== "volunteer";
   return who.includes(role);
+}
+
+/** Roles that manage the documents library (`docs.manage`). */
+const LIBRARY_MANAGERS: readonly WorkspaceRole[] = ["leader", "hrHandler"];
+
+function folderAccess(
+  role: WorkspaceRole,
+  actor: TenantActor,
+  folder: DocFolderResource,
+): string | null {
+  if (folder.restricted && actor.impersonatedBy !== undefined) {
+    return "platform support access never reads a restricted folder";
+  }
+  if (!folder.restricted && LIBRARY_MANAGERS.includes(role)) return null;
+  if (!folder.restricted && folder.access.everyone) return null;
+  if (folder.access.roles.includes(role)) return null;
+  const teams = [...(actor.memberTeamIds ?? []), ...(actor.leadTeamIds ?? [])];
+  return folder.access.teamIds.some((id) => teams.includes(id))
+    ? null
+    : "the folder's access list names neither the actor's role nor one of the actor's teams";
 }
 
 function checkGrant(
@@ -316,6 +366,8 @@ function checkGrant(
       return has((resource as ServicePlanResource).assignedPersonIds, actor.personId)
         ? null
         : "actor is not assigned";
+    case "folderAccess":
+      return folderAccess(role, actor, resource as DocFolderResource);
     case "assignedOrOwnTeam": {
       const plan = resource as ServicePlanResource;
       return has(plan.assignedPersonIds, actor.personId) || has(actor.memberTeamIds, plan.teamId)

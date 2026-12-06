@@ -155,6 +155,23 @@ export const HrTicketMessageInputSchema = z.object({
 });
 export type HrTicketMessageInput = z.input<typeof HrTicketMessageInputSchema>;
 
+/** What the holder of an anonymous ticket's access code sees (SDD §25.4): no handler data. */
+export interface AnonymousTicketView {
+  readonly reference: string;
+  readonly status: HrTicketStatus;
+  readonly subject: string;
+  readonly createdAt: string;
+  /** After *Átadás* the thread is read-only. */
+  readonly handedOver: boolean;
+  /** Messages without the internal notes; `fromRequester` marks the code holder's own replies. */
+  readonly messages: readonly {
+    readonly id: string;
+    readonly body: string;
+    readonly createdAt: string;
+    readonly fromRequester: boolean;
+  }[];
+}
+
 /** `hr_approvals` (SDD §25.1). */
 export const HrApprovalSchema = z.object({
   id: IdSchema,
@@ -234,6 +251,32 @@ export interface HrRepo {
   listApprovals(ctx: Ctx, ticketId: string): Promise<HrApproval[]>;
   /** Tenant or org ctx: record one approval decision. */
   recordApproval(ctx: Ctx, ticketId: string, input: HrApprovalInput): Promise<HrApproval>;
+
+  /**
+   * Tenant ctx: issues the one-time access code of an **anonymous** ticket and returns it in plain
+   * text exactly once (only a salted hash is kept, so the ticket has no requester identity at
+   * all). VALIDATION for a ticket that is not anonymous, CONFLICT when a code was issued already.
+   */
+  issueAnonymousCode(ctx: Ctx, ticketId: string): Promise<string>;
+  /**
+   * Tenant ctx: the thread of an anonymous ticket for the holder of its code, or `null` for an
+   * unknown reference **and** for a wrong code (nothing tells them apart).
+   */
+  openWithAnonymousCode(
+    ctx: Ctx,
+    reference: string,
+    code: string,
+  ): Promise<AnonymousTicketView | null>;
+  /**
+   * Tenant ctx: a reply of the code holder, stored without an author. NOT_FOUND for a wrong
+   * code, CONFLICT after handover.
+   */
+  replyWithAnonymousCode(
+    ctx: Ctx,
+    reference: string,
+    code: string,
+    body: string,
+  ): Promise<HrTicketMessage>;
 
   /** Tenant ctx: delete closed tickets with `purgeAfter < now`; returns the count only. */
   purgeExpired(ctx: Ctx, now: string): Promise<number>;

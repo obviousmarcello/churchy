@@ -6,6 +6,7 @@
  * category key (or `*`), and absences/staff data of actively linked parishes (read-only).
  */
 import type {
+  AnonymousTicketView,
   Absence,
   AbsenceRepo,
   Ctx,
@@ -79,6 +80,29 @@ function hrTenants(store: MockStore, ctx: Ctx): { tenantIds: Set<string>; orgId:
 const tenantWrite = writeTenant;
 
 // ---------------------------------------------------------------------------------------------
+// anonymous access codes (SDD §25.4)
+// ---------------------------------------------------------------------------------------------
+
+/** No 0/O, 1/I/L: the code is read out and typed by hand. */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+/** `XXXX-XXXX`, 8 characters of a 31-letter alphabet from the platform's secure random source. */
+function newAnonymousCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const chars = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+  return `${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+
+/** Codes are compared without case, spaces and hyphens. */
+const canonicalCode = (code: string): string => code.replace(/[\s-]+/g, "").toUpperCase();
+
+async function codeHash(salt: string, code: string): Promise<string> {
+  const data = new TextEncoder().encode(`${salt}:${canonicalCode(code)}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// ---------------------------------------------------------------------------------------------
 // hr
 // ---------------------------------------------------------------------------------------------
 
@@ -129,6 +153,17 @@ export function mockHr({ store }: RepoDeps): HrRepo {
         params,
       },
     ]);
+  };
+
+  /** The anonymous ticket of this reference when the code matches (hash compare), else null. */
+  const byCode = async (ctx: Ctx, reference: string, code: string): Promise<HrTicket | null> => {
+    const tenantId = tenantWrite(ctx);
+    const ticket = d().hrTickets.find(
+      (t) => t.tenantId === tenantId && t.reference === reference && t.anonymous,
+    );
+    const row = ticket && d().hrAnonymousCodes.find((c) => c.ticketId === ticket.id);
+    if (!ticket || !row) return null;
+    return (await codeHash(row.salt, code)) === row.hash ? ticket : null;
   };
 
   return {
@@ -330,6 +365,63 @@ export function mockHr({ store }: RepoDeps): HrRepo {
       d().hrApprovals.push(approval);
       return approval;
     },
+    async issueAnonymousCode(ctx, ticketId) {
+      const tenantId = tenantWrite(ctx);
+      const ticket = own(d().hrTickets, tenantId, ticketId, "HrTicket");
+      if (!ticket.anonymous) {
+        throw validationError([{ path: ["ticketId"], message: "The ticket is not anonymous" }]);
+      }
+      if (d().hrAnonymousCodes.some((c) => c.ticketId === ticket.id)) {
+        throw conflict("The access code was issued already");
+      }
+      const code = newAnonymousCode();
+      const salt = store.nextId("salt");
+      d().hrAnonymousCodes.push({
+        tenantId,
+        ticketId: ticket.id,
+        salt,
+        hash: await codeHash(salt, code),
+      });
+      return code;
+    },
+    async openWithAnonymousCode(ctx, reference, code) {
+      const ticket = await byCode(ctx, reference, code);
+      if (ticket === null) return null;
+      return {
+        reference: ticket.reference,
+        status: ticket.status,
+        subject: ticket.subject,
+        createdAt: ticket.createdAt,
+        handedOver: ticket.handover !== null,
+        messages: d()
+          .hrTicketMessages.filter((m) => m.ticketId === ticket.id && !m.internal)
+          .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+          .map((m) => ({
+            id: m.id,
+            body: m.body,
+            createdAt: m.createdAt,
+            fromRequester: m.authorPersonId === null,
+          })),
+      } satisfies AnonymousTicketView;
+    },
+    async replyWithAnonymousCode(ctx, reference, code, body) {
+      const ticket = await byCode(ctx, reference, code);
+      if (ticket === null) throw notFound("HrTicket");
+      if (ticket.handover !== null) throw conflict("The ticket was handed over and is read-only");
+      const data = parseInput(HrTicketMessageInputSchema, { body });
+      const message: HrTicketMessage = {
+        ...data,
+        internal: false,
+        attachmentMediaIds: [],
+        id: store.nextId("hrmsg"),
+        tenantId: ticket.tenantId,
+        ticketId: ticket.id,
+        authorPersonId: null,
+        createdAt: store.nowIso(),
+      };
+      d().hrTicketMessages.push(message);
+      return message;
+    },
     async purgeExpired(ctx, now) {
       const tenantId = tenantWrite(ctx);
       const limit = instant(now);
@@ -346,6 +438,7 @@ export function mockHr({ store }: RepoDeps): HrRepo {
       );
       removeWhere(d().hrTicketMessages, (m) => expired.has(m.ticketId));
       removeWhere(d().hrApprovals, (a) => expired.has(a.ticketId));
+      removeWhere(d().hrAnonymousCodes, (c) => expired.has(c.ticketId));
       return removeWhere(d().hrTickets, (t) => expired.has(t.id));
     },
   };

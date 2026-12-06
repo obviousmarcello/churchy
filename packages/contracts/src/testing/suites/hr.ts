@@ -158,4 +158,66 @@ export const hrContract = defineContractSuite("hr", (t) => {
     expect(await t.repo.getTicket(t.ctx.org, visible.id)).toBeNull();
     expect(ids(await t.repo.listCategories(t.ctx.org))).not.toContain(delegated.id);
   });
+  it("replies to an anonymous ticket through a one-time access code, without any identity", async () => {
+    const cat = await category(t.repo, t.ctx.a, { allowAnonymous: true });
+    const anon = await t.repo.createTicket(t.ctx.a, {
+      ...ticket(cat.id),
+      anonymous: true,
+      requesterPersonId: null,
+    });
+    const code = await t.repo.issueAnonymousCode(t.ctx.a, anon.id);
+    expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    // The code is issued exactly once.
+    await expectContractError(t.repo.issueAnonymousCode(t.ctx.a, anon.id), "CONFLICT");
+
+    // A handler's reply and an internal note: the code holder sees only the reply.
+    await t.repo.addMessage(t.ctx.a, anon.id, { body: "Köszönjük, foglalkozunk vele." });
+    await t.repo.addMessage(t.ctx.a, anon.id, { body: "Belső jegyzet", internal: true });
+    const reply = await t.repo.replyWithAnonymousCode(t.ctx.a, anon.reference, code, "Egy kiegészítés.");
+    expect(reply.authorPersonId).toBeNull();
+
+    // Case, spaces and the hyphen do not matter when the code is typed.
+    const view = await t.repo.openWithAnonymousCode(
+      t.ctx.a,
+      anon.reference,
+      code.toLowerCase().replace("-", " "),
+    );
+    expect(view?.messages.map((m) => m.body)).toEqual([
+      "Köszönjük, foglalkozunk vele.",
+      "Egy kiegészítés.",
+    ]);
+    expect(view?.messages.map((m) => m.fromRequester)).toEqual([false, true]);
+    expect(JSON.stringify(view)).not.toContain(t.env.actorA.personId);
+
+    // A wrong code and an unknown reference are indistinguishable.
+    expect(await t.repo.openWithAnonymousCode(t.ctx.a, anon.reference, "AAAA-AAAA")).toBeNull();
+    expect(await t.repo.openWithAnonymousCode(t.ctx.a, "HR-2000-0001", code)).toBeNull();
+    await expectContractError(
+      t.repo.replyWithAnonymousCode(t.ctx.a, anon.reference, "AAAA-AAAA", "Nem én vagyok"),
+      "NOT_FOUND",
+    );
+    // Another church never opens it, not even with the right code.
+    expect(await t.repo.openWithAnonymousCode(t.ctx.b, anon.reference, code)).toBeNull();
+
+    // After handover the thread is read-only.
+    await t.repo.handOver(t.ctx.a, anon.id, {
+      recipient: "Egyházmegyei felelős",
+      date: "2026-11-13",
+      summary: "Átadva.",
+    });
+    await expectContractError(
+      t.repo.replyWithAnonymousCode(t.ctx.a, anon.reference, code, "Még egy"),
+      "CONFLICT",
+    );
+    expect((await t.repo.openWithAnonymousCode(t.ctx.a, anon.reference, code))?.handedOver).toBe(
+      true,
+    );
+  });
+
+  it("issues access codes for anonymous tickets only", async () => {
+    const cat = await category(t.repo, t.ctx.a);
+    const named = await t.repo.createTicket(t.ctx.a, ticket(cat.id));
+    await expectContractError(t.repo.issueAnonymousCode(t.ctx.a, named.id), "VALIDATION");
+    await expectContractError(t.repo.issueAnonymousCode(t.ctx.b, named.id), "NOT_FOUND");
+  });
 });

@@ -88,52 +88,77 @@ A cell passes only when every check of its row gives the result shown for that r
 
 These capabilities are not rows of the SDD table; the README documents the resolved ambiguity.
 
-| Capability                                                                    | Check                                      | Action                                |  L  |  E  |  V  | TL  | ML  | RM  | HR  | CH  |
-| ----------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Music: view songs (owner decision 2026-11-24, music merge)                    | view the song catalog                      | `music.song.view`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: use the chord sheet, own capo, key, layout and marks (music merge)     | personalise the chord sheet                | `music.sheet.personalize`             |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: view events (music merge)                                              | view music events                          | `music.event.view`                    |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: manage events and setlists (music merge)                               | edit music events                          | `music.event.manage`                  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: manage the music areas and event teams (music merge)                   | edit areas and teams                       | `music.group.manage`                  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: project an event (music merge)                                         | use the projection of an event             | `music.projection.use`                |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: manage the projection themes (music merge)                             | edit projection themes                     | `music.projection.themes.manage`      |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: choose the default projection theme (music merge)                      | set the default theme                      | `music.projection.themes.setDefault`  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: read scripture and share pasted verses (music merge)                   | use scripture                              | `music.scripture.use`                 |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: manage the church's Bible translations (music merge)                   | edit Bible translations                    | `music.scripture.translations.manage` |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: read the mixer setup (music merge)                                     | read the mixer setup                       | `music.mixer.use`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: set up the mixer (music merge)                                         | set up the mixer                           | `music.mixer.setup`                   |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: read the training courses (music merge)                                | read courses                               | `music.course.view`                   |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: make the courses of one's own groups (music merge)                     | edit courses (the model checks)            | `music.course.edit`                   |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: manage all training courses (music merge)                              | manage courses                             | `music.course.manage`                 |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Music: join a live session (music merge)                                      | join a live session                        | `music.live.join`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: start and lead a live session (music merge)                            | lead a live session                        | `music.live.lead`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Music: manage songs and arrangements (music merge)                            | edit songs and arrangements                | `music.song.manage`                   |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: edit the roles of the music areas (music merge, was superadmin)        | edit area roles                            | `music.group.roles.manage`            |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: announcement sources and calendars (music merge, was superadmin)       | manage announcement sources                | `music.announcement.manage`           |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: email addresses of people (music merge, was superadmin)                | see emails of people                       | `music.people.emails.view`            |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Music: teams of led areas (music merge; area context only)                    | tenant-wide, no area context               | `music.group.manageLed`               |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Music: courses of led groups (music merge; area context only)                 | tenant-wide, no area context               | `music.course.editLed`                |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Music: shared song rights and research (music merge)                          | song rights and research                   | `music.songRights.manage`             |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
-| Create private events (README: every workspace role has a personal calendar)  | private event                              | `calendarEvent.create`                |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Own leave balance (README)                                                    | own leave balance                          | `hr.leaveBalance.view`                |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Absence calendar „Távol” (README)                                             | absence calendar                           | `hr.absence.viewCalendar`             |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Requester of a non-confidential ticket: read and reply, never handle (README) | read own ticket                            | `hr.ticket.read`                      |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Requester of a non-confidential ticket: read and reply, never handle (README) | reply to own ticket                        | `hr.ticket.reply`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Requester of a non-confidential ticket: read and reply, never handle (README) | handle own ticket                          | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Requester of a confidential ticket: read and reply, never handle (README)     | read own confidential ticket               | `hr.ticket.read`                      |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Requester of a confidential ticket: read and reply, never handle (README)     | reply to own confidential ticket           | `hr.ticket.reply`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
-| Requester of a confidential ticket: read and reply, never handle (README)     | handle own confidential ticket             | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | read a handed-over ticket                  | `hr.ticket.read`                      |  –  |  –  |  –  |  –  |  –  |  –  |  ✔  |  –  |
-| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | reply to a handed-over ticket              | `hr.ticket.reply`                     |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | handle a handed-over ticket                | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | read a handed-over confidential ticket     | `hr.ticket.read`                      |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  ✔  |
-| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | reply to a handed-over confidential ticket | `hr.ticket.reply`                     |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | handle a handed-over confidential ticket   | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Managers never approve their own or confidential requests (README, SDD §25.4) | own request                                | `hr.ticket.approveAsManager`          |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Managers never approve their own or confidential requests (README, SDD §25.4) | confidential request of a direct report    | `hr.ticket.approveAsManager`          |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
-| Managers never approve their own or confidential requests (README, SDD §25.4) | anonymous request                          | `hr.ticket.approveAsManager`          |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Capability                                                                    | Check                                         | Action                                |  L  |  E  |  V  | TL  | ML  | RM  | HR  | CH  |
+| ----------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Music: view songs (owner decision 2026-11-24, music merge)                    | view the song catalog                         | `music.song.view`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: use the chord sheet, own capo, key, layout and marks (music merge)     | personalise the chord sheet                   | `music.sheet.personalize`             |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: view events (music merge)                                              | view music events                             | `music.event.view`                    |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: manage events and setlists (music merge)                               | edit music events                             | `music.event.manage`                  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: manage the music areas and event teams (music merge)                   | edit areas and teams                          | `music.group.manage`                  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: project an event (music merge)                                         | use the projection of an event                | `music.projection.use`                |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: manage the projection themes (music merge)                             | edit projection themes                        | `music.projection.themes.manage`      |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: choose the default projection theme (music merge)                      | set the default theme                         | `music.projection.themes.setDefault`  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: read scripture and share pasted verses (music merge)                   | use scripture                                 | `music.scripture.use`                 |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: manage the church's Bible translations (music merge)                   | edit Bible translations                       | `music.scripture.translations.manage` |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: read the mixer setup (music merge)                                     | read the mixer setup                          | `music.mixer.use`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: set up the mixer (music merge)                                         | set up the mixer                              | `music.mixer.setup`                   |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: read the training courses (music merge)                                | read courses                                  | `music.course.view`                   |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: make the courses of one's own groups (music merge)                     | edit courses (the model checks)               | `music.course.edit`                   |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: manage all training courses (music merge)                              | manage courses                                | `music.course.manage`                 |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Music: join a live session (music merge)                                      | join a live session                           | `music.live.join`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: start and lead a live session (music merge)                            | lead a live session                           | `music.live.lead`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Music: manage songs and arrangements (music merge)                            | edit songs and arrangements                   | `music.song.manage`                   |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: edit the roles of the music areas (music merge, was superadmin)        | edit area roles                               | `music.group.roles.manage`            |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: announcement sources and calendars (music merge, was superadmin)       | manage announcement sources                   | `music.announcement.manage`           |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: email addresses of people (music merge, was superadmin)                | see emails of people                          | `music.people.emails.view`            |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Music: teams of led areas (music merge; area context only)                    | tenant-wide, no area context                  | `music.group.manageLed`               |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Music: courses of led groups (music merge; area context only)                 | tenant-wide, no area context                  | `music.course.editLed`                |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Music: shared song rights and research (music merge)                          | song rights and research                      | `music.songRights.manage`             |  ✔  |  –  |  –  |  –  |  ✔  |  –  |  –  |  –  |
+| Create private events (README: every workspace role has a personal calendar)  | private event                                 | `calendarEvent.create`                |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Own leave balance (README)                                                    | own leave balance                             | `hr.leaveBalance.view`                |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Absence calendar „Távol” (README)                                             | absence calendar                              | `hr.absence.viewCalendar`             |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Requester of a non-confidential ticket: read and reply, never handle (README) | read own ticket                               | `hr.ticket.read`                      |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Requester of a non-confidential ticket: read and reply, never handle (README) | reply to own ticket                           | `hr.ticket.reply`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Requester of a non-confidential ticket: read and reply, never handle (README) | handle own ticket                             | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Requester of a confidential ticket: read and reply, never handle (README)     | read own confidential ticket                  | `hr.ticket.read`                      |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Requester of a confidential ticket: read and reply, never handle (README)     | reply to own confidential ticket              | `hr.ticket.reply`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Requester of a confidential ticket: read and reply, never handle (README)     | handle own confidential ticket                | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | read a handed-over ticket                     | `hr.ticket.read`                      |  –  |  –  |  –  |  –  |  –  |  –  |  ✔  |  –  |
+| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | reply to a handed-over ticket                 | `hr.ticket.reply`                     |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | handle a handed-over ticket                   | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | read a handed-over confidential ticket        | `hr.ticket.read`                      |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  ✔  |
+| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | reply to a handed-over confidential ticket    | `hr.ticket.reply`                     |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Handed-over tickets (Átadás) are read-only (README, SDD §25.4)                | handle a handed-over confidential ticket      | `hr.ticket.handle`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Managers never approve their own or confidential requests (README, SDD §25.4) | own request                                   | `hr.ticket.approveAsManager`          |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Managers never approve their own or confidential requests (README, SDD §25.4) | confidential request of a direct report       | `hr.ticket.approveAsManager`          |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Managers never approve their own or confidential requests (README, SDD §25.4) | anonymous request                             | `hr.ticket.approveAsManager`          |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Documents library: open it (FR-507, D-79)                                     | open the library                              | `docs.open`                           |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Documents library: manage folders and files (FR-507, D-79)                    | create folders, upload and delete files       | `docs.manage`                         |  ✔  |  –  |  –  |  –  |  –  |  –  |  ✔  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | folder open to everybody                      | `docs.folder.read`                    |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | closed folder, nobody listed                  | `docs.folder.read`                    |  ✔  |  –  |  –  |  –  |  –  |  –  |  ✔  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | closed folder listing the volunteer role      | `docs.folder.read`                    |  ✔  |  –  |  ✔  |  –  |  –  |  –  |  ✔  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | closed folder listing the actor's team        | `docs.folder.read`                    |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | closed folder listing another team            | `docs.folder.read`                    |  ✔  |  –  |  –  |  –  |  –  |  –  |  ✔  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | restricted folder listing the HR handler role | `docs.folder.read`                    |  –  |  –  |  –  |  –  |  –  |  –  |  ✔  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | restricted folder listing the leader role     | `docs.folder.read`                    |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | restricted folder, open to everybody on paper | `docs.folder.read`                    |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Documents library: read a folder by its access list (FR-507, D-79)            | restricted folder listing the actor's team    | `docs.folder.read`                    |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Confidential matters: the inbox (D-74)                                        | open the confidential inbox                   | `hr.confidential.inbox`               |  –  |  –  |  –  |  –  |  –  |  –  |  –  |  ✔  |
 
 ## 4. Workspace scope boundaries
+
+### Documents library: folders are read through their access list only
+
+| Check                                                                        | Action                  | Allowed |
+| ---------------------------------------------------------------------------- | ----------------------- | :-----: |
+| a team leader reads a closed folder of a team they lead                      | `docs.folder.read`      |    ✔    |
+| a volunteer outside the listed team                                          | `docs.folder.read`      |    –    |
+| a folder of another church                                                   | `docs.folder.read`      |    –    |
+| support access reads an open folder                                          | `docs.folder.read`      |    ✔    |
+| support access never reads a restricted folder, even when its role is listed | `docs.folder.read`      |    –    |
+| a person without any workspace role                                          | `docs.folder.read`      |    –    |
+| a confidential handler without scope does not open the confidential inbox    | `hr.confidential.inbox` |    –    |
+| support access does not open the confidential inbox                          | `hr.confidential.inbox` |    –    |
 
 ### Music area roles: the role of an area applies to the events and songs of that area only
 

@@ -24,6 +24,8 @@ import type {
   Calendar,
   Deal,
   Domain,
+  DocFile,
+  DocFolder,
   Event,
   FormDefinition,
   HrApproval,
@@ -126,10 +128,15 @@ export interface MockDataset {
   hrTickets: HrTicket[];
   hrTicketMessages: HrTicketMessage[];
   hrApprovals: HrApproval[];
+  /** Salted hashes of the one-time codes of anonymous tickets (no requester identity). */
+  hrAnonymousCodes: { tenantId: string; ticketId: string; salt: string; hash: string }[];
   absences: Absence[];
   staffProfiles: StaffProfile[];
   leaveEntitlements: LeaveEntitlement[];
   workdayCalendar: WorkdayCalendarEntry[];
+  // Documents library
+  docFolders: DocFolder[];
+  docFiles: DocFile[];
   // Notifications
   notifications: Notification[];
   notificationPrefs: NotificationPref[];
@@ -191,10 +198,13 @@ export function emptyDataset(): MockDataset {
     hrTickets: [],
     hrTicketMessages: [],
     hrApprovals: [],
+    hrAnonymousCodes: [],
     absences: [],
     staffProfiles: [],
     leaveEntitlements: [],
     workdayCalendar: [],
+    docFolders: [],
+    docFiles: [],
     notifications: [],
     notificationPrefs: [],
   };

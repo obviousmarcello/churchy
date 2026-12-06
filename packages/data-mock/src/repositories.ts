@@ -23,6 +23,7 @@ import { mockBookings, mockRooms } from "./repos/rooms";
 import { mockAssignments, mockAttachments, mockServicePlans, mockSongs } from "./repos/worship";
 import { mockAbsences, mockHr, mockNotifications } from "./repos/hr";
 import { mockContact } from "./repos/contact";
+import { mockDocuments } from "./repos/documents";
 
 type Builders = { [M in DataModule]: (deps: RepoDeps) => Repositories[M] };
 
@@ -51,6 +52,7 @@ const BUILDERS: Builders = {
   absences: mockAbsences,
   notifications: mockNotifications,
   contact: mockContact,
+  documents: mockDocuments,
 };
 
 /** Wraps every method: simulation switches first, then deep copies in and out. */
@@ -78,7 +80,7 @@ export function createMockRepository<M extends DataModule>(
   return instrument(store, build({ store }));
 }
 
-/** All 24 repositories bound to `store`. */
+/** Every repository bound to `store`. */
 export function createMockRepositories(store: MockStore): Repositories {
   const repos = {} as Record<DataModule, unknown>;
   for (const module of DATA_MODULES) repos[module] = createMockRepository(store, module);

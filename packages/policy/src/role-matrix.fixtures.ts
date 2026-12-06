@@ -16,6 +16,7 @@ import {
   LINKED_ALL,
   ORG,
   OTHER_GROUP,
+  OTHER_TENANT,
   OTHER_PERSON,
   OTHER_ROOM,
   OTHER_TEAM,
@@ -117,6 +118,15 @@ function v<A extends Action>(
 // ---------------------------------------------------------------------------------------------
 
 const tenant = { tenantId: TENANT };
+/** A documents folder; unlisted fields default to "closed, nobody listed". */
+const docFolder = (
+  access: { everyone?: boolean; roles?: WorkspaceRole[]; teamIds?: string[]; restricted?: boolean },
+) => ({
+  tenantId: TENANT,
+  folderId: "f-1",
+  access: { everyone: access.everyone ?? false, roles: access.roles ?? [], teamIds: access.teamIds ?? [] },
+  restricted: access.restricted ?? false,
+});
 const event = (visibility: EventVisibility, teamId?: string) => ({
   tenantId: TENANT,
   visibility,
@@ -468,6 +478,36 @@ export const README_ROWS: readonly MatrixRow[] = [
       v("anonymous request", "hr.ticket.approveAsManager", ticket(LEAVE, null), "NNNNNNNN"),
     ],
   },
+  {
+    capability: "Documents library: open it (FR-507, D-79)",
+    sdd: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "✔"],
+    variants: [v("open the library", "docs.open", tenant, "YYYYYYYY")],
+  },
+  {
+    capability: "Documents library: manage folders and files (FR-507, D-79)",
+    sdd: ["✔", "", "", "", "", "", "✔", ""],
+    variants: [v("create folders, upload and delete files", "docs.manage", tenant, "YNNNNNYN")],
+  },
+  {
+    capability: "Documents library: read a folder by its access list (FR-507, D-79)",
+    sdd: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "✔"],
+    variants: [
+      v("folder open to everybody", "docs.folder.read", docFolder({ everyone: true }), "YYYYYYYY"),
+      v("closed folder, nobody listed", "docs.folder.read", docFolder({}), "YNNNNNYN"),
+      v("closed folder listing the volunteer role", "docs.folder.read", docFolder({ roles: ["volunteer"] }), "YNYNNNYN"),
+      v("closed folder listing the actor's team", "docs.folder.read", docFolder({ teamIds: [OWN_TEAM] }), "YYYYYYYY"),
+      v("closed folder listing another team", "docs.folder.read", docFolder({ teamIds: [OTHER_TEAM] }), "YNNNNNYN"),
+      v("restricted folder listing the HR handler role", "docs.folder.read", docFolder({ roles: ["hrHandler"], restricted: true }), "NNNNNNYN"),
+      v("restricted folder listing the leader role", "docs.folder.read", docFolder({ roles: ["leader"], restricted: true }), "YNNNNNNN"),
+      v("restricted folder, open to everybody on paper", "docs.folder.read", docFolder({ everyone: true, restricted: true }), "NNNNNNNN"),
+      v("restricted folder listing the actor's team", "docs.folder.read", docFolder({ teamIds: [OWN_TEAM], restricted: true }), "YYYYYYYY"),
+    ],
+  },
+  {
+    capability: "Confidential matters: the inbox (D-74)",
+    sdd: ["", "", "", "", "", "", "", "scoped categories"],
+    variants: [v("open the confidential inbox", "hr.confidential.inbox", tenant, "NNNNNNNY")],
+  },
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -527,6 +567,67 @@ const asVolunteerIn = (areaId: string, ...roles: MusicAreaRole[]) =>
   workspaceActor("volunteer", { musicAreaGrants: [{ areaId, roles }] });
 
 export const WORKSPACE_SCOPE_GROUPS: readonly ScopeGroup<TenantActor>[] = [
+  {
+    title: "Documents library: folders are read through their access list only",
+    cases: [
+      c(
+        "a team leader reads a closed folder of a team they lead",
+        workspaceActor("teamLeader", { memberTeamIds: [], leadTeamIds: [OWN_TEAM] }),
+        "docs.folder.read",
+        docFolder({ teamIds: [OWN_TEAM] }),
+        true,
+      ),
+      c(
+        "a volunteer outside the listed team",
+        workspaceActor("volunteer", { memberTeamIds: [OTHER_TEAM] }),
+        "docs.folder.read",
+        docFolder({ teamIds: [OWN_TEAM] }),
+        false,
+      ),
+      c(
+        "a folder of another church",
+        workspaceActor("leader"),
+        "docs.folder.read",
+        { ...docFolder({ everyone: true }), tenantId: OTHER_TENANT },
+        false,
+      ),
+      c(
+        "support access reads an open folder",
+        workspaceActor("leader", { impersonatedBy: "platform-1" }),
+        "docs.folder.read",
+        docFolder({ everyone: true }),
+        true,
+      ),
+      c(
+        "support access never reads a restricted folder, even when its role is listed",
+        workspaceActor("hrHandler", { impersonatedBy: "platform-1" }),
+        "docs.folder.read",
+        docFolder({ roles: ["hrHandler"], restricted: true }),
+        false,
+      ),
+      c(
+        "a person without any workspace role",
+        workspaceActor([]),
+        "docs.folder.read",
+        docFolder({ everyone: true }),
+        false,
+      ),
+      c(
+        "a confidential handler without scope does not open the confidential inbox",
+        workspaceActor("confidentialHandler", { confidentialCategoryIds: [] }),
+        "hr.confidential.inbox",
+        tenant,
+        false,
+      ),
+      c(
+        "support access does not open the confidential inbox",
+        workspaceActor("confidentialHandler", { impersonatedBy: "platform-1" }),
+        "hr.confidential.inbox",
+        tenant,
+        false,
+      ),
+    ],
+  },
   {
     title:
       "Music area roles: the role of an area applies to the events and songs of that area only",

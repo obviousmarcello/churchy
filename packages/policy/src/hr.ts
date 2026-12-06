@@ -95,6 +95,10 @@ export function evaluateHrTenant(actor: TenantActor, action: string, resource: R
     }
     case "hr.absence.viewDetails":
       return tenantHandles(actor, (resource as HrCategoryResource).category);
+    case "hr.confidential.inbox":
+      return holds(actor, "confidentialHandler") && (actor.confidentialCategoryIds?.length ?? 0) > 0
+        ? allow("confidentialHandler with at least one confidential category")
+        : deny("requires confidentialHandler scoped to a confidential category");
     case "hr.absence.viewCalendar":
       return actor.workspaceRoles.length > 0
         ? allow("absences are shown as „Távol” to the workspace")
