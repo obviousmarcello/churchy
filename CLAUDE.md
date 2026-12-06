@@ -2,7 +2,7 @@
 
 Churchy is a hosted, multi-tenant platform for Hungarian churches. It has two releases built in parallel:
 
-- **R1 — public website** for each church: service schedule, announcements, news, events, rites, giving, and an admin.
+- **R1 — public website** for each church: service schedule, announcements, news, events, rites, giving, and its website editing, which lives in the Munkatér app (`/munkater/weboldal`, settings in `/munkater/beallitasok`; the old `/admin/*` URLs redirect there).
 - **R2 — internal workspace (_Munkatér_)**: calendars, room booking, worship planning, HR requests, and a diocesan HR portal.
 
 The source of truth is in `docs/`:
@@ -101,7 +101,7 @@ Don't add new runtime dependencies without saying why in the PR. Prefer what's a
 ## Repository layout (target, SDD §29)
 
 ```
-apps/web/            Next.js: public sites, /admin, /munkater, /egyhazmegye, platform console
+apps/web/            Next.js: public sites, /munkater (Munkatér: workspace, /weboldal editing, /beallitasok), /egyhazmegye, platform console
 packages/contracts/  Zod schemas, repository interfaces, contract tests
 packages/data-mock/  mock adapter, demo data, simulation switches
 packages/db/         Drizzle schema, migrations, RLS policies, DB adapters

@@ -833,7 +833,7 @@
         "tabs": "Fülek és párbeszédablak",
         "primitives": "Alapelemek",
         "motion": "Mozgás",
-        "admin": "Admin változat",
+        "admin": "Munkatér-változat",
         "formatting": "Formátumok",
         "theme": "Egyházi témák"
       },
@@ -1077,7 +1077,7 @@
         "cancel": "Mégse"
       },
       "admin": {
-        "title": "Admin változat",
+        "title": "Munkatér-változat",
         "lead": "Nagy kontrasztú, 17 px-es alapbetűvel és legalább 44 px-es kattintási felületekkel (SDD 11.2).",
         "heading": "Heti hirdetés",
         "stepLabel": "1. lépés: válaszd ki a hetet",
@@ -1102,7 +1102,7 @@
         "panel2": "Itt látod, hogyan jelenik meg a látogatóknak.",
         "alertTitle": "Nem mentett változtatások",
         "alertBody": "Ha elhagyod az oldalt, a módosítások elvesznek.",
-        "linksLabel": "Admin menü",
+        "linksLabel": "Munkatér menü",
         "link1": "Vezérlőpult",
         "link2": "Hirdetések",
         "link3": "Hírek"
@@ -1767,9 +1767,9 @@
       }
     },
     "shell": {
-      "navigation": "Admin menü",
-      "openMenu": "Admin menü megnyitása",
-      "closeMenu": "Admin menü bezárása",
+      "navigation": "Munkatér menü",
+      "openMenu": "Munkatér menü megnyitása",
+      "closeMenu": "Munkatér menü bezárása",
       "dashboard": "Weboldal",
       "viewSite": "Weboldal megtekintése",
       "breadcrumbs": "Morzsamenü",
@@ -2958,7 +2958,7 @@
       },
       "done": {
         "title": "{name}: az első beállítás kész",
-        "lead": "A vázlat elkészült. A hátralévő lépéseket az alábbi ellenőrzőlistán követheted, mindegyik a megfelelő admin oldalra visz.",
+        "lead": "A vázlat elkészült. A hátralévő lépéseket az alábbi ellenőrzőlistán követheted, mindegyik a megfelelő Munkatér-oldalra visz.",
         "stats": {
           "services": "Alkalom",
           "locations": "Helyszín",
@@ -2966,7 +2966,7 @@
           "invites": "Meghívott"
         },
         "comingSoon": "Az oldal a „Hamarosan” felirattal látszik, amíg nem élesíted.",
-        "stillFlagged": "{count} elem még ellenőrzésre vár; az admin felületen később is javíthatod.",
+        "stillFlagged": "{count} elem még ellenőrzésre vár; a Munkatérben később is javíthatod.",
         "checklist": {
           "title": "Ellenőrzőlista",
           "progress": "{done} / {total} lépés kész",
@@ -3013,8 +3013,8 @@
             }
           }
         },
-        "openAdmin": "Tovább az admin felületre",
-        "demoNote": "Bemutató: a vázlat még nem kerül mentésre, az admin felület a bemutató saját mintaadatait mutatja.",
+        "openAdmin": "Tovább a Munkatérbe",
+        "demoNote": "Bemutató: a vázlat még nem kerül mentésre, a Munkatér a bemutató saját mintaadatait mutatja.",
         "viewSite": "Weboldal megtekintése",
         "viewSiteHint": "Megnézheted, hogyan néz ki egy kész példa-oldal."
       },

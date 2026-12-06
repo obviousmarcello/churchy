@@ -128,7 +128,7 @@ describe("robotsTxt", () => {
   it("allows the public site, hides the app areas and points to the sitemap", () => {
     const txt = robotsTxt({ origin: ORIGIN, indexable: true });
     expect(txt).toContain("User-agent: *\nAllow: /\n");
-    expect(txt).toContain("Disallow: /admin\n");
+    expect(txt).toContain("Disallow: /munkater\n");
     expect(txt).toContain(`Sitemap: ${ORIGIN}/sitemap.xml\n`);
   });
 

@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import type { HomeSection, ModuleKey } from "@churchy/contracts";
 import { themeToCssVars, type ThemeConfig } from "@churchy/themes";
 import { Alert, Button, Input, Select, Textarea, cn } from "@churchy/ui";
-import { saveHome } from "@/app/admin/megjelenes/actions";
+import { saveHome } from "@/app/munkater/weboldal/megjelenes/actions";
 import {
   addSection,
   addableTypes,

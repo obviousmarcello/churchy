@@ -294,7 +294,7 @@ test.describe("SEO", () => {
     expect(response.headers()["set-cookie"]).toBeUndefined();
     const text = await response.text();
     expect(text).toContain("User-agent: *\nAllow: /\n");
-    expect(text).toContain("Disallow: /admin");
+    expect(text).toContain("Disallow: /munkater");
     expect(text).toMatch(/Sitemap: http:\/\/localhost:\d+\/sitemap\.xml/);
     const sitemap = await request.get(`${NO_DEMO}/sitemap.xml`);
     expect(sitemap.status()).toBe(200);

@@ -16,7 +16,7 @@ import { AppShell } from "./app-shell";
  * Server half of the merged app shell (Munkatér, spec §4.1): gathers the workspace sections and
  * the website-editing sections the actor may open (both already filtered by `can()` and module
  * switches), the church's name and colour, and hands them to `AppShell`. Used by the `/munkater`
- * and `/admin` layouts, so both areas are one app with one menu.
+ * layout, so the workspace and the website editing are one app with one menu.
  */
 export async function AppFrame({ children }: { children: ReactNode }) {
   const [workspace, admin, site, context, actor, shell, nav, common] = await Promise.all([
@@ -40,7 +40,14 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       area: "workspace" as const,
     })),
     ...(admin.length > 0
-      ? [{ id: "adminHome", label: shell("websiteHome"), href: "/admin", area: "admin" as const }]
+      ? [
+          {
+            id: "adminHome",
+            label: shell("websiteHome"),
+            href: "/munkater/weboldal",
+            area: "admin" as const,
+          },
+        ]
       : []),
     ...admin.map(({ id, label, href }) => ({ id, label, href, area: "admin" as const })),
     // The diocesan portal is its own area; people who may open it reach it from here.
@@ -55,7 +62,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
   const groups = groupAppNav(items).map((g) => ({ ...g, label: groupLabel(g.id) }));
 
   const color = site.theme.colors.primary;
-  const home = workspace.length > 0 ? "/munkater" : "/admin";
+  const home = workspace.length > 0 ? "/munkater" : "/munkater/weboldal";
 
   return (
     <AppShell

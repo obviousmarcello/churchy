@@ -46,7 +46,7 @@ describe("only allow-listed files may import server/platform-db", () => {
     "apps/web/server/jobs/main.ts",
     "apps/web/server/billing-admin.ts",
     "apps/web/server/repositories.ts",
-    "apps/web/app/admin/page.tsx",
+    "apps/web/app/munkater/weboldal/page.tsx",
     "apps/web/app/(public)/page.tsx",
     "apps/web/lib/permissions/server.ts",
     "apps/web/server/music/models/songs.ts",

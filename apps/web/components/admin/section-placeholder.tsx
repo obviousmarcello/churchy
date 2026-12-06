@@ -20,9 +20,9 @@ export type AdminSectionId =
 /**
  * Stand-in for an admin section whose module has not been built yet. It already has the final
  * route, the permission check and the page frame; the module's deliverable replaces the page
- * body (`app/admin/<route>/page.tsx`) with real content, keeping `<AdminPage section=…>`.
+ * body (`app/munkater/weboldal/<route>/page.tsx`) with real content, keeping `<AdminPage section=…>`.
  *
- * For a sub-flow (`/admin/hirek/uj`) pass `flow`: the translated title of the flow, shown as
+ * For a sub-flow (`/munkater/weboldal/hirek/uj`) pass `flow`: the translated title of the flow, shown as
  * the last breadcrumb.
  */
 export async function SectionPlaceholder({

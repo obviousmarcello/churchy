@@ -118,7 +118,7 @@ describe("buildDraft", () => {
     });
     await result;
     expect(seen).not.toContain("/titkos/oldal");
-    expect(seen).not.toContain("/admin/login");
+    expect(seen).not.toContain("/intranet/login");
     expect(fetcher.usage.pages).toBeLessThanOrEqual(30);
   });
 

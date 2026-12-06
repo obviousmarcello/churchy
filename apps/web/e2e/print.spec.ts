@@ -55,8 +55,11 @@ test.describe("print of the signed-in app", () => {
   });
 
   test("prints a request without its controls, on a white page in black text", async ({ page }) => {
-    await page.goto("/admin/kerelmek");
-    await page.locator('a[href^="/admin/kerelmek/"]:not([href*="urlapok"])').first().click();
+    await page.goto("/munkater/weboldal/kerelmek");
+    await page
+      .locator('a[href^="/munkater/weboldal/kerelmek/"]:not([href*="urlapok"])')
+      .first()
+      .click();
     await expect(page.getByTestId("request-workflow")).toBeVisible();
 
     await page.emulateMedia({ media: "print" });

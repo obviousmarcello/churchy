@@ -11,7 +11,7 @@ export const FIXTURE_ORIGIN = "https://plebania.example.hu";
 
 const page = (title: string, body: string, head = "") =>
   `<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>${title}</title>${head}</head><body>
-<header><nav><a href="/">Főoldal</a> <a href="/rolunk">Rólunk</a> <a href="/miserend">Miserend</a> <a href="/hirek">Hírek</a> <a href="/kapcsolat">Kapcsolat</a> <a href="/admin/login">Belépés</a></nav></header>
+<header><nav><a href="/">Főoldal</a> <a href="/rolunk">Rólunk</a> <a href="/miserend">Miserend</a> <a href="/hirek">Hírek</a> <a href="/kapcsolat">Kapcsolat</a> <a href="/intranet/login">Belépés</a></nav></header>
 <main>${body}</main>
 <footer>Mintaváros, 1234 Mintaváros, Példa utca 5. | iroda@plebania.example.hu | +36 30 000 0001</footer>
 </body></html>`;
@@ -45,7 +45,7 @@ export const FIXTURE_PAGES: Readonly<Record<string, string>> = {
     "Kapcsolat",
     `<h1>Kapcsolat</h1><p>Iroda: 1234 Mintaváros, Példa utca 5. Telefon (iroda): +36 30 000 0001, e-mail: iroda@plebania.example.hu. Ügyfélfogadás hétfőn 9:00-11:00.</p>`,
   ),
-  "/admin/login": page("Belépés", `<h1>Belépés</h1><p>Csak szerkesztőknek.</p>`),
+  "/intranet/login": page("Belépés", `<h1>Belépés</h1><p>Csak szerkesztőknek.</p>`),
   "/titkos/oldal": page(
     "Titkos",
     `<h1>Titkos</h1><p>Ezt a robots.txt tiltja, így nem szabad letölteni.</p>`,

@@ -89,7 +89,7 @@ export function DoneStep({
       </section>
 
       <p className="flex flex-wrap gap-3">
-        <ButtonLink href="/admin" size="lg" data-testid="open-admin">
+        <ButtonLink href="/munkater/weboldal" size="lg" data-testid="open-admin">
           {t("openAdmin")}
         </ButtonLink>
         {siteHref ? (

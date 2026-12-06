@@ -8,9 +8,9 @@ describe("parseRobots", () => {
   });
 
   it("applies the * group", () => {
-    const r = parseRobots("User-agent: *\nDisallow: /admin\nDisallow: /private/");
-    expect(r.isAllowed("/admin")).toBe(false);
-    expect(r.isAllowed("/admin/x")).toBe(false);
+    const r = parseRobots("User-agent: *\nDisallow: /intranet\nDisallow: /private/");
+    expect(r.isAllowed("/intranet")).toBe(false);
+    expect(r.isAllowed("/intranet/x")).toBe(false);
     expect(r.isAllowed("/private/a")).toBe(false);
     expect(r.isAllowed("/news")).toBe(true);
   });

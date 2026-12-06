@@ -42,7 +42,7 @@ describe("music module registry", () => {
     expect(TIER_MODULES.none).toEqual([]);
   });
 
-  it("has a message id, a title and a help text in /admin/modulok", () => {
+  it("has a message id, a title and a help text in /munkater/weboldal/modulok", () => {
     for (const key of MUSIC) {
       const id = workspaceModuleId(key);
       const entry = modulok[id];

@@ -141,5 +141,5 @@ export async function saveBillingDetails(
   }
   const repos = await getRequestRepositories();
   await repos.billing.upsertBillingAccount(scope.ctx, checked.data);
-  redirect("/admin/szamlazas?mentve=1");
+  redirect("/munkater/beallitasok/szamlazas?mentve=1");
 }

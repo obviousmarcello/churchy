@@ -92,5 +92,5 @@ export async function saveModules(
   const ent = await entitlementsFor(scope.ctx);
   const next = applyModuleToggles(tenant.siteConfig, formValues(form, FIELD_NAMES), ent);
   await repos.tenants.updateSiteConfig(scope.ctx, next);
-  redirect("/admin/modulok?mentve=1");
+  redirect("/munkater/weboldal/modulok?mentve=1");
 }

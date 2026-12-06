@@ -27,7 +27,7 @@ import {
 
 const AREAS = {
   workspace: { path: "/munkater", label: "Munkatér" },
-  admin: { path: "/admin", label: "Weboldal kezelése" },
+  admin: { path: "/munkater/weboldal", label: "Weboldal kezelése" },
   organization: { path: "/egyhazmegye", label: "Egyházmegyei portál" },
 } as const;
 type Area = keyof typeof AREAS;
@@ -98,7 +98,7 @@ const AREA_ITEM: Record<Area, string> = {
 
 /** The app shell's menu on the first area home that has one; opens the phone drawer when needed. */
 async function appNav(page: Page) {
-  for (const path of ["/munkater", "/admin"]) {
+  for (const path of ["/munkater", "/munkater/weboldal"]) {
     await page.goto(path);
     const nav = page.getByTestId("app-nav");
     if ((await nav.count()) === 0) continue;
@@ -179,7 +179,7 @@ test.describe("demo role switcher", () => {
     await gotoHome(page);
     await switchPersona(page, "iroda");
     await switchContext(page, CHURCHES.reformed);
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     await page.reload();
     await expect(currentPersona(page)).toHaveText(PERSONAS.iroda);
     await expect(currentContext(page)).toHaveText(CHURCHES.reformed);
@@ -227,7 +227,7 @@ test.describe("demo bar accessibility", () => {
     expect(await axeSeriousOrCritical(page)).toEqual([]);
 
     await switchPersona(page, "tulajdonos");
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     expect(await axeSeriousOrCritical(page)).toEqual([]);
   });
 

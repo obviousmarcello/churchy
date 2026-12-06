@@ -32,7 +32,7 @@ test.describe("navigation", () => {
     await expect(nav.locator('[data-nav-item="musicEvents"]')).toHaveCount(0);
     await expect(nav.getByRole("link", { name: "Események", exact: true })).toHaveCount(1);
     // The old website section no longer lists it a second time.
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     const adminNav = await openSidebar(page);
     await expect(adminNav.getByRole("link", { name: "Események", exact: true })).toHaveCount(1);
 
@@ -131,5 +131,28 @@ test.describe("list and form", () => {
     await page.getByTestId("preview-link").click();
     await expect(page).toHaveURL(/\/munkater\/esemenyek\/[^/]+\/elonezet$/);
     await expect(page.getByTestId("preview-content")).toContainText("Előnézeti est");
+  });
+});
+
+test.describe("old /admin URLs (one Munkatér app)", () => {
+  test("every former /admin section redirects permanently, query string included", async ({
+    request,
+  }) => {
+    const cases = [
+      ["/admin", "/munkater/weboldal"],
+      ["/admin/hirdetesek/uj", "/munkater/weboldal/hirdetesek/uj"],
+      ["/admin/hirek/abc-123/elonezet", "/munkater/weboldal/hirek/abc-123/elonezet"],
+      ["/admin/rend/kivetel?mentve=1", "/munkater/weboldal/rend/kivetel?mentve=1"],
+      ["/admin/kerelmek/urlapok/teszt", "/munkater/weboldal/kerelmek/urlapok/teszt"],
+      ["/admin/felhasznalok?mentve=1", "/munkater/beallitasok/felhasznalok?mentve=1"],
+      ["/admin/szamlazas/fizetes/p1", "/munkater/beallitasok/szamlazas/fizetes/p1"],
+      ["/admin/termek/blokkok/uj", "/munkater/beallitasok/termek/blokkok/uj"],
+    ] as const;
+    for (const [from, to] of cases) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(308);
+      const location = new URL(response.headers()["location"]!, "http://x");
+      expect(location.pathname + location.search, from).toBe(to);
+    }
   });
 });

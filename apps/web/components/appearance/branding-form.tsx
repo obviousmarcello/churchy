@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, useTransition } from "react";
 import { THEME_IDS, THEMES, hasFixedCorners, type ThemeId } from "@churchy/themes";
 import { Alert, Button, Input, Select, cn } from "@churchy/ui";
-import { saveBranding } from "@/app/admin/megjelenes/actions";
+import { saveBranding } from "@/app/munkater/weboldal/megjelenes/actions";
 import {
   canSaveBranding,
   checkColors,

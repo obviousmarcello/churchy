@@ -16,7 +16,7 @@ export async function generateMetadata() {
 /**
  * Public entry of the first-setup wizard (D-34), demo mode only: a prospective church pastes its
  * website's address and gets a draft site. Outside demo mode the wizard is in the admin
- * (`/admin/inditas`) and this page does not exist.
+ * (`/munkater/beallitasok/inditas`) and this page does not exist.
  */
 export default async function NewChurchPage({
   searchParams,

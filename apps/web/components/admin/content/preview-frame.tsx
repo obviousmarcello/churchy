@@ -9,7 +9,7 @@ import { getSiteConfig } from "@/server/site-config";
  * Admin preview of a draft (D-20, FR-304): the public page's own template inside the product's
  * preview frame (browser bar, raised shadow, hairline ring). The content is drawn in the church's
  * public theme scope (`data-theme` + the tenant's theme variables), not in the product world, so
- * the editor sees what visitors will see. The route sits under `/admin`, so it is gated by `can()`
+ * the editor sees what visitors will see. The route sits under `/munkater/weboldal`, so it is gated by `can()`
  * like every admin screen: visitors never get it.
  */
 export async function PreviewFrame({

@@ -7,19 +7,19 @@ import { axeSeriousOrCritical, switchPersona } from "./demo-helpers";
  */
 
 const SECTION_ROUTES = [
-  ["news", "/admin/hirek"],
-  ["announcements", "/admin/hirdetesek"],
-  ["pages", "/admin/oldalak"],
-  ["staff", "/admin/munkatarsak"],
-  ["locations", "/admin/helyszinek"],
-  ["schedule", "/admin/rend"],
-  ["requests", "/admin/kerelmek"],
-  ["appearance", "/admin/megjelenes"],
-  ["users", "/admin/felhasznalok"],
-  ["modules", "/admin/modulok"],
-  ["plan", "/admin/csomag"],
-  ["billing", "/admin/szamlazas"],
-  ["domain", "/admin/domain"],
+  ["news", "/munkater/weboldal/hirek"],
+  ["announcements", "/munkater/weboldal/hirdetesek"],
+  ["pages", "/munkater/weboldal/oldalak"],
+  ["staff", "/munkater/weboldal/munkatarsak"],
+  ["locations", "/munkater/weboldal/helyszinek"],
+  ["schedule", "/munkater/weboldal/rend"],
+  ["requests", "/munkater/weboldal/kerelmek"],
+  ["appearance", "/munkater/weboldal/megjelenes"],
+  ["users", "/munkater/beallitasok/felhasznalok"],
+  ["modules", "/munkater/weboldal/modulok"],
+  ["plan", "/munkater/beallitasok/csomag"],
+  ["billing", "/munkater/beallitasok/szamlazas"],
+  ["domain", "/munkater/beallitasok/domain"],
 ] as const;
 
 /** Sections whose module replaced the placeholder body. */
@@ -45,7 +45,11 @@ async function openSidebar(page: Page) {
   return page.getByRole("navigation", { name: "Munkatér menü" });
 }
 
-async function openAs(page: Page, persona: Parameters<typeof switchPersona>[1], path = "/admin") {
+async function openAs(
+  page: Page,
+  persona: Parameters<typeof switchPersona>[1],
+  path = "/munkater/weboldal",
+) {
   await page.goto("/");
   await switchPersona(page, persona);
   await page.goto(path);
@@ -79,13 +83,13 @@ test.describe("admin shell", () => {
     await expect(nav.locator('[data-nav-item="requests"]')).toHaveCount(0);
     await expect(nav.locator('[data-nav-item="users"]')).toHaveCount(0);
     // The route itself is gated by the same check.
-    await page.goto("/admin/rend");
+    await page.goto("/munkater/weboldal/rend");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
     await expect(page.getByTestId("schedule-editor")).toHaveCount(0);
   });
 
   test("a visitor gets the no-access notice, not the admin shell", async ({ page }) => {
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
     await expect(page.getByTestId("app-nav")).toHaveCount(0);
   });
@@ -94,14 +98,14 @@ test.describe("admin shell", () => {
     await openAs(page, "tulajdonos");
     const quick = page.getByTestId("quick-actions");
     const flows = [
-      ["Heti hirdetés", "/admin/hirdetesek/uj"],
-      ["Új hír", "/admin/hirek/uj"],
+      ["Heti hirdetés", "/munkater/weboldal/hirdetesek/uj"],
+      ["Új hír", "/munkater/weboldal/hirek/uj"],
       ["Új esemény", "/munkater/esemenyek/uj"],
-      ["Miserend módosítása", "/admin/rend/kivetel"],
+      ["Miserend módosítása", "/munkater/weboldal/rend/kivetel"],
     ] as const;
     await expect(quick.getByRole("link")).toHaveCount(flows.length);
     for (const [name, path] of flows) {
-      await page.goto("/admin");
+      await page.goto("/munkater/weboldal");
       await quick.getByRole("link", { name }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -131,7 +135,7 @@ test.describe("admin shell", () => {
         url: `${new URL(page.url()).origin}/`,
       },
     ]);
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     await expect(page.locator('[data-warning="announcement"]')).toBeVisible();
     // The day before (Wednesday) it is not yet due.
     const wednesday = new Date("2027-06-09T09:00:00+02:00");
@@ -142,7 +146,7 @@ test.describe("admin shell", () => {
         url: `${new URL(page.url()).origin}/`,
       },
     ]);
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     await expect(page.locator('[data-warning="announcement"]')).toHaveCount(0);
   });
 
@@ -160,7 +164,7 @@ test.describe("admin shell", () => {
       expect(box, await target.innerText()).not.toBeNull();
       expect(box!.height, await target.innerText()).toBeGreaterThanOrEqual(43.5);
     }
-    const toggle = page.getByRole("button", { name: /Admin menü (megnyitása|bezárása)/ });
+    const toggle = page.getByRole("button", { name: /Munkatér menü (megnyitása|bezárása)/ });
     if (await toggle.isVisible()) {
       const box = (await toggle.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(43.5);
@@ -193,7 +197,7 @@ test.describe("admin shell", () => {
     await openAs(page, "tulajdonos");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
-    await page.goto("/admin/domain");
+    await page.goto("/munkater/beallitasok/domain");
     await expect(page.getByTestId("admin-placeholder")).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
   });

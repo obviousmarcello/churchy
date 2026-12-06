@@ -321,7 +321,7 @@ export function mockBilling({ store }: RepoDeps): BillingRepo {
       template: "billing.paymentFailed",
       recipient: { kind: "persona", persona: "billingContact" },
       tenantId: owner.ownerType === "tenant" ? owner.ownerId : null,
-      params: { link: "/admin/elofizetes" },
+      params: { link: "/munkater/beallitasok/szamlazas" },
     });
     throw new MockSimulationError("PAYMENT_FAILED", "Simulated payment failure");
   };

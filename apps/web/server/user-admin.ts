@@ -131,7 +131,7 @@ export async function inviteMember(scope: UserScope, form: FormData): Promise<Fo
     throw error;
   }
   logRoleChange("invited", scope);
-  redirect("/admin/felhasznalok?mentve=1");
+  redirect("/munkater/beallitasok/felhasznalok?mentve=1");
 }
 
 /** Whether `next` adds this member to a limited group they are not in already. */
@@ -167,7 +167,7 @@ export async function updateMember(
     throw error;
   }
   logRoleChange("changed", scope);
-  redirect("/admin/felhasznalok?mentve=1");
+  redirect("/munkater/beallitasok/felhasznalok?mentve=1");
 }
 
 export async function setMemberActive(

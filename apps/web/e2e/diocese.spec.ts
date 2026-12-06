@@ -89,7 +89,7 @@ test.describe("Diocesan portal (D-85)", () => {
 
     // The parish owner sees every diocesan access with the reference number only.
     await switchPersona(page, "tulajdonos");
-    await page.goto("/admin/egyhazmegye");
+    await page.goto("/munkater/beallitasok/egyhazmegye");
     const rows = page.getByTestId("org-access-row");
     await expect(rows.filter({ hasText: reference }).first()).toBeVisible();
     await expect(page.getByTestId("org-access")).toContainText("lezárás");
@@ -146,7 +146,7 @@ test.describe("Linking and delegation (D-84)", () => {
     await expect(page.getByTestId("portal-count")).toContainText("0");
 
     await switchPersona(page, "tulajdonos");
-    await page.goto("/admin/egyhazmegye");
+    await page.goto("/munkater/beallitasok/egyhazmegye");
     await expect(page.getByTestId("org-link")).toHaveAttribute("data-status", "requested");
     await axe(page);
     const form = page.getByTestId("approve-form");
@@ -165,7 +165,7 @@ test.describe("Linking and delegation (D-84)", () => {
   });
 
   test("the parish can narrow the delegation and end the link itself", async ({ page }) => {
-    await as(page, "tulajdonos", "/admin/egyhazmegye");
+    await as(page, "tulajdonos", "/munkater/beallitasok/egyhazmegye");
     const form = page.getByTestId("delegation-form");
     await form.getByLabel("Költségtérítés-igény").uncheck();
     await page.getByTestId("delegation-form-submit").click();
@@ -179,7 +179,7 @@ test.describe("Linking and delegation (D-84)", () => {
     await expect(page.getByTestId("portal-inbox")).not.toContainText(EXPENSES);
 
     await switchPersona(page, "tulajdonos");
-    await page.goto("/admin/egyhazmegye");
+    await page.goto("/munkater/beallitasok/egyhazmegye");
     await page.getByTestId("link-revoke").click();
     await expect(page.getByTestId("admin-org-link")).toContainText("Nincs egyházmegyei kapcsolat");
 

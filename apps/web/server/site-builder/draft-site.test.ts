@@ -77,7 +77,7 @@ describe("safeExternalUrl", () => {
       "vbscript:x",
       "file:///etc/passwd",
       "ftp://pelda.hu/x",
-      "/admin",
+      "/intranet",
       "//evil.example/x",
       "#x",
       "",
@@ -147,7 +147,7 @@ describe("sanitizeRichText", () => {
         type: "paragraph",
         content: [
           { type: "text", text: "a", marks: [{ type: "link", attrs: { href: "javascript:x" } }] },
-          { type: "text", text: "b", marks: [{ type: "link", attrs: { href: "/admin" } }] },
+          { type: "text", text: "b", marks: [{ type: "link", attrs: { href: "/intranet" } }] },
           {
             type: "text",
             text: "c",

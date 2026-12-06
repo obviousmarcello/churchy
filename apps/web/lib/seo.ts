@@ -127,7 +127,6 @@ export function robotsTxt({ origin, indexable }: { origin: string; indexable: bo
   return [
     "User-agent: *",
     "Allow: /",
-    "Disallow: /admin",
     "Disallow: /munkater",
     "Disallow: /egyhazmegye",
     "Disallow: /fejlesztes",

@@ -67,9 +67,9 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-const HOME_HREFS = new Set(["/munkater", "/admin", "/egyhazmegye"]);
+const HOME_HREFS = new Set(["/munkater", "/munkater/weboldal", "/egyhazmegye"]);
 
-/** `/admin/hirek/uj` belongs to `/admin/hirek`; the two area homes only match themselves. */
+/** `/munkater/weboldal/hirek/uj` belongs to `/munkater/weboldal/hirek`; the two area homes only match themselves. */
 function isCurrent(pathname: string, href: string): boolean {
   if (HOME_HREFS.has(href)) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);

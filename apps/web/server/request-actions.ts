@@ -132,7 +132,7 @@ export const saveFormDefinition = withPolicy(
     if (!result.ok) return invalid(result.errors);
     try {
       const saved = await requests.upsertForm(scope.ctx, result.input);
-      redirect(`/admin/kerelmek/urlapok/${saved.key}?mentve=1`);
+      redirect(`/munkater/weboldal/kerelmek/urlapok/${saved.key}?mentve=1`);
     } catch (error) {
       if (isContractError(error, "CONFLICT")) return invalid({ key: messages.keyTaken });
       if (isContractError(error)) return invalid({ _form: messages.general });

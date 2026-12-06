@@ -37,7 +37,7 @@ describe("demo outbox (composition root accessor)", () => {
       ["email", "request.confirmation"],
     ]);
     expect(messages[0]!.recipient).toEqual({ kind: "persona", persona: "office" });
-    expect(messages[0]!.params).toEqual({ reference, link: `/admin/kerelmek/${id}` });
+    expect(messages[0]!.params).toEqual({ reference, link: `/munkater/weboldal/kerelmek/${id}` });
     expect(JSON.stringify(messages)).not.toContain("TITKOS-SZOVEG");
   });
 

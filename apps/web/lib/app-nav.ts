@@ -278,67 +278,67 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
     {
       id: "admin",
       label: t("admin"),
-      href: "/admin",
+      href: "/munkater/weboldal",
       children: [
         {
           id: "news",
           label: t("sections.news"),
-          href: "/admin/hirek",
+          href: "/munkater/weboldal/hirek",
           requires: { action: "news.create" },
         },
         {
           id: "announcements",
           label: t("sections.announcements"),
-          href: "/admin/hirdetesek",
+          href: "/munkater/weboldal/hirdetesek",
           requires: { action: "announcement.create" },
         },
         {
           id: "pages",
           label: t("sections.pages"),
-          href: "/admin/oldalak",
+          href: "/munkater/weboldal/oldalak",
           requires: { action: "page.create" },
         },
         {
           id: "staff",
           label: t("sections.staff"),
-          href: "/admin/munkatarsak",
+          href: "/munkater/weboldal/munkatarsak",
           // The staff page is page content (SDD §11.3 row "Pages, news, …").
           requires: { action: "page.edit" },
         },
         {
           id: "locations",
           label: t("sections.locations"),
-          href: "/admin/helyszinek",
+          href: "/munkater/weboldal/helyszinek",
           requires: { action: "location.manage" },
         },
         {
           id: "adminRooms",
           label: t("sections.adminRooms"),
-          href: "/admin/termek",
+          href: "/munkater/beallitasok/termek",
           requires: { action: "location.manage" },
         },
         {
           id: "schedule",
           label: t("sections.schedule"),
-          href: "/admin/rend",
+          href: "/munkater/weboldal/rend",
           requires: { action: "schedule.edit" },
         },
         {
           id: "requests",
           label: t("sections.requests"),
-          href: "/admin/kerelmek",
+          href: "/munkater/weboldal/kerelmek",
           requires: { action: "pastoralRequest.read" },
         },
         {
           id: "appearance",
           label: t("sections.appearance"),
-          href: "/admin/megjelenes",
+          href: "/munkater/weboldal/megjelenes",
           requires: { action: "site.appearance.edit" },
         },
         {
           id: "users",
           label: t("sections.users"),
-          href: "/admin/felhasznalok",
+          href: "/munkater/beallitasok/felhasznalok",
           // Managing editors (admins may not manage owners, SDD §11.3).
           requires: {
             action: "site.users.manage",
@@ -348,41 +348,41 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         {
           id: "setup",
           label: t("sections.setup"),
-          href: "/admin/inditas",
+          href: "/munkater/beallitasok/inditas",
           // First-setup wizard (D-34): the people who switch the site's modules on and off.
           requires: { action: "site.modules.manage" },
         },
         {
           id: "domain",
           label: t("sections.domain"),
-          href: "/admin/domain",
+          href: "/munkater/beallitasok/domain",
           requires: { action: "site.domain.manage" },
         },
         {
           id: "orgLink",
           label: t("sections.orgLink"),
-          href: "/admin/egyhazmegye",
+          href: "/munkater/beallitasok/egyhazmegye",
           // The parish side of the diocesan link: approve, choose delegated HR categories, revoke.
           requires: { action: "site.orgLink.manage" },
         },
         {
           id: "modules",
           label: t("sections.modules"),
-          href: "/admin/modulok",
+          href: "/munkater/weboldal/modulok",
           // Module toggles (D-25): owner and admin (SDD §11.3 "Appearance, modules, …").
           requires: { action: "site.modules.manage" },
         },
         {
           id: "plan",
           label: t("sections.plan"),
-          href: "/admin/csomag",
+          href: "/munkater/beallitasok/csomag",
           // Plan overview (D-87): read by those who switch modules; changing it is the owner's.
           requires: { action: "site.modules.manage" },
         },
         {
           id: "billing",
           label: t("sections.billing"),
-          href: "/admin/szamlazas",
+          href: "/munkater/beallitasok/szamlazas",
           // Billing (D-88): the owner, like the domain and the legal data. A dedicated policy
           // action (`site.billing.manage`) is proposed in the PR.
           requires: { action: "site.domain.manage" },

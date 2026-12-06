@@ -106,7 +106,7 @@ describe("term routes", () => {
       "/istentiszteleti-rend",
       "/alkalmaink",
       "/a1",
-      "/admin/rend",
+      "/munkater/weboldal/rend",
       "/szentsegek/keresztelo/bejelentes",
     ]) {
       expect(isTermRouteCandidate(path), path).toBe(true);

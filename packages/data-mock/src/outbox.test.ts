@@ -52,7 +52,7 @@ describe("outbox", () => {
     expect(entries[0]).toMatchObject({
       tenantId: env.tenantA,
       recipient: { kind: "persona", persona: "office" },
-      params: { reference: receipt.reference, link: `/admin/kerelmek/${receipt.id}` },
+      params: { reference: receipt.reference, link: `/munkater/weboldal/kerelmek/${receipt.id}` },
     });
     expect(entries[1]?.params).toEqual({ reference: receipt.reference });
     expect(allText()).not.toContain("Minta Bence");

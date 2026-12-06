@@ -45,7 +45,7 @@ export function demoAccountByEmail(value: string): DemoAccount | null {
 
 /** The area route of an account's home. */
 export const HOME_PATH: Record<AccountHome, string> = {
-  admin: "/admin",
+  admin: "/munkater/weboldal",
   workspace: "/munkater",
   diocese: "/egyhazmegye",
 };

@@ -5,7 +5,7 @@ import { getActor, getRequestContext } from "@/server/session";
 /**
  * Who may run the first-setup wizard's import (D-34). The public entry `/uj-egyhaz` exists only in
  * demo mode (a prospective church has no account yet); outside it the wizard lives in the admin
- * (`/admin/inditas`) and the actor needs the right to manage the site's modules — decided by
+ * (`/munkater/beallitasok/inditas`) and the actor needs the right to manage the site's modules — decided by
  * `can()`, as everywhere else. The import is read-only (it creates nothing), so it is not a
  * mutation and needs no policy wrapper.
  */

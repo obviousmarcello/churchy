@@ -13,7 +13,7 @@ import {
  * own demo session, so created content never leaks between tests.
  */
 
-async function openAs(page: Page, persona: PersonaKey, path = "/admin") {
+async function openAs(page: Page, persona: PersonaKey, path = "/munkater/weboldal") {
   await page.goto("/");
   await switchPersona(page, persona);
   await page.goto(path);
@@ -47,14 +47,14 @@ async function confirmDelete(page: Page) {
 
 test.describe("news", () => {
   test("create → preview → publish → visible on the site → edit → delete", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/hirek/uj");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/hirek/uj");
     await field(page, "Cím").fill("Őszi adománygyűjtés");
     await field(page, "Szöveg").fill("Első bekezdés.\n\nMásodik bekezdés.");
     await field(page, "Kategóriák").fill("Közösség, Segítség");
     await submit(page).click();
 
     // Saved as a draft, with an automatic Webcím.
-    await expect(page).toHaveURL(/\/admin\/hirek\/[^/?]+\?mentve=1$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/hirek\/[^/?]+\?mentve=1$/);
     await expect(page.getByTestId("saved-notice")).toBeVisible();
     await expect(state(page)).toHaveText("Piszkozat");
     await expect(field(page, "Webcím")).toHaveValue("oszi-adomanygyujtes");
@@ -93,14 +93,14 @@ test.describe("news", () => {
     expect(await publicStatus(page, "/hirek/oszi-adomanygyujtes")).toBe(404);
     await page.getByTestId("delete-open").click();
     await page.getByRole("button", { name: "Mégse" }).click();
-    await expect(page).toHaveURL(/\/admin\/hirek\/[^/?]+/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/hirek\/[^/?]+/);
     await confirmDelete(page);
-    await expect(page).toHaveURL(/\/admin\/hirek$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/hirek$/);
     await expect(page.getByTestId("news-table")).not.toContainText("Őszi adománygyűjtés");
   });
 
   test("scheduling: not visible before the date, visible after it", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/hirek/uj");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/hirek/uj");
     await field(page, "Cím").fill("Jövőbeli hír");
     await field(page, "Szöveg").fill("Később jelenik meg.");
     await submit(page).click();
@@ -120,7 +120,7 @@ test.describe("news", () => {
   });
 
   test("list: search and state filter; list stays in step with changes", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/hirek");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/hirek");
     const table = page.getByTestId("news-table");
     await expect(table.getByRole("row")).not.toHaveCount(1); // demo posts exist
 
@@ -138,13 +138,13 @@ test.describe("news", () => {
   });
 
   test("validation messages are Hungarian; the Webcím is made unique", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/hirek/uj");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/hirek/uj");
     await submit(page).click();
     await expect(page.getByTestId("form-errors")).toBeVisible();
     await expect(page.getByText("Ez a mező kötelező.").first()).toBeVisible();
 
     for (const slug of ["", ""]) {
-      await page.goto("/admin/hirek/uj");
+      await page.goto("/munkater/weboldal/hirek/uj");
       await field(page, "Cím").fill("Ugyanaz a cím");
       await field(page, "Szöveg").fill("Szöveg.");
       if (slug) await field(page, "Webcím").fill(slug);
@@ -155,7 +155,7 @@ test.describe("news", () => {
     await expect(field(page, "Webcím")).toHaveValue("ugyanaz-a-cim-2");
 
     // A typed Webcím that is taken is refused, with the form kept.
-    await page.goto("/admin/hirek/uj");
+    await page.goto("/munkater/weboldal/hirek/uj");
     await field(page, "Cím").fill("Harmadik");
     await field(page, "Szöveg").fill("Szöveg.");
     await field(page, "Webcím").fill("ugyanaz-a-cim");
@@ -167,25 +167,25 @@ test.describe("news", () => {
 
 test.describe("weekly announcements", () => {
   test("three steps: the coming Sunday is preselected, type, publish", async ({ page }) => {
-    await openAs(page, "iroda", "/admin");
+    await openAs(page, "iroda", "/munkater/weboldal");
     // A Friday far ahead: no demo announcement exists for that week.
     await setDemoNow(page, "2027-06-11T09:00:00+02:00");
-    await page.goto("/admin");
+    await page.goto("/munkater/weboldal");
     await page.getByTestId("quick-actions").getByRole("link", { name: "Heti hirdetés" }).click(); // 1
     await expect(field(page, "Vasárnap")).toHaveValue("2027-06-13");
     await field(page, "Szöveg").fill("Vasárnap 10 órakor szentmise.\n\nCsütörtökön hittan."); // 2
     await page.getByTestId("form-intent").click(); // 3
 
-    await expect(page).toHaveURL(/\/admin\/hirdetesek\/[^/?]+\?mentve=1$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/hirdetesek\/[^/?]+\?mentve=1$/);
     await expect(state(page)).toHaveText("Közzétéve");
     await page.goto("/hirdetesek?het=2027-06-13");
     await expect(page.getByTestId("announcement-body")).toContainText("Csütörtökön hittan.");
   });
 
   test("only Sundays; one announcement per week; draft stays hidden", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/hirdetesek/uj");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/hirdetesek/uj");
     await setDemoNow(page, "2027-06-11T09:00:00+02:00");
-    await page.goto("/admin/hirdetesek/uj");
+    await page.goto("/munkater/weboldal/hirdetesek/uj");
     await field(page, "Vasárnap").fill("2027-06-14");
     await field(page, "Szöveg").fill("Hétfői hirdetés.");
     await submit(page).click();
@@ -198,7 +198,7 @@ test.describe("weekly announcements", () => {
     await expect(page.getByTestId("announcement-body")).toHaveCount(0);
 
     // The week is taken now: the flow offers the next free Sunday.
-    await page.goto("/admin/hirdetesek/uj");
+    await page.goto("/munkater/weboldal/hirdetesek/uj");
     await expect(field(page, "Vasárnap")).toHaveValue("2027-06-13");
     await field(page, "Vasárnap").fill("2027-06-20");
     await field(page, "Szöveg").fill("Még egy.");
@@ -251,11 +251,11 @@ test.describe("events", () => {
 
 test.describe("pages", () => {
   test("create → publish → visible at its Webcím → delete", async ({ page }) => {
-    await openAs(page, "szerkeszto", "/admin/oldalak/uj");
+    await openAs(page, "szerkeszto", "/munkater/weboldal/oldalak/uj");
     await field(page, "Cím").fill("Plébániai séta");
     await field(page, "Tartalom").fill("## Bevezető\n\nIndulás a templomtól.");
     await submit(page).click();
-    await expect(page).toHaveURL(/\/admin\/oldalak\/[^/?]+\?mentve=1$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/oldalak\/[^/?]+\?mentve=1$/);
     expect(await publicStatus(page, "/plebaniai-seta")).toBe(404);
 
     await page.getByTestId("preview-link").click();
@@ -269,21 +269,21 @@ test.describe("pages", () => {
 
     await page.goBack();
     await confirmDelete(page);
-    await expect(page).toHaveURL(/\/admin\/oldalak$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/oldalak$/);
     expect(await publicStatus(page, "/plebaniai-seta")).toBe(404);
   });
 });
 
 test.describe("staff", () => {
   test("create, reorder with the buttons, delete", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/munkatarsak/uj");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/munkatarsak/uj");
     await field(page, "Családnév").fill("Mintapélda");
     await field(page, "Utónév").fill("Elek");
     await field(page, "Beosztás").fill("Sekrestyés");
     await submit(page).click();
-    await expect(page).toHaveURL(/\/admin\/munkatarsak\/[^/?]+\?mentve=1$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/munkatarsak\/[^/?]+\?mentve=1$/);
 
-    await page.goto("/admin/munkatarsak");
+    await page.goto("/munkater/weboldal/munkatarsak");
     const items = page.getByTestId("reorder-item");
     const ids = () => items.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset["id"]));
     const before = await ids();
@@ -304,7 +304,7 @@ test.describe("staff", () => {
   });
 
   test("ordering is off while searching", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/munkatarsak?q=a");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/munkatarsak?q=a");
     await expect(page.getByText("Szűrés közben a sorrend nem módosítható.")).toBeVisible();
     await expect(page.getByTestId("move-up")).toHaveCount(0);
   });
@@ -312,7 +312,7 @@ test.describe("staff", () => {
 
 test.describe("locations", () => {
   test("create, reorder by drag and drop, delete", async ({ page, isMobile }) => {
-    await openAs(page, "tulajdonos", "/admin/helyszinek/uj");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/helyszinek/uj");
     await field(page, "Név").fill("Mintakápolna");
     await field(page, "Típus").selectOption("kapolna");
     await field(page, "Irányítószám").fill("1011");
@@ -320,9 +320,9 @@ test.describe("locations", () => {
     await field(page, "Utca, házszám").fill("Fő utca 1.");
     await page.getByLabel("Parkoló").check();
     await submit(page).click();
-    await expect(page).toHaveURL(/\/admin\/helyszinek\/[^/?]+\?mentve=1$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/helyszinek\/[^/?]+\?mentve=1$/);
 
-    await page.goto("/admin/helyszinek");
+    await page.goto("/munkater/weboldal/helyszinek");
     const items = page.getByTestId("reorder-item");
     const ids = () => items.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset["id"]));
     const row = items.filter({ hasText: "Mintakápolna" });
@@ -350,14 +350,14 @@ test.describe("locations", () => {
 test.describe("permissions", () => {
   test("visitors get no content screens, drafts or previews", async ({ page }) => {
     for (const path of [
-      "/admin/hirek",
-      "/admin/hirek/uj",
-      "/admin/hirek/valami/elonezet",
+      "/munkater/weboldal/hirek",
+      "/munkater/weboldal/hirek/uj",
+      "/munkater/weboldal/hirek/valami/elonezet",
       "/munkater/esemenyek/valami/elonezet",
-      "/admin/oldalak/valami/elonezet",
-      "/admin/hirdetesek/valami/elonezet",
-      "/admin/munkatarsak/uj",
-      "/admin/helyszinek",
+      "/munkater/weboldal/oldalak/valami/elonezet",
+      "/munkater/weboldal/hirdetesek/valami/elonezet",
+      "/munkater/weboldal/munkatarsak/uj",
+      "/munkater/weboldal/helyszinek",
     ]) {
       await page.goto(path);
       await expect(page.getByTestId("area-no-access")).toBeVisible();
@@ -366,17 +366,17 @@ test.describe("permissions", () => {
 
   test("what an editor and the office may do follows can()", async ({ page }) => {
     // Editors write news and pages but do not manage locations.
-    await openAs(page, "szerkeszto", "/admin/helyszinek");
+    await openAs(page, "szerkeszto", "/munkater/weboldal/helyszinek");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
-    await page.goto("/admin/hirek/uj");
+    await page.goto("/munkater/weboldal/hirek/uj");
     await expect(page.getByTestId("news-form")).toBeVisible();
 
     // The office writes announcements and manages locations but not news.
-    await openAs(page, "iroda", "/admin/hirek");
+    await openAs(page, "iroda", "/munkater/weboldal/hirek");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
-    await page.goto("/admin/hirdetesek/uj");
+    await page.goto("/munkater/weboldal/hirdetesek/uj");
     await expect(page.getByTestId("announcement-form")).toBeVisible();
-    await page.goto("/admin/helyszinek");
+    await page.goto("/munkater/weboldal/helyszinek");
     await expect(page.getByTestId("admin-locations")).toBeVisible();
   });
 });
@@ -392,7 +392,7 @@ test.describe("the three demo churches", () => {
       await switchContext(page, church);
       await switchPersona(page, "tulajdonos");
 
-      await page.goto("/admin/hirek/uj");
+      await page.goto("/munkater/weboldal/hirek/uj");
       await field(page, "Cím").fill(`Próba hír ${key}`);
       await field(page, "Szöveg").fill("Bemutató tartalom.");
       await submit(page).click();
@@ -401,11 +401,11 @@ test.describe("the three demo churches", () => {
       await page.goto(`/hirek/proba-hir-${key}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Próba hír ${key}`);
 
-      await page.goto("/admin/oldalak");
+      await page.goto("/munkater/weboldal/oldalak");
       await expect(page.getByTestId("pages-table")).toBeVisible();
-      await page.goto("/admin/munkatarsak");
+      await page.goto("/munkater/weboldal/munkatarsak");
       await expect(page.getByTestId("staff-list")).toBeVisible();
-      await page.goto("/admin/helyszinek");
+      await page.goto("/munkater/weboldal/helyszinek");
       await expect(page.getByTestId("locations-list")).toBeVisible();
     });
   }
@@ -413,20 +413,20 @@ test.describe("the three demo churches", () => {
 
 test.describe("accessibility", () => {
   test("content screens have no serious or critical axe violations", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/hirek");
+    await openAs(page, "tulajdonos", "/munkater/weboldal/hirek");
     const paths = [
-      "/admin/hirek",
-      "/admin/hirek/uj",
-      "/admin/hirdetesek",
-      "/admin/hirdetesek/uj",
+      "/munkater/weboldal/hirek",
+      "/munkater/weboldal/hirek/uj",
+      "/munkater/weboldal/hirdetesek",
+      "/munkater/weboldal/hirdetesek/uj",
       "/munkater/esemenyek",
       "/munkater/esemenyek/uj",
-      "/admin/oldalak",
-      "/admin/oldalak/uj",
-      "/admin/munkatarsak",
-      "/admin/munkatarsak/uj",
-      "/admin/helyszinek",
-      "/admin/helyszinek/uj",
+      "/munkater/weboldal/oldalak",
+      "/munkater/weboldal/oldalak/uj",
+      "/munkater/weboldal/munkatarsak",
+      "/munkater/weboldal/munkatarsak/uj",
+      "/munkater/weboldal/helyszinek",
+      "/munkater/weboldal/helyszinek/uj",
     ];
     for (const path of paths) {
       await page.goto(path);
@@ -434,7 +434,7 @@ test.describe("accessibility", () => {
       expect(await axeSeriousOrCritical(page), path).toEqual([]);
     }
     // An edit screen with the publishing panel, its preview and the delete dialog.
-    await page.goto("/admin/hirek");
+    await page.goto("/munkater/weboldal/hirek");
     await page.getByTestId("news-table").getByRole("link").first().click();
     await expect(page.getByTestId("publish-panel")).toBeVisible();
     expect(await axeSeriousOrCritical(page), "news edit").toEqual([]);

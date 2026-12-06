@@ -77,7 +77,7 @@ test.describe("login", () => {
       .locator('[data-testid="demo-account-fill"][data-email="lajos.tulajdonos@pelda.hu"]')
       .click();
     await page.getByTestId("login-submit").click();
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal$/);
     // On phones Kilépés is in the app menu drawer.
     const menu = page.getByRole("button", { name: "Menü megnyitása" });
     if (await menu.isVisible()) await menu.click();

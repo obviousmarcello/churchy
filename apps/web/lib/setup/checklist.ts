@@ -49,15 +49,15 @@ export function buildChecklist({ draft, modules, invites }: SetupOutcome): Check
     launch: false,
   };
   const href: Record<ChecklistId, string> = {
-    basics: "/admin/megjelenes",
-    appearance: "/admin/megjelenes",
-    schedule: "/admin/rend",
-    locations: "/admin/helyszinek",
-    staff: "/admin/munkatarsak",
-    users: "/admin/felhasznalok",
+    basics: "/munkater/weboldal/megjelenes",
+    appearance: "/munkater/weboldal/megjelenes",
+    schedule: "/munkater/weboldal/rend",
+    locations: "/munkater/weboldal/helyszinek",
+    staff: "/munkater/weboldal/munkatarsak",
+    users: "/munkater/beallitasok/felhasznalok",
     workspace: "/munkater",
-    domain: "/admin/domain",
-    launch: "/admin",
+    domain: "/munkater/beallitasok/domain",
+    launch: "/munkater/weboldal",
   };
   return CHECKLIST_ITEMS.map((id) => ({ id, done: done[id], href: href[id] }));
 }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@churchy/ui";
 import { useT } from "@/i18n/client";
 
-const BASE = "/admin/rend";
+const BASE = "/munkater/weboldal/rend";
 const PARTS = [
   { id: "weekly", href: BASE },
   { id: "exceptions", href: `${BASE}/kivetel` },

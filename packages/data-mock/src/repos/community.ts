@@ -374,7 +374,7 @@ export function mockRequests({ store }: RepoDeps): RequestRepo {
           template: "request.officeNotification",
           recipient: { kind: "persona", persona: "office" },
           tenantId,
-          params: { reference, link: `/admin/kerelmek/${row.id}` },
+          params: { reference, link: `/munkater/weboldal/kerelmek/${row.id}` },
         },
         {
           channel: "email",

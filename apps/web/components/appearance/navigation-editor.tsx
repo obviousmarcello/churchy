@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import type { NavItem } from "@churchy/contracts";
 import { themeToCssVars, type ThemeConfig } from "@churchy/themes";
 import { Alert, Button, Input } from "@churchy/ui";
-import { saveFooter, saveNavigation } from "@/app/admin/megjelenes/actions";
+import { saveFooter, saveNavigation } from "@/app/munkater/weboldal/megjelenes/actions";
 import {
   MAX_CHILDREN,
   MAX_TOP_LEVEL,

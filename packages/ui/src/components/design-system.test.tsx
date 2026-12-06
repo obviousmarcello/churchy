@@ -228,8 +228,8 @@ describe("navigation", () => {
       <Breadcrumbs
         label="Morzsamenü"
         items={[
-          { label: "Vezérlőpult", href: "/admin" },
-          { label: "Hírek", href: "/admin/hirek" },
+          { label: "Vezérlőpult", href: "/munkater/weboldal" },
+          { label: "Hírek", href: "/munkater/weboldal/hirek" },
           { label: "Új hír" },
         ]}
       />,
@@ -238,7 +238,7 @@ describe("navigation", () => {
     expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
     expect(within(nav).getByRole("link", { name: "Hírek" })).toHaveAttribute(
       "href",
-      "/admin/hirek",
+      "/munkater/weboldal/hirek",
     );
     expect(within(nav).getByText("Új hír")).toHaveAttribute("aria-current", "page");
   });

@@ -15,7 +15,7 @@ import {
   Select,
   TimeInput,
 } from "@churchy/ui";
-import { deleteException, saveExceptions } from "@/app/admin/rend/actions";
+import { deleteException, saveExceptions } from "@/app/munkater/weboldal/rend/actions";
 import { WeekDays } from "@/components/schedule/week-days";
 import type { ScheduleEditorProps } from "@/components/schedule/schedule-editor";
 import { useT } from "@/i18n/client";

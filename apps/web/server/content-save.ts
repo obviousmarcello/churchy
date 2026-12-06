@@ -187,7 +187,7 @@ export async function saveNews(scope: Scope, id: string | null, form: FormData) 
   if (!parsed.ok) return invalid(parsed.errors, v);
   return persist(e, FIELDS.news, async () => {
     const row = await e.repos.news.upsert(e.ctx, parsed.data);
-    return `/admin/hirek/${row.id}`;
+    return `/munkater/weboldal/hirek/${row.id}`;
   });
 }
 
@@ -224,7 +224,7 @@ export async function saveAnnouncement(
     const row = await e.repos.announcements.upsert(e.ctx, parsed.data);
     if (publishNow && row.status !== "published")
       await e.repos.announcements.publish(e.ctx, row.id);
-    return `/admin/hirdetesek/${row.id}`;
+    return `/munkater/weboldal/hirdetesek/${row.id}`;
   });
 }
 
@@ -321,7 +321,7 @@ export async function savePage(scope: Scope, id: string | null, form: FormData) 
   if (!parsed.ok) return invalid(parsed.errors, v);
   return persist(e, FIELDS.page, async () => {
     const row = await e.repos.pages.upsert(e.ctx, parsed.data);
-    return `/admin/oldalak/${row.id}`;
+    return `/munkater/weboldal/oldalak/${row.id}`;
   });
 }
 
@@ -367,7 +367,7 @@ export async function saveStaff(scope: Scope, id: string | null, form: FormData)
   if (!parsed.ok) return invalid(parsed.errors, v);
   return persist(e, FIELDS.staff, async () => {
     const row = await e.repos.people.upsert(e.ctx, parsed.data);
-    return `/admin/munkatarsak/${row.id}`;
+    return `/munkater/weboldal/munkatarsak/${row.id}`;
   });
 }
 
@@ -426,7 +426,7 @@ export async function saveLocation(scope: Scope, id: string | null, form: FormDa
   if (!parsed.ok) return invalid(parsed.errors, v);
   return persist(e, FIELDS.location, async () => {
     const row = await e.repos.locations.upsert(e.ctx, parsed.data);
-    return `/admin/helyszinek/${row.id}`;
+    return `/munkater/weboldal/helyszinek/${row.id}`;
   });
 }
 

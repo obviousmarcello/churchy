@@ -226,7 +226,7 @@ test.describe("spam protection and no-JS fallback", () => {
 
 test.describe("requests inbox", () => {
   test("lists the requests, filters them and is axe-clean", async ({ page }) => {
-    await openAs(page, "iroda", "/admin/kerelmek");
+    await openAs(page, "iroda", "/munkater/weboldal/kerelmek");
     await expect(page.getByRole("heading", { level: 1, name: "Kérelmek" })).toBeVisible();
     const rows = page.getByTestId("requests-table").locator("tbody tr");
     const total = await rows.count();
@@ -257,7 +257,7 @@ test.describe("requests inbox", () => {
     await expect(page.getByText("A szűrésnek nincs találata.")).toBeVisible();
 
     // Assignee filter.
-    await page.goto("/admin/kerelmek");
+    await page.goto("/munkater/weboldal/kerelmek");
     await page.getByLabel("Felelős", { exact: true }).selectOption("none");
     await page.getByRole("button", { name: "Szűrés" }).click();
     await expect(page.getByTestId("requests-count")).toContainText("kérelem");
@@ -269,7 +269,7 @@ test.describe("requests inbox", () => {
     const reference = await submitAsVisitor(page);
     expect(reference).toMatch(REFERENCE);
 
-    await openAs(page, "iroda", "/admin/kerelmek");
+    await openAs(page, "iroda", "/munkater/weboldal/kerelmek");
     await page.getByRole("link", { name: reference }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(reference);
     const data = page.getByTestId("request-data");
@@ -308,7 +308,7 @@ test.describe("requests inbox", () => {
     await expect(page.getByTestId("request-meta")).not.toContainText("Automatikus törlés:");
 
     // The inbox shows the assignee and status.
-    await page.goto("/admin/kerelmek");
+    await page.goto("/munkater/weboldal/kerelmek");
     const row = page.getByTestId("requests-table").locator("tr", { hasText: reference });
     await expect(row).toContainText("Folyamatban");
     await expect(row).not.toContainText("Nincs kijelölve");
@@ -333,22 +333,22 @@ test.describe("requests inbox", () => {
       expect(html, secret).not.toContain(secret);
       expect(text, secret).not.toContain(secret);
     }
-    expect(html).toContain("/admin/kerelmek/");
+    expect(html).toContain("/munkater/weboldal/kerelmek/");
     expect(html).toContain(reference);
   });
 
   test("only roles that may handle requests can open the inbox", async ({ page }) => {
-    await openAs(page, "szerkeszto", "/admin/kerelmek");
+    await openAs(page, "szerkeszto", "/munkater/weboldal/kerelmek");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
     await expect(page.getByTestId("requests-table")).toHaveCount(0);
-    await page.goto("/admin/kerelmek/urlapok");
+    await page.goto("/munkater/weboldal/kerelmek/urlapok");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
   });
 });
 
 test.describe("form builder", () => {
   test("lists the rite forms and edits fields: add, require, reorder, remove", async ({ page }) => {
-    await openAs(page, "iroda", "/admin/kerelmek/urlapok");
+    await openAs(page, "iroda", "/munkater/weboldal/kerelmek/urlapok");
     const table = page.getByTestId("forms-table");
     await expect(table).toContainText("Keresztelő bejelentése");
     await expect(table.locator("tbody tr")).toHaveCount(6);
@@ -396,7 +396,7 @@ test.describe("form builder", () => {
   });
 
   test("creates a new form and switches an existing one off", async ({ page }) => {
-    await openAs(page, "iroda", "/admin/kerelmek/urlapok/uj");
+    await openAs(page, "iroda", "/munkater/weboldal/kerelmek/urlapok/uj");
     await page.getByLabel(/^Az űrlap neve/).fill("Teszt űrlap");
     await page
       .getByLabel(/^Azonosító$/)
@@ -406,10 +406,10 @@ test.describe("form builder", () => {
     const added = page.getByTestId("builder-field").first();
     await added.getByLabel("Felirat").fill("Kérdése");
     await page.getByTestId("form-submit").click();
-    await expect(page).toHaveURL(/\/admin\/kerelmek\/urlapok\/teszt-urlap\?mentve=1/);
+    await expect(page).toHaveURL(/\/munkater\/weboldal\/kerelmek\/urlapok\/teszt-urlap\?mentve=1/);
 
     // A key that is already used is refused.
-    await page.goto("/admin/kerelmek/urlapok/uj");
+    await page.goto("/munkater/weboldal/kerelmek/urlapok/uj");
     await page.getByLabel(/^Az űrlap neve/).fill("Másik");
     await page
       .getByLabel(/^Azonosító$/)
@@ -419,7 +419,7 @@ test.describe("form builder", () => {
     await expect(page.getByText("Ez az azonosító már használatban van.")).toBeVisible();
 
     // Switching the keresztelő form off removes the request form from the public site.
-    await page.goto("/admin/kerelmek/urlapok/keresztelo");
+    await page.goto("/munkater/weboldal/kerelmek/urlapok/keresztelo");
     await page.getByLabel("Az űrlap elérhető a weboldalon").uncheck();
     await page.getByTestId("form-submit").click();
     await expect(page.getByText("Mentve")).toBeVisible();

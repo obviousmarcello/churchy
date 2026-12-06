@@ -57,12 +57,12 @@ function Block({
   );
 }
 
-/** Where each website warning is fixed (same targets as the website overview, `/admin`). */
+/** Where each website warning is fixed (same targets as the website overview, `/munkater/weboldal`). */
 const WARNING_ACTION: Record<DashboardWarning["kind"], string> = {
-  announcement: "/admin/hirdetesek/uj",
-  holidays: "/admin/rend/kivetel",
-  onboarding: "/admin/megjelenes",
-  requests: "/admin/kerelmek",
+  announcement: "/munkater/weboldal/hirdetesek/uj",
+  holidays: "/munkater/weboldal/rend/kivetel",
+  onboarding: "/munkater/weboldal/megjelenes",
+  requests: "/munkater/weboldal/kerelmek",
 };
 
 function greetingKey(now: Date): "morning" | "day" | "evening" {
@@ -91,7 +91,7 @@ export default async function WorkspaceTodayPage() {
     getAdminSections(),
     isWorkspaceModuleOn("ws.music.scripture.daily-psalm"),
   ]);
-  // Editors also see what the website needs (the warnings of the website overview, `/admin`).
+  // Editors also see what the website needs (the warnings of the website overview, `/munkater/weboldal`).
   const [data, website] = await Promise.all([
     loadToday(env),
     adminSections.length > 0 ? loadDashboard() : Promise.resolve(null),

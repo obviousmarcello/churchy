@@ -124,7 +124,7 @@ test.describe("site builder (operators)", () => {
 
     await page.goto("/");
     await switchPersona(page, "tulajdonos");
-    await page.goto("/admin/inditas");
+    await page.goto("/munkater/beallitasok/inditas");
     await expect(page.getByTestId("owner-drafts")).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
     await page.getByTestId("owner-draft-apply").first().click();

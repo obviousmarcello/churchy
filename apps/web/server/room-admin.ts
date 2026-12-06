@@ -378,7 +378,7 @@ export async function saveRoom(
   } catch (error) {
     return invalid(repositoryErrors(error, ROOM_FIELDS, m), v);
   }
-  redirect(`/admin/termek/${saved.id}?mentve=1`);
+  redirect(`/munkater/beallitasok/termek/${saved.id}?mentve=1`);
 }
 
 export async function deleteRoom(
@@ -476,5 +476,5 @@ export async function saveBlock(
   } catch (error) {
     return invalid(repositoryErrors(error, BLOCK_FIELDS, m), v);
   }
-  redirect("/admin/termek?mentve=1");
+  redirect("/munkater/beallitasok/termek?mentve=1");
 }

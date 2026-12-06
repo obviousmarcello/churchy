@@ -112,8 +112,11 @@ test.describe("setup wizard: public entry", () => {
     await expect(page.getByTestId("checklist").locator("li")).toHaveCount(9);
     await expect(page.locator('[data-item="users"]')).toHaveAttribute("data-done", "true");
     await expect(page.locator('[data-item="launch"]')).toHaveAttribute("data-done", "false");
-    await expect(page.locator('[data-item="schedule"] a')).toHaveAttribute("href", "/admin/rend");
-    await expect(page.getByTestId("open-admin")).toHaveAttribute("href", "/admin");
+    await expect(page.locator('[data-item="schedule"] a')).toHaveAttribute(
+      "href",
+      "/munkater/weboldal/rend",
+    );
+    await expect(page.getByTestId("open-admin")).toHaveAttribute("href", "/munkater/weboldal");
     expect(await axeSeriousOrCritical(page)).toEqual([]);
   });
 
@@ -165,15 +168,15 @@ test.describe("setup wizard: public entry", () => {
 
 test.describe("setup wizard: in the admin", () => {
   test("is a section for the owner only and runs inside the admin shell", async ({ page }) => {
-    await page.goto("/admin/inditas");
+    await page.goto("/munkater/beallitasok/inditas");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
     await page.goto("/");
     await switchPersona(page, "szerkeszto");
-    await page.goto("/admin/inditas");
+    await page.goto("/munkater/beallitasok/inditas");
     await expect(page.getByTestId("area-no-access")).toBeVisible();
 
     await switchPersona(page, "tulajdonos");
-    await page.goto("/admin/inditas");
+    await page.goto("/munkater/beallitasok/inditas");
     await expect(page.getByTestId("admin-setup")).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Lépések" })).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);

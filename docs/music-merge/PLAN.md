@@ -3,7 +3,7 @@
 Status: PLAN ONLY. No code changed. Source app: `music-sheet-db-main` (v0.1.58). Target: Churchy `apps/web` under `/munkater`.
 Facts below were read from the music repo (151 migrations, `src/server/models`, `docs/modules-plan.md`) and Churchy (`packages/db`, `apps/web`). Items marked (?) are unverified and listed in section 7.
 
-Decisions already taken (not re-asked): keep their server models, add `tenant_id` + RLS (documented exception to contract-first, see 4.1); app lives in `apps/web` under `/munkater`; their roles map to `can()` actions; overlap with Churchy worship/song/event/team features decided PER FEATURE by the user; their UI is restyled into the v2 design system (no rewrite); all features come across as dynamic modules (`app_modules` maps to `/admin/modulok` + `entitlements(tenant)`); minimal rewriting (edit parts out).
+Decisions already taken (not re-asked): keep their server models, add `tenant_id` + RLS (documented exception to contract-first, see 4.1); app lives in `apps/web` under `/munkater`; their roles map to `can()` actions; overlap with Churchy worship/song/event/team features decided PER FEATURE by the user; their UI is restyled into the v2 design system (no rewrite); all features come across as dynamic modules (`app_modules` maps to `/munkater/weboldal/modulok` + `entitlements(tenant)`); minimal rewriting (edit parts out).
 
 ## 1. Table inventory (state after all 151 migrations)
 
@@ -70,7 +70,7 @@ Storage buckets (8): avatars, branding, course-images, event-images, pdfs, proje
 
 ## 2. Overlap matrix
 
-Churchy side (from `packages/db/src/schema/worship.ts`, `table-scopes.ts`): `hymnals` (catalog), `songs` (tenant: title, alt_titles, first_line, lyrics, authors/composers/translators, licence enum, themes, seasons, default_key, tempo, time signature, tsvector search), `song_hymnal_refs`, `arrangements`, `attachments`, `plan_templates`, `service_plans`, `plan_items`, `plan_comments`, `assignments`, plus `teams/team_positions/team_members`, `calendars`, `media`, `notification_prefs`, `tenants`, module toggles in `/admin/modulok` (`apps/web/lib/plans/modules.ts`, `entitlements.ts`). Screens: `/munkater/enektar`, `/munkater/liturgia`, `/munkater/csapatok`, `/munkater/naptar`.
+Churchy side (from `packages/db/src/schema/worship.ts`, `table-scopes.ts`): `hymnals` (catalog), `songs` (tenant: title, alt_titles, first_line, lyrics, authors/composers/translators, licence enum, themes, seasons, default_key, tempo, time signature, tsvector search), `song_hymnal_refs`, `arrangements`, `attachments`, `plan_templates`, `service_plans`, `plan_items`, `plan_comments`, `assignments`, plus `teams/team_positions/team_members`, `calendars`, `media`, `notification_prefs`, `tenants`, module toggles in `/munkater/weboldal/modulok` (`apps/web/lib/plans/modules.ts`, `entitlements.ts`). Screens: `/munkater/enektar`, `/munkater/liturgia`, `/munkater/csapatok`, `/munkater/naptar`.
 
 | # | Music feature | Their side | Churchy side | Difference | Question / recommendation |
 |---|---|---|---|---|---|
@@ -88,7 +88,7 @@ Churchy side (from `packages/db/src/schema/worship.ts`, `table-scopes.ts`): `hym
 | O12 | Notifications | email (Resend), web push, deliveries, prefs | `packages/email` outbox, `notification_prefs`, `notifications.ts` | | MERGE onto Churchy outbox and prefs; keep web-push subscription table (Churchy push status (?)). |
 | O13 | Media / images | event_images, course_images, avatars, branding | `media` | | KEEP theirs per feature, store via Churchy storage helper. |
 | O14 | app_config | one row per DB | `tenants`, `site_config`, presets | | MERGE: per-tenant row keyed by tenant_id, map fields to site/tenant config, drop duplicated fields (church name, palette, tz, email sender). |
-| O15 | app_modules | ids `songs.pdfs` ... 38 modules | `/admin/modulok`, `lib/plans/modules.ts`, `entitlements(tenant)` | | MERGE: register their 38 ids as sub-modules (see 5, phase 9). |
+| O15 | app_modules | ids `songs.pdfs` ... 38 modules | `/munkater/weboldal/modulok`, `lib/plans/modules.ts`, `entitlements(tenant)` | | MERGE: register their 38 ids as sub-modules (see 5, phase 9). |
 | O16 | Courses | courses, lessons, areas | none (HR/portal has none) | | KEEP (new). |
 | O17 | Scripture | books, verse cache, translations tab | none | | KEEP; licensing question (section 7). |
 | O18 | Projection | themes, controllers, overlay | none | | KEEP. |
@@ -169,13 +169,13 @@ Each phase = one issue-sized agent job (UI/BE parts as separate issues per CLAUD
 | 6 Scripture / psalm | books, verse cache, Bible panel, daily psalm, Károli licensing | 4/5 | licensing answer applied | M |
 | 7 OCR / imports / mixer | tesseract OCR, SongPraise import, mixer | 2/3 | module gated, bundle budget | M |
 | 8 Courses, notifications/push, rights research | courses, email templates -> outbox, web push, nightly research on pg-boss with per-tenant AI key + cost cap | 1, outbox | jobs tested, secrets encrypted | L |
-| 9 Modules, permissions, restyle | 38 module ids -> `/admin/modulok` + `entitlements`; roles -> `can()` actions (see below); restyle all screens to v2 design system; axe 0 serious; docs update | all | DoD complete | L |
+| 9 Modules, permissions, restyle | 38 module ids -> `/munkater/weboldal/modulok` + `entitlements`; roles -> `can()` actions (see below); restyle all screens to v2 design system; axe 0 serious; docs update | all | DoD complete | L |
 
 ### 5.9 Role mapping (proposal)
 `song_admin` -> `music.song.manage` (+ read for members); `event_admin` -> `music.event.manage`; `music_leader` -> `music.live.lead`, `music.setlist.edit`; `course_admin` -> `music.course.manage`; `superadmin` -> tenant admin (Churchy existing admin role). Members: read actions. Add new actions to `packages/policy` + MATRIX.md; UI via `useCan`/`<Can>`. Their `user_access` / `module_enabled` become `can()` + `entitlements`. (Exact Churchy role names to read in phase 9.)
 
 ### 5.10 Module mapping (proposal)
-Their 38 ids (`songs.pdfs`, `sheet.metronome`, `projection.themes`, `events.blocks`, ... `song-rights.research`) become Churchy module toggle ids under a parent `music`; dependency rules (`requires`, `requiresAny`) kept in their registry, evaluated via `entitlements(tenant)`; `/admin/modulok` shows them grouped; "core" items (songs, events, accounts) belong to parent module `music`.
+Their 38 ids (`songs.pdfs`, `sheet.metronome`, `projection.themes`, `events.blocks`, ... `song-rights.research`) become Churchy module toggle ids under a parent `music`; dependency rules (`requires`, `requiresAny`) kept in their registry, evaluated via `entitlements(tenant)`; `/munkater/weboldal/modulok` shows them grouped; "core" items (songs, events, accounts) belong to parent module `music`.
 
 ## 6. Risks
 - Licensed content: Károli Bible text (public domain in HU? text editions may carry licences (?)); scripture cache can store licensed translations; song lyrics/charts of copyrighted songs hosted for many tenants (CCLI/SzJSZ-like licences, per-tenant reporting); song-rights research data is third-party web data. Do not ship real song or rights data in seeds.
@@ -234,7 +234,7 @@ Answers to the open questions. Anything not listed is still open and must be ask
 | Sentry | Whole application, as the LAST step (not in the merge). |
 | Desktop (Electron) | Out of scope; stays in the music repo. |
 | Production data | Migrate later as its own task (after the security core). |
-| Module defaults | Music modules default OFF; owner switches on per church (/admin/modulok), by plan. |
+| Module defaults | Music modules default OFF; owner switches on per church (/munkater/weboldal/modulok), by plan. |
 | Project rules | CLAUDE.md and an ADR may be amended (small edit). |
 | Start | Phase 1 foundation first, then songs. |
 
@@ -367,7 +367,7 @@ Done:
 - Policy actions `music.song.view|manage`, `music.songRights.manage` (MATRIX.md); workspace modules
   `ws.music.songs` (+ `.pdfs .images .scores .sound-files .links .songpraise .ocr`) and
   `ws.music.song-rights`: off by default, a child needs its parent, in every workspace tier (the
-  demo churches switched them on); labels in `/admin/modulok`.
+  demo churches switched them on); labels in `/munkater/weboldal/modulok`.
 - Their hu messages `common, components, songs, songRights, server, modules` folded into `music.*`
   (informal; the catalog test's formal-address check skips `music.`). Their `m.x.y` accessor is
   kept through `apps/web/i18n/music/*` (reads the request's next-intl messages).
@@ -463,7 +463,7 @@ Done:
 - Policy: `music.sheet.personalize` (own capo, key, layout, zoom, marks: every workspace role), the tempo
   save uses `music.song.manage`; all sheet actions are `withPolicy` (`sheet-actions.ts`). MATRIX regenerated.
 - Modules (default off, child needs parent): `ws.music.sheet` (parent `songs`), `.metronome`,
-  `.midi-out` (parent `.metronome`), `.marks`, `.chord-diagrams`; in `/admin/modulok`, every workspace tier,
+  `.midi-out` (parent `.metronome`), `.marks`, `.chord-diagrams`; in `/munkater/weboldal/modulok`, every workspace tier,
   and switched on in the demo churches.
 - Messages `music.sheet` (informal). Chart preview restored in the song form; MusicXML preview on the edit page.
 - New runtime deps (apps/web): `verovio` 6.3.0 (score engraving, WASM, as in the music app), `dompurify`
@@ -782,7 +782,7 @@ volunteers list and replies, edit-song dialog, live-session join link, projectio
   parts after each change notice (`useEditorReload` in `event-controller.tsx`).
 - Actions (`withPolicy`, `*-client` unwrappers): `listQuickAddCatalogAction`, `listRehearsalSongsAction` (module `.quick-add`),
   `eventItemsEditorAction` (`music.event.manage`, the event's areas), `createSongInPlaceAction` (`music.song.manage`).
-- New module `ws.music.projection.quick-add` (child of `ws.music.projection`, default off, in the demo seeds and `/admin/modulok`).
+- New module `ws.music.projection.quick-add` (child of `ws.music.projection`, default off, in the demo seeds and `/munkater/weboldal/modulok`).
 - e2e: the controller's quick add adds a song to the event (axe 0).
 - Left: the rehearsal projection (`?rehearsal`) still waits for the rehearsal page.
 
@@ -847,7 +847,7 @@ become optional per-translation mappings. Hungarian only.
 - Daily psalm: `lib/music/daily-psalm.ts` (the day's psalm number as in the music app, plus `psalmExcerpt`) and `components/music/daily-psalm.tsx`. The text comes
   from **Károli 1908** (`public/bible/karoli1908/Ps.json`): from the first verse on, up to three verses and about 260 characters. The curated RÚF excerpts
   of the music app (`lib/psalms/hu.ts`) are not copied (copyrighted). Shown on the workspace home (Ma) with the module `ws.music.scripture.daily-psalm`
-  (child of `ws.music.scripture`, default off, in the demo seeds and `/admin/modulok`); collapsible per day like in the music app. Messages: reference
+  (child of `ws.music.scripture`, default off, in the demo seeds and `/munkater/weboldal/modulok`); collapsible per day like in the music app. Messages: reference
   "(Károli)", new "failed".
 - Chord sheet: an event sheet (`?event=`, a live session of an event) now shows the event's text items between the songs, in the order of the event
   (`withEventTextItems`, `toSheetText` of the music app; text items of modules that are off are hidden; an event with text items only works too). A scripture reading shows
@@ -862,7 +862,7 @@ become optional per-translation mappings. Hungarian only.
   and `music.songs.images.readText`.
 - UI: "Beolvasás képről" on the chart field of the song form (shows the song's images as page sources) and "Szöveg beolvasása" on each image
   row of the edit page; the result goes into the chart with the existing "Visszavonás" (`BeforeInsert` source `ocr`). Gated by the module
-  `ws.music.songs.ocr` (child of songs, default off, already in the registry, demo seeds and `/admin/modulok`). `MusicModulesProvider` now
+  `ws.music.songs.ocr` (child of songs, default off, already in the registry, demo seeds and `/munkater/weboldal/modulok`). `MusicModulesProvider` now
   merges with its parent and the new `MusicModuleFlags` in the `/munkater` layout gives `songs.ocr` to every page that renders a song form
   (event editor, projection quick add, edit dialog).
 - **Hungarian only** (PLAN 11.1): the engine loads `hun` only; `scripts/copy-tesseract.mjs` copies `hun.traineddata.gz` only and the
@@ -892,7 +892,7 @@ become optional per-translation mappings. Hungarian only.
 - Copied (imports, tokens, strictness edited): `lib/music/mixer/*` (settings, x32, sq, osc, chart-tempo, desktop-bridge, tests), the page
   `/munkater/keverpult` (setup form, `mixer-sync.tsx` with `useMixerSync` / `MixerSyncField`), `vetites/mixer-sync-button.tsx`; the model
   `server/music/models/mixer-settings.ts` now uses `getMusicSupabase()` (table `mixer_settings`, one row per church, RLS).
-- Module `ws.music.mixer` (child of songs, default off, nav "Keverőpult", `/admin/modulok`, demo seeds). The metronome popover shows the
+- Module `ws.music.mixer` (child of songs, default off, nav "Keverőpult", `/munkater/weboldal/modulok`, demo seeds). The metronome popover shows the
   sync field (`ModuleGate id="mixer"`), the projection controller the sync button; both use the flag `mixer` of the page's modules.
 - Policy: `music.mixer.use` (every role; read the setup) and `music.mixer.setup` (leader, music leader), MATRIX regenerated; actions
   `mixerSettingsAction` / `saveMixerSettingsAction` (`withPolicy`, `musicMixer` resolver). The page gate uses `can()`, not role flags.
@@ -906,7 +906,7 @@ become optional per-translation mappings. Hungarian only.
 ## 28. Phase 7c-2: rehearsal page and `?rehearsal` projection; Toaster
 - Toaster: `components/music/ui/toast` (Churchy tokens, base-ui Toast, `lib/music/toast`) is mounted once in the `/munkater` layout, so the
   copied forms show their saved/error toasts ("Elmentve."); the mixer e2e asserts it.
-- Page `/munkater/proba` (nav "Próba", module `ws.music.rehearsal`, child of songs, default off, `/admin/modulok`, demo seeds): copy-edit of the
+- Page `/munkater/proba` (nav "Próba", module `ws.music.rehearsal`, child of songs, default off, `/munkater/weboldal/modulok`, demo seeds): copy-edit of the
   rehearsal route (`rehearsal-builder`, `song-catalog`, `draft` in localStorage, header). The page cache layer of the source (`PageResult`,
   `usePageData`, `StaleCopyNotice`, `page-keys`) is not used: Churchy renders the page on the server (`data.ts`), the builder keeps the draft in the browser.
 - "Save to event": `saveSetlistAction` (`withPolicy` `music.event.manage`, `musicEvents`); an existing event gets the items after its own
@@ -931,7 +931,7 @@ become optional per-translation mappings. Hungarian only.
   `remove_unused_course_images` (the pg_cron bodies, run per tenant by the 8c job). Isolation test added; PGlite bundle regenerated.
 - Policy: `music.course.view` and `music.course.edit` (every role; the model checks, a leader of the groups of a course edits it) and
   `music.course.manage` (leader, or a `course_admin` area role of any group: the resolver names all the actor's groups). MATRIX regenerated.
-- Module `ws.music.courses` (child of songs, `/admin/modulok`, demo seeds, nav "Tudástér"), pages under `/munkater/kepzesek`, image route
+- Module `ws.music.courses` (child of songs, `/munkater/weboldal/modulok`, demo seeds, nav "Tudástér"), pages under `/munkater/kepzesek`, image route
   `/munkater/kepzesek/kep/<path>`; copy-edit of the course models, editor, list and lesson pages; messages `music.courses.*`.
 - `apps/web` now declares `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit` (`^3.34.0`, the versions `packages/ui` already uses; no new
   packages in the lockfile) for the copied rich-text editor. `removed_courses()` replaces the `draft->>title` select (the local PostgREST of
@@ -1034,7 +1034,7 @@ Proposed mapping to ratify: member -> EVERY_ROLE read actions; song_admin/event_
 - Q4: `TenantActor.musicLedAreaIds` (filled by the music actor enricher from `led_area_ids`) and the led-area actions `music.group.manageLed` and `music.course.editLed`, granted only with an area context that contains a led area (no tenant-wide role). `leadsGroups` / `leadsCourseGroups` are now `can()` results. Per-group rights (`canManageGroup` over the led-id set, `can_edit_course` in SQL) stay data-scoped. No SQL changed: no DB or isolation run needed. MATRIX regenerated.
 
 ## 33. Phase 9b: modules review
-- Reviewed all 31 `ws.music.*` modules: ids (`plans/modules.ts`), parent rules (`musicParent`), tiers (every tier with a workspace includes them all, default off), `/admin/modulok` titles and help, the plan labels, demo seeds (`DEMO_MUSIC_MODULES`) and the platform entitlement list (`WS_S50`). All agree; the only fix was the help text of `music_sheet_live` (grammar). Tests: `apps/web/lib/workspace/music-modules.test.ts` (single root, parents registered and acyclic, tiers, titles and help, unique ids) and `packages/data-mock/src/seed/music-modules.test.ts` (seeds contain every music key).
+- Reviewed all 31 `ws.music.*` modules: ids (`plans/modules.ts`), parent rules (`musicParent`), tiers (every tier with a workspace includes them all, default off), `/munkater/weboldal/modulok` titles and help, the plan labels, demo seeds (`DEMO_MUSIC_MODULES`) and the platform entitlement list (`WS_S50`). All agree; the only fix was the help text of `music_sheet_live` (grammar). Tests: `apps/web/lib/workspace/music-modules.test.ts` (single root, parents registered and acyclic, tiers, titles and help, unique ids) and `packages/data-mock/src/seed/music-modules.test.ts` (seeds contain every music key).
 - Noted, not changed (would change access): `ws.music.projection.bible-panel` has the parent `projection` by key prefix but also needs `scripture` (checked in `vetites/layout.tsx` and the editor data; a church with scripture off sees no panel either way). A second parent rule would be a model change; the registry supports one parent only.
 
 ## 34. Phase 9c and 9d: restyle, cleanup, tone

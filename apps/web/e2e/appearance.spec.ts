@@ -7,7 +7,7 @@ import { CHURCHES, axeSeriousOrCritical, switchContext, switchPersona } from "./
  * colour check, home composer, navigation and footer editors) and the three themes on the public
  * site. Demo data lives in the visitor's own session, so every test starts from the seed.
  */
-const BASE = "/admin/megjelenes";
+const BASE = "/munkater/weboldal/megjelenes";
 
 async function asOwner(page: Page, church: string = CHURCHES.catholic) {
   await gotoHome(page);

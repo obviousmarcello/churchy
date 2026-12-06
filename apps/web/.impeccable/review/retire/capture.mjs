@@ -24,7 +24,7 @@ for (const [slug, n] of [
 }
 await page.goto(B + "/demo/szent-tivadar");
 await persona("Tulajdonos");
-await page.goto(B + "/admin/megjelenes");
+await page.goto(B + "/munkater/weboldal/megjelenes");
 await page.waitForSelector("[data-theme-option]");
 console.log(
   "theme options:",

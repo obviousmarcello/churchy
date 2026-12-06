@@ -18,11 +18,11 @@ test.describe("DEMO_MODE off", () => {
   });
 
   test("the visitor is anonymous: no area is open", async ({ page }) => {
-    await page.goto(`${NO_DEMO}/admin`);
+    await page.goto(`${NO_DEMO}/munkater/weboldal`);
     await expect(page.getByTestId("area-no-access")).toBeVisible();
     // The header only has the public main navigation (D-11, D-12), never an app area.
     const nav = page.locator("header nav");
-    for (const area of ["/munkater", "/admin", "/egyhazmegye"]) {
+    for (const area of ["/munkater", "/munkater/weboldal", "/egyhazmegye"]) {
       await expect(nav.locator(`a[href="${area}"]`), area).toHaveCount(0);
     }
     await expect(nav.locator('a[href="/miserend"]')).toHaveCount(1);

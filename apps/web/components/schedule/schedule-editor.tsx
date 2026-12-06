@@ -22,7 +22,7 @@ import {
   TimeInput,
   type SelectOption,
 } from "@churchy/ui";
-import { deletePeriod, saveRules, savePeriod } from "@/app/admin/rend/actions";
+import { deletePeriod, saveRules, savePeriod } from "@/app/munkater/weboldal/rend/actions";
 import { WeekDays } from "@/components/schedule/week-days";
 import { useT } from "@/i18n/client";
 import {

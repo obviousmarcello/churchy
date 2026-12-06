@@ -117,7 +117,7 @@ Plain tegező Hungarian everywhere (finishes the tone pass inside every surface 
 | **Weboldal**         | Hirdetések, Hírek, Események (public), Oldalak, Miserend (+ kivételek), Helyszínek, Munkatársaink, Kérések (+ űrlapok), Megjelenés (+ menü, lábléc, nyitóoldal, kifejezések), Modulok (`/admin/*` content + appearance)                                               |
 | **Beállítások**      | Felhasználók, Csomag, Számlázás, Domain, Egyházmegye kapcsolat, Indítás (onboarding checklist), Értesítések (`/admin/felhasznalok/*`, `/csomag`, `/szamlazas/*`, `/domain`, `/egyhazmegye`, `/inditas`, `/munkater/ertesitesek`)                                      |
 
-**URLs.** Phase 2 keeps every existing URL and changes only the shell, so policies, e2e specs and links keep working. Moving `/admin/*` under one prefix is an **open decision**, done later with redirects or not at all.
+**URLs.** Phase 2 keeps every existing URL and changes only the shell, so policies, e2e specs and links keep working. Decided and done 2026-12-06: `/admin/*` moved under `/munkater` (`/munkater/weboldal/*`, `/munkater/beallitasok/*`), old URLs redirect (308); route map in SDD §11.1.
 
 **Duplicate "Események".** Today both `/admin/esemenyek` (public events) and `/munkater/esemenyek` (internal) exist. Phase 3 decides whether they become one event model with a visibility switch (needs a data-model check against the SDD) or stay separate with clear names.
 

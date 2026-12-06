@@ -35,7 +35,7 @@ The document has two parts: **Part A (§2–§19)** the platform and public webs
 ```mermaid
 flowchart LR
     V[Visitors<br/>látogatók] -->|HTTPS| CDN[CDN / edge cache]
-    E[Church editors<br/>szerkesztők] -->|HTTPS /admin| CDN
+    E[Church editors<br/>szerkesztők] -->|HTTPS /munkater| CDN
     W[Staff & volunteers<br/>PWA /munkater] -->|HTTPS| CDN
     O[Platform operator] -->|HTTPS /platform| CDN
     CDN --> RP[Reverse proxy<br/>on-demand TLS for custom domains]
@@ -98,7 +98,7 @@ Two kinds of host serve each church (FR-108):
 | Host | Serves | Example |
 |---|---|---|
 | **Public domain** — neutral default `<slug>.<semleges-domain>.hu`, or the church's custom domain (paid plan) | Public website only | `szentistvan.<semleges-domain>.hu`, `szentistvan-plebania.hu` |
-| **App domain** — `<slug>.churchy.hu` | `/admin`, `/munkater`, `/belepes` (login); `/` redirects to the public domain | `szentistvan.churchy.hu/munkater` |
+| **App domain** — `<slug>.churchy.hu` | `/munkater` (workspace, website editing and settings), `/belepes` (login); `/` redirects to the public domain | `szentistvan.churchy.hu/munkater` |
 | **Organization app domain** — `<org-slug>.churchy.hu` | Diocesan portal (§19.3, §25.7) | `veszpremi-egyhazmegye.churchy.hu/egyhazmegye` |
 | `platform.churchy.hu` | Platform console | — |
 
@@ -106,7 +106,7 @@ Two kinds of host serve each church (FR-108):
 request.host
   ├─ "<slug>.<semleges-domain>.hu"   → tenant by slug, PUBLIC routes only
   ├─ custom domain (domains table)  → tenant by domain, PUBLIC routes only (www. → primary)
-  ├─ "<slug>.churchy.hu"            → tenant by slug, APP routes only (/admin, /munkater…)
+  ├─ "<slug>.churchy.hu"            → tenant by slug, APP routes only (/munkater…)
   ├─ "<org-slug>.churchy.hu"        → organization, portal routes only
   ├─ "platform.churchy.hu"          → platform console
   └─ unknown                        → 404 "Ez az oldal nem található"
@@ -487,11 +487,29 @@ resolve(tenant, from, to, locationFilter?) -> Service[]:
 - Expansion happens at read time for a bounded window (max 400 days); `exdates` cancel occurrences; single-occurrence overrides stored as child events with `recurrence_id`.
 - iCal feed (`/esemenyek.ics`) and per-event `.ics` generated with `VTIMEZONE` Europe/Budapest.
 
-## 11. Admin application
+## 11. Admin application (the *Weboldal* and *Beállítások* sections of Munkatér)
 
 ### 11.1 Structure
 
-Served at `https://<slug>.churchy.hu/admin` (app domain, §4.1; host-only cookies per church), plus a platform console at `platform.churchy.hu`. The public site shows no admin link; a discreet *„Belépés”* link in the footer can be enabled. Once the workspace (R2) is enabled, `/admin` appears as the **„Weboldal”** section inside the Munkatér navigation (§20) — same login and session.
+There is **one signed-in app, Munkatér**, at `https://<slug>.churchy.hu/munkater` (app domain, §4.1; host-only cookies per church), plus a platform console at `platform.churchy.hu`. Website editing is its **„Weboldal”** section (`/munkater/weboldal/…`) and the church settings are its **„Beállítások”** section (`/munkater/beallitasok/…`) — same shell, login and session, filtered by `can()` and entitlements. There is no separate `/admin` area (owner decision 2026-12-06); every old `/admin/…` URL redirects permanently (308, query string kept) to its new place (`apps/web/lib/legacy-redirects.ts`, served by `next.config.ts` before the app runs). The public site shows no link to the app; a discreet *„Belépés”* link in the footer can be enabled.
+
+**Route map** (former `/admin` → Munkatér):
+
+| Former route | New route | Note |
+|---|---|---|
+| `/admin` (dashboard) | `/munkater/weboldal` | Website overview (drafts, quick tasks, warnings). Not merged into *Ma* (`/munkater`, the personal home): different content. *Ma* shows the website warnings to editors and links here. |
+| `/admin/hirdetesek` (+ `uj`, `[id]`, `[id]/elonezet`) | `/munkater/weboldal/hirdetesek/…` | Weekly announcements. Distinct from `/munkater/esemenyek/hirdetesek`, the announcement *sources* of the events. |
+| `/admin/hirek`, `/oldalak` (same sub-routes) | `/munkater/weboldal/hirek/…`, `/oldalak/…` | |
+| `/admin/esemenyek/…` | `/munkater/esemenyek/…` | Merged with the internal events (ADR-9); `/admin/esemenyek/:id` → `/munkater/esemenyek/:id/szerkesztes`. |
+| `/admin/rend` (+ `kivetel`) | `/munkater/weboldal/rend/…` | Schedule rules and exceptions. |
+| `/admin/helyszinek`, `/munkatarsak` | `/munkater/weboldal/helyszinek/…`, `/munkatarsak/…` | |
+| `/admin/kerelmek` (+ `urlapok/…`) | `/munkater/weboldal/kerelmek/…` | Request inbox and form builder. |
+| `/admin/megjelenes` (+ `menu`, `lablec`, `nyitooldal`, `kifejezesek`) | `/munkater/weboldal/megjelenes/…` | |
+| `/admin/modulok` | `/munkater/weboldal/modulok` | |
+| `/admin/felhasznalok` (+ `uj`, `[id]`) | `/munkater/beallitasok/felhasznalok/…` | |
+| `/admin/csomag`, `/szamlazas` (+ `fizetes/[id]/…`) | `/munkater/beallitasok/csomag`, `/szamlazas/…` | |
+| `/admin/domain`, `/egyhazmegye`, `/inditas` | `/munkater/beallitasok/domain`, `/egyhazmegye`, `/inditas` | `/munkater/beallitasok/egyhazmegye` is the parish side of the diocesan link; the diocesan portal itself stays at `/egyhazmegye`. |
+| `/admin/termek` (+ `uj`, `[id]`, `blokkok/…`) | `/munkater/beallitasok/termek/…` | Room *setup* (catalog CRUD, service → room blocks). Differs from `/munkater/foglalas/termek` (the read-only room catalog used when booking) and `/munkater/termek/foglalasok/[id]` (a booking), so it is not merged. |
 
 ```
 Vezérlőpult (dashboard)
@@ -580,7 +598,7 @@ sequenceDiagram
 
 - **Impresszum generator** (C-01): structured fields in *Beállítások → Jogi adatok*; page rendered from a template including platform-operator/hosting data automatically.
 - **Privacy notice generator** (C-02): template with sections (controller, purposes, legal bases, retention, processors, rights, NAIH complaint route); church fills controller data; processors list is injected by the platform. Version-hashed; consent records store the hash.
-- **No-cookie default** (C-04): session cookies only on `/admin`. Public pages set no cookies. Embeds use a click-to-load facade (*„A videó megtekintéséhez kattintson. A YouTube sütiket helyezhet el.”*); consent remembered in `localStorage` per provider.
+- **No-cookie default** (C-04): session cookies only on the app routes (`/munkater`, `/egyhazmegye`). Public pages set no cookies. Embeds use a click-to-load facade (*„A videó megtekintéséhez kattintson. A YouTube sütiket helyezhet el.”*); consent remembered in `localStorage` per provider.
 - **Analytics** (optional): self-hosted, cookieless (e.g. Plausible-style) aggregated page views; shown in the dashboard.
 - **Data subject requests**: admin can search requests by reference number and delete; export of a single request.
 - **Photo consent** (C-06): upload dialog asks *„Felismerhető személyek szerepelnek a képen? Rendelkezik a hozzájárulásukkal?”*; flag stored per image.
@@ -691,7 +709,7 @@ Flows:
 
 ### 20.1 Placement
 
-- Same Next.js app, same tenant resolution (§4) and same login, at **`https://<slug>.churchy.hu/munkater`** (app domain). The website CMS (`/admin`) becomes the *Weboldal* section inside it for users with website roles.
+- Same Next.js app, same tenant resolution (§4) and same login, at **`https://<slug>.churchy.hu/munkater`** (app domain). The website CMS (formerly `/admin`) is the *Weboldal* section (`/munkater/weboldal`) and the church settings are the *Beállítások* section (`/munkater/beallitasok`) inside it for users with website roles (§11.1 has the route map).
 - Workspace modules are tenant-level flags (plan-dependent), parallel to the website modules in §5.5:
 
 ```ts
@@ -1145,10 +1163,9 @@ All tables carry `tenant_id` and RLS policies (§4.2); the isolation suite (D-03
 ```
 churchy/
 ├─ apps/
-│  └─ web/                    # Next.js: public sites, /admin, platform console
+│  └─ web/                    # Next.js: public sites, /munkater (incl. website editing), platform console
 │     ├─ app/(public)/…
-│     ├─ app/admin/…
-│     ├─ app/munkater/…       # workspace (R2): ma, naptar, szolgalatok, termek, keresek…
+│     ├─ app/munkater/…       # Munkatér: ma, naptar, termek, keresek… (R2), weboldal/ and beallitasok/ (website editing, settings)
 │     ├─ app/egyhazmegye/…    # diocesan HR portal (R2)
 │     ├─ app/platform/…
 │     └─ middleware.ts        # tenant resolution

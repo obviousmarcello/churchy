@@ -165,7 +165,13 @@ test.describe("generated demo website", () => {
     expect((await request.get(`/piszkozat/${"A".repeat(22)}/weboldal/hirek`)).status()).toBe(404);
     expect((await request.get(`/piszkozat/nincs-ilyen/weboldal`)).status()).toBe(404);
     // Platform areas are never served under a site's base path.
-    for (const path of ["/admin", "/munkater", "/belepes", "/piszkozat/x", "/term/giving"]) {
+    for (const path of [
+      "/munkater/weboldal",
+      "/munkater",
+      "/belepes",
+      "/piszkozat/x",
+      "/term/giving",
+    ]) {
       expect((await request.get(`/piszkozat/${token}/weboldal${path}`)).status(), path).toBe(404);
     }
     // Features the draft does not contain are not there (events, staff, giving are off).

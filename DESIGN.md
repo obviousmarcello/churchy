@@ -303,7 +303,7 @@ components:
 # Design System: Churchy (product world)
 
 <!-- Scope: Churchy's PRODUCT world (the `[data-ui="admin"]` variant, packages/themes/src/css/admin.css): the platform pages (`/`, `/belepes`, `/site-builder-info`, `/piszkozat/[token]`), onboarding (`/uj-egyhaz`), and the signed-in app and portals. The church public-site worlds are separate: Tábla (`[data-theme="tabla"]`, tabla.css) and Újság (`[data-theme="ujsag"]`, ujsag.css) are documented in the section "Church public-site worlds" below and use their own tokens, not these. The retired themes klasszikus, letisztult and kozossegi (retired 2026-12-04) have no stylesheet; stored configs that still carry them are mapped on read (see that section). The miniature church site inside the landing preview pictures a church page, so it deliberately stays light and does not follow the product tokens. -->
-<!-- Merge 2026-12-01 (Phase 2 of the redesign): adds the signed-in app, Munkatér (`/munkater/*` and `/admin/*` as one app; website editing is its Weboldal section), derived from the shipped shell (apps/web/components/app/) and daily screens. Existing tokens unchanged. -->
+<!-- Merge 2026-12-01 (Phase 2 of the redesign): adds the signed-in app, Munkatér (`/munkater/*` is one app; website editing, formerly `/admin/*`, is its Weboldal section at `/munkater/weboldal`), derived from the shipped shell (apps/web/components/app/) and daily screens. Existing tokens unchanged. -->
 
 ## Overview
 
@@ -363,7 +363,7 @@ Tinted neutrals plus one accent: a quiet green-grey field where a single deep gr
 
 **The Opt-In Dark Rule.** Dark mode exists only where a surface sets `data-scheme="auto"` (follows the device) or `data-scheme="dark"` on its `AdminScope`. The app shell and platform pages set it; a standalone surface outside them stays light until its dark look has been reviewed.
 
-**The Dark-Follows-The-Device Rule.** The signed-in app follows the device's colour scheme: the app shell's `AdminScope` carries `data-scheme="auto"` for Weboldal (`/admin`) and Munkatér (`/munkater`) alike, as do the platform pages. This was verified on full-page dark captures of both (Phase 3 for Weboldal, Phase 4 for Munkatér), so a new screen inherits dark mode and ships only with its own dark capture checked. Church previews are the exception inside dark: they picture the public site, so they keep the church's light theme, dimmed to 86 % (`data-site-miniature`).
+**The Dark-Follows-The-Device Rule.** The signed-in app follows the device's colour scheme: the app shell's `AdminScope` carries `data-scheme="auto"` for Weboldal (`/munkater/weboldal`) and the rest of Munkatér (`/munkater`) alike, as do the platform pages. This was verified on full-page dark captures of both (Phase 3 for Weboldal, Phase 4 for Munkatér), so a new screen inherits dark mode and ships only with its own dark capture checked. Church previews are the exception inside dark: they picture the public site, so they keep the church's light theme, dimmed to 86 % (`data-site-miniature`).
 
 **The Church Tile Rule.** Inside Munkatér the church's own primary colour appears in exactly one place: the 32 px monogram tile (6 px radius, 15 px bold initials) beside the church name. Its text colour is chosen by contrast (`readableTextOn(color, "#ffffff", "#131a16")`), never fixed. The church colour never tints navigation, buttons or current state; those stay Parish Green.
 

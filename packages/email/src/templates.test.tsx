@@ -14,7 +14,10 @@ import { catalog, contextFor, type TestDenomination } from "./testing";
 
 /** Realistic params per template, as the mock adapter writes them to the outbox. */
 const PARAMS: Record<EmailTemplateKey, EmailParams> = {
-  "request.officeNotification": { reference: "KER-2026-0042", link: "/admin/kerelmek/req-m1" },
+  "request.officeNotification": {
+    reference: "KER-2026-0042",
+    link: "/munkater/weboldal/kerelmek/req-m1",
+  },
   "request.confirmation": { reference: "KER-2026-0042" },
   "hr.ticketCreated": { reference: "HR-2026-0007", link: "/munkater/hr/hr-m1" },
   "hr.ticketReceived": { reference: "HR-2026-0007", link: "/munkater/hr/hr-m1" },
@@ -59,7 +62,7 @@ const PARAMS: Record<EmailTemplateKey, EmailParams> = {
     link: "/munkater/esemenyek/ev-1",
   },
   "member.invitation": { link: "/belepes" },
-  "billing.paymentFailed": { link: "/admin/elofizetes" },
+  "billing.paymentFailed": { link: "/munkater/beallitasok/szamlazas" },
   "contact.message": {
     reference: "KAP-2026-0007",
     name: "Minta Mária",
@@ -319,8 +322,8 @@ describe("contact.message", () => {
 describe("links", () => {
   it("accepts app paths only", () => {
     const base = "https://demo.churchy.test";
-    expect(absoluteLink("/admin/kerelmek/1", base)).toBe(
-      "https://demo.churchy.test/admin/kerelmek/1",
+    expect(absoluteLink("/munkater/weboldal/kerelmek/1", base)).toBe(
+      "https://demo.churchy.test/munkater/weboldal/kerelmek/1",
     );
     for (const bad of [
       "https://evil.example/x",
@@ -369,7 +372,11 @@ describe("request and HR mails carry only reference, category and link", () => {
   for (const key of REFERENCE_ONLY_TEMPLATES) {
     describe(key, () => {
       const reference = "KER-2026-0042";
-      const params: EmailParams = { reference, link: "/admin/kerelmek/req-m1", ...SECRETS };
+      const params: EmailParams = {
+        reference,
+        link: "/munkater/weboldal/kerelmek/req-m1",
+        ...SECRETS,
+      };
 
       it("never reads any param except reference and link", async () => {
         const read = new Set<string>();
@@ -407,8 +414,10 @@ describe("request and HR mails carry only reference, category and link", () => {
         expect(visibleText(mail.html)).toContain(category);
         expect(mail.text).toContain(category);
         if (key !== "request.confirmation") {
-          expect(mail.link).toBe("https://demo.churchy.test/admin/kerelmek/req-m1");
-          expect(mail.html).toContain("https://demo.churchy.test/admin/kerelmek/req-m1");
+          expect(mail.link).toBe("https://demo.churchy.test/munkater/weboldal/kerelmek/req-m1");
+          expect(mail.html).toContain(
+            "https://demo.churchy.test/munkater/weboldal/kerelmek/req-m1",
+          );
         }
 
         for (const secret of Object.values(SECRETS)) {

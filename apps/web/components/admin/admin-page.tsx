@@ -17,7 +17,7 @@ export interface Crumb {
  */
 export async function AdminBreadcrumbs({ trail }: { trail: readonly Crumb[] }) {
   const t = await getT("admin.shell");
-  const crumbs: Crumb[] = [{ label: t("dashboard"), href: "/admin" }, ...trail];
+  const crumbs: Crumb[] = [{ label: t("dashboard"), href: "/munkater/weboldal" }, ...trail];
   return (
     <nav aria-label={t("breadcrumbs")} data-testid="admin-breadcrumbs">
       <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 p-0 text-fs-2 text-muted">
@@ -91,7 +91,7 @@ export async function AdminNoAccess() {
         <p>{t("noAccessBody")}</p>
       </Alert>
       <p className="mt-4">
-        <ButtonLink href="/admin" variant="outline">
+        <ButtonLink href="/munkater/weboldal" variant="outline">
           {t("backToDashboard")}
         </ButtonLink>
       </p>
@@ -101,11 +101,11 @@ export async function AdminNoAccess() {
 
 /**
  * The standard admin screen: breadcrumbs, `AdminHeader`, then the content. Every admin route
- * renders inside `app/admin/layout.tsx` (sidebar, top bar), so this only provides the page body.
+ * renders inside `app/munkater/layout.tsx` (sidebar, top bar), so this only provides the page body.
  *
  * ```tsx
  * <AdminPage title={t("title")} section="news" breadcrumbs={[{ label: t("title") }]}
- *            actions={<ButtonLink href="/admin/hirek/uj">{t("new")}</ButtonLink>}>
+ *            actions={<ButtonLink href="/munkater/weboldal/hirek/uj">{t("new")}</ButtonLink>}>
  *   <DataTable … />
  * </AdminPage>
  * ```

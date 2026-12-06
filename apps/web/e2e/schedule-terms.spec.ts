@@ -24,15 +24,15 @@ function nextSunday(): string {
 test.describe("schedule: access", () => {
   test("the office may edit the schedule, the editor role may not", async ({ page }) => {
     await openAs(page, "szerkeszto");
-    for (const path of ["/admin/rend", "/admin/rend/kivetel"]) {
+    for (const path of ["/munkater/weboldal/rend", "/munkater/weboldal/rend/kivetel"]) {
       await page.goto(path);
       await expect(page.getByTestId("area-no-access")).toBeVisible();
       await expect(page.getByTestId("schedule-editor")).toHaveCount(0);
     }
     await switchPersona(page, "iroda");
-    await page.goto("/admin/rend");
+    await page.goto("/munkater/weboldal/rend");
     await expect(page.getByTestId("schedule-editor")).toBeVisible();
-    await page.goto("/admin/rend/kivetel");
+    await page.goto("/munkater/weboldal/rend/kivetel");
     await expect(page.getByTestId("exception-flow")).toBeVisible();
   });
 });
@@ -42,7 +42,7 @@ test.describe("schedule: weekly editor", () => {
     page,
   }) => {
     await openAs(page, "iroda");
-    await page.goto("/admin/rend");
+    await page.goto("/munkater/weboldal/rend");
     await expect(page.getByTestId("rules-save")).toBeDisabled();
     await expect(page.getByTestId("preview-changes")).toContainText("nincs hatása");
 
@@ -69,7 +69,7 @@ test.describe("schedule: weekly editor", () => {
 
   test("blocks a bad time and shows the problem on the row", async ({ page }) => {
     await openAs(page, "iroda");
-    await page.goto("/admin/rend");
+    await page.goto("/munkater/weboldal/rend");
     await page.getByTestId("add-rule-3").click();
     const row = page.locator('[data-weekday="3"]').getByTestId("rule-row").last();
     await row.getByLabel("Időpont").fill("");
@@ -79,7 +79,7 @@ test.describe("schedule: weekly editor", () => {
 
   test("adds a seasonal period with dates and priority", async ({ page }) => {
     await openAs(page, "iroda");
-    await page.goto("/admin/rend");
+    await page.goto("/munkater/weboldal/rend");
     await page.getByTestId("period-new").click();
     const form = page.getByTestId("period-form");
     await form.getByLabel("Időszak neve").fill("Adventi rend");
@@ -100,7 +100,7 @@ test.describe("schedule: exceptions", () => {
   test("cancel a service with a reason: preview, save, public schedule", async ({ page }) => {
     const date = nextSunday();
     await openAs(page, "iroda");
-    await page.goto("/admin/rend/kivetel");
+    await page.goto("/munkater/weboldal/rend/kivetel");
     await page.getByLabel("Nap", { exact: true }).fill(date);
     const services = page.getByTestId("exception-services").getByRole("checkbox");
     await expect(services.first()).toBeVisible();
@@ -121,7 +121,7 @@ test.describe("schedule: exceptions", () => {
   test("a change needs a reason; an extra service can be added", async ({ page }) => {
     const date = nextSunday();
     await openAs(page, "iroda");
-    await page.goto("/admin/rend/kivetel");
+    await page.goto("/munkater/weboldal/rend/kivetel");
     await page.getByLabel("Nap", { exact: true }).fill(date);
     await page.getByRole("radio", { name: /Rendkívüli alkalom/ }).check();
     await page.getByRole("textbox", { name: "Időpont" }).fill("19:15");
@@ -136,7 +136,7 @@ test.describe("schedule: exceptions", () => {
 
   test("a holiday template proposes the days and applies them", async ({ page }) => {
     await openAs(page, "iroda");
-    await page.goto("/admin/rend/kivetel");
+    await page.goto("/munkater/weboldal/rend/kivetel");
     await page.getByTestId("template-christmas").click();
     await expect(page.getByTestId("template-preview").getByRole("checkbox")).toHaveCount(3);
     await page.getByTestId("template-apply").click();
@@ -146,7 +146,7 @@ test.describe("schedule: exceptions", () => {
 
   test("axe: no serious or critical violations", async ({ page }) => {
     await openAs(page, "iroda");
-    for (const path of ["/admin/rend", "/admin/rend/kivetel"]) {
+    for (const path of ["/munkater/weboldal/rend", "/munkater/weboldal/rend/kivetel"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
       expect(await axeSeriousOrCritical(page)).toEqual([]);
@@ -155,7 +155,7 @@ test.describe("schedule: exceptions", () => {
 });
 
 test.describe("terms and presets", () => {
-  const TERMS = "/admin/megjelenes/kifejezesek";
+  const TERMS = "/munkater/weboldal/megjelenes/kifejezesek";
 
   test("a visitor and an editor get no access", async ({ page }) => {
     await page.goto(TERMS);

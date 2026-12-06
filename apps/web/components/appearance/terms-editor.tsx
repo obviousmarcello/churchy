@@ -5,7 +5,11 @@ import { useMemo, useState, useTransition, type ReactNode } from "react";
 import type { Denomination, ModuleKey, TermForms } from "@churchy/contracts";
 import type { TermKey } from "@churchy/presets";
 import { Alert, Badge, Button, Input, Select } from "@churchy/ui";
-import { changeDenomination, resetTerm, saveTerm } from "@/app/admin/megjelenes/terms-actions";
+import {
+  changeDenomination,
+  resetTerm,
+  saveTerm,
+} from "@/app/munkater/weboldal/megjelenes/terms-actions";
 import { useT } from "@/i18n/client";
 import {
   draftFromForms,

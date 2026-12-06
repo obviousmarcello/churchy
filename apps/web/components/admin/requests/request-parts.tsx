@@ -23,8 +23,8 @@ export async function RequestStatusBadge({ status }: { status: RequestStatus }) 
 export async function RequestsTabs({ current }: { current: "inbox" | "forms" }) {
   const t = await getT("admin.requests.tabs");
   const tabs = [
-    { id: "inbox", href: "/admin/kerelmek", label: t("inbox") },
-    { id: "forms", href: "/admin/kerelmek/urlapok", label: t("forms") },
+    { id: "inbox", href: "/munkater/weboldal/kerelmek", label: t("inbox") },
+    { id: "forms", href: "/munkater/weboldal/kerelmek/urlapok", label: t("forms") },
   ] as const;
   return (
     <nav aria-label={t("label")} data-testid="requests-tabs">

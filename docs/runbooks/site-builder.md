@@ -64,7 +64,7 @@ demo persona *Üzemeltető* does); until then the console is reachable in demo m
   every page and post) **in the same transaction**. Everything lands unpublished. Needs the owner's `auth.users` id.
   Migration 0027 admits those INSERTs for a tenant created in the last ten minutes only.
 - **Existing church** (owner): the operator creates the draft with a target church; the owner applies it in *Beállítás*
-  (`/admin/inditas`) under their own context through the repositories (`applyDraftWithRepositories`): additive only (slugs
+  (`/munkater/beallitasok/inditas`) under their own context through the repositories (`applyDraftWithRepositories`): additive only (slugs
   get a suffix, an existing announcement week is skipped, the schedule is only filled when empty, identity and theme stay),
   unpublished. The draft is read through the platform role filtered by `target_tenant_id` (no tenant-role grant on drafts).
   No impersonation anywhere.

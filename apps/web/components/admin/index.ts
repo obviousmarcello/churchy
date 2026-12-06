@@ -10,7 +10,7 @@
  *   `Textarea`, `Checkbox` from `@churchy/ui` for standard ones.
  * - `SectionPlaceholder` — "coming soon" body of a section that is not built yet.
  *
- * The frame itself (top bar, sidebar, mobile menu) comes from `app/admin/layout.tsx`; pages never
+ * The frame itself (top bar, sidebar, mobile menu) comes from `app/munkater/layout.tsx`; pages never
  * render it. Strings come from `messages/hu.json` (`admin.*`), formatting from `@churchy/ui`
  * (`FormattedDate`, …); mutations use `withPolicy()` (`server/policy.ts`).
  */

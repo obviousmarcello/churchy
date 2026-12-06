@@ -78,7 +78,7 @@ test("the route list is read from the app directory", () => {
   expect(ROUTES).toEqual(
     expect.arrayContaining([
       "/",
-      "/admin",
+      "/munkater/weboldal",
       "/munkater",
       "/egyhazmegye",
       "/fejlesztes/komponensek",

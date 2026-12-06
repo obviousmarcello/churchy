@@ -201,7 +201,7 @@ Server components unless marked _client_.
   breadcrumbs={
     <Breadcrumbs
       label={t("breadcrumbs")}
-      items={[{ label: t("news"), href: "/admin/hirek" }, { label: post.title }]}
+      items={[{ label: t("news"), href: "/munkater/weboldal/hirek" }, { label: post.title }]}
     />
   }
   title={post.title}

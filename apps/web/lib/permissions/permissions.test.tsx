@@ -64,7 +64,7 @@ describe("client helpers", () => {
 
 const items: PermissionNavItem[] = [
   { id: "public", label: "Public", href: "/" },
-  { id: "admin", label: "Admin", href: "/admin", requires: { action: "site.delete" } },
+  { id: "admin", label: "Admin", href: "/munkater/weboldal", requires: { action: "site.delete" } },
   {
     id: "content",
     label: "Content",

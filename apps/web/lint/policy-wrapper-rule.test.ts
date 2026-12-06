@@ -16,7 +16,7 @@ async function messages(code: string, file: string) {
   return r?.messages.filter((m) => m.ruleId === RULE) ?? [];
 }
 
-const ACTIONS = "apps/web/app/admin/fixture/actions.ts";
+const ACTIONS = "apps/web/app/munkater/weboldal/fixture/actions.ts";
 const ROUTE = "apps/web/app/api/fixture/route.ts";
 const IMPORT = `import { withPolicy, withPolicyRoute, publicAction, publicRoute, demoAction } from "@/server/policy";\n`;
 
@@ -36,7 +36,7 @@ const unwrapped: Record<string, [string, string]> = {
   "export all": [`"use server";\nexport * from "./other";`, ACTIONS],
   "inline server action": [
     `export function Form() {\n  async function save() {\n    "use server";\n  }\n  return save;\n}`,
-    "apps/web/app/admin/fixture/page.tsx",
+    "apps/web/app/munkater/weboldal/fixture/page.tsx",
   ],
   "route POST function": [`export async function POST() { return new Response(); }`, ROUTE],
   "route DELETE arrow": [`export const DELETE = async () => new Response();`, ROUTE],

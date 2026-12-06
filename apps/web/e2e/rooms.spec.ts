@@ -146,7 +146,7 @@ test.describe("Ismétlődő foglalás és szolgálati blokk (D-61)", () => {
 
 test.describe("Terem-katalógus admin", () => {
   test("rooms, service blocks and axe", async ({ page }) => {
-    await as(page, "tulajdonos", "/admin/termek");
+    await as(page, "tulajdonos", "/munkater/beallitasok/termek");
     await expect(page.getByTestId("room-row").first()).toBeVisible();
     await expect(page.getByTestId("service-blocks")).toBeVisible();
     expect(await axeSeriousOrCritical(page)).toEqual([]);
@@ -154,8 +154,8 @@ test.describe("Terem-katalógus admin", () => {
     await page.getByLabel("Név", { exact: true }).fill("Próbaterem");
     await page.getByLabel("Befogadóképesség (fő)").fill("12");
     await page.getByRole("button", { name: "Létrehozás" }).click();
-    await expect(page).toHaveURL(/\/admin\/termek\/.+mentve=1/);
-    await page.goto("/admin/termek");
+    await expect(page).toHaveURL(/\/munkater\/beallitasok\/termek\/.+mentve=1/);
+    await page.goto("/munkater/beallitasok/termek");
     await expect(page.getByTestId("rooms-list")).toContainText("Próbaterem");
   });
 });

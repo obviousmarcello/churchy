@@ -31,7 +31,7 @@ Applies to every deliverable in addition to its own AC:
 
 1. Code merged to `main` via reviewed PR; CI green (lint, typecheck, unit, integration, E2E).
 2. All user-visible strings in `messages/hu.json`; no hard-coded Hungarian or English UI text in components (checked by lint rule).
-3. New public/admin/workspace routes pass axe-core with **0 serious/critical** violations.
+3. New public and Munkatér (website editing, workspace) routes pass axe-core with **0 serious/critical** violations.
 4. New domain logic has unit tests; overall domain coverage stays **≥ 80 %**.
 5. No new high/critical vulnerabilities in dependency or image scans.
 6. Feature works on the three demo tenants (Catholic, Reformed, Baptist) where applicable — for R2 including their seeded workspace data (staff, volunteers, teams, rooms, songs, plans, HR categories).
