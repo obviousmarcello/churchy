@@ -7,7 +7,15 @@ import type { WorkspaceModuleKey } from "@churchy/contracts";
  * `entitlements(tenant)`; it must never read plan keys anywhere else (CLAUDE.md).
  */
 
-export const SETUP_MODULE_IDS = ["calendar", "rooms", "worship", "hr", "diocese"] as const;
+export const SETUP_MODULE_IDS = [
+  "calendar",
+  "directory",
+  "teams",
+  "rooms",
+  "worship",
+  "hr",
+  "diocese",
+] as const;
 export type SetupModuleId = (typeof SETUP_MODULE_IDS)[number];
 
 export interface SetupModule {
@@ -20,6 +28,8 @@ export interface SetupModule {
 
 export const SETUP_MODULES: readonly SetupModule[] = [
   { id: "calendar", keys: ["ws.calendar"], sensitive: false },
+  { id: "directory", keys: ["ws.directory"], sensitive: false },
+  { id: "teams", keys: ["ws.teams"], sensitive: false },
   { id: "rooms", keys: ["ws.rooms"], sensitive: false },
   { id: "worship", keys: ["ws.worship", "ws.rota"], sensitive: false },
   { id: "hr", keys: ["ws.hr", "ws.hr.leave"], sensitive: true },
@@ -38,6 +48,8 @@ export function setupEntitlements(plan: SetupPlan): SetupEntitlements {
   const included = plan === "munkater";
   return {
     calendar: included,
+    directory: included,
+    teams: included,
     rooms: included,
     worship: included,
     hr: included,

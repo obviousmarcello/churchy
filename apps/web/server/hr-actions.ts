@@ -15,6 +15,7 @@ import type { FormState } from "@/lib/admin/content-form";
 import { getT } from "@/i18n/server";
 import { logConfidentialRead } from "@/server/hr-audit";
 import { accessOf, chainOf, getHrEnv, ticketResource } from "@/server/hr";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -42,6 +43,7 @@ async function loadTicket(scope: PolicyScope, id: string) {
 
 /** Policy resource of an existing ticket (`null` → 404). */
 async function forTicket(scope: PolicyScope, id: string, ..._rest: unknown[]) {
+  if (!(await moduleOnFor("ws.hr"))) return null;
   const loaded = await loadTicket(scope, id);
   const { tenantId } = await getRequestContext();
   return loaded === null || tenantId === undefined
@@ -54,6 +56,7 @@ async function forTicket(scope: PolicyScope, id: string, ..._rest: unknown[]) {
 // ---------------------------------------------------------------------------------------------
 
 async function forCategory(scope: PolicyScope, categoryId: string, ..._rest: unknown[]) {
+  if (!(await moduleOnFor("ws.hr"))) return null;
   const repos = await getRequestRepositories();
   const category = (await repos.hr.listCategories(scope.ctx)).find(
     (c) => c.id === categoryId && c.active,

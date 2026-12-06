@@ -8,6 +8,7 @@ import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import { qrSvg, supportDetails } from "@/lib/giving";
 import { TERM_ROUTE_HEADER, termRoutePath } from "@/lib/term-routes";
+import { requirePublicModule } from "@/server/plans";
 import { getPublicSite } from "@/server/public-seo";
 import { PublicPageHeader } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
@@ -21,8 +22,10 @@ import { getSiteHref } from "@/server/site-base";
  */
 
 async function load() {
+  // Switch **and** plan (D-25, D-87).
+  await requirePublicModule("giving");
   const site = await getPublicSite();
-  if (site === null || !site.config.modules.giving) return null;
+  if (site === null) return null;
   return {
     church: site.tenant.name,
     details: supportDetails(site.config.giving, site.tenant.name, new Date()),

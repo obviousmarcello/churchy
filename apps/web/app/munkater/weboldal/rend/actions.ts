@@ -10,6 +10,7 @@ import {
   isContractError,
 } from "@churchy/contracts";
 import type { SchedulePeriodInput, ServiceExceptionInput } from "@churchy/contracts";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 
@@ -23,9 +24,14 @@ import { getRequestRepositories } from "@/server/repositories";
 export type ScheduleSaveResult =
   { ok: true; id?: string } | { ok: false; error: "invalid" | "notFound" };
 
-/** The request's church as the policy resource; `null` (404) outside a church context. */
-const tenantResource = ({ context }: PolicyScope) =>
-  context.tenantId === undefined ? null : { tenantId: context.tenantId };
+/**
+ * The request's church as the policy resource; `null` (404) outside a church context or while
+ * the schedule module is off (D-25).
+ */
+const tenantResource = async ({ context }: PolicyScope) =>
+  context.tenantId === undefined || !(await moduleOnFor("schedule"))
+    ? null
+    : { tenantId: context.tenantId };
 
 async function run(write: () => Promise<string | void>): Promise<ScheduleSaveResult> {
   let id: string | void;

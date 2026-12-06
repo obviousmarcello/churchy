@@ -7,6 +7,7 @@ import { requireEventsPageUser } from "@/server/music/auth";
 import { redirect, notFound } from "next/navigation";
 import { canServer } from "@/lib/permissions/server";
 import { adminData } from "@/server/content-admin";
+import { requireModule } from "@/server/modules";
 import { loadEventRights } from "@/server/event-editor";
 import { getMemberEnv } from "@/server/workspace";
 import { loadEventPage } from "../editor/data";
@@ -69,6 +70,8 @@ async function planOf(eventId: string): Promise<{ planId: string | null; canCrea
 
 /** A website event opens in the editor; an unknown (or unseen) event is a 404. */
 async function websiteEvent(id: string): Promise<never> {
+  // Website events belong to the events module (switch and plan, D-25).
+  await requireModule("events");
   const { ctx, repos } = await adminData();
   if ((await repos.events.get(ctx, id)) === null) notFound();
   redirect(`/munkater/esemenyek/${id}/szerkesztes`);

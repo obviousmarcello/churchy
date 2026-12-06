@@ -9,6 +9,7 @@ import type { DayContextFn } from "@churchy/schedule";
 import { Alert, PageShell } from "@churchy/ui";
 import { BoardPageTitle } from "@/components/tabla/board-header";
 import { BoardScheduleWeek } from "@/components/tabla/schedule-board";
+import { requirePublicModule } from "@/server/plans";
 import { publicThemeStructure } from "@/server/public-theme";
 import { BulletinPageTitle } from "@/components/ujsag/page-title";
 import { BulletinScheduleWeek } from "@/components/ujsag/schedule-week";
@@ -89,7 +90,8 @@ export default async function ServiceSchedulePage({
     denomination: tenant.denomination,
     siteConfig: tenant.siteConfig,
   });
-  if (!config.modules.schedule) notFound();
+  // Switch **and** plan (D-25, D-87); `config` above is the church's own, without the plan.
+  await requirePublicModule("schedule");
 
   const basePath = termRoutePath(t, "serviceSchedule");
   const now = new Date();

@@ -26,9 +26,20 @@ import type { PageBlockSpec } from "./types";
 
 const WS_MODULES: Record<string, WorkspaceModuleKey[]> = {
   none: [],
-  s50: ["ws.calendar", "ws.rooms", "ws.worship", "ws.rota", "ws.hr", "ws.hr.leave"],
+  s50: [
+    "ws.calendar",
+    "ws.directory",
+    "ws.teams",
+    "ws.rooms",
+    "ws.worship",
+    "ws.rota",
+    "ws.hr",
+    "ws.hr.leave",
+  ],
   m150: [
     "ws.calendar",
+    "ws.directory",
+    "ws.teams",
     "ws.rooms",
     "ws.worship",
     "ws.rota",
@@ -39,6 +50,8 @@ const WS_MODULES: Record<string, WorkspaceModuleKey[]> = {
   ],
   l300: [
     "ws.calendar",
+    "ws.directory",
+    "ws.teams",
     "ws.rooms",
     "ws.worship",
     "ws.rota",

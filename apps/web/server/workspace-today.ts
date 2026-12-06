@@ -1,8 +1,10 @@
 import type { BookingStatus, HrTicketStatus } from "@churchy/contracts";
 import { addDays, startOfIsoWeek } from "@churchy/hu";
 import { can } from "@churchy/policy";
-import { buildEntries, groupByDay, type CalendarEntry } from "@/lib/workspace/calendar";
+import { buildEntries, groupByDay, type CalendarEntry, type Layer } from "@/lib/workspace/calendar";
 import { tierStatus, type TierStatus } from "@/lib/workspace/plan-tier";
+import { getRequestEntitlements } from "@/server/entitlements";
+import { getModuleState } from "@/server/modules";
 import { loadCalendarSources, type WorkspaceEnv } from "@/server/workspace";
 
 /**
@@ -52,24 +54,28 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
   const horizon = addDays(today, 60);
   const windowFrom = `${today}T00:00:00Z`;
 
-  const sources = await loadCalendarSources(env, today, weekEnd, [
-    "events",
-    "services",
-    "assignments",
-    "bookings",
+  // Only what links to a module that is on (D-25): events → calendar, services and assignments →
+  // worship planning, bookings → rooms, HR items → HR.
+  const modules = await getModuleState();
+  const calendarOn = modules.has("ws.calendar");
+  const worshipOn = modules.has("ws.worship");
+  const roomsOn = modules.has("ws.rooms");
+  const hrOn = modules.has("ws.hr");
+  const layers: Layer[] = [
+    ...(calendarOn ? (["events"] as const) : []),
+    ...(worshipOn ? (["services", "assignments"] as const) : []),
+    ...(roomsOn ? (["bookings"] as const) : []),
     "holidays",
-  ]);
+  ];
+
+  const sources = await loadCalendarSources(env, today, weekEnd, layers);
   // *Ma* lists only my own booking requests; the calendar shows all of them.
   const mine = { ...sources, bookings: sources.bookings.filter((b) => b.mine) };
-  const byDay = groupByDay(
-    buildEntries(mine, ["events", "services", "assignments", "bookings", "holidays"], []),
-    today,
-    weekEnd,
-  );
+  const byDay = groupByDay(buildEntries(mine, layers, []), today, weekEnd);
 
   // To-dos: assignment requests waiting for my answer.
   const todos: TodoItem[] = [];
-  if (personId !== null) {
+  if (personId !== null && worshipOn) {
     const rows = await repos.assignments.list(ctx, {
       personId,
       from: windowFrom,
@@ -93,11 +99,13 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
 
   // Approvals: bookings of rooms I manage, plans I may approve, my direct reports' requests.
   const approvals: ApprovalItem[] = [];
-  const pending = await repos.bookings.list(ctx, {
-    from: windowFrom,
-    to: `${addDays(today, 180)}T00:00:00Z`,
-    statuses: ["pending"],
-  });
+  const pending = roomsOn
+    ? await repos.bookings.list(ctx, {
+        from: windowFrom,
+        to: `${addDays(today, 180)}T00:00:00Z`,
+        statuses: ["pending"],
+      })
+    : [];
   if (pending.length > 0) {
     const rooms = new Map((await repos.rooms.list(ctx)).map((r) => [r.id, r.name]));
     for (const b of pending) {
@@ -111,7 +119,7 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
       });
     }
   }
-  for (const plan of await repos.servicePlans.list(ctx, { status: "in_review" })) {
+  for (const plan of worshipOn ? await repos.servicePlans.list(ctx, { status: "in_review" }) : []) {
     if (
       can(actor, "servicePlan.approve", { tenantId, teamId: null, musicLeaderMayApprove: false })
     ) {
@@ -119,7 +127,7 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
     }
   }
   const reports = me?.directReportPersonIds ?? [];
-  if (reports.length > 0) {
+  if (hrOn && reports.length > 0) {
     const categories = new Map((await repos.hr.listCategories(ctx)).map((c) => [c.id, c]));
     for (const t of await repos.hr.listTickets(ctx, { status: "jovahagyasra_var" })) {
       const category = categories.get(t.categoryId);
@@ -140,7 +148,7 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
 
   // My requests: HR tickets (reference + status) and my open room bookings.
   const requests: RequestItem[] = [];
-  if (personId !== null) {
+  if (personId !== null && hrOn) {
     const [tickets, categories] = await Promise.all([
       repos.hr.listTickets(ctx, { requesterPersonId: personId }),
       repos.hr.listCategories(ctx),
@@ -176,7 +184,10 @@ export async function loadToday(env: WorkspaceEnv): Promise<TodayData> {
     can(actor, "site.users.manage", { tenantId, targetRoles: ["editor"] })
   ) {
     const members = await repos.members.list(ctx);
-    const status = tierStatus(env.tenant.wsTier, members.filter((m) => m.active).length);
+    const status = tierStatus(
+      await getRequestEntitlements(),
+      members.filter((m) => m.active).length,
+    );
     tier = status.level === "warning" || status.level === "full" ? status : null;
   }
 

@@ -12,6 +12,7 @@ import {
   readSubmission,
 } from "@/lib/requests/form";
 import type { RequestFormState } from "@/lib/requests/form-state";
+import { getEnabledPublicModules } from "@/server/plans";
 import { publicAction } from "@/server/policy";
 import { getPublicCtx } from "@/server/public-site";
 import { clientAddress, limiterKey, requestLimiter } from "@/server/request-limiter";
@@ -40,6 +41,9 @@ export const submitRequest = publicAction(async function submitRequest(
   ]);
   const definition = await repos.requests.getForm(ctx, text("formKey"));
   const failed: RequestFormState = { status: "failed", values: {} };
+  // The request forms are part of the rites module (switch and plan, D-25): nothing is accepted
+  // while it is off.
+  if (!(await getEnabledPublicModules()).has("rites")) return failed;
   if (definition === null || !definition.active) return failed;
   // `getPublicCtx()` always carries a church.
   const tenantId = ctx.tenantId ?? "";

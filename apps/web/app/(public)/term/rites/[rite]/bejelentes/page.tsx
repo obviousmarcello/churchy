@@ -8,6 +8,7 @@ import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import { ritePath, ritesPath } from "@/lib/pages/public-pages";
 import { TERM_ROUTE_HEADER } from "@/lib/term-routes";
+import { requirePublicModule } from "@/server/plans";
 import { getPublicSite } from "@/server/public-pages";
 import { getPublicCtx } from "@/server/public-site";
 import { getRequestRepositories } from "@/server/repositories";
@@ -29,8 +30,10 @@ const PRIVACY_PATH = "/adatkezeles";
 
 async function load(params: Params) {
   const key = decodeURIComponent((await params).rite);
+  // Switch **and** plan (D-25, D-87).
+  await requirePublicModule("rites");
   const site = await getPublicSite();
-  if (site === null || !site.config.modules.rites) return null;
+  if (site === null) return null;
   const rite = site.config.rites.find((r) => r.key === key);
   return rite === undefined ? null : { site, rite };
 }

@@ -98,6 +98,8 @@ describe("modules", () => {
     const selection = defaultSelection(e);
     expect(selection).toEqual({
       calendar: true,
+      directory: true,
+      teams: true,
       rooms: true,
       worship: true,
       hr: false,

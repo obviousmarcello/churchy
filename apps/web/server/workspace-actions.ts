@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { isContractError } from "@churchy/contracts";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
 import { getRequestContext } from "@/server/session";
@@ -19,7 +20,7 @@ type Outcome = "ok" | "invalid";
 
 async function assignmentResource(scope: PolicyScope, id: string, _accept: boolean) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.worship"))) return null;
   const repos = await getRequestRepositories();
   const assignment = await repos.assignments.get(scope.ctx, id);
   if (assignment === null) return null;

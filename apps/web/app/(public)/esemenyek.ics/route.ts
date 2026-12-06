@@ -3,6 +3,7 @@ import { buildICalendar, dayWindow, expandEvents } from "@churchy/events";
 import { addDays, todayInBudapest } from "@churchy/hu";
 import { LOCALE } from "@/i18n/request";
 import { icsHeaders, toIcsEvent } from "@/lib/events/public-event";
+import { getEnabledPublicModules } from "@/server/plans";
 import { getPublicLocations, getPublicTenantName, listPublicEvents } from "@/server/public-events";
 import { siteOrigin } from "@/server/site-base";
 
@@ -18,6 +19,10 @@ const FUTURE_DAYS = 365;
  * cookies: the response carries none, and the proxy skips `.ics` paths.
  */
 export async function GET(): Promise<Response> {
+  // The feed is part of the events module (switch and plan, D-25): a 404 while it is off.
+  if (!(await getEnabledPublicModules()).has("events")) {
+    return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
   const today = todayInBudapest(new Date());
   const window = dayWindow(addDays(today, -PAST_DAYS), addDays(today, FUTURE_DAYS));
   const [events, locations, church, origin, t] = await Promise.all([

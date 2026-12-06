@@ -88,7 +88,7 @@ async function limitProblem(
     repos.members.list(scope.ctx),
   ]);
   if (adding.ws) {
-    const status = tierStatus(ent.wsTier, activeWorkspaceUsers(members));
+    const status = tierStatus(ent, activeWorkspaceUsers(members));
     if (status.level === "disabled") return "wsDisabled";
     if (!status.canInvite) return "wsFull";
   }

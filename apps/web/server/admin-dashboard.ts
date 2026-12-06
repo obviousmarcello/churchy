@@ -13,6 +13,7 @@ import {
 import { getAdminCtx, getAdminSections } from "@/server/admin";
 import { getRequestNow } from "@/server/clock";
 import { canInChurch } from "@/server/content-admin";
+import { moduleOnFor } from "@/server/modules";
 import { getRequestRepositories } from "@/server/repositories";
 
 export type DraftType = "news" | "announcement" | "event" | "page";
@@ -67,7 +68,10 @@ export async function loadDashboard(): Promise<DashboardData> {
   const sectionIds = new Set(sections.map((s) => s.id));
   // Events live in the merged Munkatér section (`/munkater/esemenyek`), not in the admin sections:
   // the dashboard keeps showing them for whoever may create website events.
-  if (await canInChurch("event.create")) sectionIds.add("events");
+  // (Not when the events module is off, D-25.)
+  if ((await canInChurch("event.create")) && (await moduleOnFor("events"))) {
+    sectionIds.add("events");
+  }
   const today = todayInBudapest(now);
   const empty: DashboardData = {
     now,
@@ -171,6 +175,10 @@ export async function loadDashboard(): Promise<DashboardData> {
 
   const newRequests = requests === null ? null : requests.length;
 
+  const [locationsOn, scheduleOn] = await Promise.all([
+    moduleOnFor("locations"),
+    moduleOnFor("schedule"),
+  ]);
   const warnings = dashboardWarnings({
     today,
     announcementForSunday:
@@ -185,8 +193,9 @@ export async function loadDashboard(): Promise<DashboardData> {
       locations === null || schedule === null || pages === null
         ? null
         : missingOnboardingSteps({
-            location: locations.length > 0,
-            schedule: schedule.rules.length > 0,
+            // A step of a module that is off is not asked for (D-25).
+            location: locations.length > 0 || !locationsOn,
+            schedule: schedule.rules.length > 0 || !scheduleOn,
             page: pages.some((p) => p.status === "published"),
           }),
     newRequests,

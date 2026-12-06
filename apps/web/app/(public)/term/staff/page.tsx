@@ -16,6 +16,7 @@ import { PublicSiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import { groupStaff } from "@/lib/pages/public-pages";
 import { TERM_ROUTE_HEADER, termRoutePath } from "@/lib/term-routes";
+import { requirePublicModule } from "@/server/plans";
 import { getPublicSite, listPublicStaff } from "@/server/public-pages";
 import { PublicPageHeader } from "@/components/public/public-page-header";
 import { getSiteHref } from "@/server/site-base";
@@ -51,7 +52,8 @@ export default async function StaffPage() {
     getT("common"),
     getSiteHref(),
   ]);
-  if (site === null || !site.config.modules.staff) notFound();
+  await requirePublicModule("staff");
+  if (site === null) notFound();
   const groups = groupStaff(await listPublicStaff());
   const path = termRoutePath(t, "staffSection");
 

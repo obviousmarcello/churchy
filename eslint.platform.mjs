@@ -7,7 +7,7 @@
 /** Files (repo-relative, forward slashes) allowed to import `server/platform-db` or `server/signup`. */
 export const PLATFORM_DB_ALLOW_LIST = [
   /^apps\/web\/server\/platform-db\//,
-  /^apps\/web\/server\/(session|auth|plans)\.ts$/, // actor/identity lookups, sign-in, entitlement sources
+  /^apps\/web\/server\/(session|auth|plans|entitlements)\.ts$/, // actor/identity lookups, sign-in, entitlement sources
   /^apps\/web\/server\/signup[a-z.-]*\.tsx?$/,
   /^apps\/web\/server\/site-builder-[a-z.-]+\.tsx?$/,
   /^apps\/web\/server\/jobs\/site-builder-purge\.ts$/, // worker: purge of expired drafts // operator site builder: drafts, audit, apply

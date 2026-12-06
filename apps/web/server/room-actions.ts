@@ -19,6 +19,7 @@ import type {
   EditInput,
   EditOutcome,
 } from "@/lib/rooms/types";
+import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { evaluateBooking } from "@/server/room-evaluate";
 import { bookResource, loadOccupancy } from "@/server/rooms";
@@ -42,7 +43,7 @@ const refreshPaths = () => {
 /** Policy resource of a request that names a room. */
 async function requestRoom(scope: PolicyScope, input: { roomId: string }) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.rooms"))) return null;
   const room = await (await getRequestRepositories()).rooms.get(scope.ctx, input.roomId);
   return room === null ? null : bookResource(tenantId, room);
 }
@@ -50,7 +51,7 @@ async function requestRoom(scope: PolicyScope, input: { roomId: string }) {
 /** Policy resource of an existing booking's room. */
 async function bookingRoom(scope: PolicyScope, id: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.rooms"))) return null;
   const repos = await getRequestRepositories();
   const booking = await repos.bookings.get(scope.ctx, id);
   if (booking === null) return null;
@@ -60,7 +61,7 @@ async function bookingRoom(scope: PolicyScope, id: string, ..._rest: unknown[]) 
 
 async function approvalResource(scope: PolicyScope, id: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
-  if (tenantId === undefined) return null;
+  if (tenantId === undefined || !(await moduleOnFor("ws.rooms"))) return null;
   const booking = await (await getRequestRepositories()).bookings.get(scope.ctx, id);
   return booking === null ? null : { tenantId, roomId: booking.roomId };
 }

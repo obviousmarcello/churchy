@@ -7,6 +7,7 @@ import { OccurrenceBadges, OccurrenceWhen } from "@/components/events/event-part
 import { getT } from "@/i18n/server";
 import { huAddress } from "@/lib/events/public-event";
 import { adminData, canInChurch } from "@/server/content-admin";
+import { requireModule } from "@/server/modules";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("admin.content.preview"), getT("common")]);
@@ -21,6 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const t = await getT("public.events");
   // The preview shows what the website will show: only website (public) events have one.
+  await requireModule("events");
   if (!(await canInChurch("event.edit"))) notFound();
   const { ctx, repos } = await adminData();
   const event = await repos.events.get(ctx, id);

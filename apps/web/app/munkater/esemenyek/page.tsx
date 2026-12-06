@@ -94,7 +94,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   }
   // Website-calendar events: a person who may edit the website sees all of them (as the old
   // website events list), anyone else only what is public anyway.
-  for (const e of await repos.events.list(ctx, WINDOW)) {
+  // (Not while the website events module is off, D-25: the events stay, they are just not listed.)
+  for (const e of rights.siteModuleOn ? await repos.events.list(ctx, WINDOW) : []) {
     if (e.parentEventId !== null || musicIds.has(e.id)) continue;
     if (!rights.canCreateSite && !(e.visibility === "public" && e.status === "published")) continue;
     rows.push({

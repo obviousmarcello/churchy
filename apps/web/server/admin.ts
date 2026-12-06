@@ -1,8 +1,10 @@
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import type { Ctx } from "@churchy/contracts";
 import { buildAppNav, type AppArea } from "@/lib/app-nav";
 import { filterNav, type PermissionNavItem } from "@/lib/permissions/nav";
 import { getT } from "@/i18n/server";
+import { moduleNavGate, moduleOnFor, type AnyModuleKey } from "@/server/modules";
 import { getActor, getRequestContext } from "@/server/session";
 
 /**
@@ -12,17 +14,38 @@ import { getActor, getRequestContext } from "@/server/session";
 
 /** The admin sections the current actor may open, in `buildAppNav()` order. */
 export const getAdminSections = cache(async (): Promise<readonly PermissionNavItem[]> => {
-  const [actor, ctx, nav] = await Promise.all([
+  const [actor, ctx, nav, isModuleEnabled] = await Promise.all([
     getActor(),
     getRequestContext(),
     getT("common.nav"),
+    moduleNavGate(),
   ]);
   const area: AppArea = "admin";
-  return filterNav(buildAppNav(nav), actor, ctx).find((i) => i.id === area)?.children ?? [];
+  // Sections of a module that is off (switch or plan) are not listed (D-25); *Modulok* itself has
+  // no module, so the editor can always switch them back on.
+  return (
+    filterNav(buildAppNav(nav), actor, { ...ctx, isModuleEnabled }).find((i) => i.id === area)
+      ?.children ?? []
+  );
 });
 
-/** Whether the actor may open the admin section `id` (see `buildAppNav()`). */
+/** The module an admin section belongs to (`module` of its `buildAppNav()` item), if any. */
+function moduleOfSection(id: string): AnyModuleKey | undefined {
+  // Section ids of the website-editing area are distinct from the workspace's (`adminRooms`).
+  for (const area of buildAppNav((key) => key)) {
+    const item = area.children?.find((c) => c.id === id);
+    if (item !== undefined) return item.module as AnyModuleKey | undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Whether the actor may open the admin section `id` (see `buildAppNav()`). A section whose module
+ * is off is a 404 (the route must not work, not only be hidden); `can()` decides the rest.
+ */
 export async function canOpenAdminSection(id: string): Promise<boolean> {
+  const moduleKey = moduleOfSection(id);
+  if (moduleKey !== undefined && !(await moduleOnFor(moduleKey))) notFound();
   return (await getAdminSections()).some((s) => s.id === id);
 }
 
