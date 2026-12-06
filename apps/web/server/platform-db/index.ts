@@ -23,3 +23,4 @@ export {
   writeSiteBuilderAudit,
 } from "./site-drafts";
 export { DbQuotaStore } from "./quota";
+export { writeTenantChangeAudit } from "./tenant-audit";

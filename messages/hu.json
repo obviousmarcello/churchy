@@ -8446,7 +8446,8 @@
         "outbox": "Kimenő levelek",
         "components": "Komponenstár",
         "media": "Médiatár",
-        "editor": "Szövegszerkesztő"
+        "editor": "Szövegszerkesztő",
+        "tenants": "Egyházak"
       }
     },
     "siteBuilder": {
@@ -8614,6 +8615,178 @@
         "logoMissing": "A logót nem sikerült átvenni, ezért nincs beállítva.",
         "failed": "Nem sikerült: a vázlat nem található vagy lejárt.",
         "forbidden": "Ehhez nincs jogosultságod."
+      }
+    },
+    "tenants": {
+      "metaTitle": "Egyházak",
+      "title": "Egyházak",
+      "lead": "Itt látod az összes egyházat, a csomagjukat, a munkatér szintjét és a moduljaik állapotát. Tartalmat és személyes adatot itt nem látsz.",
+      "search": {
+        "label": "Keresés név vagy webcím szerint",
+        "button": "Szűrés",
+        "sortLabel": "Rendezés",
+        "dirLabel": "Irány",
+        "asc": "A-tól Z-ig",
+        "desc": "Z-től A-ig",
+        "sorts": {
+          "name": "Név",
+          "denomination": "Felekezet",
+          "plan": "Weboldal-csomag",
+          "tier": "Munkatér",
+          "status": "Állapot"
+        }
+      },
+      "table": {
+        "caption": "Egyházak",
+        "count": "{count} egyház",
+        "empty": "Nincs a keresésnek megfelelő egyház.",
+        "noTier": "Nincs munkatér",
+        "open": "Megnyitás: {name}",
+        "columns": {
+          "name": "Egyház",
+          "slug": "Webcím",
+          "denomination": "Felekezet",
+          "plan": "Weboldal-csomag",
+          "tier": "Munkatér",
+          "status": "Állapot"
+        }
+      },
+      "status": {
+        "active": "Aktív",
+        "suspended": "Felfüggesztett"
+      },
+      "denominations": {
+        "rk": "Római katolikus",
+        "gk": "Görögkatolikus",
+        "ref": "Református",
+        "ev": "Evangélikus",
+        "bapt": "Baptista",
+        "unit": "Unitárius",
+        "general": "Általános"
+      },
+      "detail": {
+        "metaTitle": "{name}",
+        "lead": "Csomag és modulok. Tartalmat és személyes adatot itt nem látsz; minden módosítás bekerül a naplóba.",
+        "back": "Vissza az egyházakhoz",
+        "facts": {
+          "slug": "Webcím",
+          "denomination": "Felekezet",
+          "status": "Állapot",
+          "website": "Weboldal-csomag",
+          "workspace": "Munkatér"
+        },
+        "plan": {
+          "title": "Csomag",
+          "lead": "Ugyanazok a csomagok, mint az egyház saját Csomag oldalán. Váltáskor semmilyen tartalom nem törlődik.",
+          "websiteLabel": "Weboldal-csomag",
+          "workspaceLabel": "Munkatér csomagja",
+          "noWorkspace": "Nincs munkatér",
+          "option": "{name} ({price} / hó)",
+          "save": "Csomag mentése",
+          "covered": "Az egyházmegyei megállapodás fedezi a csomagot, ezért innen nem módosítható."
+        },
+        "modules": {
+          "title": "Modulok",
+          "lead": "Csak a csomagban szereplő modult tudod ki- és bekapcsolni. Ami nincs a csomagban, az zárolva van; a csomagon túli felülírás nincs.",
+          "websiteTitle": "Weboldal modulok",
+          "workspaceTitle": "Munkatér modulok",
+          "save": "Modulok mentése",
+          "columns": {
+            "module": "Modul",
+            "plan": "Csomag",
+            "switch": "Kapcsoló",
+            "state": "Tényleges állapot"
+          },
+          "inPlan": "A csomag tartalmazza",
+          "locked": "A csomag nem tartalmazza",
+          "switchLabel": "{module}: bekapcsolva",
+          "lockedSwitch": "Zárolva",
+          "effectiveOn": "Működik",
+          "effectiveOff": "Nem működik",
+          "parent": "Szülő modul: {parent}",
+          "parentOff": "A szülő modul nem működik",
+          "website": {
+            "news": "Hírek",
+            "announcements": "Heti hirdetések",
+            "events": "Események",
+            "schedule": "Alkalmak rendje",
+            "locations": "Helyszínek",
+            "staff": "Munkatársak oldala",
+            "rites": "Szertartások",
+            "groups": "Közösségek",
+            "sermons": "Igehirdetések",
+            "livestream": "Élő közvetítés",
+            "gallery": "Képtár",
+            "documents": "Dokumentumok",
+            "giving": "Támogatás",
+            "onlineGiving": "Online adományozás",
+            "massIntentions": "Imaszándékok",
+            "funeralNotices": "Gyászhírek",
+            "newsletter": "Hírlevél",
+            "search": "Keresés",
+            "liturgicalCalendar": "Egyházi naptár"
+          },
+          "workspace": {
+            "calendar": "Naptárak",
+            "directory": "Névjegyzék",
+            "teams": "Csapatok",
+            "rooms": "Teremfoglalás",
+            "worship": "Szolgálattervezés",
+            "rota": "Szolgálati beosztás",
+            "hr": "HR-kérelmek",
+            "hr_leave": "Szabadság és távollét",
+            "hr_confidential": "Bizalmas bejelentések",
+            "docs": "Belső dokumentumok",
+            "board": "Hirdetőtábla",
+            "music_songs": "Dalok (énektár)",
+            "music_songs_pdfs": "PDF-kották",
+            "music_songs_images": "Kottaképek",
+            "music_songs_scores": "MusicXML-kották",
+            "music_songs_sound_files": "Hangfájlok",
+            "music_songs_links": "Linkek",
+            "music_songs_songpraise": "SongPraise-import",
+            "music_songs_ocr": "Kotta beolvasása (OCR)",
+            "music_song_rights": "Dalok jogainak kutatása",
+            "music_sheet": "Akkordlap",
+            "music_sheet_metronome": "Metronóm",
+            "music_sheet_midi_out": "MIDI-óra",
+            "music_sheet_marks": "Rajzok az akkordlapon",
+            "music_sheet_chord_diagrams": "Akkordábrák",
+            "music_events": "Zenei események",
+            "music_events_images": "Képek az eseményeken",
+            "music_events_announcements": "Hirdetések az eseményeken",
+            "music_projection": "Kivetítés",
+            "music_projection_themes": "Vetítési témák",
+            "music_projection_text_slides": "Szöveges diák",
+            "music_projection_overlay": "Közvetítési overlay",
+            "music_projection_countdown": "Blokk-visszaszámlálás",
+            "music_projection_pptx_export": "Diák letöltése",
+            "music_sheet_live": "Közös alkalom",
+            "music_projection_quick_add": "Gyors hozzáadás",
+            "music_scripture": "Igeolvasások",
+            "music_scripture_daily_psalm": "A nap zsoltára",
+            "music_projection_bible_panel": "Biblia panel",
+            "music_mixer": "Keverőpult",
+            "music_rehearsal": "Próba",
+            "music_courses": "Tudástér"
+          }
+        },
+        "result": {
+          "plan": {
+            "ok": "A csomag mentve, a változás bekerült a naplóba.",
+            "unchanged": "A csomag nem változott.",
+            "covered": "Az egyházmegyei megállapodás fedezi a csomagot, ezért innen nem módosítható.",
+            "notAllowed": "A munkatér csak a Teljes csomaghoz választható.",
+            "notFound": "A kiválasztott csomag vagy egyház nem található.",
+            "denied": "Ehhez nincs jogosultságod."
+          },
+          "modules": {
+            "ok": "A modulok mentve, a változás bekerült a naplóba.",
+            "unchanged": "A modulok nem változtak.",
+            "notFound": "Az egyház nem található.",
+            "denied": "Ehhez nincs jogosultságod."
+          }
+        }
       }
     }
   },
