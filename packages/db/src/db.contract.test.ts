@@ -8,7 +8,8 @@
  * and writes the contract fixtures (`contractDataset()` of `@churchy/data-mock/testing`, ids
  * mapped to UUIDs). The repositories under test connect through the SAME URL but as
  * `churchy_app` (`-c role=churchy_app`), so every query is subject to RLS exactly as in
- * production. Refuses APP_ENV=staging/production; with REQUIRE_TEST_DATABASE=1 (CI) a missing
+ * production; `tenants` and `billing` (platform tables) use a second connection as
+ * `churchy_platform`. Refuses APP_ENV=staging/production; with REQUIRE_TEST_DATABASE=1 (CI) a missing
  * database fails the run instead of skipping it.
  */
 import { readFileSync } from "node:fs";
@@ -21,7 +22,7 @@ import { afterAll, describe, it } from "vitest";
 import { DB_MODULES, createDbRepositories } from "./adapter";
 import { createDb, createPool } from "./client";
 import { migrateUp } from "./migrate";
-import { APP_ROLE } from "./rls";
+import { APP_ROLE, PLATFORM_ROLE } from "./rls";
 import { prepareDataset, seedDataset } from "./seed/demo";
 import { demoUuid } from "./seed/ids";
 
@@ -59,6 +60,7 @@ if (!url || unsafeEnv) {
   const dbUrl = url;
   let owner: pg.Pool | undefined;
   let app: pg.Pool | undefined;
+  let platform: pg.Pool | undefined;
   let ready: Promise<ReturnType<typeof createDbRepositories>> | undefined;
 
   /** Once per file: schema + fixtures as the owner, then repositories as churchy_app. */
@@ -72,11 +74,18 @@ if (!url || unsafeEnv) {
       await migrateUp(owner);
       await seedDataset(createDb(owner), prepareDataset(contractDataset()), { appEnv: "test" });
       app = new pg.Pool({ connectionString: dbUrl, max: 5, options: `-c role=${APP_ROLE}` });
-      return createDbRepositories(createDb(app));
+      // tenants + billing serve platform tables: a second connection, as churchy_platform.
+      platform = new pg.Pool({
+        connectionString: dbUrl,
+        max: 5,
+        options: `-c role=${PLATFORM_ROLE}`,
+      });
+      return createDbRepositories(createDb(app), { platform: createDb(platform) });
     })());
 
   afterAll(async () => {
     await app?.end();
+    await platform?.end();
     await owner?.end();
   });
 

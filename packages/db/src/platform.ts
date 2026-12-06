@@ -8,6 +8,8 @@
  */
 import pg from "pg";
 
+export { readEntitlementSources, type EntitlementsQueryable } from "./entitlement-sources";
+
 export const PLATFORM_URL_ENV = "DATABASE_URL_PLATFORM";
 
 /** The platform role's URL. Throws when it is missing or identical to the app role's `DATABASE_URL`. */
@@ -20,8 +22,8 @@ export function platformDatabaseUrl(env: NodeJS.ProcessEnv = process.env): strin
   return url;
 }
 
-export function createPlatformPool(url: string = platformDatabaseUrl()): pg.Pool {
-  return new pg.Pool({ connectionString: url, max: 3, application_name: "churchy-platform" });
+export function createPlatformPool(url: string = platformDatabaseUrl(), max = 3): pg.Pool {
+  return new pg.Pool({ connectionString: url, max, application_name: "churchy-platform" });
 }
 
 export class UnsafePlatformRoleError extends Error {

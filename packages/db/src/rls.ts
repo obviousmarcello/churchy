@@ -74,6 +74,8 @@ type TableRow = {
   platform_privileges: Record<string, boolean>;
   platform_any_column: Record<string, boolean>;
   platform_columns: string[];
+  platform_insert_columns: string[];
+  platform_update_columns: string[];
 };
 
 type PolicyRow = {
@@ -129,7 +131,15 @@ export async function rlsViolations(
               array(select a.attname::text from pg_catalog.pg_attribute a
                     where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
                       and pg_catalog.has_column_privilege($3, c.oid, a.attnum, 'SELECT')
-                    order by a.attname) as platform_columns
+                    order by a.attname) as platform_columns,
+              array(select a.attname::text from pg_catalog.pg_attribute a
+                    where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+                      and pg_catalog.has_column_privilege($3, c.oid, a.attnum, 'INSERT')
+                    order by a.attname) as platform_insert_columns,
+              array(select a.attname::text from pg_catalog.pg_attribute a
+                    where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+                      and pg_catalog.has_column_privilege($3, c.oid, a.attnum, 'UPDATE')
+                    order by a.attname) as platform_update_columns
        from pg_catalog.pg_class c
        join pg_catalog.pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind in ('r', 'p')
@@ -293,9 +303,22 @@ function platformViolations(
       );
     }
   }
-  for (const privilege of ["INSERT", "UPDATE", "REFERENCES"]) {
-    if (!want[privilege] && t.platform_any_column[privilege]) {
+  if (t.platform_any_column.REFERENCES) {
+    problems.push(`${where} ${PLATFORM_ROLE} holds column privilege REFERENCES`);
+  }
+  // INSERT / UPDATE: a whole-table grant, or exactly the declared column list.
+  for (const [privilege, declared, live] of [
+    ["INSERT", access?.insert, t.platform_insert_columns],
+    ["UPDATE", access?.update, t.platform_update_columns],
+  ] as const) {
+    if (declared === true) continue;
+    const list = Array.isArray(declared) ? [...(declared as string[])].sort() : [];
+    if (!list.length && t.platform_any_column[privilege]) {
       problems.push(`${where} ${PLATFORM_ROLE} holds column privilege ${privilege}`);
+    } else if (list.length && live.join(",") !== list.join(",")) {
+      problems.push(
+        `${where} ${PLATFORM_ROLE} may ${privilege.toLowerCase()} columns ${live.join(",")}`,
+      );
     }
   }
   if (!wholeSelect && t.platform_any_column.SELECT !== columns.length > 0) {
@@ -305,12 +328,20 @@ function platformViolations(
     problems.push(`${where} ${PLATFORM_ROLE} may read columns ${t.platform_columns.join(",")}`);
   }
 
+  // `domains` keeps its dedicated host-lookup policy; any other column-level read is `platform_read`.
+  const selectPolicy =
+    columns.length > 0 && t.table === "domains" ? PLATFORM_HOST_POLICY : PLATFORM_READ_POLICY;
   const expected = new Map<string, string>();
-  if (wholeSelect) expected.set(PLATFORM_READ_POLICY, "r");
-  if (columns.length > 0) expected.set(PLATFORM_HOST_POLICY, "r");
-  if (access?.insert === true) expected.set(PLATFORM_INSERT_POLICY, "a");
-  if (access?.update === true) expected.set(PLATFORM_UPDATE_POLICY, "w");
+  if (wholeSelect || columns.length > 0) expected.set(selectPolicy, "r");
+  if (access?.insert) expected.set(PLATFORM_INSERT_POLICY, "a");
+  if (access?.update) expected.set(PLATFORM_UPDATE_POLICY, "w");
   if (access?.delete === true) expected.set(PLATFORM_DELETE_POLICY, "d");
+  const bound = new Map<string, string>([
+    ["read", PLATFORM_READ_POLICY],
+    ["insert", PLATFORM_INSERT_POLICY],
+    ["update", PLATFORM_UPDATE_POLICY],
+  ]);
+  const mustBeBound = new Set((access?.bound ?? []).map((k) => bound.get(k)));
   for (const p of own) {
     const cmd = expected.get(p.name);
     if (cmd === undefined)
@@ -319,6 +350,16 @@ function platformViolations(
       problems.push(
         `${where} ${p.name} must be PERMISSIVE, command ${cmd}, for ${PLATFORM_ROLE} only`,
       );
+    }
+    if (mustBeBound.has(p.name)) {
+      // Declared-context policies: keyed on app.tenant_id / app.org_id (billing rows through the
+      // billing account), never `true`.
+      const text = `${p.qual ?? ""} ${p.with_check ?? ""}`;
+      if (!/current_tenant_id|app\.org_id|billing_accounts/.test(text)) {
+        problems.push(
+          `${where} ${p.name} is not bound to the declared tenant/organization context`,
+        );
+      }
     }
   }
   for (const name of expected.keys()) {

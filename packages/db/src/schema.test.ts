@@ -211,6 +211,7 @@ describe("migrations", () => {
       "0027_site_builder",
       "0028_site_media",
       "0029_site_build_public",
+      "0030_platform_tenant_billing",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -337,7 +338,15 @@ describe("migrations", () => {
         ),
       ];
       // 0027_site_builder adds the site_drafts table and the fresh-tenant seeding inserts (tested below).
-      const later = ["site_drafts", "site_build_quota", ...SITE_BUILDER_SEED_TABLES];
+      // 0030_platform_tenant_billing adds the declared-context writes and billing access (tested below).
+      const later = [
+        "site_drafts",
+        "site_build_quota",
+        "billing_accounts",
+        "subscriptions",
+        "invoices",
+        ...SITE_BUILDER_SEED_TABLES,
+      ];
       const declared = Object.entries(PLATFORM_ROLE_ACCESS)
         .filter(([t]) => !later.includes(t))
         .flatMap(([t, a]) => [
@@ -355,6 +364,43 @@ describe("migrations", () => {
       );
       const remaining = actual.filter((g) => !/ (subscriptions|billing_accounts)$/.test(g));
       expect(remaining.sort()).toEqual(declared.sort());
+    });
+
+    it("0030 gives the platform role declared-context writes on tenants and billing, nothing else", () => {
+      const sql = readFileSync(
+        `${MIGRATIONS_FOLDER}/0030_platform_tenant_billing.sql`,
+        "utf8",
+      ).replace(/--[^\n]*/g, "");
+      expect(sql).not.toMatch(/SECURITY DEFINER/i);
+      expect(sql).not.toMatch(/GRANT (ALL|DELETE|TRUNCATE|REFERENCES|TRIGGER)/i);
+      expect(sql).not.toMatch(/churchy_app|churchy_music|anon|authenticated|PUBLIC/);
+      expect(sql).not.toContain("barion_token_ref");
+      const grants = [
+        ...sql.matchAll(
+          /GRANT (SELECT|INSERT|UPDATE)(?: \(([^)]*)\))? ON TABLE "(\w+)" TO churchy_platform;/g,
+        ),
+      ].map((m) => `${m[1]}${m[2] ? `(${m[2].replace(/[" ]/g, "")})` : ""} ${m[3]}`);
+      const cols = (list: readonly string[] | true | undefined) =>
+        Array.isArray(list) ? `(${[...list].join(",")})` : "";
+      const declared = ["tenants", "billing_accounts", "subscriptions", "invoices"].flatMap((t) => {
+        const a = PLATFORM_ROLE_ACCESS[t as keyof typeof PLATFORM_ROLE_ACCESS];
+        // 0030 adds column-level INSERT/UPDATE and the whole-table or column SELECT of the billing tables
+        return [
+          ...(t !== "tenants" && a?.select ? [`SELECT${cols(a.select)} ${t}`] : []),
+          ...(t !== "tenants" && Array.isArray(a?.insert) ? [`INSERT${cols(a?.insert)} ${t}`] : []),
+          ...(Array.isArray(a?.update) ? [`UPDATE${cols(a?.update)} ${t}`] : []),
+        ];
+      });
+      const normalize = (g: string) =>
+        g.replace(/\(([^)]*)\)/, (_, c: string) => `(${c.split(",").sort().join(",")})`);
+      expect(grants.map(normalize).sort()).toEqual(declared.map(normalize).sort());
+      // every write policy is keyed on the declared context, never `true`
+      for (const m of sql.matchAll(
+        /CREATE POLICY "platform_(?:insert|update)" ON "(\w+)"[^;]*;/g,
+      )) {
+        expect(m[0], String(m[1])).toMatch(/current_tenant_id|app\.org_id|billing_accounts/);
+        expect(m[0], String(m[1])).not.toMatch(/(USING|WITH CHECK) \(true\)/);
+      }
     });
 
     it("0027 gives the platform role site_drafts and fresh-tenant INSERTs, nothing else", () => {

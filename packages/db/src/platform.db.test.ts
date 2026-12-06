@@ -12,7 +12,7 @@
 import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { DEMO_TENANT_IDS } from "@churchy/data-mock";
+import { DEMO_ORG_ID, DEMO_TENANT_IDS } from "@churchy/data-mock";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb, createPool } from "./client";
@@ -29,6 +29,7 @@ const unsafeEnv = ["staging", "production"].includes(process.env.APP_ENV ?? "");
 const AUTH_STUB = fileURLToPath(new URL("../sql/supabase-auth-stub.sql", import.meta.url));
 const NOW = new Date("2026-11-18T10:00:00+01:00");
 const A = demoUuid(DEMO_TENANT_IDS.catholic);
+const B = demoUuid(DEMO_TENANT_IDS.reformed);
 const DENIED = { code: "42501" };
 
 const TENANT_OWNED = [...tablesWithScope("tenant"), ...tablesWithScope("catalog")].sort();
@@ -326,7 +327,7 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
       );
     });
 
-    it("cannot add owners or people to an existing church, and has no billing or subscription access", async () => {
+    it("cannot add owners or people to an existing church, and sees no billing row without a context", async () => {
       const userId = await newUser();
       await owner.query(`insert into profiles (id, email, name) values ($1, $2, 'Próba Anna')`, [
         userId,
@@ -346,12 +347,19 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
           [A, userId],
         ),
       ).toMatchObject(DENIED);
-      for (const table of ["billing_accounts", "subscriptions"]) {
-        expect(await attempt(platform, `insert into ${table} default values`), table).toMatchObject(
-          DENIED,
-        );
-        expect(await attempt(platform, `select 1 from ${table}`), table).toMatchObject(DENIED);
+      // 0030: billing rows exist for the platform role only inside a declared context.
+      for (const table of ["billing_accounts", "subscriptions", "invoices"]) {
+        const res = await attempt(platform, `select count(*) as n from ${table}`);
+        expect((res as unknown as { rows: { n: string }[] }).rows[0]?.n, table).toBe("0");
       }
+      expect(
+        await attempt(
+          platform,
+          `insert into billing_accounts (owner_type, owner_id, name, address, email, payment_method)
+           values ('tenant', $1, 'X', '{}', 'x@example.test', 'card')`,
+          [A],
+        ),
+      ).toMatchObject(DENIED);
     });
 
     it("a tenant older than ten minutes is closed to the seeding inserts", async () => {
@@ -403,9 +411,8 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
   });
 
   describe("no updates, no deletes, no church data", () => {
-    it("cannot update or delete tenants, profiles, subscriptions or domains", async () => {
+    it("cannot delete tenants or profiles, update profiles, people or domains, or truncate", async () => {
       for (const sql of [
-        "update tenants set name = 'x'",
         "delete from tenants",
         "update profiles set name = 'x'",
         "delete from profiles",
@@ -419,6 +426,11 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
       ]) {
         expect(await attempt(platform, sql), sql).toMatchObject(DENIED);
       }
+    });
+
+    it("an update of tenants without a declared context touches no row", async () => {
+      const res = await attempt(platform, "update tenants set name = 'x'");
+      expect(res).toMatchObject({ rowCount: 0 });
     });
 
     it("cannot read church data through the foreign-key joins it can run", async () => {
@@ -443,6 +455,219 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
         await c.query("rollback");
         c.release();
       }
+    });
+  });
+
+  describe("declared-context writes (0030_platform_tenant_billing)", () => {
+    type Outcome = { rowCount: number | null; rows: pg.QueryResultRow[] } | { code: string };
+
+    /**
+     * Runs `fn` as the platform role in a rolled-back transaction whose context is set the way the
+     * adapter base sets it (`app.tenant_id` / `app.org_id`); `q` keeps going after an error.
+     */
+    async function inContext(
+      ctx: { tenant?: string; org?: string },
+      fn: (q: (text: string, values?: unknown[]) => Promise<Outcome>) => Promise<void>,
+    ) {
+      const c = await platform.connect();
+      try {
+        await c.query("begin");
+        await c.query(
+          "select set_config('app.tenant_id', $1, true), set_config('app.org_id', $2, true)",
+          [ctx.tenant ?? "", ctx.org ?? ""],
+        );
+        await fn(async (text, values) => {
+          await c.query("savepoint s");
+          try {
+            const res = await c.query(text, values);
+            await c.query("release savepoint s");
+            return { rowCount: res.rowCount, rows: res.rows as pg.QueryResultRow[] };
+          } catch (error) {
+            await c.query("rollback to savepoint s");
+            return { code: (error as { code?: string }).code ?? "" };
+          }
+        });
+      } finally {
+        await c.query("rollback").catch(() => undefined);
+        c.release();
+      }
+    }
+
+    const rowsOf = (o: Outcome) => (o as { rows: pg.QueryResultRow[] }).rows;
+
+    const accounts: string[] = [];
+    /** A tenant's billing account, created as the owner (the demo seed only has the diocese's). */
+    async function accountFor(tenantId: string): Promise<string> {
+      const [row] = await ownerRows<{ id: string }>(
+        `insert into billing_accounts (owner_type, owner_id, name, address, email, payment_method)
+         values ('tenant', $1, 'Próba számlázás', '{}', 'szamla@example.test', 'transfer') returning id`,
+        [tenantId],
+      );
+      accounts.push(row!.id);
+      return row!.id;
+    }
+    afterAll(async () => {
+      for (const id of accounts)
+        await owner?.query("delete from billing_accounts where id = $1", [id]);
+    });
+
+    it("updates the declared tenant's settings, plan and tier — and only that row", async () => {
+      await inContext({ tenant: A }, async (q) => {
+        expect(
+          await q(
+            `update tenants set name = name, site_config = '{"modules":{"news":true}}'::jsonb,
+                    plan_key = 'teljes', ws_tier = 's50', status = 'active', denomination = denomination,
+                    launched_at = launched_at, updated_at = now()
+             where id = $1`,
+            [A],
+          ),
+        ).toMatchObject({ rowCount: 1 });
+        expect(await q("update tenants set name = 'x' where id = $1", [B])).toMatchObject({
+          rowCount: 0,
+        });
+        // an unfiltered update still reaches the declared tenant only
+        expect(await q("update tenants set name = name")).toMatchObject({ rowCount: 1 });
+        const seen = await q("select id from tenants where site_config ? 'modules' and id = $1", [
+          A,
+        ]);
+        expect(rowsOf(seen)).toHaveLength(1);
+      });
+    });
+
+    it("cannot change slug, organization, id or created_at, nor delete", async () => {
+      await inContext({ tenant: A }, async (q) => {
+        for (const sql of [
+          "update tenants set slug = 'masik' where id = $1",
+          "update tenants set organization_id = null where id = $1",
+          "update tenants set created_at = now() where id = $1",
+          "update tenants set id = gen_random_uuid() where id = $1",
+          "delete from tenants where id = $1",
+        ]) {
+          expect(await q(sql, [A]), sql).toMatchObject(DENIED);
+        }
+      });
+    });
+
+    it("an organization context, no context or both settings together update nothing", async () => {
+      await inContext({ org: demoUuid(DEMO_ORG_ID) }, async (q) => {
+        expect(await q("update tenants set name = name")).toMatchObject({ rowCount: 0 });
+      });
+      await inContext({}, async (q) => {
+        expect(await q("update tenants set name = name")).toMatchObject({ rowCount: 0 });
+      });
+      await inContext({ tenant: A, org: demoUuid(DEMO_ORG_ID) }, async (q) => {
+        expect(await q("update tenants set name = name")).toMatchObject(DENIED);
+        expect(await q("select count(*) from billing_accounts")).toMatchObject(DENIED);
+      });
+    });
+
+    it("sees and writes only the declared tenant's billing account, subscriptions and invoices", async () => {
+      const mine = { id: await accountFor(A) };
+      await owner.query(
+        `insert into subscriptions (billing_account_id, plan_key, tenant_id, period, status, current_period_end)
+         values ($1, 'teljes', $2, 'monthly', 'active', now() + interval '30 days')`,
+        [mine.id, A],
+      );
+      const [others] = await ownerRows<{ n: string }>(
+        "select count(*) as n from billing_accounts where not (owner_type = 'tenant' and owner_id = $1)",
+        [A],
+      );
+      expect(Number(others?.n)).toBeGreaterThan(0);
+      await inContext({ tenant: A }, async (q) => {
+        const accounts = rowsOf(await q("select id, owner_type, owner_id from billing_accounts"));
+        expect(accounts.length).toBeGreaterThan(0);
+        for (const row of accounts)
+          expect(row).toMatchObject({ owner_type: "tenant", owner_id: A });
+        for (const sub of rowsOf(await q("select billing_account_id from subscriptions"))) {
+          expect(accounts.map((a) => a.id)).toContain(sub.billing_account_id);
+        }
+        for (const inv of rowsOf(await q("select billing_account_id from invoices"))) {
+          expect(accounts.map((a) => a.id)).toContain(inv.billing_account_id);
+        }
+        // never the Barion token reference
+        expect(await q("select barion_token_ref from billing_accounts")).toMatchObject(DENIED);
+        expect(await q("select * from billing_accounts")).toMatchObject(DENIED);
+        // own account: update; another owner's: invisible; moving it to another owner: no grant
+        expect(
+          await q("update billing_accounts set name = name where id = $1", [mine?.id]),
+        ).toMatchObject({
+          rowCount: 1,
+        });
+        expect(
+          await q("update billing_accounts set owner_id = $2 where id = $1", [mine?.id, B]),
+        ).toMatchObject(DENIED);
+        expect(
+          await q("update billing_accounts set name = 'x' where owner_id <> $1", [A]),
+        ).toMatchObject({ rowCount: 0 });
+        // an account for another church or for an organization is refused by the policy
+        const insert = (type: string, owner: string) =>
+          q(
+            `insert into billing_accounts (owner_type, owner_id, name, address, email, payment_method)
+             values ($1, $2, 'X', '{}', 'x@example.test', 'card')`,
+            [type, owner],
+          );
+        expect(await insert("tenant", B)).toMatchObject(DENIED);
+        expect(await insert("organization", demoUuid(DEMO_ORG_ID))).toMatchObject(DENIED);
+        expect(await insert("tenant", A)).toMatchObject({ rowCount: 1 });
+      });
+    });
+
+    it("subscriptions: update plan/status/period of the own account only; no delete, no foreign church or deal", async () => {
+      const account = { id: await accountFor(A) };
+      const insert =
+        (tenant: string | null, deal: string | null) =>
+        (q: (t: string, v?: unknown[]) => Promise<Outcome>) =>
+          q(
+            `insert into subscriptions (billing_account_id, plan_key, tenant_id, quantity, period, status, current_period_end, deal_id)
+           values ($1, 'teljes', $2, 1, 'monthly', 'active', now() + interval '30 days', $3)`,
+            [account?.id, tenant, deal],
+          );
+      await inContext({ tenant: A }, async (q) => {
+        expect(await insert(A, null)(q)).toMatchObject({ rowCount: 1 });
+        expect(await insert(null, null)(q)).toMatchObject({ rowCount: 1 });
+        expect(await insert(B, null)(q)).toMatchObject(DENIED);
+        expect(
+          await insert(
+            A,
+            (await ownerRows<{ id: string }>("select id from deals limit 1"))[0]?.id ?? null,
+          )(q),
+        ).toMatchObject(DENIED);
+        expect(
+          await q("update subscriptions set plan_key = 'ingyenes', status = 'cancelled'"),
+        ).toMatchObject({
+          rowCount: expect.any(Number),
+        });
+        expect(
+          await q("update subscriptions set billing_account_id = billing_account_id"),
+        ).toMatchObject(DENIED);
+        expect(await q("update subscriptions set tenant_id = $1", [B])).toMatchObject(DENIED);
+        expect(await q("delete from subscriptions")).toMatchObject(DENIED);
+      });
+      // a church that has no account of its own cannot attach a subscription to A's
+      await inContext({ tenant: B }, async (q) => {
+        expect(await insert(B, null)(q)).toMatchObject(DENIED);
+        expect(
+          await q("update subscriptions set status = 'cancelled' where billing_account_id = $1", [
+            account?.id,
+          ]),
+        ).toMatchObject({
+          rowCount: 0,
+        });
+      });
+    });
+
+    it("an organization context reaches organization accounts only", async () => {
+      const [org] = await ownerRows<{ owner_id: string }>(
+        "select owner_id from billing_accounts where owner_type = 'organization' limit 1",
+      );
+      expect(org, "the demo seed has an organization billing account").toBeDefined();
+      await inContext({ org: org?.owner_id }, async (q) => {
+        const accounts = rowsOf(await q("select owner_type, owner_id from billing_accounts"));
+        expect(accounts.length).toBeGreaterThan(0);
+        for (const row of accounts) {
+          expect(row).toMatchObject({ owner_type: "organization", owner_id: org?.owner_id });
+        }
+      });
     });
   });
 

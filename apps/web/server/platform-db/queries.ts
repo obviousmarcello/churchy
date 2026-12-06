@@ -1,6 +1,7 @@
 import "server-only";
 
-import { PlanSchema, type EntitlementSources, type OrgRole } from "@churchy/contracts";
+import type { EntitlementSources, OrgRole } from "@churchy/contracts";
+import { readEntitlementSources } from "@churchy/db/platform";
 import { getPlatformDb, type PlatformDb, type PlatformQueryable } from "./client";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,84 +71,15 @@ export async function getProfileByAuthUser(
 /**
  * The inputs of `entitlements(tenant)` for a church (website plan, workspace add-on, the diocesan
  * deal in force today), read through the platform role. `null` when the tenant (or its plan)
- * does not exist or the id is not a uuid. Only `entitlements()` interprets the result.
+ * does not exist or the id is not a uuid. Only `entitlements()` interprets the result. The query
+ * lives in `@churchy/db/platform` and is shared with the DB adapter's `billing` repository.
  */
 export async function getEntitlementsRow(
   tenantId: string,
   db?: PlatformQueryable,
 ): Promise<EntitlementSources | null> {
   if (!isUuid(tenantId)) return null;
-  const source = db ?? (await getPlatformDb());
-  const tenant = (
-    await source.query<{ plan_key: string; ws_tier: string; organization_id: string | null }>(
-      "select plan_key::text as plan_key, ws_tier::text as ws_tier, organization_id from tenants where id = $1",
-      [tenantId],
-    )
-  ).rows[0];
-  if (!tenant) return null;
-
-  const keys =
-    tenant.ws_tier === "none" ? [tenant.plan_key] : [tenant.plan_key, `ws_${tenant.ws_tier}`];
-  const planRows = (
-    await source.query<{
-      key: string;
-      name: string;
-      kind: string;
-      price_monthly: number;
-      price_yearly: number;
-      entitlements: unknown;
-    }>(
-      `select key::text as key, name, kind::text as kind, price_monthly, price_yearly, entitlements
-       from plans where key::text = any($1::text[])`,
-      [keys],
-    )
-  ).rows;
-  const plan = (key: string) => {
-    const row = planRows.find((p) => p.key === key);
-    return row
-      ? PlanSchema.parse({
-          key: row.key,
-          name: row.name,
-          kind: row.kind,
-          priceMonthly: row.price_monthly,
-          priceYearly: row.price_yearly,
-          entitlements: row.entitlements,
-        })
-      : null;
-  };
-  const websitePlan = plan(tenant.plan_key);
-  if (websitePlan === null) return null;
-  const workspacePlan = tenant.ws_tier === "none" ? null : plan(`ws_${tenant.ws_tier}`);
-
-  let deal: EntitlementSources["deal"] = null;
-  if (tenant.organization_id !== null) {
-    const row = (
-      await source.query<{
-        id: string;
-        plan_keys: string[];
-        valid_from: string;
-        valid_to: string | null;
-      }>(
-        `select id, plan_keys::text[] as plan_keys, to_char(valid_from, 'YYYY-MM-DD') as valid_from,
-                to_char(valid_to, 'YYYY-MM-DD') as valid_to
-         from deals
-         where organization_id = $1
-           and valid_from <= (now() at time zone 'Europe/Budapest')::date
-           and (valid_to is null or valid_to >= (now() at time zone 'Europe/Budapest')::date)
-         order by valid_from desc limit 1`,
-        [tenant.organization_id],
-      )
-    ).rows[0];
-    if (row) {
-      deal = {
-        id: row.id,
-        planKeys: row.plan_keys as EntitlementSources["websitePlan"]["key"][],
-        validFrom: row.valid_from,
-        validTo: row.valid_to,
-      };
-    }
-  }
-  return { websitePlan, workspacePlan, deal };
+  return readEntitlementSources(db ?? (await getPlatformDb()), tenantId);
 }
 
 /** Churches for the operator's target list (id and name only). */

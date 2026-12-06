@@ -6,22 +6,38 @@
  */
 import type { DataModule, RepositoryFactories, Repositories } from "@churchy/contracts";
 import { dbAnnouncements } from "./announcements";
-import {
-  createDbAdapterBase,
-  type DbAdapterBase,
-  type DbAdapterOptions,
-  type DbSource,
-} from "./base";
+import { createDbAdapterBase, type DbAdapterOptions, type DbSource } from "./base";
+import { dbBilling } from "./billing";
 import { dbLocations } from "./locations";
+import { createPlatformAdapterBase, type DbDeps } from "./platform-base";
+import { dbTenants } from "./tenants";
 
-type DbRepositoryBuilders = { [M in DataModule]?: (base: DbAdapterBase) => Repositories[M] };
+type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories[M] };
 
+/**
+ * `base` is the `churchy_app` connection (tenant tables); `platform` the `churchy_platform` one
+ * (platform tables, `DATABASE_URL_PLATFORM`) — only `tenants` and `billing` use it.
+ */
 const BUILDERS = {
-  locations: dbLocations,
-  announcements: dbAnnouncements,
+  locations: ({ base }) => dbLocations(base),
+  announcements: ({ base }) => dbAnnouncements(base),
+  tenants: dbTenants,
+  billing: dbBilling,
 } satisfies DbRepositoryBuilders;
 
+/** Modules whose repositories need the platform database. */
+export const PLATFORM_DB_MODULES = ["tenants", "billing"] as const;
+
+/** The two adapter bases (app role, platform role) for one adapter instance. */
+function createDeps(source: DbSource, options: DbAdapterOptions): DbDeps {
+  return {
+    base: createDbAdapterBase(source, options),
+    platform: createPlatformAdapterBase(options.platform, options),
+  };
+}
+
 export type DbModule = keyof typeof BUILDERS;
+type DbModuleBuilder = (deps: DbDeps) => unknown;
 
 /** Modules that have a DB adapter (and therefore run their contract suite against Postgres). */
 export const DB_MODULES = Object.keys(BUILDERS) as DbModule[];
@@ -31,8 +47,8 @@ export function createDbRepositories(
   source: DbSource,
   options: DbAdapterOptions = {},
 ): Pick<Repositories, DbModule> {
-  const base = createDbAdapterBase(source, options);
-  const build = (module: DbModule) => (BUILDERS[module] as (b: DbAdapterBase) => unknown)(base);
+  const deps = createDeps(source, options);
+  const build = (module: DbModule) => (BUILDERS[module] as DbModuleBuilder)(deps);
   return Object.fromEntries(DB_MODULES.map((m) => [m, build(m)])) as Pick<Repositories, DbModule>;
 }
 
@@ -41,15 +57,16 @@ export function dbRepositoryFactories(
   source: DbSource,
   options: DbAdapterOptions = {},
 ): RepositoryFactories {
-  const base = createDbAdapterBase(source, options);
+  const deps = createDeps(source, options);
   const factories: Record<string, () => unknown> = {};
   for (const module of DB_MODULES) {
-    const build = BUILDERS[module] as (base: DbAdapterBase) => unknown;
-    factories[module] = () => build(base);
+    const build = BUILDERS[module] as DbModuleBuilder;
+    factories[module] = () => build(deps);
   }
   return factories as RepositoryFactories;
 }
 
+export { assertPlatformRoleOf, type DbDeps } from "./platform-base";
 export {
   UnsafeDatabaseRoleError,
   asUuid,

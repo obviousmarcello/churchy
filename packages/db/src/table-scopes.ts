@@ -256,16 +256,21 @@ export function tablesWithScope(scope: TableScope): TableName[] {
  * updatable or deletable. `src/rls.ts` checks the live grants and policies against this record.
  *
  * - `select`: `true` = whole table (policy `platform_read`); a column list = column-level grant
- *   (policy `platform_host_lookup`).
+ *   (`domains`: policy `platform_host_lookup`, otherwise `platform_read`).
  * - `insert`: INSERT only (policy `platform_insert`); tenant-scoped tables admit a FRESH tenant only.
- * - `update` / `delete`: only on the platform table `site_drafts` (0027_site_builder).
+ *   A column list is a column-level grant.
+ * - `update` (policy `platform_update`): `site_drafts`, `site_build_quota`, and — 0030 — a column list on
+ *   `tenants`, `billing_accounts` and `subscriptions`. `delete`: the two site-builder tables only.
+ * - `bound`: the policies of these commands are keyed on the declared context (`app.tenant_id` /
+ *   `app.org_id`, set by the adapter base from the Ctx) and never `true`; a statement without a
+ *   context touches no row. `rls.ts` checks the policy text.
  */
 export interface PlatformAccess {
   readonly select?: true | readonly string[];
-  readonly insert?: true;
-  /** UPDATE / DELETE (policies `platform_update` / `platform_delete`): `site_drafts` only. */
-  readonly update?: true;
+  readonly insert?: true | readonly string[];
+  readonly update?: true | readonly string[];
   readonly delete?: true;
+  readonly bound?: readonly ("read" | "insert" | "update")[];
 }
 
 export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAccess>>> = {
@@ -273,7 +278,56 @@ export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAc
   organizations: { select: true },
   org_memberships: { select: true },
   deals: { select: true },
-  tenants: { select: true, insert: true },
+  // 0030: the settings of the declared tenant (module switches live in `site_config`), its plan and tier.
+  tenants: {
+    select: true,
+    insert: true,
+    update: [
+      "denomination",
+      "launched_at",
+      "name",
+      "plan_key",
+      "site_config",
+      "status",
+      "updated_at",
+      "ws_tier",
+    ],
+    bound: ["update"],
+  },
+  // 0030: billing rows of the declared owner only (never `barion_token_ref`).
+  billing_accounts: {
+    select: [
+      "address",
+      "created_at",
+      "email",
+      "id",
+      "name",
+      "owner_id",
+      "owner_type",
+      "payment_method",
+      "tax_number",
+      "updated_at",
+    ],
+    insert: ["address", "email", "name", "owner_id", "owner_type", "payment_method", "tax_number"],
+    update: ["address", "email", "name", "payment_method", "tax_number", "updated_at"],
+    bound: ["read", "insert", "update"],
+  },
+  subscriptions: {
+    select: true,
+    insert: [
+      "billing_account_id",
+      "current_period_end",
+      "deal_id",
+      "period",
+      "plan_key",
+      "quantity",
+      "status",
+      "tenant_id",
+    ],
+    update: ["current_period_end", "plan_key", "status"],
+    bound: ["read", "insert", "update"],
+  },
+  invoices: { select: true, bound: ["read"] },
   profiles: { select: true, insert: true },
   audit_log: { insert: true },
   memberships: { insert: true },

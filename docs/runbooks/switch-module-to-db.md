@@ -69,3 +69,16 @@ where possible. Background: SDD §4.2 (isolation), §4.4 (data-access layer), `p
 
 - [ ] Add the module to the _DB adapter_ table in `packages/db/README.md` and note any new
       schema ↔ contract mapping there.
+
+## 7. Modules on platform tables (`tenants`, `billing`)
+
+`tenants`, `plans`, `deals`, `billing_accounts`, `subscriptions` and `invoices` are platform tables:
+`churchy_app` has no grant on them. Their repositories use the second adapter base
+(`DbDeps.platform`, role `churchy_platform`) — never widen RLS or grant them to `churchy_app`.
+
+- [ ] Set `DATABASE_URL_PLATFORM` (the platform login role, `docs/runbooks/supabase-dev-setup.md`)
+      next to `DATABASE_URL`; `DATA_ADAPTER_TENANTS=db` / `DATA_ADAPTER_BILLING=db` fail at start-up
+      without it. Never in the demo deployment.
+- [ ] Every platform write policy is keyed on `app.tenant_id` / `app.org_id` (migration 0030,
+      `bound` in `PLATFORM_ROLE_ACCESS`); a new write needs its own column grant and bound policy.
+- [ ] Label the PR `security-review`.

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { ModuleKeySchema } from "../../modules/tenants";
 import { defineContractSuite, expectContractError, ids, uniq } from "../harness";
 
 const hostname = () => `${uniq("plebania")}.example.test`;
@@ -47,6 +48,65 @@ export const tenantsContract = defineContractSuite("tenants", (t) => {
     expect((await t.repo.current(t.ctx.b))?.siteConfig.identity?.shortName).not.toBe(
       "Belvárosi Plébánia",
     );
+  });
+
+  it("persists module switches (website and workspace) and reads them back", async () => {
+    const saved = await t.repo.updateSiteConfig(t.ctx.a, {
+      modules: { news: false, giving: true },
+      workspaceModules: { "ws.calendar": true, "ws.hr": false },
+    });
+    expect(saved.siteConfig.modules).toEqual({ news: false, giving: true });
+    expect(saved.siteConfig.workspaceModules).toEqual({ "ws.calendar": true, "ws.hr": false });
+    const again = await t.repo.current(t.ctx.a);
+    expect(again?.siteConfig.modules).toEqual({ news: false, giving: true });
+    expect(again?.siteConfig.workspaceModules).toEqual({ "ws.calendar": true, "ws.hr": false });
+    // The anonymous public site sees the same stored switches; another church sees none of them.
+    expect((await t.repo.current(t.ctx.anonA))?.siteConfig.modules).toEqual({
+      news: false,
+      giving: true,
+    });
+    expect((await t.repo.current(t.ctx.b))?.siteConfig.modules?.giving).not.toBe(true);
+    expect((await t.repo.current(t.ctx.b))?.siteConfig.workspaceModules).not.toEqual(
+      again?.siteConfig.workspaceModules,
+    );
+    // The stored overrides are replaced as a whole.
+    const cleared = await t.repo.updateSiteConfig(t.ctx.a, {});
+    expect(cleared.siteConfig.modules).toBeUndefined();
+    expect((await t.repo.current(t.ctx.a))?.siteConfig.workspaceModules).toBeUndefined();
+  });
+
+  it("keeps the stored switch of a module that is not in the plan", async () => {
+    const billing = t.need("billing");
+    const before = await billing.getEntitlementSources(t.ctx.a);
+    const outside =
+      ModuleKeySchema.options.find(
+        (key) => !before.websitePlan.entitlements.modules.includes(key),
+      ) ?? "livestream";
+    await t.repo.updateSiteConfig(t.ctx.a, { modules: { [outside]: true } });
+    // The switch is stored and read back as set; the plan, not the stored switch, decides what is
+    // entitled — saving settings never changes the entitlement sources.
+    expect((await t.repo.current(t.ctx.a))?.siteConfig.modules?.[outside]).toBe(true);
+    expect(await billing.getEntitlementSources(t.ctx.a)).toEqual(before);
+    await t.repo.updateSiteConfig(t.ctx.a, {});
+  });
+
+  it("updates tenant-level fields and nothing of another church", async () => {
+    const before = await t.repo.current(t.ctx.b);
+    const renamed = await t.repo.update(t.ctx.a, { name: "Átnevezett Plébánia" });
+    expect(renamed).toMatchObject({ id: t.env.tenantA, name: "Átnevezett Plébánia" });
+    expect((await t.repo.current(t.ctx.a))?.name).toBe("Átnevezett Plébánia");
+    expect(await t.repo.current(t.ctx.b)).toEqual(before);
+    const launched = await t.repo.update(t.ctx.a, { launchedAt: "2026-12-06T10:00:00+01:00" });
+    expect(Date.parse(launched.launchedAt ?? "")).toBe(Date.parse("2026-12-06T10:00:00+01:00"));
+    await t.repo.update(t.ctx.a, { name: "Minta Plébánia" });
+  });
+
+  it("denies writes to anonymous visitors and to organization and platform contexts", async () => {
+    await expectContractError(t.repo.updateSiteConfig(t.ctx.anonA, {}), "FORBIDDEN");
+    await expectContractError(t.repo.update(t.ctx.anonA, { name: "Nem" }), "FORBIDDEN");
+    await expectContractError(t.repo.updateSiteConfig(t.ctx.org, {}), "CONTEXT");
+    await expectContractError(t.repo.update(t.ctx.platform, { name: "Nem" }), "CONTEXT");
+    expect((await t.repo.current(t.ctx.a))?.name).not.toBe("Nem");
   });
 
   it("stores the giving details of the support page, incl. the BIC for the QR code", async () => {

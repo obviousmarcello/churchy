@@ -31,6 +31,7 @@ DATABASE_URL=… pnpm test:contract                    # D-90 contract suites: m
 | `0006_music_schema.sql`    | `drizzle-kit generate`    | music tables (`src/schema/music.ts`); replaces Churchy's `songs` / `arrangements`                   |
 | `0007_music_rls.sql`       | hand-written (`--custom`) | role `churchy_music`, RLS + grants of the music tables, SET NULL (col) FKs, partial/deferrable keys |
 | `0025`–`0027`              | hand-written + generated  | platform role (0025, 0026), site builder drafts + fresh-tenant seeding grants (0027, SDD ADR-21)    |
+| `0030`                     | hand-written (`--custom`) | platform role: declared-context UPDATE of `tenants` and billing rows (church settings, plan, tier)  |
 | `down/<tag>.sql`           | hand-written              | Drizzle has no down migrations; `db down` runs these and removes the journal row                    |
 
 Change the schema in `src/schema/*.ts`, run `db:generate`, commit the SQL **and** add the matching
@@ -91,7 +92,18 @@ NOBYPASSRLS). The owner creates a login role out-of-band (`churchy_platform_logi
 | `memberships`, `people`                              | INSERT                                                                    | `platform_insert` (role `owner` / linked person; **fresh tenant only**: not launched, created < 10 min ago)                                      |
 | `domains`                                            | SELECT of `tenant_id, hostname, is_primary, verified_at, tls_status` only | `platform_host_lookup`                                                                                                                           |
 
-No UPDATE, DELETE, TRUNCATE, REFERENCES or TRIGGER anywhere, no SELECT on any other tenant or
+**Declared-context writes (`0030_platform_tenant_billing`).** The DB adapter's `tenants` and `billing`
+repositories (below) serve platform tables, so they run on this role too. It may therefore UPDATE
+`tenants` (columns `name`, `denomination`, `status`, `site_config`, `plan_key`, `ws_tier`,
+`launched_at`, `updated_at`; never `slug`, `organization_id`, `id`), and read/insert/update the
+billing rows of `billing_accounts` (no `barion_token_ref`), `subscriptions` and `invoices` (read only).
+Every one of these policies is keyed on the context the adapter base sets from the Ctx
+(`app.tenant_id` / `app.org_id`, through `app.current_tenant_id()` — the role has EXECUTE on that one
+reader): a statement without a context touches 0 rows, a context names one church or organization,
+and both settings together raise. `PLATFORM_ROLE_ACCESS` records the column lists and
+`bound: [...]`; `rlsViolations()` fails when a bound policy is `true`.
+
+No DELETE, TRUNCATE, REFERENCES or TRIGGER anywhere, no SELECT on any other tenant or
 catalog table, no `SECURITY DEFINER` function. Host lookup uses a column grant plus a policy on
 `domains` rather than a view: a view would run with its owner's rights (the migration role bypasses
 RLS), the catalog check could not see what it exposes, and the isolation suite verifies columns
@@ -143,6 +155,26 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | --------------- | ----------------- | ----- |
 | `locations`     | `dbLocations`     | D-90  |
 | `announcements` | `dbAnnouncements` | D-90  |
+| `tenants`       | `dbTenants`       | S2/S7 |
+| `billing`       | `dbBilling`       | S2/S7 |
+
+`tenants` and `billing` serve **platform tables** (SDD §4.2), so they take a second connection: the
+platform role `churchy_platform` (`DATABASE_URL_PLATFORM`, `registerDbAdapter(source, platform)`),
+wrapped in the same adapter base (one transaction per call, `app.tenant_id` / `app.org_id` from the
+Ctx, role check = `assertPlatformRole`). `churchy_app` gets no grant on them. They persist:
+
+- `tenants.current` / `update` / `updateSiteConfig`: the church row. The module switches live in
+  `tenants.site_config` (`modules`, `workspaceModules` — no schema change), the plan in
+  `plan_key`, the Munkatér tier in `ws_tier`. `domains` / `redirects` stay on `churchy_app`.
+- `billing.listPlans` / `getEntitlementSources` (the query shared with
+  `apps/web/server/platform-db` `getEntitlementsRow`: `readEntitlementSources`), billing
+  accounts, subscriptions (incl. the plan of a subscription) and invoices of the declared owner.
+- Not in the DB adapter: payment processing, invoice issuing, Barion token (D-88); paid or diocesan
+  church creation (`tenants.create` with a paid plan or organization is refused: the platform role
+  inserts free, unlaunched churches only, 0025).
+
+With `DATA_ADAPTER_TENANTS=db` or `DATA_ADAPTER_BILLING=db`, `DATABASE_URL_PLATFORM` is required
+(start-up fails otherwise); demo mode never sets either.
 
 **Adapter base** (`src/adapter/base.ts`, `createDbAdapterBase(db)`). Repositories only query
 through it:

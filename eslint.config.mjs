@@ -59,6 +59,9 @@ export default tseslint.config(
     ignores: [
       "apps/web/server/data-adapters.ts",
       "apps/web/server/platform-db/client.ts",
+      // `getEntitlementsRow` delegates to the query it shares with the DB adapter's `billing`
+      // repository (`@churchy/db/platform`: SQL + Zod over a passed-in connection, no pool).
+      "apps/web/server/platform-db/queries.ts",
       "apps/web/server/platform-db/*.db.test.ts",
       // Only the pure tenant storage-key helpers (`@churchy/db/storage-keys`, no adapter, no pool).
       "apps/web/server/site-builder/media-sink.ts",

@@ -36,6 +36,17 @@ export type DbAdapterOptions = {
    * tests that exercise the base as the owner turn this off.
    */
   verifyAppRole?: boolean;
+  /**
+   * Replaces the default role check (`assertAppRole`: not superuser, not BYPASSRLS). The platform
+   * base (tenants and billing, SDD §4.2) passes `assertPlatformRoleOf`, which additionally requires
+   * membership of `churchy_platform`.
+   */
+  verifyRole?: (db: Db) => Promise<void>;
+  /**
+   * The platform-role database (`churchy_platform`, `DATABASE_URL_PLATFORM`) for the repositories
+   * that serve platform tables (`tenants`, `billing`). Without it they fail with a configuration error.
+   */
+  platform?: DbSource;
 };
 
 export interface DbAdapterBase {
@@ -80,7 +91,7 @@ export function createDbAdapterBase(
   const ready = async (): Promise<Db> => {
     const db = resolve();
     if (options.verifyAppRole !== false) {
-      roleChecked ??= assertAppRole(db).catch((error: unknown) => {
+      roleChecked ??= (options.verifyRole ?? assertAppRole)(db).catch((error: unknown) => {
         roleChecked = undefined; // re-check on the next call (e.g. a transient connection error)
         throw error;
       });
