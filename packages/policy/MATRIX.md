@@ -90,6 +90,23 @@ These capabilities are not rows of the SDD table; the README documents the resol
 
 | Capability                                                                    | Check                                      | Action                                |  L  |  E  |  V  | TL  | ML  | RM  | HR  | CH  |
 | ----------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Rota: see the duty rota (owner decision 2026-12-06, ws.rota)                  | open the rota                              | `rota.view`                           |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Rota: ask for a swap and take one over (member of the team; ws.rota)          | a team the actor is a member of            | `rota.swap`                           |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Rota: ask for a swap and take one over (member of the team; ws.rota)          | another team                               | `rota.swap`                           |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for everybody                         | `board.view`                          |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for the volunteer role                | `board.view`                          |  ✔  |  –  |  ✔  |  –  |  –  |  –  |  –  |  –  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for the team of the actor             | `board.view`                          |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for another team                      | `board.view`                          |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for nobody                            | `board.view`                          |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for nobody, written by the actor      | `board.view`                          |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
+| Board: read a post (Belső hírek; ws.board)                                    | post for nobody, written by someone else   | `board.view`                          |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for everybody                         | `board.manage`                        |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for a role                            | `board.manage`                        |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for a team the actor leads            | `board.manage`                        |  ✔  |  –  |  –  |  ✔  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for another team                      | `board.manage`                        |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for a led and another team            | `board.manage`                        |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for a led team and a role             | `board.manage`                        |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
+| Board: write posts, publish them and see who has read them (ws.board)         | post for nobody                            | `board.manage`                        |  ✔  |  –  |  –  |  –  |  –  |  –  |  –  |  –  |
 | Music: view songs (owner decision 2026-11-24, music merge)                    | view the song catalog                      | `music.song.view`                     |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
 | Music: use the chord sheet, own capo, key, layout and marks (music merge)     | personalise the chord sheet                | `music.sheet.personalize`             |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
 | Music: view events (music merge)                                              | view music events                          | `music.event.view`                    |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |  ✔  |
@@ -165,6 +182,11 @@ These capabilities are not rows of the SDD table; the README documents the resol
 | assignment.manage, own team                                                                  | `assignment.manage`    |    ✔    |
 | assignment.manage, other team                                                                | `assignment.manage`    |    –    |
 | servicePlan.view, own team                                                                   | `servicePlan.view`     |    ✔    |
+| rota.swap, own team                                                                          | `rota.swap`            |    ✔    |
+| rota.swap, other team                                                                        | `rota.swap`            |    –    |
+| board.manage, a post for the led team                                                        | `board.manage`         |    ✔    |
+| board.manage, a post for another team                                                        | `board.manage`         |    –    |
+| board.manage, a post for everybody                                                           | `board.manage`         |    –    |
 | servicePlan.view, other team                                                                 | `servicePlan.view`     |    –    |
 | attachment.view, own team                                                                    | `attachment.view`      |    ✔    |
 | attachment.view, other team                                                                  | `attachment.view`      |    –    |

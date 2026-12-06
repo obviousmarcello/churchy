@@ -250,7 +250,7 @@ export const baptSpec: ChurchSpec = {
     tagline: "Nyitott ajtó, nyitott szív — Isten hozott!",
     denomination: "bapt",
     planKey: "teljes",
-    wsTier: "m150",
+    wsTier: "l300",
     organizationId: null,
     dealId: null,
     launchedDaysAgo: 45,

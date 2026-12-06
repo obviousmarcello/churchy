@@ -55,6 +55,18 @@ const room = (roomId: string, whoCanRequest?: WhoCanRequest) => ({
   roomId,
   whoCanRequest,
 });
+const board = (
+  audience: {
+    everyone?: boolean;
+    roles?: readonly WorkspaceRole[];
+    teamIds?: readonly string[];
+  },
+  authorPersonId: string | null = null,
+) => ({
+  tenantId: TENANT,
+  audience: { everyone: false, roles: [], teamIds: [], ...audience },
+  authorPersonId,
+});
 const plan = (
   teamId: string,
   assigned: readonly string[] = [],
@@ -106,6 +118,20 @@ const ROWS: Row<Action>[] = [
   { cell: "Approve service plans (not configured)", action: "servicePlan.approve", resource: plan(OWN_TEAM), expected: "YNNNNNNN" },
   { cell: "Assign people to positions (own team)", action: "assignment.manage", resource: { tenantId: TENANT, teamId: OWN_TEAM }, expected: "YNNYYNNN" },
   { cell: "Assign people to positions (other team)", action: "assignment.manage", resource: { tenantId: TENANT, teamId: OTHER_TEAM }, expected: "YNNNYNNN" },
+  { cell: "Rota: see the rota", action: "rota.view", resource: { tenantId: TENANT }, expected: "YYYYYYYY" },
+  { cell: "Rota: swap, own team", action: "rota.swap", resource: { tenantId: TENANT, teamId: OWN_TEAM }, expected: "YYYYYYYY" },
+  { cell: "Rota: swap, other team", action: "rota.swap", resource: { tenantId: TENANT, teamId: OTHER_TEAM }, expected: "YNNNNNNN" },
+  { cell: "Board: read, for everybody", action: "board.view", resource: board({ everyone: true }), expected: "YYYYYYYY" },
+  { cell: "Board: read, for the volunteer role", action: "board.view", resource: board({ roles: ["volunteer"] }), expected: "YNYNNNNN" },
+  { cell: "Board: read, for the hrHandler role", action: "board.view", resource: board({ roles: ["hrHandler", "teamLeader"] }), expected: "YNNYNNYN" },
+  { cell: "Board: read, for the actor's team", action: "board.view", resource: board({ teamIds: [OWN_TEAM] }), expected: "YYYYYYYY" },
+  { cell: "Board: read, for another team", action: "board.view", resource: board({ teamIds: [OTHER_TEAM] }), expected: "YNNNNNNN" },
+  { cell: "Board: read, nobody addressed", action: "board.view", resource: board({}), expected: "YNNNNNNN" },
+  { cell: "Board: read, nobody addressed, own post", action: "board.view", resource: board({}, SELF), expected: "YYYYYYYY" },
+  { cell: "Board: manage, for everybody", action: "board.manage", resource: board({ everyone: true }), expected: "YNNNNNNN" },
+  { cell: "Board: manage, for a led team", action: "board.manage", resource: board({ teamIds: [OWN_TEAM] }), expected: "YNNYNNNN" },
+  { cell: "Board: manage, for a led and another team", action: "board.manage", resource: board({ teamIds: [OWN_TEAM, OTHER_TEAM] }), expected: "YNNNNNNN" },
+  { cell: "Board: manage, for a role", action: "board.manage", resource: board({ roles: ["employee"] }), expected: "YNNNNNNN" },
   { cell: "Song library edit", action: "song.edit", resource: { tenantId: TENANT }, expected: "YNNNYNNN" },
   { cell: "Music: view songs", action: "music.song.view", resource: { tenantId: TENANT }, expected: "YYYYYYYY" },
   { cell: "Music: chord sheet (own settings)", action: "music.sheet.personalize", resource: { tenantId: TENANT }, expected: "YYYYYYYY" },

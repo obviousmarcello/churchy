@@ -19,6 +19,8 @@ import type {
   AvailabilityBlock,
   BillingAccount,
   Booking,
+  BoardPost,
+  BoardReceipt,
   BookingConflict,
   BookingSeries,
   Calendar,
@@ -133,6 +135,9 @@ export interface MockDataset {
   // Notifications
   notifications: Notification[];
   notificationPrefs: NotificationPref[];
+  // Notice board
+  boardPosts: BoardPost[];
+  boardReceipts: BoardReceipt[];
 }
 
 export type MockCollection = keyof MockDataset;
@@ -197,5 +202,7 @@ export function emptyDataset(): MockDataset {
     workdayCalendar: [],
     notifications: [],
     notificationPrefs: [],
+    boardPosts: [],
+    boardReceipts: [],
   };
 }

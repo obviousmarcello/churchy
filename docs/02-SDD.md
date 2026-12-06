@@ -783,6 +783,10 @@ Memberships get an additional `ws_roles text[]` and optional scopes (`team_ids`,
 | Create/edit service plans | ✔ | | | own team | ✔ | | | |
 | Approve service plans | ✔ | | | | ✔ (if configured) | | | |
 | Assign people to positions | ✔ | | | own team | ✔ | | | |
+| See the duty rota (`rota.view`, module `ws.rota`) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Swap a duty in the rota (`rota.swap`) | ✔ | own teams | own teams | own teams | own teams | own teams | own teams | own teams |
+| Read notice-board posts (`board.view`, module `ws.board`) | ✔ | addressed | addressed | addressed | addressed | addressed | addressed | addressed |
+| Write notice-board posts and see the read report (`board.manage`) | ✔ | | | own teams | | | | |
 | Song library edit | ✔ | | | | ✔ | | | |
 | View plans & attachments | ✔ | assigned | assigned / own team | own team | ✔ | | | |
 | Submit HR requests | ✔ | ✔ | enabled categories | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -927,7 +931,11 @@ Ranking candidates for `(occurrence, position)`:
 
 Requests are sent with **signed one-tap links** (`/munkater/v/<token>`; HMAC, 14-day expiry, single purpose) so volunteers can accept/decline from email without logging in; a decline asks for an optional reason and notifies the leader. Swap requests notify eligible substitutes; first acceptance wins (row-level lock).
 
-Generic rotas (FR-812) use the same `assignments` without a plan.
+Generic rotas (FR-812) use the same `assignments` without a plan (`plan_id` null, `occurrence_id` set). The rota screen (`/munkater/beosztas`, module `ws.rota`, D-67 generic part) shows one non-music team at a time as a month of services × positions: the services come from the schedule engine, the occurrence is materialized on the first assignment (`ensureOccurrence`), and the leader picks from the same ranking (`rankCandidates`) or fills the missing places of the month in one go (`planMonthFill`, which feeds every pick back into the pool, so nobody is put on overlapping services). Swaps reuse `requestSwap` / `acceptSwap` under `rota.swap` (a member of the assignment's team). *Ma* shows the open requests as to-dos and the next four weeks of accepted duties as *Szolgálataim*. Music teams stay with the service plan.
+
+#### Internal notice board (`ws.board`, FR-508, D-80)
+
+*Belső hírek* (`/munkater/hirek`, editor `/hirek/uj`, `/hirek/<id>/szerkesztes`, post `/hirek/<id>`) are posts with a Tiptap body (rendered through the allow-list renderer), a **audience** (`everyone`, workspace `roles`, `teamIds`) and an optional read confirmation. Tables `board_posts` and `board_receipts` (one row per person and post, `read_at`, `confirmed_at`). Lifecycle: draft → published (push to the addressed people, never to the author; the push carries a reference and a link only, no content) → archived; only drafts are deleted. Who may read a post is `board.view` with the post's audience, who writes and sees the read report is `board.manage` (leaders: any audience; team leaders: only their own teams). The recipients of a post are resolved by one pure function (`resolveBoardRecipients`, used by the push and by the report), so the *% read* equals the people the push went to. Opening a post records the read; a post that asks for confirmation also needs *Elolvastam*. A DB adapter enforces the audience in RLS as well.
 
 ### 24.5 Attachments & copyright
 

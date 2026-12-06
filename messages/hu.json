@@ -59,7 +59,9 @@
         "billing": "Számlázás",
         "musicMixer": "Keverőpult",
         "musicRehearsal": "Próba",
-        "musicCourses": "Tudástér"
+        "musicCourses": "Tudástér",
+        "board": "Belső hírek",
+        "rota": "{serviceRota.nom}"
       },
       "contact": "{contactPage.nom}"
     },
@@ -1384,6 +1386,9 @@
           "eventAdded": "Zene: felvettek egy eseményre",
           "eventReminder": "Zene: közeleg az esemény",
           "setlist": "Zene: elkészült a dallista"
+        },
+        "board": {
+          "published": "Belső hír: új közzététel"
         }
       }
     },
@@ -1665,6 +1670,17 @@
         "cta": "Megnyitás",
         "pushTitle": "Új üzenet a honlapról",
         "pushBody": "Új üzenet érkezett: {reference}."
+      }
+    },
+    "board": {
+      "published": {
+        "subject": "Új belső hír a Munkatérben",
+        "preheader": "Új belső hír érkezett.",
+        "heading": "Új belső hír érkezett",
+        "body": "Új belső hír érkezett hozzád. A Munkatérben elolvashatod, ha kell, jelezd is, hogy elolvastad.",
+        "cta": "Hír megnyitása",
+        "pushTitle": "Új belső hír",
+        "pushBody": "Új hír érkezett a Munkatérben."
       }
     },
     "music": {
@@ -3915,6 +3931,10 @@
         "room": "Terem foglalása",
         "request": "Új kérés",
         "event": "Új esemény"
+      },
+      "duties": {
+        "title": "Szolgálataim",
+        "all": "Teljes beosztás"
       }
     },
     "shell": {
@@ -4659,6 +4679,112 @@
       "askSubstitute": "Felkérem",
       "failed": "A felkérés nem sikerült",
       "failedBody": "A beosztás közben megváltozott, vagy nincs jogosultsága hozzá."
+    },
+    "rota": {
+      "title": "{serviceRota.nom}",
+      "lead": "Nézd meg, ki mikor szolgál, válaszolj a felkérésekre, és kérj cserét, ha nem érsz rá.",
+      "noTeams": "Még nincs csapat a beosztáshoz",
+      "noTeamsBody": "A csapatok és a szolgálati helyeik a Csapatok oldalon vehetők fel. A zenei csapatok szolgálatait a szolgálattervben osztjuk be.",
+      "teams": "Csapatok",
+      "months": "Hónap",
+      "prev": "Előző hónap",
+      "next": "Következő hónap",
+      "summary": {
+        "none": "Ebben a hónapban nincs alkalom.",
+        "complete": "Minden alkalomra van elég szolgáló ({count} alkalom).",
+        "missing": "{rows} alkalomnál még hiányzik valaki, összesen {count} hely üres."
+      },
+      "noServices": "Ebben a hónapban nincs alkalom",
+      "missing": "{count} hely üres",
+      "nobody": "Még nincs beosztva senki",
+      "notNeeded": "Nincs beosztva",
+      "you": "Te",
+      "assign": "Beosztás szerkesztése",
+      "load": {
+        "title": "Ki hányszor szolgál",
+        "lead": "A hónapban beosztott alkalmak száma személyenként."
+      },
+      "fill": {
+        "button": "Hónap kitöltése",
+        "done": "{count} hely betöltve",
+        "unfilled": "{count} helyre nem találtunk szabad, megfelelő embert.",
+        "failed": "A kitöltés nem sikerült",
+        "failedBody": "Próbáld újra egy pillanat múlva."
+      }
+    },
+    "board": {
+      "title": "Belső hírek",
+      "lead": "Közlemények a munkatársaknak és a szolgálóknak, szerepekhez és csapatokhoz címezve.",
+      "new": "Új hír",
+      "newLead": "Írd meg a hírt, válaszd ki, kiknek szól, és tedd közzé. A címzettek értesítést kapnak.",
+      "empty": "Még nincs belső hír",
+      "emptyBody": "Amint valaki közzétesz egyet, itt jelenik meg.",
+      "published": "Közzétett hírek",
+      "unreadCount": "{count} még rád vár",
+      "drafts": "Piszkozatok",
+      "archived": "Archívum ({count})",
+      "draftSince": "Piszkozat",
+      "percentRead": "Elolvasta: {percent}%",
+      "back": "Vissza a hírekhez",
+      "state": {
+        "unread": "Új",
+        "toConfirm": "Megerősítésre vár"
+      },
+      "status": {
+        "draft": "Piszkozat",
+        "published": "Közzétéve",
+        "archived": "Archivált"
+      },
+      "audience": {
+        "everyone": "Mindenki",
+        "nobody": "Nincs címzett"
+      },
+      "fields": {
+        "title": "Cím",
+        "body": "Szöveg",
+        "bodyHelp": "Ez jelenik meg a hír oldalán.",
+        "audience": "Kiknek szól?",
+        "audienceHelp": "Jelöld ki a szerepeket és a csapatokat. Ha a Mindenki be van jelölve, a többi nem számít.",
+        "everyone": "Mindenki a munkatérben",
+        "team": "Csapat: {name}",
+        "confirmation": "Olvasási visszaigazolás",
+        "requiresConfirmation": "Kérd meg a címzetteket, hogy igazolják vissza az olvasást",
+        "requiresConfirmationHelp": "A címzettek az Elolvastam gombbal jelzik, hogy elolvasták. Az eredményt a hír oldalán látod."
+      },
+      "manage": {
+        "title": "Kezelés",
+        "draftHelp": "Ez a hír még piszkozat, csak te és a vezetők látják. Közzétételkor értesítést kapnak a címzettek.",
+        "edit": "Szerkesztés",
+        "publishNow": "Mentés és közzététel"
+      },
+      "actions": {
+        "publish": "Közzététel",
+        "archive": "Archiválás",
+        "publishFailed": "A közzététel nem sikerült",
+        "publishFailedBody": "Ellenőrizd, hogy van-e címzett, és próbáld újra.",
+        "archiveFailed": "Az archiválás nem sikerült",
+        "archiveFailedBody": "Próbáld újra egy pillanat múlva."
+      },
+      "read": {
+        "asked": "A hír szerzője kéri, hogy jelezd, ha elolvastad.",
+        "confirm": "Elolvastam",
+        "confirmed": "Elolvastad",
+        "failed": "A visszaigazolás nem sikerült",
+        "failedBody": "Próbáld újra egy pillanat múlva."
+      },
+      "report": {
+        "title": "Ki olvasta el?",
+        "percent": "{percent}%",
+        "confirmedOf": "{done} / {total} címzett igazolta vissza",
+        "readOf": "{done} / {total} címzett olvasta el",
+        "nobody": "A hír még nem ér el senkit.",
+        "confirmed": "Visszaigazolta",
+        "read": "Elolvasta",
+        "notRead": "Még nem olvasta"
+      },
+      "errors": {
+        "noAudience": "Válaszd ki, kiknek szól a hír, különben nem tudjuk közzétenni."
+      }
     }
   },
   "music": {

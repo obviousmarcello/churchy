@@ -47,7 +47,8 @@ export type OutboxTemplate =
   | "contact.message"
   | "music.eventAdded"
   | "music.eventReminder"
-  | "music.setlist";
+  | "music.setlist"
+  | "board.published";
 
 export type OutboxParams = Record<string, string | number | boolean | null>;
 

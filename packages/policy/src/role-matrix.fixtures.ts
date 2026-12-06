@@ -133,6 +133,14 @@ const plan = (
   musicLeaderMayApprove?: boolean,
 ) => ({ tenantId: TENANT, teamId, assignedPersonIds, musicLeaderMayApprove });
 const team = (teamId: string) => ({ tenantId: TENANT, teamId });
+const post = (
+  audience: { everyone?: boolean; roles?: readonly WorkspaceRole[]; teamIds?: readonly string[] },
+  authorPersonId: string | null = null,
+) => ({
+  tenantId: TENANT,
+  audience: { everyone: false, roles: [], teamIds: [], ...audience },
+  authorPersonId,
+});
 const person = (personId: string, teamIds: readonly string[]) => ({
   tenantId: TENANT,
   personId,
@@ -292,6 +300,55 @@ export const SDD_ROWS: readonly MatrixRow[] = [
  */
 // prettier-ignore
 export const README_ROWS: readonly MatrixRow[] = [
+  {
+    capability: "Rota: see the duty rota (owner decision 2026-12-06, ws.rota)",
+    sdd: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "✔"],
+    variants: [v("open the rota", "rota.view", tenant, "YYYYYYYY")],
+  },
+  {
+    capability: "Rota: ask for a swap and take one over (member of the team; ws.rota)",
+    sdd: ["✔", "own team", "own team", "own team", "own team", "own team", "own team", "own team"],
+    variants: [
+      v("a team the actor is a member of", "rota.swap", team(OWN_TEAM), "YYYYYYYY"),
+      v("another team", "rota.swap", team(OTHER_TEAM), "YNNNNNNN"),
+    ],
+  },
+  {
+    capability: "Board: read a post (Belső hírek; ws.board)",
+    sdd: ["✔", "if addressed", "if addressed", "if addressed", "if addressed", "if addressed", "if addressed", "if addressed"],
+    variants: [
+      v("post for everybody", "board.view", post({ everyone: true }), "YYYYYYYY"),
+      v("post for the volunteer role", "board.view", post({ roles: ["volunteer"] }), "YNYNNNNN"),
+      v("post for the team of the actor", "board.view", post({ teamIds: [OWN_TEAM] }), "YYYYYYYY"),
+      v("post for another team", "board.view", post({ teamIds: [OTHER_TEAM] }), "YNNNNNNN"),
+      v("post for nobody", "board.view", post({}), "YNNNNNNN"),
+      v("post for nobody, written by the actor", "board.view", post({}, SELF), "YYYYYYYY"),
+      v("post for nobody, written by someone else", "board.view", post({}, OTHER_PERSON), "YNNNNNNN"),
+    ],
+  },
+  {
+    capability: "Board: write posts, publish them and see who has read them (ws.board)",
+    sdd: ["✔", "", "", "own teams", "", "", "", ""],
+    variants: [
+      v("post for everybody", "board.manage", post({ everyone: true }), "YNNNNNNN"),
+      v("post for a role", "board.manage", post({ roles: ["volunteer"] }), "YNNNNNNN"),
+      v("post for a team the actor leads", "board.manage", post({ teamIds: [OWN_TEAM] }), "YNNYNNNN"),
+      v("post for another team", "board.manage", post({ teamIds: [OTHER_TEAM] }), "YNNNNNNN"),
+      v(
+        "post for a led and another team",
+        "board.manage",
+        post({ teamIds: [OWN_TEAM, OTHER_TEAM] }),
+        "YNNNNNNN",
+      ),
+      v(
+        "post for a led team and a role",
+        "board.manage",
+        post({ teamIds: [OWN_TEAM], roles: ["volunteer"] }),
+        "YNNNNNNN",
+      ),
+      v("post for nobody", "board.manage", post({}), "YNNNNNNN"),
+    ],
+  },
   {
     capability: "Music: view songs (owner decision 2026-11-24, music merge)",
     sdd: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "✔"],
@@ -665,6 +722,29 @@ export const WORKSPACE_SCOPE_GROUPS: readonly ScopeGroup<TenantActor>[] = [
         false,
       ),
       c("servicePlan.view, own team", asTeamLeader(), "servicePlan.view", plan(OWN_TEAM), true),
+      c("rota.swap, own team", asTeamLeader(), "rota.swap", team(OWN_TEAM), true),
+      c("rota.swap, other team", asTeamLeader(), "rota.swap", team(OTHER_TEAM), false),
+      c(
+        "board.manage, a post for the led team",
+        asTeamLeader(),
+        "board.manage",
+        post({ teamIds: [OWN_TEAM] }),
+        true,
+      ),
+      c(
+        "board.manage, a post for another team",
+        asTeamLeader(),
+        "board.manage",
+        post({ teamIds: [OTHER_TEAM] }),
+        false,
+      ),
+      c(
+        "board.manage, a post for everybody",
+        asTeamLeader(),
+        "board.manage",
+        post({ everyone: true }),
+        false,
+      ),
       c(
         "servicePlan.view, other team",
         asTeamLeader(),

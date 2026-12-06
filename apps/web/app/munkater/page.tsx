@@ -21,6 +21,8 @@ import { loadDashboard } from "@/server/admin-dashboard";
 import type { DashboardWarning } from "@/lib/admin/warnings";
 import { loadToday } from "@/server/workspace-today";
 import { respondToAssignment } from "@/server/workspace-actions";
+import { requestRotaSwap, respondToRotaDuty } from "@/server/rota-actions";
+import { SwapButton } from "@/components/worship/assignment-tools";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("munkater.home"), getT("common")]);
@@ -218,10 +220,45 @@ export default async function WorkspaceTodayPage() {
                       <FormattedTime value={todo.startsAt} /> – {todo.position}
                     </span>
                     <span className="text-muted">{todo.team}</span>
-                    <AssignmentButtons id={todo.id} respond={respondToAssignment} />
+                    <AssignmentButtons
+                      id={todo.id}
+                      respond={todo.planId === null ? respondToRotaDuty : respondToAssignment}
+                    />
                   </li>
                 ))}
               </ul>
+            </Block>
+          ) : null}
+
+          {data.duties.length > 0 ? (
+            <Block id="duties" title={t("duties.title")} count={data.duties.length}>
+              <ul className="flex flex-col divide-y divide-border">
+                {data.duties.map((duty) => (
+                  <li
+                    key={duty.id}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
+                    data-testid="my-duty"
+                  >
+                    <span className="font-semibold">
+                      <FormattedDate value={duty.startsAt} format="relative" now={env.now} />{" "}
+                      <FormattedTime value={duty.startsAt} /> – {duty.position}
+                    </span>
+                    <span className="text-muted">{duty.team}</span>
+                    {duty.status === "swap_requested" ? (
+                      <Badge tone="warning">{labels.assignmentStatus.swap_requested}</Badge>
+                    ) : (
+                      <SwapButton mode="request" action={requestRotaSwap.bind(null, duty.id)} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/munkater/beosztas"
+                className="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                data-testid="duties-all"
+              >
+                {t("duties.all")}
+              </Link>
             </Block>
           ) : null}
 

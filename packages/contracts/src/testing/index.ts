@@ -11,6 +11,7 @@ import { announcementsContract } from "./suites/announcements";
 import { assignmentsContract } from "./suites/assignments";
 import { attachmentsContract } from "./suites/attachments";
 import { billingContract } from "./suites/billing";
+import { boardContract } from "./suites/board";
 import { bookingsContract } from "./suites/bookings";
 import { contactContract } from "./suites/contact";
 import { eventsContract } from "./suites/events";
@@ -39,6 +40,7 @@ export {
   assignmentsContract,
   attachmentsContract,
   billingContract,
+  boardContract,
   bookingsContract,
   contactContract,
   eventsContract,
@@ -86,6 +88,7 @@ export const CONTRACT_SUITES: { [M in DataModule]: ContractSuite<M> } = {
   absences: absencesContract,
   notifications: notificationsContract,
   contact: contactContract,
+  board: boardContract,
 };
 
 /**

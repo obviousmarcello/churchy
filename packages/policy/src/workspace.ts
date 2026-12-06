@@ -1,4 +1,5 @@
 import type {
+  BoardPostResource,
   CalendarEventResource,
   DirectoryPersonResource,
   MusicAreaResource,
@@ -24,6 +25,9 @@ import { WORKSPACE_ROLES } from "./roles";
  * - `ifConfigured`: the tenant lets music leaders approve plans
  * - `assigned`: the actor is assigned to the plan / occurrence
  * - `assignedOrOwnTeam`: assigned, or a member of the owning team
+ * - `memberTeam`: the resource's team is one the actor is a member of (`memberTeamIds`)
+ * - `inAudience`: the post is for everybody, for one of the actor's roles or teams, or the actor wrote it
+ * - `ownTeamsAudience`: the post is for teams only and the actor leads every one of them
  */
 export type WorkspaceGrant =
   | "all"
@@ -34,7 +38,10 @@ export type WorkspaceGrant =
   | "scopedRooms"
   | "ifConfigured"
   | "assigned"
-  | "assignedOrOwnTeam";
+  | "assignedOrOwnTeam"
+  | "memberTeam"
+  | "inAudience"
+  | "ownTeamsAudience";
 
 type WorkspaceMatrixAction =
   | WorkspaceTenantAction
@@ -46,7 +53,10 @@ type WorkspaceMatrixAction =
   | "servicePlan.approve"
   | "servicePlan.view"
   | "attachment.view"
-  | "assignment.manage";
+  | "assignment.manage"
+  | "rota.swap"
+  | "board.view"
+  | "board.manage";
 
 const EVERY_ROLE = Object.fromEntries(WORKSPACE_ROLES.map((role) => [role, "all"])) as Record<
   WorkspaceRole,
@@ -119,6 +129,44 @@ export const WORKSPACE_MATRIX: readonly MatrixRow<
     capability: "Assign people to positions",
     actions: ["assignment.manage"],
     grants: { leader: "all", teamLeader: "ownTeam", musicLeader: "all" },
+  },
+  {
+    capability: "See the duty rota (Szolgálati beosztás)",
+    actions: ["rota.view"],
+    grants: EVERY_ROLE,
+  },
+  {
+    capability: "Ask for a swap in the rota and take one over",
+    actions: ["rota.swap"],
+    grants: {
+      leader: "all",
+      employee: "memberTeam",
+      volunteer: "memberTeam",
+      teamLeader: "memberTeam",
+      musicLeader: "memberTeam",
+      roomManager: "memberTeam",
+      hrHandler: "memberTeam",
+      confidentialHandler: "memberTeam",
+    },
+  },
+  {
+    capability: "Read the notice board (posts addressed to the actor)",
+    actions: ["board.view"],
+    grants: {
+      leader: "all",
+      employee: "inAudience",
+      volunteer: "inAudience",
+      teamLeader: "inAudience",
+      musicLeader: "inAudience",
+      roomManager: "inAudience",
+      hrHandler: "inAudience",
+      confidentialHandler: "inAudience",
+    },
+  },
+  {
+    capability: "Write notice-board posts and see who has read them",
+    actions: ["board.manage"],
+    grants: { leader: "all", teamLeader: "ownTeamsAudience" },
   },
   {
     capability: "Song library edit",
@@ -316,6 +364,35 @@ function checkGrant(
       return has((resource as ServicePlanResource).assignedPersonIds, actor.personId)
         ? null
         : "actor is not assigned";
+    case "memberTeam":
+      return has(actor.memberTeamIds, (resource as ServicePlanResource).teamId)
+        ? null
+        : "not a team the actor is a member of";
+    case "inAudience": {
+      const { audience, authorPersonId } = resource as BoardPostResource;
+      if (audience.everyone) return null;
+      if (
+        authorPersonId !== undefined &&
+        authorPersonId !== null &&
+        authorPersonId === actor.personId
+      ) {
+        return null;
+      }
+      if (audience.roles.some((r) => actor.workspaceRoles.includes(r))) return null;
+      return audience.teamIds.some((teamId) => has(actor.memberTeamIds, teamId))
+        ? null
+        : "the post is not addressed to the actor";
+    }
+    case "ownTeamsAudience": {
+      const { audience } = resource as BoardPostResource;
+      if (audience.everyone || audience.roles.length > 0) {
+        return "a team leader may only write to the teams they lead";
+      }
+      return audience.teamIds.length > 0 &&
+        audience.teamIds.every((id) => has(actor.leadTeamIds, id))
+        ? null
+        : "not (only) teams the actor leads";
+    }
     case "assignedOrOwnTeam": {
       const plan = resource as ServicePlanResource;
       return has(plan.assignedPersonIds, actor.personId) || has(actor.memberTeamIds, plan.teamId)

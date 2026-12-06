@@ -73,6 +73,8 @@ const SCHEMAS: Record<Exclude<keyof MockDataset, "songHymnalRefs">, AnySchema> =
   workdayCalendar: C.WorkdayCalendarEntrySchema,
   notifications: C.NotificationSchema,
   notificationPrefs: C.NotificationPrefSchema,
+  boardPosts: C.BoardPostSchema,
+  boardReceipts: C.BoardReceiptSchema,
 };
 
 /** Friday, 13 November 2026, 10:00 Budapest. */

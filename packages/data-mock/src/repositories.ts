@@ -23,6 +23,7 @@ import { mockBookings, mockRooms } from "./repos/rooms";
 import { mockAssignments, mockAttachments, mockServicePlans, mockSongs } from "./repos/worship";
 import { mockAbsences, mockHr, mockNotifications } from "./repos/hr";
 import { mockContact } from "./repos/contact";
+import { mockBoard } from "./repos/board";
 
 type Builders = { [M in DataModule]: (deps: RepoDeps) => Repositories[M] };
 
@@ -51,6 +52,7 @@ const BUILDERS: Builders = {
   absences: mockAbsences,
   notifications: mockNotifications,
   contact: mockContact,
+  board: mockBoard,
 };
 
 /** Wraps every method: simulation switches first, then deep copies in and out. */
