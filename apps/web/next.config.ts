@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { LEGACY_REDIRECTS } from "./lib/legacy-redirects";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -26,6 +27,10 @@ const nextConfig: NextConfig = {
   // .wasm/.data files and contrib extensions resolve next to it (packages/db/src/local).
   serverExternalPackages: ["@electric-sql/pglite"],
   poweredByHeader: false,
+  // Moved URLs (surfaces merged into the Munkatér app): permanent, see lib/legacy-redirects.ts.
+  async redirects() {
+    return [...LEGACY_REDIRECTS];
+  },
   async headers() {
     // The workspace is private (D-53 AC3, SDD §20.1): never cached by a CDN or the browser and
     // never indexed.

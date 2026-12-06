@@ -18,7 +18,7 @@ test("a music leader creates an event, builds its setlist and opens its chord sh
   expect(await axeSeriousOrCritical(page)).toEqual([]);
 
   await page.getByRole("link", { name: "Új esemény" }).click();
-  await page.getByLabel("Név").fill("Vasárnapi próba");
+  await page.getByLabel("Cím", { exact: true }).fill("Vasárnapi próba");
   await page.getByLabel("Kezdés").fill("2031-03-02T17:00");
   await page.getByLabel("Ismétlődés").selectOption("weekly");
   expect(await axeSeriousOrCritical(page)).toEqual([]);
@@ -50,7 +50,7 @@ test("a music leader creates an event, builds its setlist and opens its chord sh
 
 test("an event can be edited and deleted", async ({ page }) => {
   await asMusicLeader(page, "/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Törlendő alkalom");
+  await page.getByLabel("Cím", { exact: true }).fill("Törlendő alkalom");
   await page.getByLabel("Kezdés").fill("2031-04-06T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await page.getByRole("button", { name: "Adatok szerkesztése" }).click();
@@ -104,7 +104,7 @@ test("groups and the team of an event", async ({ page }) => {
 
   // The team of an event: the area gets that person.
   await page.goto("/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Csapatos alkalom");
+  await page.getByLabel("Cím", { exact: true }).fill("Csapatos alkalom");
   await page.getByLabel("Kezdés").fill("2031-05-04T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   // The team dialog offers the new group.
@@ -131,7 +131,7 @@ test("an area role lets a volunteer create and edit events of that area only", a
   await page.getByRole("link", { name: "Új esemény" }).click();
   await expect(page.getByRole("group", { name: "Területek" })).toBeVisible();
   expect(await axeSeriousOrCritical(page)).toEqual([]);
-  await page.getByLabel("Név").fill("Szolgálói alkalom");
+  await page.getByLabel("Cím", { exact: true }).fill("Szolgálói alkalom");
   await page.getByLabel("Kezdés").fill("2031-06-01T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Szolgálói alkalom" })).toBeVisible();
@@ -162,7 +162,7 @@ const PNG = Buffer.from(
 
 test("an event gets an image set and an announcement as program points", async ({ page }) => {
   await asMusicLeader(page, "/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Képes alkalom");
+  await page.getByLabel("Cím", { exact: true }).fill("Képes alkalom");
   await page.getByLabel("Kezdés").fill("2031-07-06T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(page.getByRole("button", { name: "Hirdetések hozzáadása" })).toBeVisible();
@@ -208,7 +208,7 @@ test("the bulk form creates series, items reorder by drag and drop and get a vol
 
   // A single event with two text items and a team member.
   await page.goto("/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Húzós alkalom");
+  await page.getByLabel("Cím", { exact: true }).fill("Húzós alkalom");
   await page.getByLabel("Kezdés").fill("2031-10-05T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   for (const title of ["Első", "Második"]) {

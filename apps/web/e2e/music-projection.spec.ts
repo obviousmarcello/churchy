@@ -12,7 +12,7 @@ async function asMusicLeader(page: Page, path: string) {
 
 async function newEvent(page: Page, title: string) {
   await asMusicLeader(page, "/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill(title);
+  await page.getByLabel("Cím", { exact: true }).fill(title);
   await page.getByLabel("Kezdés").fill("2031-05-04T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();

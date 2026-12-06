@@ -2,12 +2,11 @@ import { notFound } from "next/navigation";
 import { budapestDate, dayWindow, expandEvents, richTextParagraphs } from "@churchy/events";
 import { addDays } from "@churchy/hu";
 import { Address } from "@churchy/ui";
-import { AdminPage } from "@/components/admin";
 import { PreviewFrame } from "@/components/admin/content/preview-frame";
 import { OccurrenceBadges, OccurrenceWhen } from "@/components/events/event-parts";
 import { getT } from "@/i18n/server";
 import { huAddress } from "@/lib/events/public-event";
-import { adminData, mayOpen } from "@/server/content-admin";
+import { adminData, canInChurch } from "@/server/content-admin";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("admin.content.preview"), getT("common")]);
@@ -20,16 +19,12 @@ export async function generateMetadata() {
 /** Preview of a (draft) event with the public template's parts (D-20). */
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [nav, preview, t] = await Promise.all([
-    getT("common.nav"),
-    getT("admin.content.preview"),
-    getT("public.events"),
-  ]);
-  const label = nav("sections.events");
-  if (!(await mayOpen("events"))) return <AdminPage title={label} section="events" />;
+  const t = await getT("public.events");
+  // The preview shows what the website will show: only website (public) events have one.
+  if (!(await canInChurch("event.edit"))) notFound();
   const { ctx, repos } = await adminData();
   const event = await repos.events.get(ctx, id);
-  if (event === null) notFound();
+  if (event === null || event.visibility !== "public") notFound();
 
   const date = budapestDate(event.startsAt);
   const occurrence = expandEvents([event], dayWindow(addDays(date, -1), addDays(date, 60)))[0];
@@ -38,16 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const paragraphs = event.body ? richTextParagraphs(event.body) : [];
 
   return (
-    <PreviewFrame
-      title={event.title}
-      section="events"
-      editHref={`/admin/esemenyek/${id}`}
-      breadcrumbs={[
-        { label, href: "/admin/esemenyek" },
-        { label: event.title, href: `/admin/esemenyek/${id}` },
-        { label: preview("title") },
-      ]}
-    >
+    <PreviewFrame title={event.title} editHref={`/munkater/esemenyek/${id}/szerkesztes`}>
       <header className="flex flex-col gap-3">
         <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
           {event.title}

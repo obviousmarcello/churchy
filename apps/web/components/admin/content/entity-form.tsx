@@ -96,80 +96,15 @@ export function EntityForm({
         </div>
       ) : null}
 
-      {fields.map((field) => {
-        const error = errors[field.name];
-        const value = shown[field.name] ?? "";
-        const common = {
-          name: field.name,
-          label: field.label,
-          help: field.help,
-          error,
-          required: field.required,
-          optionalLabel: field.required ? undefined : t("optional"),
-        };
-        switch (field.kind) {
-          case "heading":
-            return (
-              <h2 key={field.name} className="mt-4 text-fs-5 font-semibold">
-                {field.label}
-              </h2>
-            );
-          case "content":
-            return (
-              <ContentField key={field.name} {...common} defaultValue={value} rows={field.rows} />
-            );
-          case "textarea":
-            return (
-              <Textarea key={field.name} {...common} defaultValue={value} rows={field.rows ?? 4} />
-            );
-          case "select":
-            return (
-              <Select
-                key={field.name}
-                {...common}
-                defaultValue={value}
-                options={[...field.options]}
-                placeholder={field.placeholder}
-              />
-            );
-          case "checkbox":
-            return (
-              <Checkbox
-                key={field.name}
-                name={field.name}
-                label={field.label}
-                help={field.help}
-                error={error}
-                defaultChecked={value === "on"}
-              />
-            );
-          case "date":
-            return <DateInput key={field.name} {...common} defaultValue={value} />;
-          case "datetime-local":
-            return (
-              <FormField
-                key={field.name}
-                label={field.label}
-                help={field.help}
-                error={error}
-                required={field.required}
-                optionalLabel={common.optionalLabel}
-              >
-                {(control) => (
-                  <input
-                    {...control}
-                    type="datetime-local"
-                    name={field.name}
-                    defaultValue={value}
-                    className={controlClass}
-                  />
-                )}
-              </FormField>
-            );
-          default:
-            return <Input key={field.name} type={field.kind} {...common} defaultValue={value} />;
-        }
-      })}
+      {fields.map((field) => (
+        <EntityField
+          key={field.name}
+          field={field}
+          value={shown[field.name] ?? ""}
+          error={errors[field.name]}
+          optionalLabel={t("optional")}
+        />
+      ))}
 
       {intentButton?.help ? (
         <p className="m-0 max-w-prose text-muted" data-testid="form-intent-help">
@@ -224,4 +159,81 @@ export function EntityForm({
       </div>
     </form>
   );
+}
+
+/**
+ * One field of a content form, from its descriptor. Exported so other forms (the merged event
+ * editor) render the same controls.
+ */
+export function EntityField({
+  field,
+  value,
+  error,
+  optionalLabel,
+}: {
+  field: FieldDef;
+  value: string;
+  error?: string | undefined;
+  /** Suffix of the label of optional fields. */
+  optionalLabel: string;
+}) {
+  const common = {
+    name: field.name,
+    label: field.label,
+    help: field.help,
+    error,
+    required: field.required,
+    optionalLabel: field.required ? undefined : optionalLabel,
+  };
+  switch (field.kind) {
+    case "heading":
+      return <h2 className="mt-4 text-fs-5 font-semibold">{field.label}</h2>;
+    case "content":
+      return <ContentField {...common} defaultValue={value} rows={field.rows} />;
+    case "textarea":
+      return <Textarea {...common} defaultValue={value} rows={field.rows ?? 4} />;
+    case "select":
+      return (
+        <Select
+          {...common}
+          defaultValue={value}
+          options={[...field.options]}
+          placeholder={field.placeholder}
+        />
+      );
+    case "checkbox":
+      return (
+        <Checkbox
+          name={field.name}
+          label={field.label}
+          help={field.help}
+          error={error}
+          defaultChecked={value === "on"}
+        />
+      );
+    case "date":
+      return <DateInput {...common} defaultValue={value} />;
+    case "datetime-local":
+      return (
+        <FormField
+          label={field.label}
+          help={field.help}
+          error={error}
+          required={field.required}
+          optionalLabel={common.optionalLabel}
+        >
+          {(control) => (
+            <input
+              {...control}
+              type="datetime-local"
+              name={field.name}
+              defaultValue={value}
+              className={controlClass}
+            />
+          )}
+        </FormField>
+      );
+    default:
+      return <Input type={field.kind} {...common} defaultValue={value} />;
+  }
 }

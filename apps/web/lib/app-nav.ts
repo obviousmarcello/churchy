@@ -23,7 +23,6 @@ export type NavKey =
   | "sections.calendar"
   | "sections.rooms"
   | "sections.songs"
-  | "sections.musicEvents"
   | "sections.projectionThemes"
   | "sections.bibleTranslations"
   | "sections.musicNotifications"
@@ -155,6 +154,18 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           },
         },
         {
+          id: "events",
+          label: t("sections.events"),
+          // One Események section for public (website) and internal events (owner decision
+          // 2026-12-06): internal events need the workspace's music events view (module on), public
+          // ones the website `event.create` right (group leaders are checked per event).
+          href: "/munkater/esemenyek",
+          requiresAny: [
+            { action: "music.event.view", module: "ws.music.events" },
+            { action: "event.create", resource: (ctx) => ({ tenantId: tenantIdOf(ctx) }) },
+          ],
+        },
+        {
           id: "directory",
           label: t("sections.directory"),
           href: "/munkater/nevjegyzek",
@@ -197,13 +208,6 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           href: "/munkater/enektar",
           module: "ws.music.songs",
           requires: { action: "music.song.view" },
-        },
-        {
-          id: "musicEvents",
-          label: t("sections.musicEvents"),
-          href: "/munkater/esemenyek",
-          module: "ws.music.events",
-          requires: { action: "music.event.view" },
         },
         {
           id: "projectionThemes",
@@ -287,13 +291,6 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           label: t("sections.announcements"),
           href: "/admin/hirdetesek",
           requires: { action: "announcement.create" },
-        },
-        {
-          id: "events",
-          label: t("sections.events"),
-          href: "/admin/esemenyek",
-          // Group leaders (own group only) are checked per event; the section needs the general right.
-          requires: { action: "event.create", resource: (ctx) => ({ tenantId: tenantIdOf(ctx) }) },
         },
         {
           id: "pages",

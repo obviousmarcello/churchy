@@ -15,13 +15,12 @@ export interface AppNavItem {
 
 export const APP_NAV_GROUPS = [
   // The everyday places: listed first, without a group heading.
-  { id: "main", items: ["today", "calendar", "rooms", "musicNotifications"] },
+  { id: "main", items: ["today", "calendar", "events", "rooms", "musicNotifications"] },
   {
     id: "music",
     items: [
       "worship",
       "songs",
-      "musicEvents",
       "musicRehearsal",
       "projectionThemes",
       "musicMixer",
@@ -36,7 +35,6 @@ export const APP_NAV_GROUPS = [
       "adminHome",
       "announcements",
       "news",
-      "events",
       "pages",
       "schedule",
       "locations",

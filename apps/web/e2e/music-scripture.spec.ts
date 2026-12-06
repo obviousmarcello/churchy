@@ -61,7 +61,7 @@ test("the church adds a translation of its own and uploads a book", async ({ pag
 
 test("a scripture reading shows its Károli text on the controller", async ({ page }) => {
   await asMusicLeader(page, "/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Igés alkalom");
+  await page.getByLabel("Cím", { exact: true }).fill("Igés alkalom");
   await page.getByLabel("Kezdés").fill("2031-06-01T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Igés alkalom" })).toBeVisible();
@@ -90,7 +90,7 @@ test("the text of a pasted translation goes into the church's cache from the con
   await expect(page.getByText("Beillesztett fordítás")).toBeVisible();
 
   await page.goto("/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Beillesztett ige");
+  await page.getByLabel("Cím", { exact: true }).fill("Beillesztett ige");
   await page.getByLabel("Kezdés").fill("2031-06-08T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Beillesztett ige" })).toBeVisible();
@@ -126,7 +126,7 @@ test("the chord sheet of an event shows its scripture reading between the songs"
   page,
 }) => {
   await asMusicLeader(page, "/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Igés kotta");
+  await page.getByLabel("Cím", { exact: true }).fill("Igés kotta");
   await page.getByLabel("Kezdés").fill("2031-06-15T10:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Igés kotta" })).toBeVisible();

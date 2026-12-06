@@ -106,6 +106,28 @@ describe("filterNav", () => {
     expect(ids(filterNav(items, org, { orgId: "o-1" }))).toContain("org");
   });
 
+  it("shows an item with alternative requirements when any one is allowed", () => {
+    const merged: PermissionNavItem[] = [
+      {
+        id: "events",
+        label: "Events",
+        href: "/munkater/esemenyek",
+        requiresAny: [
+          { action: "site.delete", module: "ws.music.events" },
+          { action: "news.publish" },
+        ],
+      },
+    ];
+    // The editor holds only the second alternative; the owner both; the visitor neither.
+    expect(ids(filterNav(merged, editor, ctx))).toEqual(["events"]);
+    expect(ids(filterNav(merged, anonymous, ctx))).toEqual([]);
+    // The module of an alternative gates that alternative only.
+    const off = { ...ctx, isModuleEnabled: (m: string) => m !== "ws.music.events" };
+    expect(ids(filterNav(merged, owner, off))).toEqual(["events"]);
+    const first = merged[0]!.requiresAny![0]!;
+    expect(ids(filterNav([{ ...merged[0]!, requiresAny: [first] }], owner, off))).toEqual([]);
+  });
+
   it("applies module and entitlement stubs", () => {
     const gated = { ...ctx, isModuleEnabled: () => false, hasEntitlement: () => false };
     expect(ids(filterNav(items, anonymous, gated))).toEqual(["public"]);

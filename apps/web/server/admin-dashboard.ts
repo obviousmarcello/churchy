@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin/warnings";
 import { getAdminCtx, getAdminSections } from "@/server/admin";
 import { getRequestNow } from "@/server/clock";
+import { canInChurch } from "@/server/content-admin";
 import { getRequestRepositories } from "@/server/repositories";
 
 export type DraftType = "news" | "announcement" | "event" | "page";
@@ -64,6 +65,9 @@ export async function loadDashboard(): Promise<DashboardData> {
     getRequestRepositories(),
   ]);
   const sectionIds = new Set(sections.map((s) => s.id));
+  // Events live in the merged Munkatér section (`/munkater/esemenyek`), not in the admin sections:
+  // the dashboard keeps showing them for whoever may create website events.
+  if (await canInChurch("event.create")) sectionIds.add("events");
   const today = todayInBudapest(now);
   const empty: DashboardData = {
     now,

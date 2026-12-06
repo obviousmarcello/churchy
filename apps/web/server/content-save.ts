@@ -266,6 +266,9 @@ export async function saveEvent(scope: Scope, id: string | null, form: FormData)
       teamId: existing?.teamId ?? null,
       category: nullable(v["category"] ?? ""),
       coverMediaId: existing?.coverMediaId ?? null,
+      // The merged event editor does not edit these: keep what the event has (music fields).
+      youtubeUrl: existing?.youtubeUrl ?? null,
+      isPrivate: existing?.isPrivate ?? false,
     },
     FIELDS.event,
     e.messages,
@@ -273,7 +276,7 @@ export async function saveEvent(scope: Scope, id: string | null, form: FormData)
   if (!parsed.ok) return invalid(parsed.errors, v);
   return persist(e, FIELDS.event, async () => {
     const row = await e.repos.events.upsert(e.ctx, parsed.data);
-    return `/admin/esemenyek/${row.id}`;
+    return `/munkater/esemenyek/${row.id}/szerkesztes`;
   });
 }
 

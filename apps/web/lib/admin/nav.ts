@@ -7,7 +7,7 @@ import type { PermissionNavItem } from "@/lib/permissions/nav";
  * trailing group, so a new section never disappears.
  */
 export const ADMIN_NAV_GROUPS = [
-  { id: "content", items: ["announcements", "news", "events", "pages"] },
+  { id: "content", items: ["announcements", "news", "pages"] },
   { id: "church", items: ["schedule", "locations", "staff"] },
   { id: "inbox", items: ["requests"] },
   { id: "appearance", items: ["appearance"] },

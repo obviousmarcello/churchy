@@ -209,12 +209,13 @@ test.describe("weekly announcements", () => {
 
 test.describe("events", () => {
   test("create → publish → visible on the site → cancel → delete", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/esemenyek/uj");
+    await openAs(page, "tulajdonos", "/munkater/esemenyek/uj");
+    await field(page, "Láthatóság").selectOption("public");
     await field(page, "Cím").fill("Jótékonysági est");
     await field(page, "Kezdés").fill("2030-03-20T18:00");
     await field(page, "Leírás").fill("Közös vacsora a plébánia kertjében.");
     await submit(page).click();
-    await expect(page).toHaveURL(/\/admin\/esemenyek\/[^/?]+\?mentve=1$/);
+    await expect(page).toHaveURL(/\/munkater\/esemenyek\/[^/?]+\/szerkesztes\?mentve=1$/);
     await expect(state(page)).toHaveText("Piszkozat");
     expect(await publicStatus(page, "/esemenyek/jotekonysagi-est")).toBe(404);
 
@@ -233,12 +234,13 @@ test.describe("events", () => {
     expect(await publicStatus(page, "/esemenyek/jotekonysagi-est")).toBe(404);
 
     await confirmDelete(page);
-    await expect(page).toHaveURL(/\/admin\/esemenyek$/);
+    await expect(page).toHaveURL(/\/munkater\/esemenyek$/);
     await expect(page.getByTestId("events-table")).not.toContainText("Jótékonysági est");
   });
 
   test("the end may not be before the start", async ({ page }) => {
-    await openAs(page, "tulajdonos", "/admin/esemenyek/uj");
+    await openAs(page, "tulajdonos", "/munkater/esemenyek/uj");
+    await field(page, "Láthatóság").selectOption("public");
     await field(page, "Cím").fill("Fordított idő");
     await field(page, "Kezdés").fill("2030-03-20T18:00");
     await field(page, "Befejezés").fill("2030-03-20T17:00");
@@ -351,7 +353,7 @@ test.describe("permissions", () => {
       "/admin/hirek",
       "/admin/hirek/uj",
       "/admin/hirek/valami/elonezet",
-      "/admin/esemenyek/valami/elonezet",
+      "/munkater/esemenyek/valami/elonezet",
       "/admin/oldalak/valami/elonezet",
       "/admin/hirdetesek/valami/elonezet",
       "/admin/munkatarsak/uj",
@@ -417,8 +419,8 @@ test.describe("accessibility", () => {
       "/admin/hirek/uj",
       "/admin/hirdetesek",
       "/admin/hirdetesek/uj",
-      "/admin/esemenyek",
-      "/admin/esemenyek/uj",
+      "/munkater/esemenyek",
+      "/munkater/esemenyek/uj",
       "/admin/oldalak",
       "/admin/oldalak/uj",
       "/admin/munkatarsak",

@@ -499,7 +499,8 @@ Vezérlőpult (dashboard)
 ├─ Figyelmeztetések (warnings)
 └─ Új kérések (3)
 Tartalom
-├─ Hirdetések · Hírek · Események · Oldalak · Igehirdetések · Galéria · Dokumentumok
+├─ Hirdetések · Hírek · Oldalak · Igehirdetések · Galéria · Dokumentumok
+   (Események is not here: public and internal events share one section in the Munkatér navigation, §22.1)
 Miserend / Istentiszteleti rend
 ├─ Heti rend (periods & rules)  ├─ Kivételek  ├─ Ünnepi sablonok
 Helyszínek · Munkatársak · Közösségek
@@ -778,6 +779,7 @@ Memberships get an additional `ws_roles text[]` and optional scopes (`team_ids`,
 ### 22.1 One events table, many layers
 
 - All human-created events — public and internal — live in **`events`** with `calendar_id` and `visibility`. The public website queries `visibility = 'public' AND status = 'published'` only (tested with a negative test per visibility level).
+- **One Események section in the UI** (owner decision 2026-12-06, ADR-9): `/munkater/esemenyek` lists public and internal events together (visibility filter and badge per row) and has one create/edit form with a visibility control. Choosing *Nyilvános* reveals the website fields (webcím, kategória, leírás, helyszín, naptár) and the publishing panel with the website preview (`/munkater/esemenyek/<id>/elonezet`); series are created at `/munkater/esemenyek/uj/sorozat`. The old `/admin/esemenyek…` URLs redirect permanently (308). The policy is **not** merged: *Nyilvános* is offered and accepted only with the website permission (`event.create` / `event.edit`; publishing is `event.publish`), internal events need `music.event.manage` (areas) or, for a website editor without workspace role, `event.create`. The server actions enforce this; the editor only hides what `can()` denies. Internal events of the music calendar (`calendars.is_music`) cannot be switched to *Nyilvános* (the music role is RLS-scoped to that calendar, ADR-20); a public event is created as one.
 - **`calendars`**: `id, tenant_id, name, color, kind(shared/team/personal/absence), owner_person_id?, team_id?, default_visibility, editors (role/team scopes)`.
 - **Computed layers** are merged at read time, never copied:
 
@@ -1184,7 +1186,7 @@ churchy/
 | ADR-6 | Link out to daily readings | Republish texts | Copyright; v1 risk reduction. |
 | ADR-7 | Postgres-backed queue (pg-boss) | Redis/BullMQ | One fewer moving part. |
 | ADR-8 | Workspace inside the same app, tenant and login | Separate product / integrate third-party tools (Planning Center-like, booking SaaS, helpdesk) | Shared people, schedule and calendar is the core value (G10); Hungarian UX and GDPR control; one bill for the church. |
-| ADR-9 | One `events` table with visibility levels | Separate public and internal calendars | No double entry; publishing is a visibility change. Guarded by negative tests on the public queries. |
+| ADR-9 | One `events` table with visibility levels | Separate public and internal calendars | No double entry; publishing is a visibility change. Guarded by negative tests on the public queries. The UI is one Események section too (2026-12-06, §22.1); the permissions stay per action. |
 | ADR-10 | Database exclusion constraint for bookings | Application-level locking | Correct under concurrency by construction (NFR-15). |
 | ADR-11 | Lazy + rolling materialization of service occurrences | Fully virtual services / materialize everything | Stable ids for plans and assignments without storing years of rows; schedule changes propagate via status updates. |
 | ADR-12 | No payroll or accounting; CSV exports | Build payroll | Hungarian payroll is a regulated, specialized domain; churches already use providers/accountants. |

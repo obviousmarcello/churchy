@@ -32,6 +32,12 @@ export interface PermissionNavItem {
   readonly href: string;
   /** The policy action the item needs. Omit for items that are always visible. */
   readonly requires?: Requirement;
+  /**
+   * Alternative requirements: the item is shown when `can()` allows at least one of them (and the
+   * alternative's own `module`, when given, is enabled). For a section that merges two surfaces
+   * with different policy actions, e.g. the events section (workspace and website).
+   */
+  readonly requiresAny?: readonly (Requirement & { readonly module?: string })[];
   /** Module key that must be enabled (stub until D-25). */
   readonly module?: string;
   /** Entitlement that must be present (stub until D-87). */
@@ -44,11 +50,19 @@ function allowed(item: PermissionNavItem, actor: Actor, ctx: NavContext): boolea
   if (item.entitlement !== undefined && !(ctx.hasEntitlement ?? enabled)(item.entitlement)) {
     return false;
   }
+  const allows = (req: Requirement): boolean => {
+    const resource = req.resource ? req.resource(ctx) : ctx;
+    // The resource shape is guaranteed by the `Requirement` type.
+    return can(actor, req.action, resource as never);
+  };
+  if (item.requiresAny !== undefined) {
+    return item.requiresAny.some(
+      (alt) =>
+        (alt.module === undefined || (ctx.isModuleEnabled ?? enabled)(alt.module)) && allows(alt),
+    );
+  }
   const req = item.requires;
-  if (req === undefined) return true;
-  const resource = req.resource ? req.resource(ctx) : ctx;
-  // The resource shape is guaranteed by the `Requirement` type.
-  return can(actor, req.action, resource as never);
+  return req === undefined ? true : allows(req);
 }
 
 /**

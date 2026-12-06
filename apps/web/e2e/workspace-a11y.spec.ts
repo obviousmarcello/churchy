@@ -69,7 +69,7 @@ test.describe("Munkatér a11y and overflow sweep", () => {
 
     // An event with one song, its detail, editor and projection controller.
     await page.goto("/munkater/esemenyek/uj");
-    await page.getByLabel("Név").fill("Átvilágítási alkalom");
+    await page.getByLabel("Cím", { exact: true }).fill("Átvilágítási alkalom");
     await page.getByLabel("Kezdés").fill("2031-05-04T10:00");
     await page.getByRole("button", { name: "Esemény létrehozása" }).click();
     await page.waitForURL(/\/munkater\/esemenyek\/[0-9a-f-]{36}/);
@@ -98,7 +98,7 @@ test.describe("Munkatér a11y and overflow sweep", () => {
     // A course and its editor.
     await page.goto("/munkater/kepzesek");
     await page.getByRole("button", { name: "Új képzés" }).first().click();
-    await page.getByLabel("Cím").fill("Átvilágítási képzés");
+    await page.getByLabel("Cím", { exact: true }).fill("Átvilágítási képzés");
     await page.getByRole("button", { name: "Létrehozás" }).click();
     await page.waitForURL(/\/munkater\/kepzesek\/[0-9a-f-]{36}\/edit/);
     const courseId = /kepzesek\/([0-9a-f-]{36})/.exec(page.url())?.[1];

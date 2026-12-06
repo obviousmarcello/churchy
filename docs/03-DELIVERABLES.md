@@ -448,6 +448,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
   2. **Weekly announcement flow completes in 3 steps**, defaulting to the coming Sunday.
   3. Drag-and-drop ordering for staff and locations.
   4. Editor E2E suite covers each type end-to-end (create → publish → visible on site → delete).
+  5. Events (owner decision 2026-12-06): the website events of this deliverable are edited in the merged Események section at `/munkater/esemenyek` (visibility control, website fields for *Nyilvános*, preview at `…/<id>/elonezet`); the old `/admin/esemenyek…` URLs redirect permanently (E2E).
 - **Verification:** E2E.
 
 ### D-22 Schedule editor with preview & exceptions
@@ -723,6 +724,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
   2. Shared, team, personal and absence calendars; editor permissions per calendar.
   3. **Negative tests**: events with visibility `private`, `team`, `staff` never appear on any public route, iCal feed, sitemap or search (all 4 surfaces tested).
   4. Changing visibility to `public` makes the event appear on the website within ≤ 60 s.
+  5. One Események section for public and internal events (owner decision 2026-12-06): one list with a visibility filter and badge, one form with a visibility control; *Nyilvános* is offered and accepted only with the website permission (`event.create` / `event.edit`), checked by the server actions (policy and action tests).
 - **Verification:** integration + E2E.
 
 ### D-58 Calendar views & computed layers

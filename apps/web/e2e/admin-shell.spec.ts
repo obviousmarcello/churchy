@@ -9,7 +9,6 @@ import { axeSeriousOrCritical, switchPersona } from "./demo-helpers";
 const SECTION_ROUTES = [
   ["news", "/admin/hirek"],
   ["announcements", "/admin/hirdetesek"],
-  ["events", "/admin/esemenyek"],
   ["pages", "/admin/oldalak"],
   ["staff", "/admin/munkatarsak"],
   ["locations", "/admin/helyszinek"],
@@ -29,7 +28,6 @@ const BUILT_SECTIONS = new Set([
   "requests",
   "schedule",
   "announcements",
-  "events",
   "pages",
   "staff",
   "locations",
@@ -98,7 +96,7 @@ test.describe("admin shell", () => {
     const flows = [
       ["Heti hirdetés", "/admin/hirdetesek/uj"],
       ["Új hír", "/admin/hirek/uj"],
-      ["Új esemény", "/admin/esemenyek/uj"],
+      ["Új esemény", "/munkater/esemenyek/uj"],
       ["Miserend módosítása", "/admin/rend/kivetel"],
     ] as const;
     await expect(quick.getByRole("link")).toHaveCount(flows.length);

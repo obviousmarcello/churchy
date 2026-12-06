@@ -60,7 +60,7 @@ test("adding a volunteer puts the 'added to an event' mail in the outbox, with t
   await page.goto("/");
   await switchPersona(page, "zenei");
   await page.goto("/munkater/esemenyek/uj");
-  await page.getByLabel("Név").fill("Értesítési próba");
+  await page.getByLabel("Cím", { exact: true }).fill("Értesítési próba");
   await page.getByLabel("Kezdés").fill("2031-03-02T17:00");
   await page.getByRole("button", { name: "Esemény létrehozása" }).click();
   await expect(

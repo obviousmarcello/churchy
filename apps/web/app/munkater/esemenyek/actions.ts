@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { ForbiddenError, type Text } from "@/server/music/errors";
 import { errorState, text, type FormState } from "@/server/music/form-state";
 import { churchTime } from "@/lib/music/church-time";
 import { MAX_SERIES_EVENTS } from "@/lib/music/event-series";
@@ -20,6 +21,8 @@ import { isContractError } from "@churchy/contracts";
 // Every action: `music.event.manage` (leader, music leader), the events module must be on, and the
 // models check the role again. Dates: a `datetime-local` value is Budapest wall-clock time.
 
+const saveFailed: Text = ({ m }) => m.events.errors.saveFailed;
+
 const RRULES: Record<string, string | null> = {
   none: null,
   weekly: "FREQ=WEEKLY",
@@ -34,6 +37,15 @@ function parseLocal(value: string): string | null {
   return churchTime(y!, mo!, d!, h!, mi!).toISOString();
 }
 
+/**
+ * The merged event form (visibility control) posts here for internal events only: a `public`
+ * event is a website event, saved by `event.create` / `event.edit` (`server/content-actions.ts`).
+ * A forged `public` is refused here, whatever the music role allows.
+ */
+function wantsPublic(formData: FormData): boolean {
+  return text(formData, "visibility") === "public";
+}
+
 function readEventFields(formData: FormData) {
   const startsAt = parseLocal(text(formData, "startsAt"));
   return {
@@ -41,7 +53,8 @@ function readEventFields(formData: FormData) {
     startsAt: startsAt ?? "",
     durationMinutes: Number(text(formData, "durationMinutes")) || 90,
     youtubeUrl: text(formData, "youtubeUrl"),
-    isPrivate: formData.get("isPrivate") === "on",
+    // `visibility = private` (merged form) or the old checkbox (series form).
+    isPrivate: formData.get("isPrivate") === "on" || text(formData, "visibility") === "private",
   };
 }
 
@@ -49,6 +62,7 @@ export const createEventAction = withPolicy(
   "music.event.manage",
   musicEventIn,
   async (_scope, _previous: FormState, formData: FormData): Promise<FormState> => {
+    if (wantsPublic(formData)) return errorState(new ForbiddenError(), saveFailed);
     const rrule = RRULES[text(formData, "recurrence")] ?? null;
     let id: string;
     try {
@@ -71,6 +85,7 @@ export const updateEventAction = withPolicy(
   "music.event.manage",
   musicEventIn,
   async (_scope, _previous: FormState, formData: FormData): Promise<FormState> => {
+    if (wantsPublic(formData)) return errorState(new ForbiddenError(), saveFailed);
     const id = text(formData, "id");
     const recurrenceId = text(formData, "recurrenceId");
     try {

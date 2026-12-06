@@ -31,6 +31,7 @@ export async function ListFilters({
   withState = true,
   states: stateOptions = ["draft", "scheduled", "published"],
   action,
+  extra,
 }: {
   q: string;
   state?: string;
@@ -39,6 +40,13 @@ export async function ListFilters({
   states?: readonly ("draft" | "scheduled" | "published" | "cancelled")[];
   /** Path of the list, for the reset link. */
   action: string;
+  /** One more select filter (the events list: visibility). */
+  extra?: {
+    name: string;
+    label: string;
+    value: string;
+    options: readonly { value: string; label: string }[];
+  };
 }) {
   const t = await getT("admin.content.list");
   const states = await getT("admin.content.states");
@@ -57,6 +65,15 @@ export async function ListFilters({
         defaultValue={q}
         wrapperClassName="min-w-64 flex-1"
       />
+      {extra ? (
+        <Select
+          name={extra.name}
+          label={extra.label}
+          defaultValue={extra.value}
+          options={[...extra.options]}
+          wrapperClassName="min-w-48"
+        />
+      ) : null}
       {withState ? (
         <Select
           name="allapot"
@@ -72,7 +89,7 @@ export async function ListFilters({
       <Button type="submit" variant="outline">
         {t("filter")}
       </Button>
-      {q !== "" || (state ?? "") !== "" ? (
+      {q !== "" || (state ?? "") !== "" || (extra?.value ?? "") !== "" ? (
         <Link
           href={action}
           className="inline-flex min-h-11 items-center px-2 font-medium text-muted hover:text-text"

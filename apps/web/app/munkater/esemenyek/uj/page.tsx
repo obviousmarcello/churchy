@@ -1,49 +1,91 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { PageHeader } from "@/components/music/page-header";
-import { getI18n } from "@/i18n/music/server";
-import { requireEventsPageUser } from "@/server/music/auth";
 import { notFound } from "next/navigation";
+import { AdminPage } from "@/components/admin";
+import { getT } from "@/i18n/server";
+import { visibilityChoices } from "@/lib/events/editor-rights";
+import { createEvent } from "@/server/content-actions";
+import { adminData } from "@/server/content-admin";
+import { loadEventRights, newEventRights } from "@/server/event-editor";
 import { listServiceAreas } from "@/server/music/models/groups";
 import { createEventAction } from "../actions";
-import { EventForm } from "../event-form";
+import { EventEditorForm } from "../event-editor-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { m } = await getI18n();
-  return { title: m.events.new.title, robots: { index: false, follow: false } };
+  const [flow, common] = await Promise.all([getT("admin.flows"), getT("common")]);
+  return {
+    title: `${flow("eventNew")} · ${common("appName")}`,
+    robots: { index: false, follow: false },
+  };
 }
 
-// This only hides the form: every action checks `music.event.manage` again.
-export default async function NewEventPage() {
-  const [user, { m }] = await Promise.all([requireEventsPageUser(), getI18n()]);
-  // Area-role users create events in their areas only (the form posts `areaIds`).
-  const areaIds = user.canEditEvents ? [] : await user.eventAreaIds();
-  if (!user.canEditEvents && areaIds.length === 0) notFound();
-  const areaOptions = user.canEditEvents
-    ? undefined
-    : (await listServiceAreas({ withRoot: true })).filter((area) => areaIds.includes(area.id));
+/**
+ * New event: one form with a visibility control (owner decision 2026-12-06). *Nyilvános* is only
+ * offered where the website permission (`event.create`) allows it; the server actions check again.
+ */
+export default async function Page() {
+  const [flow, form, visibilityT, music] = await Promise.all([
+    getT("admin.flows"),
+    getT("admin.content.form"),
+    getT("admin.content.events.visibility"),
+    getT("music.events"),
+  ]);
+  const rights = await loadEventRights();
+  const editor = newEventRights(rights);
+  const choices = visibilityChoices("new", null, editor);
+  if (choices.length === 0) notFound();
+
+  const { ctx, repos } = await adminData();
+  const [calendars, locations] = await Promise.all([
+    repos.events.listCalendars(ctx),
+    repos.locations.list(ctx),
+  ]);
+  // New events go into the church's own calendar first (as the old website form did).
+  const calendar = calendars.find((c) => c.kind === "shared") ?? calendars[0];
+  // Area-role users create internal events in their areas only.
+  const user = rights.musicUser;
+  const areaIds = user !== null && !user.canEditEvents ? await user.eventAreaIds() : [];
+  const areaOptions =
+    user !== null && !user.canEditEvents && areaIds.length > 0
+      ? (await listServiceAreas({ withRoot: true })).filter((area) => areaIds.includes(area.id))
+      : undefined;
+
   return (
-    <div className="flex flex-1 flex-col">
-      <PageHeader
-        title={m.events.new.title}
-        back={{ href: "/munkater/esemenyek", label: m.events.title }}
-      />
-      <EventForm
-        action={createEventAction}
-        submitLabel={m.events.new.submit}
-        pendingLabel={m.events.new.pending}
+    <AdminPage title={flow("eventNew")} testId="event-new">
+      <EventEditorForm
+        kind="new"
+        rights={editor}
+        choices={choices.map((value) => ({ value, label: visibilityT(value) }))}
+        visibility={choices[0]!}
+        values={{
+          title: "",
+          startsAt: "",
+          endsAt: "",
+          durationMinutes: "90",
+          youtubeUrl: "",
+          slug: "",
+          calendarId: calendar?.id ?? "",
+          locationId: "",
+          category: "",
+          body: "",
+        }}
+        calendars={calendars.map((c) => ({ value: c.id, label: c.name }))}
+        locations={locations.map((l) => ({ value: l.id, label: l.name }))}
+        {...(areaOptions ? { areaOptions } : {})}
         showRecurrence
-        areaOptions={areaOptions}
-        cancel="/munkater/esemenyek"
+        siteAction={createEvent}
+        musicAction={createEventAction}
+        submitLabel={form("createEvent")}
+        cancelHref="/munkater/esemenyek"
+        testId="event-form"
       />
-      {user.canEditEvents && (
-        <p className="w-full max-w-xl px-4 pb-8 text-fs-2 sm:px-6">
+      {user?.canEditEvents ? (
+        <p className="max-w-2xl text-fs-2">
           <Link href="/munkater/esemenyek/uj/sorozat" className="underline">
-            {m.events.series.link}
+            {music("series.link")}
           </Link>
         </p>
-      )}
-    </div>
+      ) : null}
+    </AdminPage>
   );
 }

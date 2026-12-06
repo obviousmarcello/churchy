@@ -28,7 +28,6 @@
         "calendar": "Naptár",
         "rooms": "Termek",
         "songs": "Énektár",
-        "musicEvents": "Zenei események",
         "projectionThemes": "Vetítési témák",
         "bibleTranslations": "Bibliafordítások",
         "musicNotifications": "Értesítések",
@@ -1864,7 +1863,8 @@
         "deniedTitle": "Ehhez nincs jogosultságod",
         "deniedBody": "A jelenlegi szerepköröddel a módosítás nem engedélyezett.",
         "savedTitle": "Mentve",
-        "savedBody": "A módosítások elmentődtek."
+        "savedBody": "A módosítások elmentődtek.",
+        "createEvent": "Esemény létrehozása"
       },
       "errors": {
         "required": "Ez a mező kötelező.",
@@ -2031,7 +2031,25 @@
           "category": "Kategória",
           "body": "Leírás",
           "bodyHelp": "Címsorokat, listákat és hivatkozásokat a szerkesztő eszköztárával adhatsz hozzá."
-        }
+        },
+        "lead": "A weboldalon megjelenő és a csak munkatársaknak szóló események egy helyen.",
+        "filters": {
+          "visibility": "Láthatóság",
+          "all": "Mind",
+          "public": "A weboldalon",
+          "internal": "Belső"
+        },
+        "badges": {
+          "series": "Ismétlődik"
+        },
+        "form": {
+          "websiteHeading": "A weboldalon",
+          "websiteHelp": "Ezt látják a látogatók, amint közzéteszed az eseményt.",
+          "internalVisibilityHelp": "Belső esemény: a weboldalon nem jelenhet meg. Nyilvános eseményt új eseményként hozhatsz létre.",
+          "notPublicTitle": "Nem jelenik meg a weboldalon",
+          "notPublicBody": "Állítsd a láthatóságot nyilvánosra, és mentsd el: utána közzé tudod tenni."
+        },
+        "backToEvent": "Vissza: {title}"
       },
       "pages": {
         "caption": "Oldalak",

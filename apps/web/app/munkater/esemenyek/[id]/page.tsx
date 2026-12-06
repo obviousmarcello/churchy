@@ -4,7 +4,10 @@ import Link from "next/link";
 import { MusicModulesProvider } from "@/components/music/app-config";
 import { getI18n } from "@/i18n/music/server";
 import { requireEventsPageUser } from "@/server/music/auth";
+import { redirect, notFound } from "next/navigation";
 import { canServer } from "@/lib/permissions/server";
+import { adminData } from "@/server/content-admin";
+import { loadEventRights } from "@/server/event-editor";
 import { getMemberEnv } from "@/server/workspace";
 import { loadEventPage } from "../editor/data";
 import { EventView } from "../editor/event-view";
@@ -18,8 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
 // The event page: the copy of Music Sheet DB's event page (`../editor/*`), with the data resolved on
 // the server per request. Churchy's plan link sits below it (the plan side is Churchy's).
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, { m }] = await Promise.all([params, getI18n(), requireEventsPageUser()]);
+  const [{ id }, { m }, rights] = await Promise.all([params, getI18n(), loadEventRights()]);
+  // A website event (public, or internal in a website calendar) has no setlist or team page: its
+  // detail is the editor. Only internal music-calendar events open the event page below.
+  if (rights.musicUser === null) return websiteEvent(id);
+  await requireEventsPageUser();
   const result = await loadEventPage(id);
+  if ("notFound" in result) return websiteEvent(id);
   const modules = "transient" in result ? result.transient.modules : {};
   const scripture = "transient" in result ? result.transient.scripture : undefined;
   const plan = "data" in result ? await planOf(id) : null;
@@ -57,4 +65,11 @@ async function planOf(eventId: string): Promise<{ planId: string | null; canCrea
   } catch {
     return { planId: null, canCreate: false };
   }
+}
+
+/** A website event opens in the editor; an unknown (or unseen) event is a 404. */
+async function websiteEvent(id: string): Promise<never> {
+  const { ctx, repos } = await adminData();
+  if ((await repos.events.get(ctx, id)) === null) notFound();
+  redirect(`/munkater/esemenyek/${id}/szerkesztes`);
 }

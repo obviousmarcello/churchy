@@ -20,8 +20,9 @@ export async function PreviewFrame({
   children,
 }: {
   title: string;
-  section: string;
-  breadcrumbs: readonly Crumb[];
+  /** Admin section the preview belongs to (gates it with `can()`); omit when the caller gates it. */
+  section?: string;
+  breadcrumbs?: readonly Crumb[];
   editHref: string;
   children: ReactNode;
 }) {
@@ -29,8 +30,8 @@ export async function PreviewFrame({
   return (
     <AdminPage
       title={t("heading", { title })}
-      section={section}
-      breadcrumbs={breadcrumbs}
+      {...(section !== undefined ? { section } : {})}
+      {...(breadcrumbs !== undefined ? { breadcrumbs } : {})}
       testId="admin-preview"
       actions={
         <ButtonLink href={editHref} variant="outline">

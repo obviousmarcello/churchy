@@ -18,7 +18,7 @@ const QUICK_ACTIONS = [
   { section: "announcements", href: "/admin/hirdetesek/uj", label: "weeklyAnnouncement" },
   { section: "schedule", href: "/admin/rend/kivetel", label: "scheduleChange" },
   { section: "news", href: "/admin/hirek/uj", label: "newNews" },
-  { section: "events", href: "/admin/esemenyek/uj", label: "newEvent" },
+  { section: "events", href: "/munkater/esemenyek/uj", label: "newEvent" },
 ] as const;
 
 const WARNING_ACTION: Record<DashboardWarning["kind"], string> = {
@@ -115,7 +115,7 @@ export default async function AdminDashboardPage() {
                   header: t("drafts.title"),
                   rowHeader: true,
                   cell: (e) => (
-                    <Link href="/admin/esemenyek" className="font-semibold text-primary">
+                    <Link href="/munkater/esemenyek" className="font-semibold text-primary">
                       {e.title}
                     </Link>
                   ),
@@ -160,7 +160,11 @@ export default async function AdminDashboardPage() {
                   rowHeader: true,
                   cell: (d) => (
                     <Link
-                      href={sections.find((s) => s.id === d.section)?.href ?? "/admin"}
+                      href={
+                        d.type === "event"
+                          ? `/munkater/esemenyek/${d.id}/szerkesztes`
+                          : (sections.find((s) => s.id === d.section)?.href ?? "/admin")
+                      }
                       className="inline-flex min-h-11 items-center font-semibold text-primary"
                     >
                       {d.title ?? (
