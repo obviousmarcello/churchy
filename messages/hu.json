@@ -3935,8 +3935,9 @@
         "copy": "Másolás",
         "copied": "Kimásoltuk.",
         "copyFailed": "A másolás nem sikerült, jelöld ki a szöveget kézzel.",
-        "note": "A gomb kinézete a beágyazott stílusból jön, ezért a saját weboldalad stílusától függetlenül ugyanúgy jelenik meg."
-      }
+        "note": "A gomb színe és formája a beágyazott stílusból jön, a betűtípust és a méretet pedig a saját weboldalad adja."
+      },
+      "ownHost": "Ez a Churchy saját címe, ide nem irányíthatunk át. Add meg a saját weboldalad címét."
     }
   },
   "munkater": {

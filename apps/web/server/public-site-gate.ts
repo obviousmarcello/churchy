@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import {
+  blockedHostsFor,
   publicSiteDecision,
   publicSiteResponse,
   type PublicSiteDecision,
@@ -23,6 +24,11 @@ export const getPublicSiteDecision = cache(async (): Promise<PublicSiteDecision>
   return publicSiteDecision({
     publicSite: ent.publicSite,
     externalSiteUrl: site.tenant.siteConfig.externalSiteUrl,
+    blocked: blockedHostsFor({
+      slug: site.tenant.slug,
+      publicBaseDomain: process.env["PUBLIC_BASE_DOMAIN"],
+      appBaseDomain: process.env["APP_BASE_DOMAIN"],
+    }),
   });
 });
 

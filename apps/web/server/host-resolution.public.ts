@@ -1,5 +1,9 @@
 import { entitlements } from "@/lib/plans/entitlements";
-import { publicSiteDecision, type PublicSiteDecision } from "@/lib/public-site-redirect";
+import {
+  blockedHostsFor,
+  publicSiteDecision,
+  type PublicSiteDecision,
+} from "@/lib/public-site-redirect";
 import { getEntitlementsRow, getPlatformDb, resolveHost } from "@/server/platform-db";
 
 /**
@@ -18,7 +22,7 @@ const TTL_MS = 60_000;
 const MAX_ENTRIES = 1000;
 const cache = new Map<string, { until: number; decision: PublicSiteDecision }>();
 
-async function decisionFor(tenantId: string): Promise<PublicSiteDecision> {
+async function decisionFor(tenantId: string, slug: string): Promise<PublicSiteDecision> {
   const now = Date.now();
   const hit = cache.get(tenantId);
   if (hit !== undefined && hit.until > now) return hit.decision;
@@ -27,6 +31,7 @@ async function decisionFor(tenantId: string): Promise<PublicSiteDecision> {
   if (sources !== null) {
     const publicSite = entitlements(sources).publicSite;
     let externalSiteUrl: string | undefined;
+    let customDomains: string[] = [];
     if (!publicSite) {
       const db = await getPlatformDb();
       const row = (
@@ -36,8 +41,22 @@ async function decisionFor(tenantId: string): Promise<PublicSiteDecision> {
         )
       ).rows[0];
       externalSiteUrl = row?.url ?? undefined;
+      customDomains = (
+        await db.query<{ hostname: string }>("select hostname from domains where tenant_id = $1", [
+          tenantId,
+        ])
+      ).rows.map((r) => r.hostname);
     }
-    decision = publicSiteDecision({ publicSite, externalSiteUrl });
+    decision = publicSiteDecision({
+      publicSite,
+      externalSiteUrl,
+      blocked: blockedHostsFor({
+        slug,
+        customDomains,
+        publicBaseDomain: process.env["PUBLIC_BASE_DOMAIN"],
+        appBaseDomain: process.env["APP_BASE_DOMAIN"],
+      }),
+    });
   }
   if (cache.size >= MAX_ENTRIES) cache.clear();
   cache.set(tenantId, { until: now + TTL_MS, decision });
@@ -49,7 +68,7 @@ export async function publicHostDecision(host: string | null): Promise<PublicSit
   if (host === null) return { kind: "serve" };
   const resolved = await resolveHost(host);
   if (resolved.kind !== "public") return { kind: "serve" };
-  return decisionFor(resolved.tenantId);
+  return decisionFor(resolved.tenantId, resolved.slug);
 }
 
 /** Test seam: forget the cached decisions. */

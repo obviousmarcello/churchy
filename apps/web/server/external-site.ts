@@ -4,7 +4,7 @@ import { getT } from "@/i18n/server";
 import { adminData } from "@/server/content-admin";
 import { getRequestEntitlements } from "@/server/entitlements";
 import type { AuthorizedScope } from "@/server/policy";
-import { parseExternalSiteUrl } from "@/lib/public-site-redirect";
+import { blockedHostsFor, parseExternalSiteUrl } from "@/lib/public-site-redirect";
 import { getRequestRepositories } from "@/server/repositories";
 
 /**
@@ -39,17 +39,28 @@ export async function saveExternalSite(
 ): Promise<FormState> {
   const raw = form.get(EXTERNAL_SITE_FIELD);
   const typed = typeof raw === "string" ? raw : "";
-  const parsed = parseExternalSiteUrl(typed);
+  const repos = await getRequestRepositories();
+  const tenant = await repos.tenants.current(scope.ctx);
+  const domains = tenant === null ? [] : await repos.tenants.listDomains(scope.ctx);
+  const parsed = parseExternalSiteUrl(
+    typed,
+    blockedHostsFor({
+      slug: tenant?.slug ?? "",
+      customDomains: domains.map((d) => d.hostname),
+      publicBaseDomain: process.env["PUBLIC_BASE_DOMAIN"],
+      appBaseDomain: process.env["APP_BASE_DOMAIN"],
+    }),
+  );
   if (!parsed.ok) {
     const t = await getT("admin.externalSite");
     return {
       status: "invalid",
-      errors: { [EXTERNAL_SITE_FIELD]: t("invalid") },
+      errors: {
+        [EXTERNAL_SITE_FIELD]: parsed.reason === "own-host" ? t("ownHost") : t("invalid"),
+      },
       values: { [EXTERNAL_SITE_FIELD]: typed },
     };
   }
-  const repos = await getRequestRepositories();
-  const tenant = await repos.tenants.current(scope.ctx);
   if (tenant === null) {
     const t = await getT("admin.content.errors");
     return { status: "invalid", errors: { _form: t("notFound") }, values: {} };

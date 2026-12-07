@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({
   hosts: new Map<string, unknown>(),
   sources: new Map<string, unknown>(),
   urls: new Map<string, string | null>(),
+  domains: new Map<string, string[]>(),
   queries: 0,
 }));
 
@@ -27,7 +28,10 @@ vi.mock("@/server/platform-db", () => ({
   resolveHost: async (host: string) => state.hosts.get(host) ?? { kind: "unknown" },
   getEntitlementsRow: async (tenantId: string) => state.sources.get(tenantId) ?? null,
   getPlatformDb: async () => ({
-    query: async (_text: string, values: string[]) => {
+    query: async (text: string, values: string[]) => {
+      if (text.includes("from domains")) {
+        return { rows: (state.domains.get(values[0]!) ?? []).map((hostname) => ({ hostname })) };
+      }
       state.queries += 1;
       return { rows: [{ url: state.urls.get(values[0]!) ?? null }] };
     },
@@ -53,6 +57,7 @@ beforeEach(() => {
   state.hosts.clear();
   state.sources.clear();
   state.urls.clear();
+  state.domains.clear();
   state.queries = 0;
   state.hosts.set("full.pelda.example", publicHost("t-full"));
   state.sources.set("t-full", sourcesOf("teljes"));
@@ -82,6 +87,12 @@ describe("publicHostDecision()", () => {
       location: "https://example.org",
       status: 302,
     });
+  });
+
+  it("answers 404 when the stored address is one of the church's own domains", async () => {
+    state.urls.set("t-own", "https://plebania.example.hu/");
+    state.domains.set("t-own", ["plebania.example.hu"]);
+    expect(await publicHostDecision("own.pelda.example")).toEqual({ kind: "notFound" });
   });
 
   it("answers 404 without an address", async () => {

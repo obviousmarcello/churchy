@@ -11,7 +11,7 @@ import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { demoStateFrom, getDemoState, type CookieReader, type DemoState } from "@/server/demo";
 import { repositoriesForDemo } from "@/server/repositories";
 import { entitlements } from "@/lib/plans/entitlements";
-import type { PublicSiteState } from "@/lib/public-site-redirect";
+import { blockedHostsFor, type PublicSiteState } from "@/lib/public-site-redirect";
 import { requestContextFrom, type RequestContext } from "@/server/session";
 
 /**
@@ -76,5 +76,13 @@ export async function publicSiteStateForRequest(
   const tenant = await repos.tenants.current(ctx);
   if (tenant === null) return null;
   const ent = entitlements(await repos.billing.getEntitlementSources(ctx));
-  return { publicSite: ent.publicSite, externalSiteUrl: tenant.siteConfig.externalSiteUrl };
+  return {
+    publicSite: ent.publicSite,
+    externalSiteUrl: tenant.siteConfig.externalSiteUrl,
+    blocked: blockedHostsFor({
+      slug: tenant.slug,
+      publicBaseDomain: process.env["PUBLIC_BASE_DOMAIN"],
+      appBaseDomain: process.env["APP_BASE_DOMAIN"],
+    }),
+  };
 }
