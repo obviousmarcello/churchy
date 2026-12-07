@@ -16,17 +16,20 @@ import { getWorkspaceSections, isWorkspaceModuleOn } from "@/server/workspace-na
  * `vetitesi-temak`, `keverpult`) stay in the app shell.
  */
 export default async function StageLayout({ children }: { children: ReactNode }) {
-  const [sections, home, ocr] = await Promise.all([
+  const [sections, home, ocr, songpraise] = await Promise.all([
     getWorkspaceSections(),
     getT("munkater.home"),
     isWorkspaceModuleOn("ws.music.songs.ocr"),
+    isWorkspaceModuleOn("ws.music.songs.songpraise"),
   ]);
   if (sections.length === 0) {
     return <AreaHome area="workspace" title={home("title")} lead={home("lead")} />;
   }
   return (
     <AdminScope data-scheme="dark" data-stage="" className="min-h-dvh">
-      <MusicModuleFlags modules={{ "songs.ocr": ocr }}>{children}</MusicModuleFlags>
+      <MusicModuleFlags modules={{ "songs.ocr": ocr, "songs.songpraise": songpraise }}>
+        {children}
+      </MusicModuleFlags>
       <Toaster />
       <OfflineBar />
     </AdminScope>

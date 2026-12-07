@@ -545,11 +545,13 @@ export function SongForm({
                     {t.convertChart}
                   </Button>
                 )}
-                <SongpraiseDialog
-                  getTitle={() => titleRef.current?.value ?? ""}
-                  isChartEmpty={() => chordpro.trim() === ""}
-                  onInsert={insertSongpraise}
-                />
+                <ModuleGate id="songs.songpraise">
+                  <SongpraiseDialog
+                    getTitle={() => titleRef.current?.value ?? ""}
+                    isChartEmpty={() => chordpro.trim() === ""}
+                    onInsert={insertSongpraise}
+                  />
+                </ModuleGate>
                 <ModuleGate id="songs.ocr">
                   <ReadChartDialog
                     images={images}

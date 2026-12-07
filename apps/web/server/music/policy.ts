@@ -31,6 +31,16 @@ export function musicFiles(module: "pdfs" | "images" | "scores" | "sound-files" 
   };
 }
 
+/** SongPraise import (`ws.music.songs.songpraise`) must be on too. */
+export async function musicSongpraise(
+  scope: PolicyScope,
+  ...args: unknown[]
+): Promise<{ tenantId: string } | null> {
+  const tenant = await musicTenant(scope, ...args);
+  if (tenant === null) return null;
+  return (await isWorkspaceModuleOn("ws.music.songs.songpraise")) ? tenant : null;
+}
+
 /** The chord sheet (`ws.music.sheet`, and its child module when named) must be on too. */
 export function musicSheet(module?: "marks" | "metronome") {
   return async (scope: PolicyScope, ...args: unknown[]): Promise<{ tenantId: string } | null> => {

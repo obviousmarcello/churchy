@@ -130,6 +130,7 @@ export function QuickAddBox({
   // The add buttons of the image and announcement items only with their modules.
   const imagesOn = useModule("projection.images");
   const announcementsOn = useModule("projection.announcements");
+  const songpraiseOn = useModule("songs.songpraise");
   const [catalog, setCatalog] = useState<Catalog>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState<"song" | "item" | null>(null);
@@ -328,7 +329,7 @@ export function QuickAddBox({
                   {catalog.status === "ready" && catalog.newSong && (
                     <NewSongButtons
                       onNewSong={() => setNewSong({ title: query, key: crypto.randomUUID() })}
-                      onSongpraise={() => setSongpraiseQuery(query)}
+                      onSongpraise={songpraiseOn ? () => setSongpraiseQuery(query) : null}
                     />
                   )}
                 </>
@@ -354,7 +355,7 @@ export function QuickAddBox({
         onClose={() => setTextSlide(null)}
         onAdd={(slide) => void addTextSlide(slide)}
       />
-      {catalog.status === "ready" && catalog.newSong && (
+      {catalog.status === "ready" && catalog.newSong && songpraiseOn && (
         <SongpraiseDialog
           open={songpraiseQuery !== null}
           onOpenChange={(open) => {
@@ -390,16 +391,34 @@ export function QuickAddBox({
  */
 type NewSongRequest = { title: string; key: string; songpraise?: SongpraiseSongDTO };
 
-/** "New song" with an arrow button next to it. The arrow opens a menu with "New song from SongPraise". */
+/**
+ * "New song" with an arrow button next to it. The arrow opens a menu with "New song from SongPraise".
+ * Without `onSongpraise` (the SongPraise module is off), only "New song".
+ */
 function NewSongButtons({
   onNewSong,
   onSongpraise,
 }: {
   onNewSong: () => void;
-  onSongpraise: () => void;
+  onSongpraise: (() => void) | null;
 }) {
   const { m } = useI18n();
   const t = m.project.quickAdd;
+
+  if (onSongpraise === null) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={t.newSong}
+        title={t.newSong}
+        onClick={onNewSong}
+      >
+        <PlusIcon />
+      </Button>
+    );
+  }
 
   return (
     <div data-slot="button-group" className="flex shrink-0">

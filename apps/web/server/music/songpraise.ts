@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cacheLife } from "next/cache";
 import { z } from "zod";
 
 import {
@@ -62,6 +61,26 @@ const collectionsSchema = z.array(
   }),
 );
 
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * The server keeps the public lists of SongPraise in memory for `ttlMs` (per server instance), one
+ * request at a time per key. A failed load is not kept: the next request tries again.
+ */
+const memory = new Map<string, { until: number; value: Promise<unknown> }>();
+
+function remember<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const kept = memory.get(key);
+  if (kept && kept.until > now) return kept.value as Promise<T>;
+  const value = load();
+  memory.set(key, { until: now + ttlMs, value });
+  value.catch(() => {
+    if (memory.get(key)?.value === value) memory.delete(key);
+  });
+  return value;
+}
+
 /** The JSON of an API path. Null for an empty response: SongPraise sends one for an unknown song. */
 async function getJson(path: string): Promise<unknown> {
   const response = await fetch(`${API}/${path}`, {
@@ -76,9 +95,11 @@ async function getJson(path: string): Promise<unknown> {
 }
 
 /** The languages of SongPraise with songs, the largest first. */
-async function readLanguages(): Promise<SongpraiseLanguageDTO[]> {
-  "use cache";
-  cacheLife("days");
+function readLanguages(): Promise<SongpraiseLanguageDTO[]> {
+  return remember("languages", 24 * HOUR_MS, loadLanguages);
+}
+
+async function loadLanguages(): Promise<SongpraiseLanguageDTO[]> {
   return languagesSchema
     .parse(await getJson("languages"))
     .filter((language) => SONGPRAISE_ID.test(language.uuid) && language.size > 0)
@@ -92,9 +113,11 @@ async function readLanguages(): Promise<SongpraiseLanguageDTO[]> {
 }
 
 /** The titles of the songs of a language with their search keys: about 1 MB from SongPraise, so the server keeps them. */
-async function readTitles(languageId: string): Promise<SongpraiseTitle[]> {
-  "use cache";
-  cacheLife("hours");
+function readTitles(languageId: string): Promise<SongpraiseTitle[]> {
+  return remember(`titles:${languageId}`, HOUR_MS, () => loadTitles(languageId));
+}
+
+async function loadTitles(languageId: string): Promise<SongpraiseTitle[]> {
   return titlesSchema
     .parse(await getJson(`songTitlesAfterModifiedDate/0/language/${languageId}`))
     .filter((song) => !song.deleted && SONGPRAISE_ID.test(song.id))
@@ -111,9 +134,11 @@ async function readTitles(languageId: string): Promise<SongpraiseTitle[]> {
  * SongPraise sends the songbooks of all languages together (about 700 kB,
  * slowly), so the server keeps them once for all languages.
  */
-async function readBookEntries(): Promise<Record<string, SongpraiseBookEntry[]>> {
-  "use cache";
-  cacheLife("hours");
+function readBookEntries(): Promise<Record<string, SongpraiseBookEntry[]>> {
+  return remember("songbooks", HOUR_MS, loadBookEntries);
+}
+
+async function loadBookEntries(): Promise<Record<string, SongpraiseBookEntry[]>> {
   const entries: Record<string, SongpraiseBookEntry[]> = {};
   for (const collection of collectionsSchema.parse(await getJson("songCollections"))) {
     const book = collection.name.trim().replace(/\s+/g, " ");
