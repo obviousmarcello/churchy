@@ -10,7 +10,7 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { DEMO_TENANT_IDS } from "@churchy/data-mock";
+import { DEMO_TENANT_IDS, createDemoDataset } from "@churchy/data-mock";
 import { sql } from "drizzle-orm";
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -302,12 +302,17 @@ describe.skipIf(!url || unsafeEnv)("database (TEST_DATABASE_URL)", () => {
     });
 
     it("stores no plaintext of special-category fixtures", async () => {
-      const [ticket] = await db
+      const tickets = await db
         .select({ data: s.hrTickets.dataEnc, subject: s.hrTickets.subjectEnc })
-        .from(s.hrTickets)
-        .limit(1);
-      expect(ticket).toBeDefined();
-      expect(ticket!.subject.toString("utf8")).not.toMatch(/[a-záéíóöőúüű]{4,}/i);
+        .from(s.hrTickets);
+      expect(tickets.length).toBeGreaterThan(0);
+      // Compare with the fixtures' own text: random ciphertext may contain any 4 letters by chance.
+      const subjects = createDemoDataset(NOW).hrTickets.map((t) => t.subject);
+      expect(subjects.length).toBeGreaterThan(0);
+      for (const { data, subject } of tickets) {
+        const raw = `${data.toString("utf8")} ${subject.toString("utf8")}`;
+        for (const plain of subjects) expect(raw).not.toContain(plain);
+      }
     });
 
     it("without an encryptor skips the encrypted collections instead of writing plaintext", async () => {
