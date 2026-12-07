@@ -46,7 +46,10 @@ export default async function LandingPage() {
   const publicBuilder = publicBuilderRuntime();
   const examples = demo
     ? demoDirectory().contexts.flatMap((c) =>
-        c.kind === "tenant" && c.slug !== undefined ? [{ name: c.name, slug: c.slug }] : [],
+        // Only the churches with a demo website: a Munkatér-only church has none of its own.
+        c.kind === "tenant" && c.slug !== undefined && KNOWN_EXAMPLES.some((k) => k === c.slug)
+          ? [{ name: c.name, slug: c.slug }]
+          : [],
       )
     : [];
   const kindOf = (slug: string) => {
