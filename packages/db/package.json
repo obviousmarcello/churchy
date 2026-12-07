@@ -20,7 +20,8 @@
     "test:coverage": "TZ=Europe/Budapest vitest run --passWithNoTests --coverage",
     "test:isolation": "REQUIRE_TEST_DATABASE=1 TZ=Europe/Budapest vitest run src/isolation.db.test.ts",
     "typecheck": "tsc --noEmit",
-    "local:sql": "tsx scripts/gen-local-sql.ts"
+    "local:sql": "tsx scripts/gen-local-sql.ts",
+    "local:snapshot": "tsx scripts/build-local-snapshot.ts"
   },
   "dependencies": {
     "@churchy/contracts": "workspace:*",

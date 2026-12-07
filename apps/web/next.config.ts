@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   // In-process Postgres (WASM) of the music module's local mode: loaded from node_modules, so its
   // .wasm/.data files and contrib extensions resolve next to it (packages/db/src/local).
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Its snapshot (demo builds only, `scripts` of package.json): read from disk at the first music
+  // request, so the server functions must carry it.
+  outputFileTracingIncludes: { "/**": ["./.local-db/*.tgz"] },
   poweredByHeader: false,
   // Library uploads (D-79) are up to 10 MB: the server action body and the proxy buffer must take them.
   experimental: { serverActions: { bodySizeLimit: "12mb" }, proxyClientMaxBodySize: "12mb" },

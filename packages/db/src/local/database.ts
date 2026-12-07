@@ -8,16 +8,13 @@
  *
  * Never used with real data: no connection string, nothing persisted, nothing leaves the process.
  */
-import { PGlite } from "@electric-sql/pglite";
-import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
-import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
-import { unaccent } from "@electric-sql/pglite/contrib/unaccent";
+import type { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "../client";
 import * as schema from "../schema";
 import { demoUuid, prepareDemoDataset, seedDataset } from "../seed";
 import { MUSIC_TABLES } from "../table-scopes";
-import { AUTH_STUB_SQL, MIGRATION_SQL } from "./sql.generated";
+import { openMigratedLocal } from "./snapshot";
 import { seedLocalFile } from "./storage";
 
 export interface LocalSqlRunner {
@@ -177,18 +174,8 @@ const MAX_SESSIONS = 100;
 /** Database id of a fixture id (users → profiles, tenants), as the seed maps them. */
 export const localId = demoUuid;
 
-async function migrate(db: PGlite): Promise<void> {
-  // PGlite has ICU but not the predefined ICU collations of a full build.
-  await db.exec(`CREATE COLLATION IF NOT EXISTS "hu-HU-x-icu" (provider = icu, locale = 'hu-HU')`);
-  await db.exec(AUTH_STUB_SQL);
-  for (const { statements } of MIGRATION_SQL) {
-    for (const statement of statements) await db.exec(statement);
-  }
-}
-
 async function create(now: Date): Promise<LocalDatabase> {
-  const db = new PGlite({ extensions: { unaccent, btree_gist, pg_trgm } });
-  await migrate(db);
+  const db = await openMigratedLocal();
   const orm = drizzle(db, { schema, casing: "snake_case" });
   await seedDataset(orm as unknown as Db, prepareDemoDataset(now));
   await seedSongFiles(db);

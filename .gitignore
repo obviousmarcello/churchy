@@ -18,6 +18,7 @@ test-results/
 # Built/copied by apps/web/scripts (music merge)
 apps/web/public/pdfjs/
 apps/web/public/tesseract/
+apps/web/.local-db/
 apps/web/public/metronome-processor.js
 
 # Impeccable runtime state (surface briefs and config are committed)

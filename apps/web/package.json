@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/copy-pdfjs.mjs && node scripts/copy-tesseract.mjs && node scripts/build-worklet.mjs --watch -- next dev",
-    "build": "node scripts/copy-pdfjs.mjs && node scripts/copy-tesseract.mjs && node scripts/build-worklet.mjs && next build",
+    "build": "node scripts/copy-pdfjs.mjs && node scripts/copy-tesseract.mjs && node scripts/build-worklet.mjs && pnpm --filter @churchy/db local:snapshot .local-db && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",

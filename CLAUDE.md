@@ -112,7 +112,7 @@ Keep this section in sync when you change scripts. Node ≥ 22 (`.nvmrc`), pnpm 
 pnpm install          # install workspace
 pnpm dev              # run the app on http://localhost:3000 (mock adapters by default in Phase A)
 DEMO_MODE=1 pnpm dev  # demo mode: role/church switcher, banner, reset (apps/web/lib/demo/)
-pnpm build            # production build of apps/web (first copies pdf.js/Tesseract assets and bundles the metronome worklet, apps/web/scripts)
+pnpm build            # production build of apps/web (first copies pdf.js/Tesseract assets, bundles the metronome worklet and, with DEMO_MODE=1, snapshots the in-process music DB to apps/web/.local-db)
 pnpm check            # inner loop: format, lint, typecheck, unit + contract tests for what this branch changed only (scripts/check-affected.mjs)
 pnpm check --base HEAD  # … only for uncommitted changes; `--dry-run` shows the plan, `--only test,lint` picks steps, `--all` runs everything
 pnpm lint             # ESLint (cached in node_modules/.cache/eslint) incl. custom rules: i18n/no-hardcoded-text (D-06), adapter imports (D-90), role checks + policy wrapper (D-05)
@@ -129,6 +129,7 @@ pnpm --filter @churchy/db db:generate  # Drizzle schema → migrations/NNNN_*.sq
 pnpm --filter @churchy/db db up|down [n]|reset|status|seed  # migrations & D-91 demo seed (DATABASE_URL from env)
 pnpm --filter @churchy/db db auth-stub # plain Postgres only: minimal auth.users (Supabase owns it)
 pnpm --filter @churchy/db local:sql  # after a migration change: re-bundle the in-process music DB (test fails if stale)
+pnpm --filter @churchy/db local:snapshot <dir>  # DEMO_MODE=1 only: migrated in-process DB as a data-dir snapshot (demo cold start ~3.7 s → ~0.4 s)
 TEST_DATABASE_URL=… pnpm --filter @churchy/db test  # DB integration tests — disposable database only, they reset it
 TEST_DATABASE_URL=… pnpm test:isolation  # D-03 RLS check + cross-tenant isolation suite (fails without a database)
 ```
