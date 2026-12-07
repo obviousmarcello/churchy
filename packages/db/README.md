@@ -175,6 +175,8 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | `assignments`   | `dbAssignments`   | S5    |
 | `notifications` | `dbNotifications` | S4    |
 | `organizations` | `dbOrganizations` | S4/S7 |
+| `documents`     | `dbDocuments`     | S6    |
+| `board`         | `dbBoard`         | S6    |
 
 **S2 website content** (migration `0033_site_content_be`). Notes on the schema ↔ contract mapping:
 
@@ -258,6 +260,27 @@ Ids and facts, never content. Entries outlive the request.
   `app.org_id` (delegations only of actively linked parishes); creating organizations and deals is
   admitted for the platform ctx only. The parish overview returns name, slug, launched and link
   status only.
+
+**Documents library and notice board (S6: `documents`, `board`; migration `0038_docs_board`).**
+Tenant tables `doc_folders`, `doc_files`, `board_posts`, `board_receipts` (`tenant_isolation` +
+grant to `churchy_app`; composite tenant FKs; receipts cascade with the post or person).
+
+- `documents`: the audience of a folder is stored in real columns (`access_everyone`,
+  `access_roles`, `access_team_ids`). The repository does not know the actor, so the readable
+  `folderIds` the server passes are applied in SQL (`listFiles`, `search`): text of a folder the
+  actor cannot open is never selected. Search is accent- and case-insensitive substring matching of
+  every word over `lower(public.hu_unaccent(title | search_text))` (trigram indexes); the snippet is
+  `docSearchSnippet` (contracts), shared with the mock. A folder name is unique ignoring case and
+  accents. A file copies filename, type and size from its private `media` row.
+- `board`: audience in `audience_everyone` / `audience_roles` / `audience_team_ids`; teams are
+  checked against the tenant; `markRead` is an upsert that keeps the first `read_at` and any
+  confirmation. `author_person_id` is detached (SET NULL on that column) when the person is deleted.
+- **Not built (blocks real data):** an actor-aware RLS predicate on folder/post audiences and on
+  `restricted` folders (the session knows the tenant, not the actor: needs an `app.person_id` /
+  `app.user_id` setting from the adapter base, role and team membership lookups in policies);
+  storage of the bytes (signed URLs, quota, PDF text extraction at upload), encryption at rest of
+  restricted folders and the `audit_log` download log (D-75 AC1); the push on publish
+  (`board.published`) — the DB adapter has no outbox yet.
 
 With `DATA_ADAPTER_NOTIFICATIONS=db` or `DATA_ADAPTER_ORGANIZATIONS=db`, `DATABASE_URL_PLATFORM` is
 required as well. Modules that depend on others (`attachments`, `servicePlans`, `assignments` need

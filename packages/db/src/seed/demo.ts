@@ -376,6 +376,34 @@ export async function seedDataset(
       "leave_entitlements",
     );
 
+    // 7b. Internal documents library (D-79) and notice board (D-80): metadata and posts only.
+    await insertRows(
+      tx,
+      s.docFolders,
+      ds.docFolders.map(({ access, ...f }) => ({
+        ...f,
+        accessEveryone: access.everyone,
+        accessRoles: access.roles,
+        accessTeamIds: access.teamIds,
+      })),
+      report,
+      "doc_folders",
+    );
+    await insertRows(tx, s.docFiles, ds.docFiles, report, "doc_files");
+    await insertRows(
+      tx,
+      s.boardPosts,
+      ds.boardPosts.map(({ audience, ...p }) => ({
+        ...p,
+        audienceEveryone: audience.everyone,
+        audienceRoles: audience.roles,
+        audienceTeamIds: audience.teamIds,
+      })),
+      report,
+      "board_posts",
+    );
+    await insertRows(tx, s.boardReceipts, ds.boardReceipts, report, "board_receipts");
+
     // 8. Notifications.
     await insertRows(tx, s.notifications, ds.notifications, report, "notifications");
     await insertRows(

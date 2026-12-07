@@ -9,11 +9,13 @@ import {
   AttachmentKindSchema,
   AttachmentOwnerTypeSchema,
   BillingAccountSchema,
+  BoardPostStatusSchema,
   BookingSchema,
   BookingStatusSchema,
   CalendarSchema,
   ContactVisibilitySchema,
   DenominationSchema,
+  DocCategorySchema,
   DomainSchema,
   EmploymentTypeSchema,
   EventStatusSchema,
@@ -148,3 +150,7 @@ export const notificationChannel = pgEnum(
   "notification_channel",
   values(NotificationChannelSchema.options),
 );
+
+// Internal documents library and notice board (D-79, D-80)
+export const docCategory = pgEnum("doc_category", values(DocCategorySchema.options));
+export const boardPostStatus = pgEnum("board_post_status", values(BoardPostStatusSchema.options));

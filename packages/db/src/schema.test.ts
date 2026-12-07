@@ -219,6 +219,7 @@ describe("migrations", () => {
       "0034_members_own_memberships",
       "0035_security_core",
       "0036_platform_orgs_prefs",
+      "0038_docs_board",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -228,6 +229,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0038_docs_board"),
       readDownMigration("0035_security_core"),
       readDownMigration("0033_site_content_be"),
       readDownMigration("0032_platform_operators"),
@@ -269,6 +271,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0038_docs_board"),
       readDownMigration("0035_security_core"),
       readDownMigration("0033_site_content_be"),
       readDownMigration("0032_platform_operators"),

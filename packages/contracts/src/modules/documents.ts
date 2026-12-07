@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Ctx } from "../ctx";
+import { foldForSearch } from "../common";
 import { IdSchema, IsoDateTimeSchema, TextSchema } from "../primitives";
 import { WorkspaceRoleSchema } from "../roles";
 
@@ -129,4 +130,27 @@ export interface DocumentsRepo {
    * Only files of `folderIds` are searched (all folders when omitted). Title hits first.
    */
   search(ctx: Ctx, query: { text: string; folderIds?: readonly string[] }): Promise<DocSearchHit[]>;
+}
+
+/** Characters of extracted text shown around the first match. */
+const SNIPPET_RADIUS = 70;
+
+/**
+ * An excerpt of `text` around the first occurrence of one of the folded `words` (both adapters
+ * build the `DocSearchHit.snippet` with this one function). Null when no word occurs in `text`.
+ */
+export function docSearchSnippet(text: string, words: readonly string[]): string | null {
+  const folded = foldForSearch(text);
+  // Folding can change the length (it never does for the Latin letters used here, but keep the
+  // offsets honest): only trust offsets when both strings are equally long.
+  if (folded.length !== text.length) return text.slice(0, SNIPPET_RADIUS * 2).trim();
+  const at = words
+    .map((w) => folded.indexOf(w))
+    .filter((i) => i >= 0)
+    .sort((a, b) => a - b)[0];
+  if (at === undefined) return null;
+  const start = Math.max(0, at - SNIPPET_RADIUS);
+  const end = Math.min(text.length, at + SNIPPET_RADIUS);
+  const body = text.slice(start, end).replace(/\s+/g, " ").trim();
+  return `${start > 0 ? "… " : ""}${body}${end < text.length ? " …" : ""}`;
 }

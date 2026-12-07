@@ -172,6 +172,11 @@ export const TABLE_SCOPES = {
   leave_entitlements: "tenant",
   // notifications
   notifications: "tenant",
+  // internal documents library and notice board (D-79, D-80)
+  doc_folders: "tenant",
+  doc_files: "tenant",
+  board_posts: "tenant",
+  board_receipts: "tenant",
 } as const satisfies Record<string, TableScope>;
 
 export type TableName = keyof typeof TABLE_SCOPES;

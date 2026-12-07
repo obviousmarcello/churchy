@@ -5,6 +5,7 @@ import {
   DocFileUpdateSchema,
   DocFolderInputSchema,
   conflict,
+  docSearchSnippet,
   foldForSearch,
   huCollator,
   parseInput,
@@ -12,26 +13,6 @@ import {
 } from "@churchy/contracts";
 import type { RepoDeps } from "./helpers";
 import { own, removeWhere, save, staffTenant, writeTenant } from "./helpers";
-
-/** Characters of extracted text shown around the first match. */
-const SNIPPET_RADIUS = 70;
-
-/** An excerpt of `text` around the first occurrence of one of the folded `words`. */
-function snippetOf(text: string, words: readonly string[]): string | null {
-  const folded = foldForSearch(text);
-  // Folding can change the length (it never does for the Latin letters used here, but keep the
-  // offsets honest): only trust offsets when both strings are equally long.
-  if (folded.length !== text.length) return text.slice(0, SNIPPET_RADIUS * 2).trim();
-  const at = words
-    .map((w) => folded.indexOf(w))
-    .filter((i) => i >= 0)
-    .sort((a, b) => a - b)[0];
-  if (at === undefined) return null;
-  const start = Math.max(0, at - SNIPPET_RADIUS);
-  const end = Math.min(text.length, at + SNIPPET_RADIUS);
-  const body = text.slice(start, end).replace(/\s+/g, " ").trim();
-  return `${start > 0 ? "… " : ""}${body}${end < text.length ? " …" : ""}`;
-}
 
 export function mockDocuments({ store }: RepoDeps): DocumentsRepo {
   const d = () => store.data;
@@ -149,7 +130,7 @@ export function mockDocuments({ store }: RepoDeps): DocumentsRepo {
         hits.push(
           inTitle
             ? { file, matchedIn: "title", snippet: null }
-            : { file, matchedIn: "text", snippet: snippetOf(file.searchText, words) },
+            : { file, matchedIn: "text", snippet: docSearchSnippet(file.searchText, words) },
         );
       }
       return hits.sort(

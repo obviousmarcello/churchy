@@ -10,7 +10,9 @@ import { dbAssignments } from "./assignments";
 import { dbAttachments } from "./attachments";
 import { createDbAdapterBase, type DbAdapterOptions, type DbSource } from "./base";
 import { dbBilling } from "./billing";
+import { dbBoard } from "./board";
 import { dbBookings } from "./bookings";
+import { dbDocuments } from "./documents";
 import { dbLocations } from "./locations";
 import { dbMembers } from "./members";
 import { dbPeople } from "./people";
@@ -62,6 +64,9 @@ const BUILDERS = {
   assignments: ({ base }) => dbAssignments(base),
   notifications: dbNotifications,
   organizations: dbOrganizations,
+  // Internal documents library (D-79) and notice board (D-80): metadata only, tenant isolation in RLS.
+  documents: ({ base }) => dbDocuments(base),
+  board: ({ base }) => dbBoard(base),
 } satisfies DbRepositoryBuilders;
 
 /**

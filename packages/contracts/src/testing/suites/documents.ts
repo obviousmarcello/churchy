@@ -110,10 +110,15 @@ export const documentsContract = defineContractSuite("documents", (t) => {
     );
     const secret = await upload(closed.id, "Bérjegyzék", "menekülési segély és tűzvédelem");
 
-    const title = await t.repo.search(t.ctx.a, { text: "TUZVEDELMI szabalyzat" });
+    // Scoped to this test's folders: the database is shared with the other tests of the suite.
+    const mine = [open.id, closed.id];
+    const title = await t.repo.search(t.ctx.a, {
+      text: "TUZVEDELMI szabalyzat",
+      folderIds: mine,
+    });
     expect(title.map((h) => [h.file.id, h.matchedIn])).toEqual([[byTitle.id, "title"]]);
 
-    const text = await t.repo.search(t.ctx.a, { text: "menekulesi utvonal" });
+    const text = await t.repo.search(t.ctx.a, { text: "menekulesi utvonal", folderIds: mine });
     expect(text).toHaveLength(1);
     expect(text[0]).toMatchObject({ matchedIn: "text" });
     expect(text[0]?.file.id).toBe(byText.id);

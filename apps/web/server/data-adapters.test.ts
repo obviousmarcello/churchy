@@ -35,9 +35,19 @@ describe("data-adapters: per-module adapter selection", () => {
   });
 
   it("fails at load time when a module without a DB adapter is set to db", async () => {
-    vi.stubEnv("DATA_ADAPTER_DOCUMENTS", "db");
+    // Every module has a DB adapter or is about to get one, so the "no adapter" case is simulated
+    // with a db registration that only knows `locations`.
+    vi.doMock("@churchy/db/register", async (importOriginal) => {
+      const { adapterRegistry } = await import("@churchy/contracts");
+      return {
+        ...(await importOriginal<Record<string, unknown>>()),
+        registerDbAdapter: () => adapterRegistry.register("db", { locations: () => ({}) as never }),
+      };
+    });
+    vi.stubEnv("DATA_ADAPTER_EVENTS", "db");
     await expect(loadCompositionRoot()).rejects.toThrow(
-      "No adapter registered for: DATA_ADAPTER_DOCUMENTS=db",
+      "No adapter registered for: DATA_ADAPTER_EVENTS=db",
     );
+    vi.doUnmock("@churchy/db/register");
   });
 });

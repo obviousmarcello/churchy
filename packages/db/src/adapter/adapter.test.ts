@@ -201,7 +201,11 @@ describe("registry wiring", () => {
     expect(registry.registeredModules("db")).toHaveLength(DB_MODULES.length);
     const locations = registry.resolve("locations", { DATA_ADAPTER_LOCATIONS: "db" });
     expect(typeof locations.list).toBe("function");
-    expect(registry.unavailableModules({ DATA_ADAPTER_DOCUMENTS: "db" })).toContainEqual({
+    // A module whose factory is missing is unavailable on `db`.
+    const { documents: _omitted, ...withoutDocuments } = dbRepositoryFactories(neverConnect);
+    const partial = new AdapterRegistry();
+    partial.register("db", withoutDocuments);
+    expect(partial.unavailableModules({ DATA_ADAPTER_DOCUMENTS: "db" })).toContainEqual({
       module: "documents",
       kind: "db",
     });
