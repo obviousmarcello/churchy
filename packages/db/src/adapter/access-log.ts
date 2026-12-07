@@ -8,7 +8,27 @@
 import type { Tx } from "../client";
 import { accessLog } from "../schema";
 
-export type AccessAction = "read" | "list" | "status" | "assign" | "note" | "purge";
+export type AccessAction =
+  | "read"
+  | "list"
+  | "status"
+  | "assign"
+  | "note"
+  | "purge"
+  // HR (D-71 … D-74, D-85): the thread, messages, approvals, handover and the anonymous channel
+  | "create"
+  | "update"
+  | "messages"
+  | "message"
+  | "approval"
+  | "approvals"
+  | "handover"
+  | "code"
+  | "anonymous_read"
+  | "anonymous_reply";
+
+/** What the log is about: a pastoral request (S3) or an HR ticket (S6). */
+export type AccessEntity = "pastoral_request" | "hr_ticket";
 
 /** Records that `actorUserId` performed `action` on each of `entityIds` (one row per record). */
 export async function logAccess(
@@ -17,7 +37,7 @@ export async function logAccess(
     tenantId: string;
     actorUserId: string | null;
     action: AccessAction;
-    entity: "pastoral_request";
+    entity: AccessEntity;
     entityIds: readonly string[];
     detail?: Record<string, unknown>;
   },
@@ -42,7 +62,7 @@ export async function logAccessEvent(
     tenantId: string;
     actorUserId: string | null;
     action: AccessAction;
-    entity: "pastoral_request";
+    entity: AccessEntity;
     detail: Record<string, unknown>;
   },
 ): Promise<void> {

@@ -31,6 +31,7 @@ import {
   HR_TABLES,
   MUSIC_SHARED_TABLES,
   MUSIC_TABLES,
+  ORG_EXTRA_POLICIES,
   PLATFORM_ROLE_ACCESS,
   TABLE_SCOPES,
   type PlatformAccess,
@@ -230,9 +231,21 @@ export async function rlsViolations(
           problems.push(`${where} missing or non-canonical ${CATALOG_READ_POLICY} policy`);
         }
       }
+      for (const name of (ORG_EXTRA_POLICIES as Record<string, readonly string[]>)[t.table] ?? []) {
+        allowed.add(name);
+      }
       if (!hrTables.includes(t.table)) {
         for (const p of own) {
           if (!allowed.has(p.name)) problems.push(`${where} unexpected policy ${p.name}`);
+        }
+      } else {
+        // The diocesan branch (SDD §25.7): separate permissive policies named `org_*`, never
+        // FOR ALL and never DELETE.
+        for (const p of own) {
+          if (allowed.has(p.name)) continue;
+          if (!p.name.startsWith("org_") || !p.permissive || p.cmd === "*" || p.cmd === "d") {
+            problems.push(`${where} unexpected policy ${p.name}`);
+          }
         }
       }
     } else if (t.has_tenant_id || scope === "platform") {

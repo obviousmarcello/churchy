@@ -9,6 +9,7 @@ const never = (): never => {
 describe("registerDbAdapter (platform database guard)", () => {
   it("tenants, billing and members are DB modules that need the platform database", () => {
     expect([...PLATFORM_DB_MODULES].sort()).toEqual([
+      "absences",
       "billing",
       "members",
       "notifications",
@@ -30,7 +31,7 @@ describe("registerDbAdapter (platform database guard)", () => {
 describe("registerDbAdapter (D-30 master key guard)", () => {
   const platform = { DATABASE_URL_PLATFORM: "postgres://unused" };
 
-  it.each(["contact", "requests"])(
+  it.each(["contact", "requests", "hr"])(
     "DATA_ADAPTER_%s=db without CHURCHY_MASTER_KEY stops at start-up",
     (module) => {
       const env = { ...platform, [`DATA_ADAPTER_${module.toUpperCase()}`]: "db" };

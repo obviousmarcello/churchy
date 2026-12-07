@@ -62,7 +62,7 @@ export function platformDb(): Db {
 }
 
 /** Modules that store ciphertext and therefore need the D-30 master key (`CHURCHY_MASTER_KEY`). */
-export const ENCRYPTED_DB_MODULES = ["contact", "requests"] as const;
+export const ENCRYPTED_DB_MODULES = ["contact", "requests", "hr"] as const;
 
 /**
  * The D-30 encryption service of this deployment: per-tenant data keys (table `tenant_data_keys`,

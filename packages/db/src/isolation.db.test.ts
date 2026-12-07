@@ -48,6 +48,9 @@ const NOW = new Date("2026-11-18T10:00:00+01:00");
 const A = demoUuid(DEMO_TENANT_IDS.catholic);
 const B = demoUuid(DEMO_TENANT_IDS.reformed);
 const actor = { userId: null, personId: null };
+/** Fictitious dioceses of the S6 fixtures: one with an ACTIVE link to A and a '*' delegation, one without links. */
+const ISO_ORG = "5d1c0b7e-0a6e-4b8e-9f3a-6a1d0c2e0001";
+const ISO_UNLINKED_ORG = "5d1c0b7e-0a6e-4b8e-9f3a-6a1d0c2e0002";
 
 /** Tables whose rows belong to a tenant: tenant scope + catalog (tenant rows next to platform rows). */
 const TENANT_OWNED = [...tablesWithScope("tenant"), ...tablesWithScope("catalog")].sort();
@@ -505,19 +508,183 @@ describe.skipIf(!url || unsafeEnv)("tenant isolation (D-03, TEST_DATABASE_URL)",
       });
     });
 
-    it.each(TENANT_OWNED)(
-      "diocesan session (app.org_id only): %s returns 0 rows (the HR branch is D-84)",
+    // D-84 AC2 (S6, migration 0037). The diocese below has an ACTIVE link to A and delegates
+    // every category ('*'); the other one has no link at all.
+    const HR_BRANCH: readonly string[] = [
+      "hr_categories",
+      "hr_tickets",
+      "hr_ticket_messages",
+      "hr_approvals",
+      "absences",
+      "org_links",
+      "org_delegations",
+    ];
+
+    it.each(TENANT_OWNED.filter((t) => !HR_BRANCH.includes(t)))(
+      "linked diocese with a '*' delegation: %s returns 0 rows (100 % of tables without a branch)",
       async (table) => {
-        const [org] = await ownerQuery<{ id: string }>("select id from organizations limit 1");
-        await asApp({ orgId: org!.id }, async (c) => {
+        await asApp({ orgId: ISO_ORG }, async (c) => {
           const res = await c.query<{ n: string }>(`select count(*) as n from "${table}"`);
           expect(res.rows[0]?.n).toBe("0");
         });
       },
     );
 
-    it("HR tables are covered by the suite and have only the tenant policy so far", () => {
+    it.each(TENANT_OWNED)("diocese without any link: %s returns 0 rows", async (table) => {
+      await asApp({ orgId: ISO_UNLINKED_ORG }, async (c) => {
+        const res = await c.query<{ n: string }>(`select count(*) as n from "${table}"`);
+        expect(res.rows[0]?.n).toBe("0");
+      });
+    });
+
+    it("the diocesan branch exists only on HR tables (plus the link rows it joins on)", () => {
       for (const t of HR_TABLES) expect(TENANT_OWNED).toContain(t);
+      for (const t of HR_BRANCH) {
+        expect([...HR_TABLES, "org_links", "org_delegations"]).toContain(t);
+      }
+    });
+
+    it("a linked diocese reads delegated, non-confidential HR rows of the linked parish only", async () => {
+      await asApp({ orgId: ISO_ORG }, async (c) => {
+        const tickets = await c.query<{ tenant_id: string; confidential: boolean }>(
+          "select tenant_id, confidential from hr_tickets",
+        );
+        expect(tickets.rowCount).toBeGreaterThan(0);
+        expect(new Set(tickets.rows.map((r) => r.tenant_id))).toEqual(new Set([A]));
+        expect(tickets.rows.some((r) => r.confidential)).toBe(false);
+        // the confidential tickets of A exist; the diocese just never sees them
+        expect(
+          Number(
+            (
+              await ownerQuery<{ n: string }>(
+                "select count(*) as n from hr_tickets where tenant_id = $1 and confidential",
+                [A],
+              )
+            )[0]?.n,
+          ),
+        ).toBeGreaterThan(0);
+        const categories = await c.query<{ confidential: boolean }>(
+          "select confidential from hr_categories",
+        );
+        expect(categories.rowCount).toBeGreaterThan(0);
+        expect(categories.rows.some((r) => r.confidential)).toBe(false);
+        // messages and approvals follow their (visible) tickets
+        const messages = await c.query<{ n: string }>(
+          `select count(*) as n from hr_ticket_messages m
+           where not exists (select 1 from hr_tickets t where t.id = m.ticket_id)`,
+        );
+        expect(messages.rows[0]?.n).toBe("0");
+        const approvals = await c.query<{ n: string }>(
+          `select count(*) as n from hr_approvals m
+           where not exists (select 1 from hr_tickets t where t.id = m.ticket_id)`,
+        );
+        expect(approvals.rows[0]?.n).toBe("0");
+        // the link rows it joins on: its own active links and their delegations, nothing else
+        const links = await c.query<{ org_id: string; status: string }>(
+          "select org_id, status from org_links",
+        );
+        expect(links.rows).toEqual([{ org_id: ISO_ORG, status: "active" }]);
+        const delegations = await c.query<{ org_id: string }>("select org_id from org_delegations");
+        expect(new Set(delegations.rows.map((r) => r.org_id))).toEqual(new Set([ISO_ORG]));
+      });
+    });
+
+    it("a diocese reads only the delegated categories; a revoked link removes everything at once", async () => {
+      await owner.query(
+        "update org_delegations set hr_category_key = 'iso-anonim' where org_id = $1",
+        [ISO_ORG],
+      );
+      try {
+        await asApp({ orgId: ISO_ORG }, async (c) => {
+          const keys = await c.query<{ category_key: string }>(
+            "select distinct category_key from hr_tickets",
+          );
+          expect(keys.rows).toEqual([{ category_key: "iso-anonim" }]);
+          const cats = await c.query<{ key: string }>("select key from hr_categories");
+          expect(cats.rows).toEqual([{ key: "iso-anonim" }]);
+        });
+        await owner.query("update org_links set status = 'revoked' where org_id = $1", [ISO_ORG]);
+        await asApp({ orgId: ISO_ORG }, async (c) => {
+          for (const t of HR_BRANCH) {
+            const res = await c.query<{ n: string }>(`select count(*) as n from "${t}"`);
+            expect(res.rows[0]?.n, t).toBe("0");
+          }
+        });
+      } finally {
+        await owner.query("update org_links set status = 'active' where org_id = $1", [ISO_ORG]);
+        await owner.query("update org_delegations set hr_category_key = '*' where org_id = $1", [
+          ISO_ORG,
+        ]);
+      }
+    });
+
+    it("a diocese cannot create, delete or move HR rows, nor read the anonymous codes or the access log", async () => {
+      await asApp({ orgId: ISO_ORG }, async (c) => {
+        const own = (await c.query<{ id: string }>("select id from hr_tickets order by id limit 1"))
+          .rows[0]!;
+        expect(
+          await attempt(
+            c,
+            `insert into hr_tickets (tenant_id, reference, category_id, category_key, subject_enc, data_enc)
+             select tenant_id, 'HR-2026-9999', category_id, category_key, subject_enc, data_enc
+             from hr_tickets where id = $1`,
+            [own.id],
+          ),
+        ).toEqual(RLS_REJECTED);
+        expect(await attempt(c, "delete from hr_tickets")).toMatchObject({ rowCount: 0 });
+        expect(await attempt(c, "delete from hr_ticket_messages")).toMatchObject({ rowCount: 0 });
+        expect(await attempt(c, "update hr_categories set name = 'x'")).toMatchObject({
+          rowCount: 0,
+        });
+        expect(await attempt(c, "update absences set status = 'approved'")).toMatchObject({
+          rowCount: 0,
+        });
+        // a handled ticket cannot be moved to another parish or made confidential
+        expect(
+          await attempt(c, "update hr_tickets set tenant_id = $1 where id = $2", [B, own.id]),
+        ).toEqual(RLS_REJECTED);
+        expect(
+          await attempt(c, "update hr_tickets set confidential = true where id = $1", [own.id]),
+        ).toEqual(RLS_REJECTED);
+        for (const t of [
+          "hr_anonymous_codes",
+          "access_log",
+          "staff_profiles",
+          "leave_entitlements",
+        ]) {
+          const res = await c.query<{ n: string }>(`select count(*) as n from "${t}"`);
+          expect(res.rows[0]?.n, t).toBe("0");
+        }
+        // link and delegation rows are read-only for a diocesan session
+        expect(await attempt(c, "update org_links set status = 'revoked'")).toMatchObject({
+          rowCount: 0,
+        });
+        expect(await attempt(c, "delete from org_delegations")).toMatchObject({ rowCount: 0 });
+        expect(
+          await attempt(
+            c,
+            "insert into org_delegations (org_id, tenant_id, hr_category_key) values ($1, $2, '*')",
+            [ISO_ORG, A],
+          ),
+        ).toEqual(RLS_REJECTED);
+      });
+    });
+
+    it("a diocese may append its own HR log entry to a linked parish's log, and nothing else", async () => {
+      await asApp({ orgId: ISO_ORG }, async (c) => {
+        const insert = (tenant: string, orgId: string, entity: string) =>
+          attempt(
+            c,
+            `insert into access_log (tenant_id, action, entity, detail)
+             values ($1, 'read', $3, jsonb_build_object('orgId', $2::text))`,
+            [tenant, orgId, entity],
+          );
+        expect(await insert(A, ISO_ORG, "hr_ticket")).toMatchObject({ rowCount: 1 });
+        expect(await insert(B, ISO_ORG, "hr_ticket")).toEqual(RLS_REJECTED); // not linked
+        expect(await insert(A, ISO_UNLINKED_ORG, "hr_ticket")).toEqual(RLS_REJECTED); // another actor
+        expect(await insert(A, ISO_ORG, "pastoral_request")).toEqual(RLS_REJECTED); // not HR
+        expect(await attempt(c, "update access_log set action = 'x'")).toMatchObject(NO_PRIVILEGE);
+      });
     });
   });
 
@@ -1661,6 +1828,50 @@ async function supplementFixtures(owner: pg.Pool): Promise<void> {
     );
     await owner.query(
       `insert into request_sequences (tenant_id, prefix, year, last_serial) values ($1, 'KER', 2026, 1)
+       on conflict do nothing`,
+      [tenant],
+    );
+  }
+  // S6 (0037): two dioceses (one actively linked to A with every category delegated, one unlinked).
+  for (const [id, slug] of [
+    [ISO_ORG, "iso-egyhazmegye-1"],
+    [ISO_UNLINKED_ORG, "iso-egyhazmegye-2"],
+  ] as const) {
+    await owner.query(
+      `insert into organizations (id, kind, name, slug, denomination)
+       values ($1, 'egyhazmegye', 'Teszt Egyházmegye ' || $2, $2, 'rk') on conflict do nothing`,
+      [id, slug],
+    );
+  }
+  await owner.query(
+    `insert into org_links (org_id, tenant_id, status, requested_by, linked_at)
+     select $1, $2, 'active', $3, now()
+     where not exists (select 1 from org_links where org_id = $1 and tenant_id = $2)`,
+    [ISO_ORG, A, link.requested_by],
+  );
+  await owner.query(
+    `insert into org_delegations (org_id, tenant_id, hr_category_key) values ($1, $2, '*')
+     on conflict do nothing`,
+    [ISO_ORG, A],
+  );
+  // S6 (0037): an anonymous HR ticket with its access-code hash per church (opaque bytes here).
+  for (const tenant of [A, B]) {
+    await owner.query(
+      `insert into hr_categories (tenant_id, key, name, allow_anonymous)
+       values ($1, 'iso-anonim', 'Névtelen bejelentés', true) on conflict do nothing`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into hr_tickets (tenant_id, reference, category_id, category_key, anonymous, subject_enc, data_enc)
+       select $1, 'HR-2026-9001', c.id, c.key, true, '\\x00'::bytea, '\\x00'::bytea
+       from hr_categories c where c.tenant_id = $1 and c.key = 'iso-anonim'
+       on conflict do nothing`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into hr_anonymous_codes (tenant_id, ticket_id, salt, hash)
+       select $1, t.id, '\\x00'::bytea, '\\x00'::bytea
+       from hr_tickets t where t.tenant_id = $1 and t.reference = 'HR-2026-9001'
        on conflict do nothing`,
       [tenant],
     );
