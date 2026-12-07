@@ -4,7 +4,6 @@
  * what survives when rules, pages, media or calendars are deleted, the sub-page tree, and the
  * contact form's ciphertext-only storage. Connects as `churchy_app`, so RLS applies.
  */
-import { createCipheriv, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { isContractError, type Ctx } from "@churchy/contracts";
@@ -12,6 +11,7 @@ import { CONTRACT_ENV, contractDataset } from "@churchy/data-mock/testing";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb, createPool } from "../client";
+import { createTestEncryption } from "../crypto/testing";
 import { migrateUp } from "../migrate";
 import { APP_ROLE } from "../rls";
 import { prepareDataset, seedDataset } from "../seed/demo";
@@ -35,16 +35,7 @@ const staff: Ctx = { tenantId: A, actor };
 const anonymous: Ctx = { tenantId: A, actor: { userId: null, personId: null } };
 const org: Ctx = { orgId: demoUuid(CONTRACT_ENV.orgId), actor };
 
-const key = randomBytes(32);
-/** Test-only AES-256-GCM stand-in for D-30. */
-const encryptor: PayloadEncryptor = {
-  encrypt(_tenantId, plaintext) {
-    const iv = randomBytes(12);
-    const cipher = createCipheriv("aes-256-gcm", key, iv);
-    const body = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
-    return Buffer.concat([iv, cipher.getAuthTag(), body]);
-  },
-};
+let encryptor: PayloadEncryptor;
 
 async function codeOf(promise: Promise<unknown>): Promise<string> {
   try {
@@ -77,6 +68,7 @@ describe.skipIf(!url || unsafeEnv)("S2 website content repositories (TEST_DATABA
     await seedDataset(createDb(owner), prepareDataset(contractDataset()), { appEnv: "test" });
     app = new pg.Pool({ connectionString: url, max: 3, options: `-c role=${APP_ROLE}` });
     base = createDbAdapterBase(createDb(app));
+    encryptor = createTestEncryption(createDb(app));
   });
 
   afterAll(async () => {

@@ -9,6 +9,7 @@ import {
   MUSIC_TABLES,
   PLATFORM_ROLE_ACCESS,
   TABLE_SCOPES,
+  appGrant,
   tablesWithScope,
 } from "./table-scopes";
 
@@ -216,6 +217,7 @@ describe("migrations", () => {
       "0032_platform_operators",
       "0033_site_content_be",
       "0034_members_own_memberships",
+      "0035_security_core",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -225,6 +227,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0035_security_core"),
       readDownMigration("0033_site_content_be"),
       readDownMigration("0032_platform_operators"),
       readDownMigration("0029_site_build_public"),
@@ -265,6 +268,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0035_security_core"),
       readDownMigration("0033_site_content_be"),
       readDownMigration("0032_platform_operators"),
       readDownMigration("0029_site_build_public"),
@@ -295,9 +299,7 @@ describe("migrations", () => {
           `CREATE POLICY "tenant_isolation" ON "${t}" AS PERMISSIVE FOR ALL TO ${roles(t)}\n` +
             `  USING (${tenantExpr})\n  WITH CHECK (${tenantExpr});`,
         );
-        expect(all, t).toContain(
-          `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "${t}" TO ${roles(t)};`,
-        );
+        expect(all, t).toContain(`GRANT ${appGrant(t)} ON TABLE "${t}" TO ${roles(t)};`);
         expect(down, t).toContain(`DROP POLICY IF EXISTS "tenant_isolation" ON "${t}";`);
       }
       for (const t of tablesWithScope("catalog")) {

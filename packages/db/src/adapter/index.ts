@@ -13,6 +13,7 @@ import { dbLocations } from "./locations";
 import { dbMembers } from "./members";
 import { dbPeople } from "./people";
 import { createPlatformAdapterBase, type DbDeps } from "./platform-base";
+import { dbRequests } from "./requests";
 import { dbRooms } from "./rooms";
 import { dbTeams } from "./teams";
 import { dbContact } from "./contact";
@@ -38,6 +39,8 @@ const BUILDERS = {
   pages: ({ base }) => dbPages(base),
   media: ({ base }) => dbMedia(base),
   contact: ({ base, encryptor }) => dbContact(base, encryptor),
+  // S3 pastoral requests (D-28, D-29): sensitive fields encrypted (D-30), reads access-logged.
+  requests: ({ base, encryptor }) => dbRequests(base, encryptor),
   tenants: dbTenants,
   billing: dbBilling,
   // S4 workspace core (D-51, D-57): people and teams, rooms and conflict-free bookings, members.

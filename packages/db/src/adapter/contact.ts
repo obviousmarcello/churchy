@@ -29,6 +29,18 @@ export function dbContact(base: DbAdapterBase, encryptor?: PayloadEncryptor): Co
             "before switching DATA_ADAPTER_CONTACT to db",
         );
       }
+      // Encrypted before the transaction: the key service takes its own connection, which must
+      // not happen while this one is held (a saturated pool would deadlock on itself).
+      const payload = await encryptor.encrypt(
+        tenantId,
+        JSON.stringify({
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          subject: data.subject,
+          message: data.message,
+        }),
+      );
       // Anonymous visitors may submit: this is the one public write (like `requests.submit`).
       return base.run(ctx, async (tx) => {
         const year = sql`extract(year from (now() at time zone 'Europe/Budapest'))::smallint`;
@@ -42,16 +54,6 @@ export function dbContact(base: DbAdapterBase, encryptor?: PayloadEncryptor): Co
           .returning({ year: contactSequences.year, serial: contactSequences.lastSerial });
         const { year: issuedYear, serial } = expectRow(counter, "ContactMessage", "new");
         const reference = `KAP-${issuedYear}-${String(serial).padStart(4, "0")}`;
-        const payload = await encryptor.encrypt(
-          tenantId,
-          JSON.stringify({
-            name: data.name,
-            email: data.email,
-            phone: data.phone,
-            subject: data.subject,
-            message: data.message,
-          }),
-        );
         await tx.insert(contactMessages).values({ tenantId, reference, payloadEnc: payload });
         return { reference };
       });

@@ -59,6 +59,9 @@ where possible. Background: SDD §4.2 (isolation), §4.4 (data-access layer), `p
       `security-review`.
 - [ ] Staging first: set `DATA_ADAPTER_<MODULE>=db` and a `DATABASE_URL` for the **`churchy_app`**
       role (the adapter refuses superuser/BYPASSRLS roles). Production only after staging sign-off.
+- [ ] Modules that store ciphertext (`contact`, `requests`) need `CHURCHY_MASTER_KEY`
+      (`openssl rand -base64 32`, held in the secrets manager, never in the repository or demo);
+      the app stops at start-up without it. Key rotation: `docs/runbooks/encryption-key-rotation.md`.
 - [ ] The demo deployment never sets `DATA_ADAPTER_*=db` (the demo start-up check refuses it).
 - [ ] Selecting `db` for a module without a DB adapter stops the app at start-up
       (`adapterRegistry.assertAvailable()` in `apps/web/server/data-adapters.ts`).

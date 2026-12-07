@@ -161,6 +161,7 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | `pages`         | `dbPages`         | S2    |
 | `media`         | `dbMedia`         | S2    |
 | `contact`       | `dbContact`       | S2    |
+| `requests`      | `dbRequests`      | S3    |
 | `tenants`       | `dbTenants`       | S2/S7 |
 | `billing`       | `dbBilling`       | S2/S7 |
 | `people`        | `dbPeople`        | S4    |
@@ -188,8 +189,38 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
   **only as ciphertext** (`payload_enc`, `DbAdapterOptions.encryptor`, D-30) for the job worker that
   e-mails it to the office; nothing reads it back through a repository. The reference
   `KAP-<year>-<serial>` comes from the per-church, per-year counter `contact_sequences`. Without an
-  encryptor `submit` throws instead of storing plaintext: `DATA_ADAPTER_CONTACT=db` stays off until
-  D-30 provides one (and the worker that delivers and purges `contact_messages` exists).
+  encryptor `submit` throws instead of storing plaintext. `DATA_ADAPTER_CONTACT=db` needs
+  `CHURCHY_MASTER_KEY` (see _Encryption and access log_ below) and the worker that delivers and
+  purges `contact_messages` (not built yet: until then messages are queued, never e-mailed).
+
+**S1 D-30 + S3 pastoral requests** (migration `0035_security_core`).
+
+_Encryption_ (`src/crypto`, SDD §8.3): envelope encryption, AES-256-GCM. Every church has its own
+random data key per version (`tenant_data_keys`, wrapped by the master key, `kek_id` names which).
+Ciphertext = `0x01 | key version | iv | data | tag`; the authenticated data binds it to the tenant
+id, so a value copied to another church's row fails to decrypt. The master key comes from a
+`MasterKeyProvider` (`EnvMasterKeyProvider`: `CHURCHY_MASTER_KEY`, base64 of 32 bytes, generate with
+`openssl rand -base64 32`; `CHURCHY_MASTER_KEY_PREVIOUS` lists older keys during a rotation); a KMS
+or Vault transit provider implements the same interface. `createDataEncryption(base, provider)` is
+the one implementation behind `DbAdapterOptions.encryptor` (`PayloadEncryptor`: `encrypt` +
+`decrypt`), the demo seed (`SeedOptions.encryptionFor`, used by `db seed` when the key is set) and
+the key tools (`db keys status|rotate|rewrap`). Without the key, `registerDbAdapter` stops the app
+for `DATA_ADAPTER_CONTACT|REQUESTS=db`, and the encryptor fails closed on every use. Errors and
+logs never carry key material or plaintext. Rotation: `docs/runbooks/encryption-key-rotation.md`.
+
+_Access log_ (`access_log`, NFR-17): one append-only row (the app role holds SELECT + INSERT only)
+per request that a staff member reads or changes through `requests` (`read`, `list`, `status`,
+`assign`, `note`), written in the same transaction as the read; the purge writes its count only.
+Ids and facts, never content. Entries outlive the request.
+
+- `requests`: `data_enc` / `notes_enc` hold the JSON of the submitted data and the notes. Decryption
+  happens in the repository after the policy check (anonymous, other church, diocese: empty before
+  any query) and after the transaction that read and logged the rows (the key service uses its own
+  connection). Reference numbers (`KER-2026-0042`) come from `request_sequences` (per church,
+  prefix and year; gapless across purges). `deleteForm` with requests is `CONFLICT`; `assign`
+  needs a membership of the church; `addNote` is a compare-and-set on the previous ciphertext.
+  The office/requester e-mails (D-29 AC2/AC3), PDF export and the daily purge job are not part of
+  the repository.
 
 `tenants` and `billing` serve **platform tables** (SDD §4.2), so they take a second connection: the
 platform role `churchy_platform` (`DATABASE_URL_PLATFORM`, `registerDbAdapter(source, platform)`),

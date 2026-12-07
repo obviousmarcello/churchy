@@ -41,12 +41,15 @@ export type UserProvisioner = (input: {
 }) => Promise<{ userId: string }>;
 
 /**
- * Application-level encryption of personal data (D-30): AES-256-GCM under the tenant's data key.
- * Structurally the seed's `SeedEncryptor`. Repositories that store ciphertext (`contact`) refuse
- * to write while none is configured — never plaintext into a `*_enc` column.
+ * Application-level encryption of personal data (D-30, SDD §8.3): AES-256-GCM under the tenant's
+ * data key, envelope-encrypted by a master key (`createDataEncryption`, `src/crypto`). Repositories
+ * that store ciphertext (`contact`, `requests`) refuse to write while none is configured — never
+ * plaintext into a `*_enc` column — and decrypt only after the policy check. The seed's
+ * `SeedEncryptor` is the `encrypt` half of the same service.
  */
 export interface PayloadEncryptor {
   encrypt(tenantId: string, plaintext: string): Buffer | Promise<Buffer>;
+  decrypt(tenantId: string, ciphertext: Buffer): string | Promise<string>;
 }
 
 export type DbAdapterOptions = {
@@ -72,7 +75,7 @@ export type DbAdapterOptions = {
    * profile can be added to a church without it.
    */
   provisionUser?: UserProvisioner;
-  /** D-30 encryption for repositories that store personal data as ciphertext (`contact`). */
+  /** D-30 encryption for repositories that store personal data as ciphertext (`contact`, `requests`). */
   encryptor?: PayloadEncryptor;
 };
 

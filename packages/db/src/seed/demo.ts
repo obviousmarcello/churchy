@@ -12,20 +12,29 @@
 import { createDemoDataset, type MockDataset } from "@churchy/data-mock";
 import { inArray, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
+import type { PayloadEncryptor } from "../adapter/base";
 import type { Db, Tx } from "../client";
 import * as s from "../schema";
 import { demoUuid, mapIds } from "./ids";
 import { validateDataset } from "./validate";
 
-export interface SeedEncryptor {
-  /** Returns the ciphertext of `plaintext` under the tenant's data key (D-30). */
-  encrypt(tenantId: string, plaintext: string): Buffer | Promise<Buffer>;
-}
+/**
+ * The `encrypt` half of the D-30 service (`PayloadEncryptor`, `createDataEncryption`): the seed and
+ * the repositories use the same implementation.
+ */
+export type SeedEncryptor = Pick<PayloadEncryptor, "encrypt">;
 
 export type SeedOptions = {
   /** Fixture dates are relative to this instant (Europe/Budapest). Default: now. */
   now?: Date;
   encryptor?: SeedEncryptor;
+  /**
+   * An encryptor bound to the seed's own transaction. The data keys of a freshly seeded tenant
+   * must be written in the same transaction that creates the tenant (another connection cannot
+   * see it yet), so the CLI passes `tx => createDataEncryption(base over tx, provider)`.
+   * Takes precedence over `encryptor`.
+   */
+  encryptionFor?: (tx: Tx) => SeedEncryptor;
   /** Environment guard; the seed refuses to run when this is `production`. */
   appEnv?: string;
 };
@@ -142,7 +151,6 @@ export async function seedDataset(
   options: Omit<SeedOptions, "now"> = {},
 ): Promise<SeedReport> {
   refuseProduction(options);
-  const enc = options.encryptor;
   const report: SeedReport = {
     counts: {},
     skipped: {},
@@ -151,6 +159,7 @@ export async function seedDataset(
   };
 
   await db.transaction(async (tx) => {
+    const enc = options.encryptionFor?.(tx) ?? options.encryptor;
     // 1. Remove a previous demo seed (cascades through every tenant-owned table).
     await tx.delete(s.tenants).where(inArray(s.tenants.id, report.tenantIds));
     const accountIds = ds.billingAccounts.map((b) => b.id);

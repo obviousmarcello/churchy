@@ -8,16 +8,34 @@
  *   status           list applied and pending migrations
  *   auth-stub        create a minimal `auth.users` on a plain Postgres (tests/CI; never Supabase)
  *   seed-plans       upsert the 5 plans (PLACEHOLDER prices; catalog data, owner role)
- *   seed             load the D-91 demo fixtures (refused when APP_ENV=production)
+ *   seed             load the D-91 demo fixtures (refused when APP_ENV=production); with
+ *                    CHURCHY_MASTER_KEY set the encrypted collections (requests, HR) are seeded too
+ *   keys status      per tenant: data key versions and the master key each is wrapped with
+ *   keys rotate <tenant-uuid>  add a new data key version (new writes use it)
+ *   keys rewrap      re-wrap every data key under the current CHURCHY_MASTER_KEY (after a master
+ *                    key rotation; the old key stays in CHURCHY_MASTER_KEY_PREVIOUS until done)
+ *   Runbook: docs/runbooks/encryption-key-rotation.md
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createDb, createPool } from "./client";
+import { createDbAdapterBase } from "./adapter/base";
+import { createDb, createPool, type Db } from "./client";
+import {
+  EnvMasterKeyProvider,
+  createDataEncryption,
+  hasMasterKey,
+  type MasterKeyProvider,
+} from "./crypto";
 import { appliedMigrations, migrateDown, migrateReset, migrateUp, readJournal } from "./migrate";
 import { seedDemo } from "./seed/demo";
 import { seedPlans } from "./seed/plans";
 
 const AUTH_STUB = fileURLToPath(new URL("../sql/supabase-auth-stub.sql", import.meta.url));
+
+/** The D-30 service over the owner connection (seed and key maintenance; bypasses RLS). */
+function ownerEncryption(db: Db, provider: MasterKeyProvider) {
+  return createDataEncryption(createDbAdapterBase(db, { verifyAppRole: false }), provider);
+}
 
 async function main(argv: string[]): Promise<void> {
   const [command, arg] = argv;
@@ -63,16 +81,53 @@ async function main(argv: string[]): Promise<void> {
         console.log(`plans: ${await seedPlans(createDb(pool))}`);
         break;
       case "seed": {
-        const report = await seedDemo(createDb(pool));
+        const provider = hasMasterKey() ? new EnvMasterKeyProvider() : undefined;
+        const report = await seedDemo(
+          createDb(pool),
+          provider === undefined
+            ? {}
+            : { encryptionFor: (tx) => ownerEncryption(tx as unknown as Db, provider) },
+        );
         for (const [table, n] of Object.entries(report.counts)) console.log(`${table}: ${n}`);
         for (const [collection, n] of Object.entries(report.skipped)) {
-          console.log(`skipped ${collection}: ${n} (needs D-30 encryption)`);
+          console.log(
+            `skipped ${collection}: ${n} (needs D-30 encryption: set CHURCHY_MASTER_KEY)`,
+          );
+        }
+        break;
+      }
+      case "keys": {
+        const provider = new EnvMasterKeyProvider(); // CONFIG error without CHURCHY_MASTER_KEY
+        const db = createDb(pool);
+        const encryption = ownerEncryption(db, provider);
+        if (arg === "status") {
+          const rows = await pool.query<{ tenant_id: string; version: number; kek_id: string }>(
+            "select tenant_id, version, kek_id from tenant_data_keys order by tenant_id, version",
+          );
+          for (const r of rows.rows) {
+            const note =
+              r.kek_id === provider.currentKekId ? "current master key" : "OLD master key";
+            console.log(`${r.tenant_id}  v${r.version}  ${r.kek_id}  ${note}`);
+          }
+        } else if (arg === "rotate") {
+          const tenantId = argv[2];
+          if (tenantId === undefined) throw new Error("usage: keys rotate <tenant-uuid>");
+          console.log(`data key version ${await encryption.rotateDataKey(tenantId)} created`);
+        } else if (arg === "rewrap") {
+          const tenants = await pool.query<{ tenant_id: string }>(
+            "select distinct tenant_id from tenant_data_keys",
+          );
+          let total = 0;
+          for (const t of tenants.rows) total += await encryption.rewrapDataKeys(t.tenant_id);
+          console.log(`rewrapped ${total} data key(s) under ${provider.currentKekId}`);
+        } else {
+          throw new Error("usage: keys status | keys rotate <tenant-uuid> | keys rewrap");
         }
         break;
       }
       default:
         throw new Error(
-          `Unknown command "${command ?? ""}" (up | down | reset | status | auth-stub | seed | seed-plans)`,
+          `Unknown command "${command ?? ""}" (up | down | reset | status | auth-stub | seed | seed-plans | keys)`,
         );
     }
   } finally {

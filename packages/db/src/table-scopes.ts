@@ -16,6 +16,21 @@
  */
 export type TableScope = "tenant" | "catalog" | "platform";
 
+/**
+ * Tenant tables whose app-role grant is narrower than the canonical `SELECT, INSERT, UPDATE,
+ * DELETE` (migration 0035): the access log is append-only (nobody can rewrite who read what), and
+ * a data key is never deleted (its ciphertext would become unreadable). RLS is still the
+ * canonical `tenant_isolation` policy; only the grant is reduced.
+ */
+export const APP_GRANTS = {
+  access_log: "SELECT, INSERT",
+  tenant_data_keys: "SELECT, INSERT, UPDATE",
+} as const satisfies Record<string, string>;
+
+/** The privileges the app role holds on a tenant/catalog table (`GRANT … ON TABLE … TO churchy_app`). */
+export const appGrant = (table: string): string =>
+  (APP_GRANTS as Record<string, string>)[table] ?? "SELECT, INSERT, UPDATE, DELETE";
+
 export const TABLE_SCOPES = {
   // platform & tenancy
   plans: "platform",
@@ -53,6 +68,10 @@ export const TABLE_SCOPES = {
   pastoral_requests: "tenant",
   contact_messages: "tenant",
   contact_sequences: "tenant",
+  // S1/S3 security core: encryption keys, sensitive-read access log, request reference counter
+  tenant_data_keys: "tenant",
+  access_log: "tenant",
+  request_sequences: "tenant",
   // people, calendars, rooms
   people: "tenant",
   availability_blocks: "tenant",

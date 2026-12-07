@@ -1894,5 +1894,33 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
   "statements": [
    "-- D-90 [BE] S4: the `members` repository. `listOwnMemberships` (the church switcher) reads the\n-- signed-in person's ACTIVE memberships across churches, which only the platform role can do (it\n-- already reads the columns that decide the actor, 0032). The contract's `Membership` also carries\n-- `invited_at` and `created_at`, so those two timestamp columns join the grant. The policy is\n-- unchanged (`platform_read`: active rows). Hand-written; down: migrations/down/0034_members_own_memberships.sql.\nGRANT SELECT (\"invited_at\", \"created_at\") ON TABLE \"memberships\" TO churchy_platform;"
   ]
+ },
+ {
+  "tag": "0035_security_core",
+  "statements": [
+   "-- S1 D-30 / S3 D-28, D-29 [BE]: encryption keys, sensitive-read access log, request reference counter.\n-- The tables/constraints below are `drizzle-kit generate`; everything after the generated part is\n-- hand-written (SDD §4.2, §8.3):\n--   * tenant_data_keys: per-tenant data keys, each wrapped (AES-256-GCM) under the platform master\n--     key from the environment. SELECT/INSERT/UPDATE (UPDATE = rewrap under a new master key);\n--     never DELETE: dropping a key would make its ciphertext unreadable.\n--   * access_log: who read which request, when. APPEND-ONLY for the app role (SELECT + INSERT).\n--   * request_sequences: gapless per-year reference counter (KER-2026-0042).\n-- All three: tenant tables, RLS forced, canonical tenant_isolation policy for churchy_app.\n-- down: migrations/down/0035_security_core.sql.\nCREATE TABLE \"access_log\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"tenant_id\" uuid NOT NULL,\n\t\"actor_user_id\" uuid,\n\t\"action\" text NOT NULL,\n\t\"entity\" text NOT NULL,\n\t\"entity_id\" uuid,\n\t\"detail\" jsonb,\n\t\"at\" timestamp with time zone DEFAULT now() NOT NULL,\n\tCONSTRAINT \"access_log_tenant_id_id_key\" UNIQUE(\"tenant_id\",\"id\")\n);",
+   "ALTER TABLE \"access_log\" ENABLE ROW LEVEL SECURITY;",
+   "CREATE TABLE \"request_sequences\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"prefix\" text NOT NULL,\n\t\"year\" smallint NOT NULL,\n\t\"last_serial\" integer DEFAULT 0 NOT NULL,\n\tCONSTRAINT \"request_sequences_pkey\" PRIMARY KEY(\"tenant_id\",\"prefix\",\"year\"),\n\tCONSTRAINT \"request_sequences_last_serial_check\" CHECK (\"request_sequences\".\"last_serial\" >= 0)\n);",
+   "ALTER TABLE \"request_sequences\" ENABLE ROW LEVEL SECURITY;",
+   "CREATE TABLE \"tenant_data_keys\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"version\" integer NOT NULL,\n\t\"wrapped_key\" \"bytea\" NOT NULL,\n\t\"kek_id\" text NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"rewrapped_at\" timestamp with time zone,\n\tCONSTRAINT \"tenant_data_keys_pkey\" PRIMARY KEY(\"tenant_id\",\"version\"),\n\tCONSTRAINT \"tenant_data_keys_version_check\" CHECK (\"tenant_data_keys\".\"version\" >= 1)\n);",
+   "ALTER TABLE \"tenant_data_keys\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"access_log\" ADD CONSTRAINT \"access_log_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"request_sequences\" ADD CONSTRAINT \"request_sequences_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"tenant_data_keys\" ADD CONSTRAINT \"tenant_data_keys_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"access_log_tenant_id_idx\" ON \"access_log\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"access_log_tenant_id_at_idx\" ON \"access_log\" USING btree (\"tenant_id\",\"at\");",
+   "CREATE INDEX \"access_log_entity_idx\" ON \"access_log\" USING btree (\"tenant_id\",\"entity\",\"entity_id\");",
+   "CREATE INDEX \"request_sequences_tenant_id_idx\" ON \"request_sequences\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"tenant_data_keys_tenant_id_idx\" ON \"tenant_data_keys\" USING btree (\"tenant_id\");",
+   "ALTER TABLE \"tenant_data_keys\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE ON TABLE \"tenant_data_keys\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"tenant_data_keys\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));",
+   "ALTER TABLE \"access_log\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT ON TABLE \"access_log\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"access_log\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));",
+   "ALTER TABLE \"request_sequences\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"request_sequences\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"request_sequences\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
+  ]
  }
 ];

@@ -29,6 +29,7 @@ import {
   MUSIC_SHARED_TABLES,
   MUSIC_TABLES,
   TABLE_SCOPES,
+  appGrant,
   tablesWithScope,
   type TableScope,
 } from "./table-scopes";
@@ -53,6 +54,10 @@ const TENANT_OWNED = [...tablesWithScope("tenant"), ...tablesWithScope("catalog"
 const PLATFORM = tablesWithScope("platform").sort();
 /** Tables with a BEFORE UPDATE trigger that rejects every update (setlists never change). */
 const IMMUTABLE_TABLES = ["setlists", "setlist_items"];
+/** Tables whose app grant lacks UPDATE / DELETE (APP_GRANTS): the privilege check fires before RLS. */
+const lacks = (table: string, privilege: "UPDATE" | "DELETE") =>
+  !appGrant(table).split(", ").includes(privilege);
+const NO_PRIVILEGE = { code: "42501", message: expect.stringMatching(/permission denied/) };
 const RLS_REJECTED = { code: "42501", message: expect.stringMatching(/row-level security/) };
 
 function testEncryptor(): SeedEncryptor {
@@ -400,6 +405,19 @@ describe.skipIf(!url || unsafeEnv)("tenant isolation (D-03, TEST_DATABASE_URL)",
       it("UPDATE of B's rows affects 0 rows; moving an A row to B is rejected", async () => {
         const own = await ownerCount(table, A);
         await asApp({ tenantId: A }, async (c) => {
+          if (lacks(table, "UPDATE")) {
+            // append-only table: no UPDATE privilege at all, not even on its own rows
+            for (const tenant of [A, B]) {
+              expect(
+                await attempt(
+                  c,
+                  `update "${table}" set tenant_id = tenant_id where tenant_id = $1`,
+                  [tenant],
+                ),
+              ).toMatchObject(NO_PRIVILEGE);
+            }
+            return;
+          }
           const other = await attempt(
             c,
             `update "${table}" set tenant_id = tenant_id where tenant_id = $1`,
@@ -431,16 +449,13 @@ describe.skipIf(!url || unsafeEnv)("tenant isolation (D-03, TEST_DATABASE_URL)",
       it("DELETE of B's rows affects 0 rows and B's rows survive", async () => {
         const before = await ownerCount(table, B);
         await asApp({ tenantId: A }, async (c) => {
+          const none = lacks(table, "DELETE") ? NO_PRIVILEGE : { rowCount: 0 };
           expect(
             await attempt(c, `delete from "${table}" where tenant_id = $1`, [B]),
-          ).toMatchObject({
-            rowCount: 0,
-          });
+          ).toMatchObject(none);
           expect(
             await attempt(c, `delete from "${table}" where tenant_id <> $1`, [A]),
-          ).toMatchObject({
-            rowCount: 0,
-          });
+          ).toMatchObject(none);
         });
         expect(await ownerCount(table, B)).toBe(before);
       });
@@ -481,10 +496,12 @@ describe.skipIf(!url || unsafeEnv)("tenant isolation (D-03, TEST_DATABASE_URL)",
         const res = await c.query<{ n: string }>(`select count(*) as n from "${table}"`);
         expect(res.rows[0]?.n).toBe("0");
         expect(await attempt(c, insertCopy(table), [JSON.stringify(rowA)])).toEqual(RLS_REJECTED);
-        expect(await attempt(c, `update "${table}" set tenant_id = tenant_id`)).toMatchObject({
-          rowCount: 0,
-        });
-        expect(await attempt(c, `delete from "${table}"`)).toMatchObject({ rowCount: 0 });
+        expect(await attempt(c, `update "${table}" set tenant_id = tenant_id`)).toMatchObject(
+          lacks(table, "UPDATE") ? NO_PRIVILEGE : { rowCount: 0 },
+        );
+        expect(await attempt(c, `delete from "${table}"`)).toMatchObject(
+          lacks(table, "DELETE") ? NO_PRIVILEGE : { rowCount: 0 },
+        );
       });
     });
 
@@ -1624,6 +1641,26 @@ async function supplementFixtures(owner: pg.Pool): Promise<void> {
     );
     await owner.query(
       `insert into contact_sequences (tenant_id, year, last_serial) values ($1, 2026, 1)
+       on conflict do nothing`,
+      [tenant],
+    );
+  }
+  // S1/S3 security core (0035): a data key, an access log entry and a request counter per church
+  // (the wrapped key is opaque bytes here).
+  for (const tenant of [A, B]) {
+    await owner.query(
+      `insert into tenant_data_keys (tenant_id, version, wrapped_key, kek_id)
+       values ($1, 1, '\\x00'::bytea, 'fixture') on conflict do nothing`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into access_log (tenant_id, action, entity)
+       select $1, 'read', 'pastoral_request'
+       where not exists (select 1 from access_log where tenant_id = $1)`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into request_sequences (tenant_id, prefix, year, last_serial) values ($1, 'KER', 2026, 1)
        on conflict do nothing`,
       [tenant],
     );

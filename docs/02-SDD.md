@@ -444,6 +444,7 @@ All text columns used for sorting use collation `"hu-HU-x-icu"` (L-03). Search c
 ### 8.3 Pastoral request encryption
 
 `pastoral_requests.data_enc` and `notes_enc` are encrypted at the application layer (AES-256-GCM, envelope encryption: per-tenant data key encrypted by a platform master key held in the secrets manager). Consequences:
+- Implementation (D-30, `packages/db/src/crypto`): data keys are versioned per tenant (`tenant_data_keys`, wrapped with AES-256-GCM, bound to tenant and version); the master key is a `MasterKeyProvider` (today `CHURCHY_MASTER_KEY` from the environment, swappable for a KMS/Vault transit key); ciphertext is bound to its tenant by the GCM additional data. Reads of requests are written to the append-only `access_log` (who, which request, when; never content). Rotation: `docs/runbooks/encryption-key-rotation.md`.
 - DB dumps/backups never contain plaintext religious data (C-03).
 - Search over requests is limited to status/date/form type (by design).
 - Purge job deletes rows where `purge_after < now()` daily and records the count (not content) in the audit log.

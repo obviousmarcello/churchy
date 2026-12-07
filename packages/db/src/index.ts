@@ -61,3 +61,13 @@ export {
   createPlatformPool,
   platformDatabaseUrl,
 } from "./platform";
+export {
+  EncryptionError,
+  EnvMasterKeyProvider,
+  MASTER_KEY_ENV,
+  MASTER_KEY_PREVIOUS_ENV,
+  createDataEncryption,
+  failClosedEncryption,
+  type DataEncryption,
+  type MasterKeyProvider,
+} from "./crypto";

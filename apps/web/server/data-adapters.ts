@@ -39,7 +39,7 @@ import {
   emptyDataset,
   registerMockAdapter,
 } from "@churchy/data-mock";
-import { registerDbAdapter } from "@churchy/db/register";
+import { createEnvDataEncryption, registerDbAdapter } from "@churchy/db/register";
 import type * as LocalMusic from "@churchy/db/local";
 import type { Catalog } from "@churchy/db/local";
 import { demoUuid } from "@churchy/db/seed";
@@ -88,7 +88,11 @@ registerMockAdapter(() => resolvingStore.getStore() ?? defaultStore());
 // the pool (role `churchy_app`, `DATABASE_URL`) is created on first use only. Every other module
 // stays on the mock adapter. Selecting `db` for a module without a DB adapter fails here, at
 // start-up, instead of on the first request. Runbook: docs/runbooks/switch-module-to-db.md.
-registerDbAdapter();
+//
+// D-30: `contact` and `requests` store their data as ciphertext under per-tenant data keys, wrapped
+// by the master key `CHURCHY_MASTER_KEY` (`openssl rand -base64 32`). Selecting either as `db`
+// without the key stops the app here; with it unset nothing else is affected.
+registerDbAdapter(undefined, undefined, process.env, undefined, createEnvDataEncryption());
 adapterRegistry.assertAvailable();
 
 /**

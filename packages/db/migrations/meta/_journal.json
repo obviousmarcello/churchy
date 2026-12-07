@@ -246,6 +246,13 @@
       "when": 1796700000000,
       "tag": "0034_members_own_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796710000000,
+      "tag": "0035_security_core",
+      "breakpoints": true
     }
   ]
 }
