@@ -8,10 +8,11 @@
  * and writes the contract fixtures (`contractDataset()` of `@churchy/data-mock/testing`, ids
  * mapped to UUIDs). The repositories under test connect through the SAME URL but as
  * `churchy_app` (`-c role=churchy_app`), so every query is subject to RLS exactly as in
- * production; `tenants` and `billing` (platform tables) use a second connection as
+ * production; `tenants`, `billing` and `members` (platform tables) use a second connection as
  * `churchy_platform`. Refuses APP_ENV=staging/production; with REQUIRE_TEST_DATABASE=1 (CI) a missing
  * database fails the run instead of skipping it.
  */
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { ContractEnv } from "@churchy/contracts/testing";
@@ -19,7 +20,7 @@ import { runContractSuites } from "@churchy/contracts/testing";
 import { CONTRACT_ENV, contractDataset } from "@churchy/data-mock/testing";
 import pg from "pg";
 import { afterAll, describe, it } from "vitest";
-import { DB_MODULES, createDbRepositories } from "./adapter";
+import { DB_MODULES, createDbRepositories, type UserProvisioner } from "./adapter";
 import { createDb, createPool } from "./client";
 import { migrateUp } from "./migrate";
 import { APP_ROLE, PLATFORM_ROLE } from "./rls";
@@ -80,7 +81,21 @@ if (!url || unsafeEnv) {
         max: 5,
         options: `-c role=${PLATFORM_ROLE}`,
       });
-      return createDbRepositories(createDb(app), { platform: createDb(platform) });
+      // members.invite of an unknown address: the stand-in of the Supabase Auth admin API (D-04)
+      // creates the credential-less auth user; the auth trigger adds the profile.
+      const provisionUser: UserProvisioner = async ({ email, name }) => {
+        const id = randomUUID();
+        await owner!.query(
+          "insert into auth.users (id, email, aud, role) values ($1, $2, 'authenticated', 'authenticated')",
+          [id, email],
+        );
+        await owner!.query("update profiles set name = $2 where id = $1", [id, name]);
+        return { userId: id };
+      };
+      return createDbRepositories(createDb(app), {
+        platform: createDb(platform),
+        provisionUser,
+      });
     })());
 
   afterAll(async () => {

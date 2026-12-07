@@ -214,6 +214,7 @@ describe("migrations", () => {
       "0030_platform_tenant_billing",
       "0031_plan_munkater",
       "0032_platform_operators",
+      "0034_members_own_memberships",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -423,7 +424,11 @@ describe("migrations", () => {
         (m) => `${m[2]}${m[1] ? `(${m[1].replace(/[" ]/g, "").split(",").sort().join(",")})` : ""}`,
       );
       expect(grants.sort()).toEqual([
-        `memberships(${[...(PLATFORM_ROLE_ACCESS.memberships?.select as string[])].sort().join(",")})`,
+        // 0034 adds `created_at` / `invited_at` (tested below)
+        `memberships(${[...(PLATFORM_ROLE_ACCESS.memberships?.select as string[])]
+          .filter((c) => c !== "created_at" && c !== "invited_at")
+          .sort()
+          .join(",")})`,
         "platform_operators",
       ]);
       // the trigger only exists where auth.users does

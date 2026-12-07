@@ -4,14 +4,19 @@
  *
  * Registering does not connect: the pools are created the first time a module switched to the DB
  * adapter (`DATA_ADAPTER_<MODULE>=db`) is used — `DATABASE_URL` (role `churchy_app`) and, for the
- * `tenants` and `billing` modules, `DATABASE_URL_PLATFORM` (role `churchy_platform`: plans,
+ * `tenants`, `billing` and `members` modules, `DATABASE_URL_PLATFORM` (role `churchy_platform`: plans,
  * subscriptions, deals and the tenant row are platform tables, SDD §4.2). Modules without a DB
  * adapter have no `db` factory; selecting `db` for them is a configuration error reported by the
- * registry (`unavailableModules`). Selecting `db` for `tenants` or `billing` without
+ * registry (`unavailableModules`). Selecting `db` for `tenants`, `billing` or `members` without
  * `DATABASE_URL_PLATFORM` fails here, at start-up.
  */
 import { registerAdapter, selectAdapter } from "@churchy/contracts";
-import { PLATFORM_DB_MODULES, dbRepositoryFactories, type DbSource } from "./adapter";
+import {
+  PLATFORM_DB_MODULES,
+  dbRepositoryFactories,
+  type DbSource,
+  type UserProvisioner,
+} from "./adapter";
 import { createDb, createPool, type Db } from "./client";
 import { PLATFORM_URL_ENV, createPlatformPool, platformDatabaseUrl } from "./platform";
 
@@ -49,14 +54,16 @@ export function registerDbAdapter(
   source: DbSource = appDb,
   platform: DbSource | undefined = platformDb,
   env: NodeJS.ProcessEnv = process.env,
+  /** `members.invite` for an unknown address needs one (Supabase Auth admin, D-04). */
+  provisionUser?: UserProvisioner,
 ): void {
   for (const module of PLATFORM_DB_MODULES) {
     if (selectAdapter(module, env) === "db" && (env[PLATFORM_URL_ENV] ?? "").trim() === "") {
       throw new Error(
         `DATA_ADAPTER_${module.toUpperCase()}=db needs ${PLATFORM_URL_ENV} (role churchy_platform): ` +
-          "plans, subscriptions and the tenant row are platform tables",
+          "plans, subscriptions, the tenant row and user profiles are platform tables",
       );
     }
   }
-  registerAdapter("db", dbRepositoryFactories(source, { platform }));
+  registerAdapter("db", dbRepositoryFactories(source, { platform, provisionUser }));
 }

@@ -8,8 +8,13 @@ import type { DataModule, RepositoryFactories, Repositories } from "@churchy/con
 import { dbAnnouncements } from "./announcements";
 import { createDbAdapterBase, type DbAdapterOptions, type DbSource } from "./base";
 import { dbBilling } from "./billing";
+import { dbBookings } from "./bookings";
 import { dbLocations } from "./locations";
+import { dbMembers } from "./members";
+import { dbPeople } from "./people";
 import { createPlatformAdapterBase, type DbDeps } from "./platform-base";
+import { dbRooms } from "./rooms";
+import { dbTeams } from "./teams";
 import { dbTenants } from "./tenants";
 
 type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories[M] };
@@ -23,16 +28,23 @@ const BUILDERS = {
   announcements: ({ base }) => dbAnnouncements(base),
   tenants: dbTenants,
   billing: dbBilling,
+  // S4 workspace core (D-51, D-57): people and teams, rooms and conflict-free bookings, members.
+  people: ({ base }) => dbPeople(base),
+  teams: ({ base }) => dbTeams(base),
+  rooms: ({ base }) => dbRooms(base),
+  bookings: ({ base }) => dbBookings(base),
+  members: dbMembers,
 } satisfies DbRepositoryBuilders;
 
-/** Modules whose repositories need the platform database. */
-export const PLATFORM_DB_MODULES = ["tenants", "billing"] as const;
+/** Modules whose repositories need the platform database (`members`: profiles, platform table). */
+export const PLATFORM_DB_MODULES = ["tenants", "billing", "members"] as const;
 
 /** The two adapter bases (app role, platform role) for one adapter instance. */
 function createDeps(source: DbSource, options: DbAdapterOptions): DbDeps {
   return {
     base: createDbAdapterBase(source, options),
     platform: createPlatformAdapterBase(options.platform, options),
+    provisionUser: options.provisionUser,
   };
 }
 
@@ -79,5 +91,6 @@ export {
   type DbAdapterBase,
   type DbAdapterOptions,
   type DbSource,
+  type UserProvisioner,
 } from "./base";
 export { DbAdapterError, mapDbError, pgErrorOf, type PgErrorLike } from "./errors";

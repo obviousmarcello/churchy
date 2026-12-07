@@ -1862,5 +1862,11 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
    "REVOKE ALL ON FUNCTION app.handle_new_auth_user() FROM PUBLIC;",
    "DO $$\nDECLARE r text;\nBEGIN\n  IF to_regclass('auth.users') IS NOT NULL THEN\n    DROP TRIGGER IF EXISTS churchy_on_auth_user_created ON auth.users;\n    CREATE TRIGGER churchy_on_auth_user_created AFTER INSERT ON auth.users\n      FOR EACH ROW EXECUTE FUNCTION app.handle_new_auth_user();\n  END IF;\n  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP\n    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN\n      EXECUTE format('REVOKE ALL ON FUNCTION app.handle_new_auth_user() FROM %I', r);\n    END IF;\n  END LOOP;\nEND\n$$;"
   ]
+ },
+ {
+  "tag": "0034_members_own_memberships",
+  "statements": [
+   "-- D-90 [BE] S4: the `members` repository. `listOwnMemberships` (the church switcher) reads the\n-- signed-in person's ACTIVE memberships across churches, which only the platform role can do (it\n-- already reads the columns that decide the actor, 0032). The contract's `Membership` also carries\n-- `invited_at` and `created_at`, so those two timestamp columns join the grant. The policy is\n-- unchanged (`platform_read`: active rows). Hand-written; down: migrations/down/0034_members_own_memberships.sql.\nGRANT SELECT (\"invited_at\", \"created_at\") ON TABLE \"memberships\" TO churchy_platform;"
+  ]
  }
 ];

@@ -336,8 +336,10 @@ export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAc
     insert: true,
     select: [
       "active",
+      "created_at",
       "group_ids",
       "hr_category_ids",
+      "invited_at",
       "role",
       "room_ids",
       "team_ids",

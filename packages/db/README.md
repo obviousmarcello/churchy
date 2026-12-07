@@ -157,6 +157,11 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | `announcements` | `dbAnnouncements` | D-90  |
 | `tenants`       | `dbTenants`       | S2/S7 |
 | `billing`       | `dbBilling`       | S2/S7 |
+| `people`        | `dbPeople`        | S4    |
+| `teams`         | `dbTeams`         | S4    |
+| `rooms`         | `dbRooms`         | S4    |
+| `bookings`      | `dbBookings`      | S4    |
+| `members`       | `dbMembers`       | S4    |
 
 `tenants` and `billing` serve **platform tables** (SDD §4.2), so they take a second connection: the
 platform role `churchy_platform` (`DATABASE_URL_PLATFORM`, `registerDbAdapter(source, platform)`),
@@ -173,8 +178,34 @@ Ctx, role check = `assertPlatformRole`). `churchy_app` gets no grant on them. Th
   church creation (`tenants.create` with a paid plan or organization is refused: the platform role
   inserts free, unlaunched churches only, 0025).
 
-With `DATA_ADAPTER_TENANTS=db` or `DATA_ADAPTER_BILLING=db`, `DATABASE_URL_PLATFORM` is required
+With `DATA_ADAPTER_TENANTS=db`, `DATA_ADAPTER_BILLING=db` or `DATA_ADAPTER_MEMBERS=db`, `DATABASE_URL_PLATFORM` is required
 (start-up fails otherwise); demo mode never sets either.
+
+**Workspace core (S4: `people`, `teams`, `rooms`, `bookings`, `members`).**
+
+- _Bookings_ never double-book: `bookings_no_overlap` (exclusion constraint on
+  `(room_id, blocked_period)` for `pending`/`approved`, buffers included) is the guard; the adapter
+  turns `23P01` into `CONFLICT` with `details.conflictingBookingId`. Every writer of one room also
+  takes `FOR NO KEY UPDATE` on the room row (otherwise concurrent inserts of different overlapping
+  slots can deadlock inside the constraint, `40P01`), and a room of another tenant is `NOT_FOUND`
+  before the (tenant-blind) constraint can answer. `createSeries` is one transaction with a
+  savepoint per occurrence. `src/adapter/workspace.db.test.ts` proves it with parallel
+  transactions. Not in the adapter: booking notifications (outbox, D-54) and the service-block job
+  (§23.4); `booking_conflicts` is read only.
+- _People_ hold personal data, but the SDD encrypts only special-category content (§8.3, HR,
+  pastoral), so `people` columns are plain and RLS-protected; the public projection exposes a
+  contact field only at visibility `public`. Directory search is accent-insensitive
+  (`public.hu_unaccent`), lists use the Hungarian collation of the columns. Deleting a person or
+  team detaches their optional bookings/series references; a still-referenced one (assignments,
+  HR, plans) is `CONFLICT`.
+- _Members_ read/write the tenant table `memberships` on `churchy_app` and read `profiles` (a
+  platform table) through the platform role, so `members` needs `DATABASE_URL_PLATFORM` like
+  `tenants`/`billing`. `listOwnMemberships` (church switcher) runs on the platform role too
+  (migration 0034 adds `invited_at`/`created_at` to its column grant) and lists **active**
+  memberships only. `invite` of an address without a profile needs a `UserProvisioner`
+  (`registerDbAdapter(…, env, provisionUser)`, Supabase Auth admin, D-04; `auth.users` belongs to
+  Supabase); addresses that already have a profile work without. The last active owner of a church
+  cannot be demoted or deactivated, also under concurrency (rows locked in `user_id` order).
 
 **Adapter base** (`src/adapter/base.ts`, `createDbAdapterBase(db)`). Repositories only query
 through it:

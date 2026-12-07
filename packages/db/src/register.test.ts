@@ -7,12 +7,12 @@ const never = (): never => {
 };
 
 describe("registerDbAdapter (platform database guard)", () => {
-  it("tenants and billing are DB modules that need the platform database", () => {
-    expect([...PLATFORM_DB_MODULES].sort()).toEqual(["billing", "tenants"]);
+  it("tenants, billing and members are DB modules that need the platform database", () => {
+    expect([...PLATFORM_DB_MODULES].sort()).toEqual(["billing", "members", "tenants"]);
     for (const module of PLATFORM_DB_MODULES) expect(DB_MODULES).toContain(module);
   });
 
-  it.each(["tenants", "billing"])(
+  it.each(["tenants", "billing", "members"])(
     "DATA_ADAPTER_%s=db without DATABASE_URL_PLATFORM stops at start-up",
     (module) => {
       const env = { [`DATA_ADAPTER_${module.toUpperCase()}`]: "db" };

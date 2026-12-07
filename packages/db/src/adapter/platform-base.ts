@@ -16,6 +16,7 @@ import {
   type DbAdapterBase,
   type DbAdapterOptions,
   type DbSource,
+  type UserProvisioner,
 } from "./base";
 
 /** What a repository builder gets: the app-role base and the platform-role base. */
@@ -24,6 +25,8 @@ export interface DbDeps {
   base: DbAdapterBase;
   /** `churchy_platform`: platform tables, bound to the ctx's declared tenant/organization. */
   platform: DbAdapterBase;
+  /** Creates auth users for `members.invite` (see `UserProvisioner`). */
+  provisionUser?: UserProvisioner;
 }
 
 /** Fails unless the connection is the platform role (not a superuser/BYPASSRLS role, no app rights). */
@@ -42,7 +45,7 @@ export function createPlatformAdapterBase(
   if (source === undefined) {
     const missing = async (): Promise<never> => {
       throw new Error(
-        "The tenants and billing DB repositories need the platform database (DATABASE_URL_PLATFORM)",
+        "The tenants, billing and members DB repositories need the platform database (DATABASE_URL_PLATFORM)",
       );
     };
     return { run: missing, read: missing, write: missing };

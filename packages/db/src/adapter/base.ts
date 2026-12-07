@@ -30,6 +30,16 @@ import { mapDbError } from "./errors";
 /** A database, or a lazy getter (the app creates its pool only when a DB module is used). */
 export type DbSource = Db | (() => Db);
 
+/**
+ * Creates the login identity (a Supabase Auth user, D-04) for an invited e-mail address and
+ * returns its id; the `profiles` row follows from the auth trigger, or is created by the adapter.
+ * Supabase owns `auth.users`, so the DB adapter cannot do this itself. Used by `members.invite`.
+ */
+export type UserProvisioner = (input: {
+  email: string;
+  name: string;
+}) => Promise<{ userId: string }>;
+
 export type DbAdapterOptions = {
   /**
    * Check once that the connected role cannot bypass RLS (default `true`). Only integration
@@ -47,6 +57,12 @@ export type DbAdapterOptions = {
    * that serve platform tables (`tenants`, `billing`). Without it they fail with a configuration error.
    */
   platform?: DbSource;
+  /**
+   * Invites of an address that has no profile yet need an auth user (`members.invite`). Without a
+   * provisioner such an invite fails with a configuration error; people who already have a
+   * profile can be added to a church without it.
+   */
+  provisionUser?: UserProvisioner;
 };
 
 export interface DbAdapterBase {
