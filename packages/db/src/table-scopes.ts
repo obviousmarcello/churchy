@@ -255,8 +255,9 @@ export function tablesWithScope(scope: TableScope): TableName[] {
  * What the platform role `churchy_platform` (0025/0026_platform_role, SDD §4.2) may do. It serves
  * everything that has no tenant context yet (host resolution, profile bootstrap, plan lookups) and
  * the INSERTs that create a church. Every table not listed here is denied to it entirely; tenant
- * tables are never readable (the one exception: the host-lookup columns of `domains`) and never
- * updatable or deletable. `src/rls.ts` checks the live grants and policies against this record.
+ * tables are never readable (exceptions: the host-lookup columns of `domains`, the session columns
+ * of `memberships`, and — 0036 — the declared organization's rows of `org_links` / `org_delegations`)
+ * and never deletable. `src/rls.ts` checks the live grants and policies against this record.
  *
  * - `select`: `true` = whole table (policy `platform_read`); a column list = column-level grant
  *   (`domains`: policy `platform_host_lookup`, otherwise `platform_read`).
@@ -278,9 +279,55 @@ export interface PlatformAccess {
 
 export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAccess>>> = {
   plans: { select: true },
-  organizations: { select: true },
-  org_memberships: { select: true },
-  deals: { select: true },
+  // 0036: the platform ctx creates organizations and deals; an organization ctx keeps its own members.
+  organizations: {
+    select: true,
+    insert: ["id", "kind", "name", "slug", "denomination", "settings", "created_at", "updated_at"],
+  },
+  org_memberships: {
+    select: true,
+    insert: ["org_id", "user_id", "roles", "category_scopes", "parish_scopes"],
+    update: ["roles", "category_scopes", "parish_scopes"],
+    bound: ["insert", "update"],
+  },
+  deals: {
+    select: true,
+    insert: [
+      "id",
+      "organization_id",
+      "plan_keys",
+      "parish_limit",
+      "price_terms",
+      "valid_from",
+      "valid_to",
+    ],
+    update: ["plan_keys", "parish_limit", "price_terms", "valid_from", "valid_to"],
+  },
+  // 0036: the declared organization's side of its parish links and (active) HR delegations.
+  org_links: {
+    select: true,
+    insert: [
+      "id",
+      "org_id",
+      "tenant_id",
+      "status",
+      "requested_by",
+      "approved_by_parish",
+      "approved_by_org",
+      "linked_at",
+      "revoked_at",
+    ],
+    update: ["status", "approved_by_org", "linked_at", "revoked_at"],
+    bound: ["read", "insert", "update"],
+  },
+  org_delegations: { select: true, bound: ["read"] },
+  // 0036: per-user preferences, for members of the declared tenant.
+  notification_prefs: {
+    select: true,
+    insert: ["user_id", "kind", "channels", "digest"],
+    update: ["channels", "digest"],
+    bound: ["read", "insert", "update"],
+  },
   // 0030: the settings of the declared tenant (module switches live in `site_config`), its plan and tier.
   tenants: {
     select: true,

@@ -246,6 +246,13 @@
       "when": 1796700000000,
       "tag": "0034_members_own_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796800000000,
+      "tag": "0036_platform_orgs_prefs",
+      "breakpoints": true
     }
   ]
 }
