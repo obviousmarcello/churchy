@@ -22,6 +22,7 @@ export const TABLE_SCOPES = {
   organizations: "platform",
   tenants: "platform",
   profiles: "platform",
+  platform_operators: "platform",
   org_memberships: "platform",
   deals: "platform",
   billing_accounts: "platform",
@@ -330,7 +331,23 @@ export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAc
   invoices: { select: true, bound: ["read"] },
   profiles: { select: true, insert: true },
   audit_log: { insert: true },
-  memberships: { insert: true },
+  // 0032: the signed-in person's active membership is read to learn their church (columns that decide the actor).
+  memberships: {
+    insert: true,
+    select: [
+      "active",
+      "group_ids",
+      "hr_category_ids",
+      "role",
+      "room_ids",
+      "team_ids",
+      "tenant_id",
+      "user_id",
+      "ws_roles",
+    ],
+  },
+  // 0032: who may open the platform console.
+  platform_operators: { select: true },
   people: { insert: true },
   domains: { select: ["tenant_id", "hostname", "is_primary", "verified_at", "tls_status"] },
   // 0027_site_builder: drafts of the site builder (platform table) ...

@@ -12,6 +12,8 @@ const ACTION_WRAPPERS = {
   publicAction: /\/apps\/web\/app\/\(public\)\//,
   // Demo switcher and developer tools only.
   demoAction: /\/apps\/web\/(server\/demo-actions\.ts$|app\/fejlesztes\/)/,
+  // Sign-in/out and the second-factor pages: the person has no actor yet.
+  authAction: /\/apps\/web\/(server\/auth-actions\.ts$|app\/\(platform\)\/belepes\/)/,
 };
 
 /** Route-handler wrappers for mutating methods. */

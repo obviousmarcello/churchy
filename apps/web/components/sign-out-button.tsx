@@ -1,5 +1,5 @@
 import { LogOutIcon, buttonClasses } from "@churchy/ui";
-import { signOut } from "@/server/demo-actions";
+import { signOut } from "@/server/auth-actions";
 
 /**
  * *Kilépés*: a form button that ends the session (the visitor persona in the demo) and returns to

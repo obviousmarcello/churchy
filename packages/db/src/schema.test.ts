@@ -213,6 +213,7 @@ describe("migrations", () => {
       "0029_site_build_public",
       "0030_platform_tenant_billing",
       "0031_plan_munkater",
+      "0032_platform_operators",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -222,6 +223,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0032_platform_operators"),
       readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
       readDownMigration("0008_music_songs"),
@@ -260,6 +262,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0032_platform_operators"),
       readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
       readDownMigration("0022_music_notifications"),
@@ -349,10 +352,13 @@ describe("migrations", () => {
         ...SITE_BUILDER_SEED_TABLES,
       ];
       const declared = Object.entries(PLATFORM_ROLE_ACCESS)
-        .filter(([t]) => !later.includes(t))
+        .filter(([t]) => !later.includes(t) && t !== "platform_operators") // 0032 (below)
         .flatMap(([t, a]) => [
           ...(a.select === true ? [`SELECT ${t}`] : []),
-          ...(Array.isArray(a.select) ? [`SELECT(${a.select.join(",")}) ${t}`] : []),
+          // 0032 adds the column SELECT on memberships (tested below)
+          ...(Array.isArray(a.select) && t !== "memberships"
+            ? [`SELECT(${a.select.join(",")}) ${t}`]
+            : []),
           ...(a.insert ? [`INSERT ${t}`] : []),
         ]);
       const actual = grants.map((m) =>
@@ -402,6 +408,26 @@ describe("migrations", () => {
         expect(m[0], String(m[1])).toMatch(/current_tenant_id|app\.org_id|billing_accounts/);
         expect(m[0], String(m[1])).not.toMatch(/(USING|WITH CHECK) \(true\)/);
       }
+    });
+
+    it("0032 gives the platform role read of platform_operators and of active memberships, nothing to the app role", () => {
+      const sql = readFileSync(`${MIGRATIONS_FOLDER}/0032_platform_operators.sql`, "utf8").replace(
+        /--[^\n]*/g,
+        "",
+      );
+      expect(sql).not.toMatch(/churchy_app|churchy_music/);
+      expect(sql).not.toMatch(/GRANT (ALL|INSERT|UPDATE|DELETE|TRUNCATE)/i);
+      const grants = [
+        ...sql.matchAll(/GRANT SELECT(?: \(([^)]*)\))? ON TABLE "(\w+)" TO churchy_platform;/g),
+      ].map(
+        (m) => `${m[2]}${m[1] ? `(${m[1].replace(/[" ]/g, "").split(",").sort().join(",")})` : ""}`,
+      );
+      expect(grants.sort()).toEqual([
+        `memberships(${[...(PLATFORM_ROLE_ACCESS.memberships?.select as string[])].sort().join(",")})`,
+        "platform_operators",
+      ]);
+      // the trigger only exists where auth.users does
+      expect(sql).toMatch(/IF to_regclass\('auth\.users'\) IS NOT NULL/);
     });
 
     it("0027 gives the platform role site_drafts and fresh-tenant INSERTs, nothing else", () => {

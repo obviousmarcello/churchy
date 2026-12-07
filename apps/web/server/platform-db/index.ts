@@ -24,3 +24,5 @@ export {
 } from "./site-drafts";
 export { DbQuotaStore } from "./quota";
 export { writeTenantChangeAudit } from "./tenant-audit";
+export { getActiveMembership, isPlatformOperator } from "./session-queries";
+export type { ActiveMembership } from "./session-queries";

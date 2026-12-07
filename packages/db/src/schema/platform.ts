@@ -206,6 +206,18 @@ export const profiles = pgTable(
   (t) => [uniqueIndex("profiles_email_key").on(sql`lower(${t.email})`)],
 ).enableRLS();
 
+/**
+ * Platform operators (the owner's team): users who may open the platform console (`/platform`).
+ * Platform-only: read through the platform role, never granted to the app role. Rows are added by
+ * hand (SQL) by whoever runs the deployment; there is no self-service (SDD §13).
+ */
+export const platformOperators = pgTable("platform_operators", {
+  userId: uuid()
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  createdAt: timestamptz().notNull().defaultNow(),
+}).enableRLS();
+
 export const memberships = pgTable(
   "memberships",
   {
