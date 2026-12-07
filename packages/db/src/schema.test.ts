@@ -219,6 +219,7 @@ describe("migrations", () => {
       "0034_members_own_memberships",
       "0035_security_core",
       "0036_platform_orgs_prefs",
+      "0037_hr_diocesan_branch",
       "0038_docs_board",
     ]);
     for (const e of journal) {
@@ -229,6 +230,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0037_hr_diocesan_branch"),
       readDownMigration("0038_docs_board"),
       readDownMigration("0035_security_core"),
       readDownMigration("0033_site_content_be"),
@@ -271,6 +273,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0037_hr_diocesan_branch"),
       readDownMigration("0038_docs_board"),
       readDownMigration("0035_security_core"),
       readDownMigration("0033_site_content_be"),
@@ -363,6 +366,7 @@ describe("migrations", () => {
         "org_links",
         "org_delegations",
         "notification_prefs",
+        "workday_calendar", // 0037: read by the absences repository
         ...SITE_BUILDER_SEED_TABLES,
       ];
       const writtenLater = ["organizations", "org_memberships", "deals"]; // INSERT: 0036

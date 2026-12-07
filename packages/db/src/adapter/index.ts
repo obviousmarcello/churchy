@@ -5,6 +5,7 @@
  * (`src/db.contract.test.ts`).
  */
 import type { DataModule, RepositoryFactories, Repositories } from "@churchy/contracts";
+import { dbAbsences } from "./absences";
 import { dbAnnouncements } from "./announcements";
 import { dbAssignments } from "./assignments";
 import { dbAttachments } from "./attachments";
@@ -22,6 +23,7 @@ import { dbRooms } from "./rooms";
 import { dbTeams } from "./teams";
 import { dbContact } from "./contact";
 import { dbEvents } from "./events";
+import { dbHr } from "./hr";
 import { dbMedia } from "./media";
 import { dbNews } from "./news";
 import { dbNotifications } from "./notifications";
@@ -64,6 +66,10 @@ const BUILDERS = {
   assignments: ({ base }) => dbAssignments(base),
   notifications: dbNotifications,
   organizations: dbOrganizations,
+  // S6 HR & diocese (D-71 … D-74, D-84, D-85): tickets encrypted (D-30) and access-logged, diocesan
+  // branch by RLS; absences read the working-day calendar through the platform role.
+  hr: ({ base, encryptor }) => dbHr(base, encryptor),
+  absences: ({ base, platform }) => dbAbsences(base, platform),
   // Internal documents library (D-79) and notice board (D-80): metadata only, tenant isolation in RLS.
   documents: ({ base }) => dbDocuments(base),
   board: ({ base }) => dbBoard(base),
@@ -80,6 +86,7 @@ export const PLATFORM_DB_MODULES = [
   "members",
   "notifications",
   "organizations",
+  "absences",
 ] as const;
 
 /** The two adapter bases (app role, platform role) for one adapter instance. */

@@ -882,7 +882,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
 - **Verification:** integration + security review.
 - **Status (2026-12-06):**
   - **UI part (mock):** AC1 (404 per role: e2e `hr.spec.ts`, `hr-confidential.spec.ts`; policy cells in `MATRIX.md`), AC2 (reason on every open; the read log is an in-memory demo store, **not** `audit_log`), AC3 (no requester stored in the mock; hashed one-time code; reply through the code) and AC4 (handover read-only) work against the mock adapter. The module `ws.hr.confidential` can be switched off: tickets are unreachable (404), content is kept, access never loosens.
-  - **BE part (open):** `audit_log` writes for 100 % of reads, the DB inspection test of AC3, encryption at rest, the public rate-limited anonymous lookup endpoint (scrypt/argon2 code hash), RLS isolation tests. **Do not open to real users before these pass (DoD #10); needs the `security-review` label.**
+  - **BE part (S6, DB adapter `hr` + `absences`, migration 0037):** encryption at rest (D-30), `access_log` writes for 100 % of reads (`hr.db.test.ts`), the DB inspection test of AC3 (no requester/author, scrypt-hashed code), confidential tickets invisible to the diocese (excluded by RLS) and diocesan isolation tests (`isolation.db.test.ts`) are in. **Still open:** the public rate-limited anonymous lookup endpoint, the diocesan confidential-handler path, ticket e-mails/pushes from the worker. **Do not open to real users before staging sign-off (DoD #10); `security-review` label.**
 
 ### D-75 Staff records, documents, onboarding/offboarding
 - **Traces:** FR-908, FR-909 · SDD §25.1 · **Priority:** P1 · **Est.:** 5 pd

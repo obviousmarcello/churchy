@@ -175,6 +175,8 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | `assignments`   | `dbAssignments`   | S5    |
 | `notifications` | `dbNotifications` | S4    |
 | `organizations` | `dbOrganizations` | S4/S7 |
+| `hr`            | `dbHr`            | S6    |
+| `absences`      | `dbAbsences`      | S6    |
 | `documents`     | `dbDocuments`     | S6    |
 | `board`         | `dbBoard`         | S6    |
 
@@ -261,6 +263,38 @@ Ids and facts, never content. Entries outlive the request.
   admitted for the platform ctx only. The parish overview returns name, slug, launched and link
   status only.
 
+**HR & diocese (S6: `hr`, `absences`; migration `0037_hr_diocesan_branch`).** Security-sensitive: label
+the PR `security-review`.
+
+- `hr`: subject, form data, handover, message bodies and approval comments exist only as ciphertext
+  under the **parish's** data key (`subject_enc` / `data_enc` / `handover_enc` / `body_enc` /
+  `comment_enc`; JSON for `data` and the handover); without `CHURCHY_MASTER_KEY` the module fails
+  closed (`DATA_ADAPTER_HR=db` stops start-up). Every read and change of a ticket is one `access_log`
+  row (`entity = hr_ticket`; actions `read`, `list`, `messages`, `approvals`, `create`, `update`,
+  `message`, `approval`, `handover`, `code`, `anonymous_read`, `anonymous_reply`, `purge`), in the same
+  transaction as the read. References `HR-2026-0042` come from `request_sequences` (prefix `HR`).
+  A category that becomes confidential also closes its existing tickets; a changed category key is
+  copied onto its tickets (the delegation key is denormalized).
+- Anonymous tickets store no requester and no author; the one-time code is shown once and only its
+  scrypt hash + salt is kept (`hr_anonymous_codes`, no diocesan branch). A wrong code and an unknown
+  reference give the same answer and the same work. Rate limiting belongs to the public endpoint.
+- **Diocesan branch (D-84, SDD §25.7).** Separate `org_*` policies on `hr_categories` (SELECT),
+  `hr_tickets` (SELECT, UPDATE), `hr_ticket_messages` / `hr_approvals` (SELECT, INSERT: they follow
+  their ticket) and `absences` (SELECT), keyed on `app.current_org_id()` (raises when a tenant is
+  declared too): ACTIVE link + delegated category (`'*'` or the key). **Confidential categories and
+  tickets are excluded outright**; `staff_profiles` / `leave_entitlements` have no branch. The
+  policies join on `org_links` / `org_delegations`, which carry one extra SELECT-only policy
+  (`org_active_links`, `org_active_delegations`: own ACTIVE rows); `access_log` carries an INSERT-only
+  `org_hr_audit` policy so a diocesan read lands in the **parish's** log (`detail.orgId`,
+  only for HR tickets of an actively linked parish). `ORG_EXTRA_POLICIES` in `table-scopes.ts` lists
+  these; `rls.ts` flags any other extra policy. A revoked link or a removed delegation removes access
+  at the next statement.
+- `absences`: plain columns (dates, `type` key, working days; no reason text). An org ctx reads the
+  absences of actively linked parishes, read-only. `listWorkdayCalendar` reads the platform table
+  `workday_calendar` through the platform role (`DATABASE_URL_PLATFORM` needed; 0037 grants it SELECT).
+- Not here: ticket e-mails/pushes (reference + link only, §25.5), attachment encryption/purge of the
+  media rows named by messages, SLA reminders, the diocesan _confidential handler_ path.
+
 **Documents library and notice board (S6: `documents`, `board`; migration `0038_docs_board`).**
 Tenant tables `doc_folders`, `doc_files`, `board_posts`, `board_receipts` (`tenant_isolation` +
 grant to `churchy_app`; composite tenant FKs; receipts cascade with the post or person).
@@ -282,8 +316,8 @@ grant to `churchy_app`; composite tenant FKs; receipts cascade with the post or 
   restricted folders and the `audit_log` download log (D-75 AC1); the push on publish
   (`board.published`) — the DB adapter has no outbox yet.
 
-With `DATA_ADAPTER_NOTIFICATIONS=db` or `DATA_ADAPTER_ORGANIZATIONS=db`, `DATABASE_URL_PLATFORM` is
-required as well. Modules that depend on others (`attachments`, `servicePlans`, `assignments` need
+With `DATA_ADAPTER_NOTIFICATIONS=db`, `DATA_ADAPTER_ORGANIZATIONS=db` or `DATA_ADAPTER_ABSENCES=db`,
+`DATABASE_URL_PLATFORM` is required as well; `DATA_ADAPTER_HR=db` needs `CHURCHY_MASTER_KEY`. Modules that depend on others (`attachments`, `servicePlans`, `assignments` need
 `songs`, `people`, `teams`, `locations`, `schedule`, `media` on the same adapter) must be switched together.
 
 `tenants` and `billing` serve **platform tables** (SDD §4.2), so they take a second connection: the

@@ -160,6 +160,26 @@ export const hrApprovals = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * One-time access code of an anonymous ticket (SDD §25.4). Only a salted scrypt hash is kept: the
+ * ticket itself has no requester identity and the code cannot be recovered. Not an HR table in
+ * the diocesan sense: no `app.org_id` branch, a diocesan session never sees it.
+ */
+export const hrAnonymousCodes = pgTable(
+  "hr_anonymous_codes",
+  {
+    tenantId: tenantId(),
+    ticketId: uuid().primaryKey(),
+    salt: bytea().notNull(),
+    hash: bytea().notNull(),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [
+    ...tenantIndexes("hr_anonymous_codes", t),
+    sameTenantFk("hr_anonymous_codes_ticket_id_fkey", t.tenantId, t.ticketId, hrTickets, "cascade"),
+  ],
+).enableRLS();
+
 /** SDD `period daterange` → inclusive `start_date`/`end_date` (contract deviation 1). */
 export const absences = pgTable(
   "absences",

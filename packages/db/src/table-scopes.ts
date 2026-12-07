@@ -167,6 +167,7 @@ export const TABLE_SCOPES = {
   hr_tickets: "tenant",
   hr_ticket_messages: "tenant",
   hr_approvals: "tenant",
+  hr_anonymous_codes: "tenant",
   absences: "tenant",
   staff_profiles: "tenant",
   leave_entitlements: "tenant",
@@ -191,6 +192,18 @@ export const HR_TABLES: readonly TableName[] = [
   "leave_entitlements",
   "staff_profiles",
 ];
+
+/**
+ * Non-HR tables that carry ONE named, narrowly scoped diocesan policy besides `tenant_isolation`
+ * (migration 0037): a diocesan session sees its own ACTIVE link and delegation rows (the HR
+ * policies join on them) and may append the log entry of its own HR read/action to the parish's
+ * access log. Nothing else; `rls.ts` flags any other extra policy.
+ */
+export const ORG_EXTRA_POLICIES: Readonly<Partial<Record<TableName, readonly string[]>>> = {
+  org_links: ["org_active_links"],
+  org_delegations: ["org_active_delegations"],
+  access_log: ["org_hr_audit"],
+};
 
 /**
  * Churchy tables the music role shares (phase 4): besides `tenant_isolation` they carry the
@@ -303,6 +316,8 @@ export interface PlatformAccess {
 
 export const PLATFORM_ROLE_ACCESS: Readonly<Partial<Record<TableName, PlatformAccess>>> = {
   plans: { select: true },
+  // 0037: the working-day calendar (public holidays), read by the `absences` repository.
+  workday_calendar: { select: true },
   // 0036: the platform ctx creates organizations and deals; an organization ctx keeps its own members.
   organizations: {
     select: true,
