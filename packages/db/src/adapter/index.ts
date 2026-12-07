@@ -15,6 +15,12 @@ import { dbPeople } from "./people";
 import { createPlatformAdapterBase, type DbDeps } from "./platform-base";
 import { dbRooms } from "./rooms";
 import { dbTeams } from "./teams";
+import { dbContact } from "./contact";
+import { dbEvents } from "./events";
+import { dbMedia } from "./media";
+import { dbNews } from "./news";
+import { dbPages } from "./pages";
+import { dbSchedule } from "./schedule";
 import { dbTenants } from "./tenants";
 
 type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories[M] };
@@ -26,6 +32,12 @@ type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories
 const BUILDERS = {
   locations: ({ base }) => dbLocations(base),
   announcements: ({ base }) => dbAnnouncements(base),
+  schedule: ({ base }) => dbSchedule(base),
+  news: ({ base }) => dbNews(base),
+  events: ({ base }) => dbEvents(base),
+  pages: ({ base }) => dbPages(base),
+  media: ({ base }) => dbMedia(base),
+  contact: ({ base, encryptor }) => dbContact(base, encryptor),
   tenants: dbTenants,
   billing: dbBilling,
   // S4 workspace core (D-51, D-57): people and teams, rooms and conflict-free bookings, members.
@@ -45,6 +57,7 @@ function createDeps(source: DbSource, options: DbAdapterOptions): DbDeps {
     base: createDbAdapterBase(source, options),
     platform: createPlatformAdapterBase(options.platform, options),
     provisionUser: options.provisionUser,
+    ...(options.encryptor === undefined ? {} : { encryptor: options.encryptor }),
   };
 }
 
@@ -92,5 +105,6 @@ export {
   type DbAdapterOptions,
   type DbSource,
   type UserProvisioner,
+  type PayloadEncryptor,
 } from "./base";
 export { DbAdapterError, mapDbError, pgErrorOf, type PgErrorLike } from "./errors";

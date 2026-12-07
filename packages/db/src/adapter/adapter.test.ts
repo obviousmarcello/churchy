@@ -201,8 +201,8 @@ describe("registry wiring", () => {
     expect(registry.registeredModules("db")).toHaveLength(DB_MODULES.length);
     const locations = registry.resolve("locations", { DATA_ADAPTER_LOCATIONS: "db" });
     expect(typeof locations.list).toBe("function");
-    expect(registry.unavailableModules({ DATA_ADAPTER_NEWS: "db" })).toContainEqual({
-      module: "news",
+    expect(registry.unavailableModules({ DATA_ADAPTER_DOCUMENTS: "db" })).toContainEqual({
+      module: "documents",
       kind: "db",
     });
     expect(neverConnect).not.toHaveBeenCalled();

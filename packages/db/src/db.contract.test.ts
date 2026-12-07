@@ -12,7 +12,7 @@
  * `churchy_platform`. Refuses APP_ENV=staging/production; with REQUIRE_TEST_DATABASE=1 (CI) a missing
  * database fails the run instead of skipping it.
  */
-import { randomUUID } from "node:crypto";
+import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { ContractEnv } from "@churchy/contracts/testing";
@@ -35,6 +35,19 @@ if (process.env.REQUIRE_TEST_DATABASE === "1" && (!url || unsafeEnv)) {
   );
 }
 const AUTH_STUB = fileURLToPath(new URL("../sql/supabase-auth-stub.sql", import.meta.url));
+
+/** Test-only AES-256-GCM stand-in for D-30 (random key per run, never persisted). */
+function testEncryptor() {
+  const key = randomBytes(32);
+  return {
+    encrypt(_tenantId: string, plaintext: string) {
+      const iv = randomBytes(12);
+      const cipher = createCipheriv("aes-256-gcm", key, iv);
+      const body = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+      return Buffer.concat([iv, cipher.getAuthTag(), body]);
+    },
+  };
+}
 
 /** The contract identities with the fixture ids mapped like the seed maps them. */
 const DB_CONTRACT_ENV: ContractEnv = {
@@ -95,6 +108,7 @@ if (!url || unsafeEnv) {
       return createDbRepositories(createDb(app), {
         platform: createDb(platform),
         provisionUser,
+        encryptor: testEncryptor(),
       });
     })());
 

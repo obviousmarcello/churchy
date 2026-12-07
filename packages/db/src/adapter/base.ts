@@ -40,6 +40,15 @@ export type UserProvisioner = (input: {
   name: string;
 }) => Promise<{ userId: string }>;
 
+/**
+ * Application-level encryption of personal data (D-30): AES-256-GCM under the tenant's data key.
+ * Structurally the seed's `SeedEncryptor`. Repositories that store ciphertext (`contact`) refuse
+ * to write while none is configured — never plaintext into a `*_enc` column.
+ */
+export interface PayloadEncryptor {
+  encrypt(tenantId: string, plaintext: string): Buffer | Promise<Buffer>;
+}
+
 export type DbAdapterOptions = {
   /**
    * Check once that the connected role cannot bypass RLS (default `true`). Only integration
@@ -63,6 +72,8 @@ export type DbAdapterOptions = {
    * profile can be added to a church without it.
    */
   provisionUser?: UserProvisioner;
+  /** D-30 encryption for repositories that store personal data as ciphertext (`contact`). */
+  encryptor?: PayloadEncryptor;
 };
 
 export interface DbAdapterBase {

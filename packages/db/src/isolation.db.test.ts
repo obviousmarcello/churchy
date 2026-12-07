@@ -1614,4 +1614,18 @@ async function supplementFixtures(owner: pg.Pool): Promise<void> {
      where not exists (select 1 from hymnals where tenant_id = $1)`,
     [A],
   );
+  // Contact form outbox and counter: one row per church (the payload is opaque ciphertext bytes).
+  for (const tenant of [A, B]) {
+    await owner.query(
+      `insert into contact_messages (tenant_id, reference, payload_enc)
+       select $1, 'KAP-2026-0001', '\\x00'::bytea
+       where not exists (select 1 from contact_messages where tenant_id = $1)`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into contact_sequences (tenant_id, year, last_serial) values ($1, 2026, 1)
+       on conflict do nothing`,
+      [tenant],
+    );
+  }
 }

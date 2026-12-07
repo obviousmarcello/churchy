@@ -1864,6 +1864,32 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
   ]
  },
  {
+  "tag": "0033_site_content_be",
+  "statements": [
+   "-- S2 website content BE (D-90): contact form outbox + counter (D-12), and FK actions of the schedule\n-- tables. Tables/constraints below are `drizzle-kit generate`; everything after the generated part is\n-- hand-written:\n--   * contact_messages / contact_sequences: tenant tables, RLS forced, canonical tenant_isolation\n--     policy + grant to churchy_app (the visitor's message is stored only as ciphertext, D-30).\n--   * service_exceptions.rule_id: ON DELETE CASCADE (generated) — an exception of a deleted rule is\n--     meaningless (modify/cancel of that rule).\n--   * service_occurrences.rule_id / exception_id: ON DELETE SET NULL (column) — an occurrence is a\n--     materialized service with a stable id (assignments, bookings refer to it) and must outlive\n--     the rule or exception it came from. Drizzle cannot express the column list (as in 0007).\nCREATE TABLE \"contact_messages\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"tenant_id\" uuid NOT NULL,\n\t\"reference\" text NOT NULL,\n\t\"payload_enc\" \"bytea\" NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"delivered_at\" timestamp with time zone,\n\t\"purge_after\" timestamp with time zone DEFAULT now() + interval '30 days' NOT NULL,\n\tCONSTRAINT \"contact_messages_tenant_id_id_key\" UNIQUE(\"tenant_id\",\"id\"),\n\tCONSTRAINT \"contact_messages_tenant_id_reference_key\" UNIQUE(\"tenant_id\",\"reference\")\n);",
+   "ALTER TABLE \"contact_messages\" ENABLE ROW LEVEL SECURITY;",
+   "CREATE TABLE \"contact_sequences\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"year\" smallint NOT NULL,\n\t\"last_serial\" integer DEFAULT 0 NOT NULL,\n\tCONSTRAINT \"contact_sequences_pkey\" PRIMARY KEY(\"tenant_id\",\"year\"),\n\tCONSTRAINT \"contact_sequences_last_serial_check\" CHECK (\"contact_sequences\".\"last_serial\" >= 0)\n);",
+   "ALTER TABLE \"contact_sequences\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"service_exceptions\" DROP CONSTRAINT \"service_exceptions_rule_id_fkey\";",
+   "ALTER TABLE \"contact_messages\" ADD CONSTRAINT \"contact_messages_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"contact_sequences\" ADD CONSTRAINT \"contact_sequences_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"contact_messages_tenant_id_idx\" ON \"contact_messages\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"contact_messages_purge_after_idx\" ON \"contact_messages\" USING btree (\"purge_after\");",
+   "CREATE INDEX \"contact_sequences_tenant_id_idx\" ON \"contact_sequences\" USING btree (\"tenant_id\");",
+   "ALTER TABLE \"service_exceptions\" ADD CONSTRAINT \"service_exceptions_rule_id_fkey\" FOREIGN KEY (\"tenant_id\",\"rule_id\") REFERENCES \"public\".\"service_rules\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"service_occurrences\" DROP CONSTRAINT \"service_occurrences_rule_id_fkey\";",
+   "ALTER TABLE \"service_occurrences\" ADD CONSTRAINT \"service_occurrences_rule_id_fkey\" FOREIGN KEY (tenant_id, \"rule_id\") REFERENCES \"service_rules\" (tenant_id, \"id\") ON DELETE SET NULL (\"rule_id\");",
+   "ALTER TABLE \"service_occurrences\" DROP CONSTRAINT \"service_occurrences_exception_id_fkey\";",
+   "ALTER TABLE \"service_occurrences\" ADD CONSTRAINT \"service_occurrences_exception_id_fkey\" FOREIGN KEY (tenant_id, \"exception_id\") REFERENCES \"service_exceptions\" (tenant_id, \"id\") ON DELETE SET NULL (\"exception_id\");",
+   "ALTER TABLE \"contact_messages\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"contact_messages\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"contact_messages\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));",
+   "ALTER TABLE \"contact_sequences\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"contact_sequences\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"contact_sequences\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
+  ]
+ },
+ {
   "tag": "0034_members_own_memberships",
   "statements": [
    "-- D-90 [BE] S4: the `members` repository. `listOwnMemberships` (the church switcher) reads the\n-- signed-in person's ACTIVE memberships across churches, which only the platform role can do (it\n-- already reads the columns that decide the actor, 0032). The contract's `Membership` also carries\n-- `invited_at` and `created_at`, so those two timestamp columns join the grant. The policy is\n-- unchanged (`platform_read`: active rows). Hand-written; down: migrations/down/0034_members_own_memberships.sql.\nGRANT SELECT (\"invited_at\", \"created_at\") ON TABLE \"memberships\" TO churchy_platform;"

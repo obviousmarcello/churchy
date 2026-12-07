@@ -236,6 +236,13 @@
     {
       "idx": 33,
       "version": "7",
+      "when": 1796658652438,
+      "tag": "0033_site_content_be",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
       "when": 1796700000000,
       "tag": "0034_members_own_memberships",
       "breakpoints": true
