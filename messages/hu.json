@@ -693,11 +693,12 @@
         "emailInvalid": "Ez nem tűnik e-mail-címnek. Adj meg például nev@example.hu alakú címet.",
         "passwordRequired": "Add meg a jelszavadat.",
         "invalid": "Az e-mail-cím vagy a jelszó nem megfelelő. Ellenőrizd az adatokat, vagy kérj belépési linket.",
-        "generic": "A belépés most nem sikerült. Próbáld újra."
+        "generic": "A belépés most nem sikerült. Próbáld újra.",
+        "linkInvalid": "A belépési link nem érvényes, vagy már lejárt. Kérj egy újat."
       },
       "linkSent": {
         "title": "Elküldtük a belépési linket",
-        "body": "Ha ez a cím szerepel a rendszerben, a postaládádban megtalálod a linket. Bemutató módban nem megy ki valódi levél."
+        "body": "Ha ez a cím szerepel a rendszerben, a postaládádban megtalálod a linket. A link rövid ideig érvényes, és csak egyszer használható."
       },
       "unavailable": {
         "title": "A belépés ezen a változaton még nem érhető el",
@@ -718,6 +719,27 @@
           "workspace": "Munkatér",
           "diocese": "Egyházmegyei portál"
         }
+      },
+      "mfa": {
+        "metaTitle": "Kétlépcsős azonosítás",
+        "title": "Kétlépcsős azonosítás",
+        "enrolLead": "A fiókodhoz kötelező a második lépés. Állítsd be a hitelesítő alkalmazást, hogy a belépéskor a telefonod kódjával is megerősítsd magad.",
+        "challengeLead": "Add meg a hitelesítő alkalmazás aktuális, hat számjegyű kódját.",
+        "start": "Beállítás indítása",
+        "scanTitle": "1. Olvasd be a kódot",
+        "scanHelp": "Nyisd meg a hitelesítő alkalmazást a telefonodon, és olvasd be ezt a QR-kódot.",
+        "qrAlt": "QR-kód a hitelesítő alkalmazás beállításához",
+        "secretLabel": "Nem tudod beolvasni? Add meg kézzel ezt a kulcsot",
+        "codeTitle": "2. Írd be a kódot",
+        "code": "Hatjegyű kód",
+        "codeHelp": "A kód 30 másodpercenként változik.",
+        "submit": "Megerősítés",
+        "errors": {
+          "codeRequired": "Add meg a hatjegyű kódot.",
+          "invalid": "A kód nem megfelelő vagy lejárt. Próbáld újra az alkalmazás aktuális kódjával.",
+          "generic": "Most nem sikerült. Próbáld újra."
+        },
+        "cancel": "Kilépés és vissza a belépéshez"
       }
     },
     "siteBuilder": {

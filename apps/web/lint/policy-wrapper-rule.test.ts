@@ -18,7 +18,7 @@ async function messages(code: string, file: string) {
 
 const ACTIONS = "apps/web/app/munkater/weboldal/fixture/actions.ts";
 const ROUTE = "apps/web/app/api/fixture/route.ts";
-const IMPORT = `import { withPolicy, withPolicyRoute, publicAction, publicRoute, demoAction } from "@/server/policy";\n`;
+const IMPORT = `import { withPolicy, withPolicyRoute, publicAction, publicRoute, demoAction, authAction } from "@/server/policy";\n`;
 
 const unwrapped: Record<string, [string, string]> = {
   "exported async function": [`"use server";\nexport async function save() {}`, ACTIONS],
@@ -100,6 +100,15 @@ export const dynamic = "force-dynamic";`;
     const demo = `"use server";\n${IMPORT}export const reset = demoAction(async () => {});`;
     expect(await messages(demo, "apps/web/server/demo-actions.ts")).toEqual([]);
     expect(await messages(demo, "apps/web/app/fejlesztes/kimeno-levelek/actions.ts")).toEqual([]);
+  });
+
+  it("allows authAction in the sign-in files only", async () => {
+    const code = `"use server";\n${IMPORT}export const signIn = authAction(async () => {});`;
+    expect(await messages(code, "apps/web/server/auth-actions.ts")).toEqual([]);
+    expect(await messages(code, "apps/web/app/(platform)/belepes/ketlepcsos/actions.ts")).toEqual(
+      [],
+    );
+    expect(await messages(code, "apps/web/app/admin/actions.ts")).toHaveLength(1);
   });
 
   it("allows publicRoute under the public site builder only", async () => {

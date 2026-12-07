@@ -297,6 +297,18 @@ export function publicAction<Args extends unknown[], R>(
 }
 
 /**
+ * Exemption for sign-in and sign-out (`server/auth-actions.ts`, the MFA pages under
+ * `app/(platform)/belepes/`): the person is not (fully) signed in, so there is no actor for
+ * `can()` to check. The handlers only talk to the identity provider about the caller's own session
+ * and touch no tenant data. Allowed only in those files (lint).
+ */
+export function authAction<Args extends unknown[], R>(
+  handler: (...args: Args) => Promise<R>,
+): (...args: Args) => Promise<R> {
+  return (...args: Args) => handler(...args);
+}
+
+/**
  * Exemption for the anonymous public site builder's route handlers (the landing page's paste-URL
  * box): visitors have no policy actions, so the handler carries its own protection (bot check,
  * attestation, quotas, kill switch, SSRF guard). Cookie-free, no actor. Allowed only under

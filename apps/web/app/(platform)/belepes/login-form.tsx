@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Alert, Button, Disclosure, Input, MailIcon, buttonClasses, cn } from "@churchy/ui";
 import { useT } from "@/i18n/client";
-import { signIn, type SignInState } from "@/server/demo-actions";
+import { signIn, type SignInState } from "@/server/auth-actions";
 
 export interface LoginAccount {
   readonly email: string;
@@ -18,7 +18,7 @@ const INITIAL: SignInState = { status: "idle", email: "" };
 /**
  * The sign-in form of `/belepes` (client: it keeps what was typed, shows the result of the server
  * action and fills the demo accounts' details on request). The action is `signIn`
- * (`server/demo-actions.ts`), which talks to the identity provider behind `getAuthProvider()`.
+ * (`server/auth-actions.ts`), which talks to the identity provider behind `getAuthProvider()`.
  * `accounts` is empty outside demo mode; `unavailable` then replaces the form with a notice.
  */
 export function LoginForm({
@@ -26,11 +26,14 @@ export function LoginForm({
   unavailable,
   churchSlug,
   demoPassword,
+  linkError = false,
 }: {
   accounts: readonly LoginAccount[];
   unavailable: boolean;
   churchSlug: string | null;
   demoPassword: string;
+  /** The magic link of the callback was invalid or expired (`?hiba=link`). */
+  linkError?: boolean;
 }) {
   const t = useT("public.login");
   const [state, formAction, pending] = useActionState(signIn, INITIAL);
@@ -66,6 +69,11 @@ export function LoginForm({
         {formError ? (
           <Alert tone="danger" role="alert" data-testid="login-error">
             <p>{formError}</p>
+          </Alert>
+        ) : null}
+        {linkError && state.status === "idle" ? (
+          <Alert tone="danger" role="alert" data-testid="login-link-invalid">
+            <p>{t("errors.linkInvalid")}</p>
           </Alert>
         ) : null}
         {state.status === "link-sent" ? (

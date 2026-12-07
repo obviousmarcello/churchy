@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { DEMO_ACCOUNTS } from "@/lib/demo/accounts";
 import { demoModeEnabled } from "@/lib/demo/flag";
+import { getAuthProvider } from "@/server/auth";
 import { demoDirectory } from "@/server/data-adapters";
 import { LoginForm, type LoginAccount } from "./login-form";
 
@@ -18,9 +19,10 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
  * Sign-in for *szolgálók* and *munkatársak* (`/belepes`): e-mail and password, a magic link and
- * the forgotten-password stub. The identity provider is behind `getAuthProvider()` (the mock until
- * Supabase Auth, `server/auth.ts`). In demo mode a collapsed *Demo fiókok* panel lists the
- * fictitious accounts; outside demo mode the form is replaced by a notice. `?egyhaz=<slug>` (the
+ * the forgotten-password stub. The identity provider is behind `getAuthProvider()` (the mock in
+ * demo mode, Supabase Auth when configured, `server/auth.ts`). In demo mode a collapsed *Demo
+ * fiókok* panel lists the fictitious accounts; a deployment with no identity provider shows a
+ * notice instead of the form. `?egyhaz=<slug>` (the
  * church site's *Belépés* link) makes the person sign in to that church.
  */
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
@@ -54,7 +56,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
         </header>
         <LoginForm
           accounts={accounts}
-          unavailable={!demo}
+          unavailable={!getAuthProvider().available()}
+          linkError={params.hiba === "link"}
           churchSlug={churchSlug}
           demoPassword={t("demo.password")}
         />

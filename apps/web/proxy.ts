@@ -25,6 +25,7 @@ import { TERM_ROUTE_HEADER, isTermRouteCandidate, termRouteTarget } from "@/lib/
 import { demoDirectory } from "@/server/data-adapters";
 import { allowDraftSiteRequest, loadDraftSite } from "@/server/draft-site-load";
 import { publicSiteStateForRequest, siteConfigForRequest } from "@/server/site-config";
+import { refreshSupabaseSession } from "@/server/supabase-refresh";
 import { redirectForRequest } from "@/server/term-redirects";
 
 /**
@@ -112,6 +113,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return redirect;
   }
 
+  // Real sign-in (SDD §13): renew an expired Supabase session on the way in. Only requests that
+  // already carry its cookie are touched, so a church's public host stays cookie-free.
+  const authCookies = await refreshSupabaseSession(request.cookies);
+  for (const { name, value } of authCookies) request.cookies.set(name, value);
+
   const forward = { request: { headers: request.headers } };
   let response: NextResponse;
   if (termRoute) {
@@ -122,7 +128,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const url = request.nextUrl.clone();
     url.pathname = site.rest === "/" ? SITE_HOME_ROUTE : site.rest;
     response = NextResponse.rewrite(url, forward);
-  } else if (newSessionId !== null || hadMark) {
+  } else if (newSessionId !== null || hadMark || authCookies.length > 0) {
     response = NextResponse.next(forward);
   } else {
     response = NextResponse.next();
@@ -135,6 +141,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       demoCookieOptions(request.nextUrl.protocol === "https:"),
     );
   }
+  for (const { name, value, options } of authCookies) response.cookies.set(name, value, options);
   return response;
 }
 

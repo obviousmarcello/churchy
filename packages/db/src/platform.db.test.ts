@@ -914,11 +914,15 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
     expect(ent?.n).toBe(20);
   });
 
-  it("no SECURITY DEFINER function besides the two music ones", async () => {
+  it("no SECURITY DEFINER function besides the two music ones and the auth-user profile trigger", async () => {
     const rows = await ownerRows<{ proname: string }>(
       `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where p.prosecdef and n.nspname in ('public', 'app') order by 1`,
     );
-    expect(rows.map((r) => r.proname)).toEqual(["notify_event", "share_song_rights"]);
+    expect(rows.map((r) => r.proname)).toEqual([
+      "handle_new_auth_user",
+      "notify_event",
+      "share_song_rights",
+    ]);
   });
 });

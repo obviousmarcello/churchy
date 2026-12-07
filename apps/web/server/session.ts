@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Actor } from "@churchy/policy";
 import { can, orgActor, tenantActor } from "@churchy/policy";
 import type { Membership } from "@churchy/contracts";
@@ -6,6 +7,8 @@ import { demoDirectory, demoIdentity, type DemoIdentity } from "@/server/data-ad
 import { getDraftSite } from "@/server/draft-site";
 import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { getDemoState, type DemoState } from "@/server/demo";
+import { supabaseAuthConfigured } from "@/server/supabase-config";
+import type { SupabaseSession } from "@/server/supabase-auth";
 
 /**
  * Session / actor access — THE single seam through which the app learns who is acting.
@@ -18,10 +21,15 @@ import { getDemoState, type DemoState } from "@/server/demo";
  *   looked up in the visitor's demo data (membership, teams, managed rooms, HR scopes, direct
  *   reports, diocesan links) and turned into a real `Actor` by `actorFromIdentity()`, so menus,
  *   buttons and routes are decided by the real `can()`.
- * - Otherwise (Phase A): an anonymous visitor.
+ * - Real mode (not demo, Supabase Auth + platform database configured): the verified Supabase
+ *   session decides. A platform operator (`platform_operators`) is a `PlatformActor`; anyone else
+ *   is the tenant actor of their active `memberships` row; no session or no account is anonymous.
+ *   Where TOTP is mandatory (SDD §13: operators, church owners/admins, leaders, HR roles) the
+ *   actor exists only for an `aal2` session, otherwise the person is anonymous until they pass the
+ *   second step (`/belepes/ketlepcsos`).
+ * - Otherwise: an anonymous visitor.
  *
- * Phase B replaces `defaultResolver` with the Auth.js session + membership lookup; callers do not
- * change. Tests can still install their own resolver with `setActorResolver()`.
+ * Tests can install their own resolver with `setActorResolver()`.
  */
 export type ActorResolver = () => Actor | Promise<Actor>;
 
@@ -100,9 +108,83 @@ export function memberMayHandleRequests(
  */
 export const DEMO_OPERATOR: Actor = { kind: "platform", userId: "demo-operator" };
 
+/** The signed-in person's account: their actor at full assurance and whether TOTP is mandatory. */
+export interface SignedInAccount {
+  readonly actor: Actor;
+  readonly mfaRequired: boolean;
+  /** The church the person works in (`null` for a platform operator). */
+  readonly tenantId: string | null;
+}
+
+/** Workspace roles that must use TOTP besides owners and admins (SDD §13, §28). */
+const MFA_WORKSPACE_ROLES: readonly string[] = ["leader", "hrHandler", "confidentialHandler"];
+
+/**
+ * What the database says about a Supabase user: a platform operator, a member of a church, or
+ * nobody (`null`). Does not look at the session's assurance level; see {@link resolveSessionActor}.
+ */
+export async function accountForSupabaseUser(userId: string): Promise<SignedInAccount | null> {
+  // Loaded on demand: both are server-only modules that demo mode and plain tests never need.
+  const { getActiveMembership, isPlatformOperator, platformDbEnabled } =
+    await import("@/server/platform-db");
+  if (!platformDbEnabled()) return null;
+  if (await isPlatformOperator(userId)) {
+    return { actor: { kind: "platform", userId }, mfaRequired: true, tenantId: null };
+  }
+  const membership = await getActiveMembership(userId);
+  if (membership === null) return null;
+  const mfaRequired =
+    membership.role === "owner" ||
+    membership.role === "admin" ||
+    membership.wsRoles.some((r) => MFA_WORKSPACE_ROLES.includes(r));
+  const actor = actorFromIdentity({
+    kind: "tenant",
+    tenantId: membership.tenantId,
+    userId,
+    // `people` is tenant data the platform role cannot read: linked to the user in a later step.
+    personId: null,
+    membership: {
+      tenantId: membership.tenantId,
+      userId,
+      role: membership.role,
+      groupIds: [...membership.groupIds],
+      wsRoles: [...membership.wsRoles],
+      teamIds: [...membership.teamIds],
+      roomIds: [...membership.roomIds],
+      // HR categories need the tenant's `hr_categories` to split confidential ones: none until then.
+      hrCategoryIds: [],
+      active: true,
+      invitedAt: null,
+      createdAt: new Date(0).toISOString(),
+    },
+    teamMembers: [],
+    directReportPersonIds: [],
+    hrCategories: [],
+  });
+  return { actor, mfaRequired, tenantId: membership.tenantId };
+}
+
+/** The actor of a verified Supabase session: anonymous without an account or the required `aal2`. */
+export async function resolveSessionActor(session: SupabaseSession | null): Promise<Actor> {
+  if (session === null) return ANONYMOUS;
+  const account = await accountForSupabaseUser(session.userId);
+  if (account === null) return ANONYMOUS;
+  if (account.mfaRequired && session.level !== "aal2") return ANONYMOUS;
+  return account.actor;
+}
+
+const realActor = cache(async (): Promise<Actor> => {
+  try {
+    const { getSupabaseSession } = await import("@/server/supabase-auth");
+    return await resolveSessionActor(await getSupabaseSession());
+  } catch {
+    return ANONYMOUS; // a failing lookup grants nothing
+  }
+});
+
 const defaultResolver: ActorResolver = async () => {
   const demo = await getDemoState();
-  if (demo === null) return ANONYMOUS;
+  if (demo === null) return supabaseAuthConfigured() ? realActor() : ANONYMOUS;
   const { persona, contextId } = demo.selection;
   if (persona === "uzemelteto") return DEMO_OPERATOR;
   return actorFromIdentity(demoIdentity(demo.sessionId, persona, contextId));
@@ -147,7 +229,13 @@ export type RequestContext =
 export async function getRequestContext(): Promise<RequestContext> {
   // A generated demo site is one virtual church (no tenant row).
   if (await getDraftSite()) return { tenantId: DRAFT_TENANT_ID };
-  return requestContextFrom(await getDemoState());
+  const demo = await getDemoState();
+  if (demo === null && supabaseAuthConfigured()) {
+    // Real mode: the signed-in member's church (host-based resolution, D-03, comes later).
+    const actor = await getActor();
+    if (actor.kind === "tenant") return { tenantId: actor.tenantId };
+  }
+  return requestContextFrom(demo);
 }
 
 /**

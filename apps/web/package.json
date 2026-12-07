@@ -32,6 +32,7 @@
     "@churchy/themes": "workspace:*",
     "@churchy/ui": "workspace:*",
     "@electric-sql/pglite": "0.5.16",
+    "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "^2.117.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tesseract.js-data/hun": "1.0.0",

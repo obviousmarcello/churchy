@@ -1845,5 +1845,22 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
   "statements": [
    "-- Munkatér-only plan (owner decision 2026-12-06): a base plan without a public website. IF NOT EXISTS\n-- keeps `up → down → up` working: PostgreSQL cannot drop an enum value, see the down file.\nALTER TYPE \"public\".\"plan_key\" ADD VALUE IF NOT EXISTS 'munkater' BEFORE 'ws_s50';"
   ]
+ },
+ {
+  "tag": "0032_platform_operators",
+  "statements": [
+   "CREATE TABLE \"platform_operators\" (\n\t\"user_id\" uuid PRIMARY KEY NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL\n);",
+   "ALTER TABLE \"platform_operators\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"platform_operators\" FORCE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"platform_operators\" ADD CONSTRAINT \"platform_operators_user_id_profiles_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"profiles\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "-- Real sign-in (SDD §10, §13). Hand-extended after `drizzle-kit generate`; down: migrations/down/0032_platform_operators.sql.\n--\n-- platform_operators: platform-only, read by the platform role (the session resolver asks \"is this\n-- Supabase user an operator?\"). No grant to churchy_app / churchy_music / anon / authenticated. Rows\n-- are inserted by hand (SQL) by whoever runs the deployment; there is no self-service.\nGRANT SELECT ON TABLE \"platform_operators\" TO churchy_platform;",
+   "CREATE POLICY \"platform_read\" ON \"platform_operators\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (true);",
+   "-- The session resolver also finds the signed-in person's active church membership before it knows\n-- the church (the tenant context comes FROM the membership). So the platform role may read the\n-- columns of ACTIVE `memberships` rows that decide the actor, nothing else (it already may INSERT one).\nGRANT SELECT (\"tenant_id\", \"user_id\", \"role\", \"group_ids\", \"ws_roles\", \"team_ids\", \"room_ids\", \"hr_category_ids\", \"active\") ON TABLE \"memberships\" TO churchy_platform;",
+   "CREATE POLICY \"platform_read\" ON \"memberships\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (\"active\");",
+   "-- A Supabase Auth user (created by an admin invitation, never by self-signup) gets its profile row.\n-- The function runs as the migration role (it must write `profiles` from the auth schema's context);\n-- nobody has EXECUTE, it is only reachable as a trigger. The trigger exists only where `auth.users`\n-- does: on a plain Postgres without the auth stub the migration still applies.\nCREATE SCHEMA IF NOT EXISTS app;",
+   "CREATE OR REPLACE FUNCTION app.handle_new_auth_user()\n RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''\nAS $function$\nbegin\n  insert into public.profiles (id, email, name)\n  values (new.id, coalesce(new.email, ''), coalesce(nullif(split_part(coalesce(new.email, ''), '@', 1), ''), '-'))\n  on conflict (id) do nothing;\n  return new;\nend;\n$function$;",
+   "REVOKE ALL ON FUNCTION app.handle_new_auth_user() FROM PUBLIC;",
+   "DO $$\nDECLARE r text;\nBEGIN\n  IF to_regclass('auth.users') IS NOT NULL THEN\n    DROP TRIGGER IF EXISTS churchy_on_auth_user_created ON auth.users;\n    CREATE TRIGGER churchy_on_auth_user_created AFTER INSERT ON auth.users\n      FOR EACH ROW EXECUTE FUNCTION app.handle_new_auth_user();\n  END IF;\n  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP\n    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN\n      EXECUTE format('REVOKE ALL ON FUNCTION app.handle_new_auth_user() FROM %I', r);\n    END IF;\n  END LOOP;\nEND\n$$;"
+  ]
  }
 ];
