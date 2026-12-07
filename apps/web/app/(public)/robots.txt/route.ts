@@ -1,5 +1,6 @@
 import { robotsTxt, seoHeaders } from "@/lib/seo";
 import { siteIndexable } from "@/server/public-seo";
+import { publicSiteGuard } from "@/server/public-site-gate";
 import { siteOrigin } from "@/server/site-base";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
  * carries none, and the proxy skips this path.
  */
 export async function GET(): Promise<Response> {
+  const off = await publicSiteGuard();
+  if (off !== null) return off;
   return new Response(robotsTxt({ origin: await siteOrigin(), indexable: siteIndexable() }), {
     headers: seoHeaders("text/plain"),
   });

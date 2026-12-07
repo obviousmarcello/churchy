@@ -4,7 +4,14 @@ import { AddressSchema, EmailSchema, IdSchema, IsoDateTimeSchema, TextSchema } f
 import { ModuleKeySchema, WorkspaceModuleKeySchema, WsTierSchema } from "./tenants";
 
 /** Platform plan keys (SDD §19.1). */
-export const PlanKeySchema = z.enum(["ingyenes", "teljes", "ws_s50", "ws_m150", "ws_l300"]);
+export const PlanKeySchema = z.enum([
+  "ingyenes",
+  "teljes",
+  "munkater",
+  "ws_s50",
+  "ws_m150",
+  "ws_l300",
+]);
 export type PlanKey = z.infer<typeof PlanKeySchema>;
 
 /** Feature limits of a plan (SDD §19.1). Only `entitlements(tenant)` interprets them. */
@@ -15,6 +22,11 @@ export const EntitlementsSchema = z.object({
   maxEditors: z.number().int().positive().nullable(),
   modules: z.array(ModuleKeySchema),
   footerCredit: z.boolean(),
+  /**
+   * The church has a public website on Churchy. `false` (the Munkatér-only plan): the public hosts
+   * redirect to the church's own site (`siteConfig.externalSiteUrl`) and the website editing is off.
+   */
+  publicSite: z.boolean().default(true),
   workspaceAllowed: z.boolean(),
   wsTier: WsTierSchema.default("none"),
   wsModules: z.array(WorkspaceModuleKeySchema).default([]),

@@ -95,6 +95,7 @@ function ent(partial: Partial<Entitlements>): Entitlements {
     maxEditors: null,
     modules: [],
     footerCredit: false,
+    publicSite: true,
     workspaceAllowed: false,
     wsTier: "none",
     wsModules: [],
@@ -125,6 +126,20 @@ export const PLANS: Plan[] = [
       storageGb: 20,
       maxEditors: null,
       modules: ALL_MODULES,
+      workspaceAllowed: true,
+    }),
+  },
+  {
+    // Base plan without a public website (owner decision 2026-12-06): the church keeps its own
+    // site, its public hosts redirect there, and the workspace tiers S/M/L are allowed.
+    key: "munkater",
+    name: "Csak Munkatér",
+    kind: "website",
+    priceMonthly: 0,
+    priceYearly: 0,
+    entitlements: ent({
+      publicSite: false,
+      storageGb: 5,
       workspaceAllowed: true,
     }),
   },
@@ -259,6 +274,8 @@ export interface OrgBuild {
   ds: MockDataset;
   /** persona → org user id */
   personas: Record<string, string>;
+  /** persona → user id of the Munkatér-only demo church (`t-felsoliget`). */
+  munkaterOnlyPersonas: Record<string, string>;
 }
 
 /**
@@ -343,11 +360,13 @@ export function buildPlatformAndDiocese(
   );
 
   // Placeholder parishes: minimal tenants covered by the bulk deal.
+  // Felsőliget is the demo of the Munkatér-only plan: no public site, the church keeps its own.
   const placeholders: [string, string, string, number | null][] = [
     ["t-alsoliget", "alsoliget", "Alsóligeti Plébánia", 20],
     ["t-felsoliget", "felsoliget", "Felsőligeti Plébánia", null],
   ];
   for (const [id, slug, name, launched] of placeholders) {
+    const munkaterOnly = id === "t-felsoliget";
     const tenant: Tenant = {
       id,
       slug,
@@ -357,9 +376,10 @@ export function buildPlatformAndDiocese(
       siteConfig: {
         identity: { name, shortName: name.replace(" Plébánia", "") },
         denomination: "rk",
+        ...(munkaterOnly && { externalSiteUrl: "https://example.org" }),
       },
-      planKey: "teljes",
-      wsTier: "none",
+      planKey: munkaterOnly ? "munkater" : "teljes",
+      wsTier: munkaterOnly ? "m150" : "none",
       organizationId: ORG_ID,
       launchedAt: launched === null ? null : c.ago(launched, "10:00"),
       createdAt: c.ago(40, "09:00"),
@@ -367,6 +387,30 @@ export function buildPlatformAndDiocese(
     };
     ds.tenants.push(tenant);
   }
+
+  // The Munkatér-only demo church has one fictitious owner, so it can be signed in to and shown.
+  const munkaterOwnerEmail = "tulajdonos.felsoliget@pelda.hu";
+  emails.add(munkaterOwnerEmail);
+  ds.users.push({
+    id: "u-felsoliget-tulajdonos",
+    email: munkaterOwnerEmail,
+    name: "Gulyás Emese",
+    twoFactorEnabled: true,
+    lastLoginAt: c.ago(2, "08:10"),
+  });
+  ds.memberships.push({
+    tenantId: "t-felsoliget",
+    userId: "u-felsoliget-tulajdonos",
+    role: "owner",
+    groupIds: [],
+    wsRoles: ["employee"],
+    teamIds: [],
+    roomIds: [],
+    hrCategoryIds: [],
+    active: true,
+    invitedAt: c.ago(30, "09:00"),
+    createdAt: c.ago(30, "09:00"),
+  });
 
   // Links and delegations.
   ds.orgLinks.push(
@@ -438,7 +482,7 @@ export function buildPlatformAndDiocese(
     sub("sub-org-szenttivadar", "teljes", rk.tenantId),
     sub("sub-org-szenttivadar-ws", "ws_m150", rk.tenantId),
     sub("sub-org-alsoliget", "teljes", "t-alsoliget"),
-    sub("sub-org-felsoliget", "teljes", "t-felsoliget"),
+    sub("sub-org-felsoliget", "ws_m150", "t-felsoliget"),
   );
   ds.invoices.push(
     {
@@ -474,5 +518,6 @@ export function buildPlatformAndDiocese(
       egyhazmegyeiUgyintezo: "u-org-ugyintezo",
       orgBizalmas: "u-org-bizalmas",
     },
+    munkaterOnlyPersonas: { tulajdonos: "u-felsoliget-tulajdonos" },
   };
 }

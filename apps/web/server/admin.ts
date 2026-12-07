@@ -4,7 +4,13 @@ import type { Ctx } from "@churchy/contracts";
 import { buildAppNav, type AppArea } from "@/lib/app-nav";
 import { filterNav, type PermissionNavItem } from "@/lib/permissions/nav";
 import { getT } from "@/i18n/server";
-import { moduleNavGate, moduleOnFor, type AnyModuleKey } from "@/server/modules";
+import { getRequestEntitlements } from "@/server/entitlements";
+import {
+  entitlementNavGate,
+  moduleNavGate,
+  moduleOnFor,
+  type AnyModuleKey,
+} from "@/server/modules";
 import { getActor, getRequestContext } from "@/server/session";
 
 /**
@@ -14,27 +20,29 @@ import { getActor, getRequestContext } from "@/server/session";
 
 /** The admin sections the current actor may open, in `buildAppNav()` order. */
 export const getAdminSections = cache(async (): Promise<readonly PermissionNavItem[]> => {
-  const [actor, ctx, nav, isModuleEnabled] = await Promise.all([
+  const [actor, ctx, nav, isModuleEnabled, hasEntitlement] = await Promise.all([
     getActor(),
     getRequestContext(),
     getT("common.nav"),
     moduleNavGate(),
+    entitlementNavGate(),
   ]);
   const area: AppArea = "admin";
   // Sections of a module that is off (switch or plan) are not listed (D-25); *Modulok* itself has
   // no module, so the editor can always switch them back on.
   return (
-    filterNav(buildAppNav(nav), actor, { ...ctx, isModuleEnabled }).find((i) => i.id === area)
-      ?.children ?? []
+    filterNav(buildAppNav(nav), actor, { ...ctx, isModuleEnabled, hasEntitlement }).find(
+      (i) => i.id === area,
+    )?.children ?? []
   );
 });
 
-/** The module an admin section belongs to (`module` of its `buildAppNav()` item), if any. */
-function moduleOfSection(id: string): AnyModuleKey | undefined {
+/** The `buildAppNav()` item of an admin section (its module and entitlement gates), if any. */
+function itemOfSection(id: string): PermissionNavItem | undefined {
   // Section ids of the website-editing area are distinct from the workspace's (`adminRooms`).
   for (const area of buildAppNav((key) => key)) {
     const item = area.children?.find((c) => c.id === id);
-    if (item !== undefined) return item.module as AnyModuleKey | undefined;
+    if (item !== undefined) return item;
   }
   return undefined;
 }
@@ -44,8 +52,13 @@ function moduleOfSection(id: string): AnyModuleKey | undefined {
  * is off is a 404 (the route must not work, not only be hidden); `can()` decides the rest.
  */
 export async function canOpenAdminSection(id: string): Promise<boolean> {
-  const moduleKey = moduleOfSection(id);
+  const item = itemOfSection(id);
+  const moduleKey = item?.module as AnyModuleKey | undefined;
   if (moduleKey !== undefined && !(await moduleOnFor(moduleKey))) notFound();
+  // Website editing of a church without a public site (Munkatér-only plan) is a 404, not a notice.
+  if (item?.entitlement === "publicSite" && !(await getRequestEntitlements()).publicSite) {
+    notFound();
+  }
   return (await getAdminSections()).some((s) => s.id === id);
 }
 

@@ -212,6 +212,7 @@ describe("migrations", () => {
       "0028_site_media",
       "0029_site_build_public",
       "0030_platform_tenant_billing",
+      "0031_plan_munkater",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);

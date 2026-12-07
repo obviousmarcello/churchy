@@ -7,6 +7,7 @@ import { getT } from "@/i18n/server";
 import { ONBOARDING_STEPS, type DashboardWarning } from "@/lib/admin/warnings";
 import { getAdminSections } from "@/server/admin";
 import { loadDashboard, type DraftRow, type UpcomingEvent } from "@/server/admin-dashboard";
+import { requireWebsiteEditing } from "@/server/public-site-gate";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("admin.dashboard"), getT("common")]);
@@ -34,6 +35,7 @@ const WARNING_ACTION: Record<DashboardWarning["kind"], string> = {
 
 /** *Vezérlőpult* — drafts, upcoming events, quick actions, warnings and new requests. */
 export default async function AdminDashboardPage() {
+  await requireWebsiteEditing();
   const [t, data, sections] = await Promise.all([
     getT("admin.dashboard"),
     loadDashboard(),

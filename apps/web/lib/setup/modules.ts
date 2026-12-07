@@ -76,6 +76,23 @@ export function toggleModule(
   return { ...selection, [id]: !selection[id] };
 }
 
+/**
+ * The first choice of the wizard: a full Churchy website with the workspace, or only the workspace
+ * (Munkatér) while the church keeps its own website (owner decision 2026-12-06).
+ */
+export type SetupMode = "full" | "munkaterOnly";
+export const SETUP_MODES: readonly SetupMode[] = ["full", "munkaterOnly"];
+export const DEFAULT_SETUP_MODE: SetupMode = "full";
+
+/**
+ * The platform plan the choice selects (`plans.key`; a plan choice is data, it never gates a
+ * feature: `entitlements()` does). Phase A stores nothing yet; the backend slice applies it with
+ * `applyPlanChoice()`.
+ */
+export function setupPlanKey(mode: SetupMode): "teljes" | "munkater" {
+  return mode === "munkaterOnly" ? "munkater" : "teljes";
+}
+
 /** The `workspaceModules` override the selection stands for. */
 export function workspaceModuleFlags(
   selection: ModuleSelection,

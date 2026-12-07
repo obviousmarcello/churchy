@@ -19,6 +19,7 @@ import {
 import { getT } from "@/i18n/server";
 import { getRequestRepositories } from "@/server/repositories";
 import { getAdminCtx } from "@/server/admin";
+import { requireWebsiteEditing } from "@/server/public-site-gate";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("admin.appearance.terms"), getT("common")]);
@@ -33,6 +34,7 @@ const ROUTED = new Set<string>([
 
 /** *Felekezet és kifejezések* (D-23): preset choice with diff preview, term overrides with preview. */
 export default async function TermsPage() {
+  await requireWebsiteEditing();
   const t = await getT("admin.appearance.terms");
   const { tenants } = await getRequestRepositories();
   const tenant = await tenants.current(await getAdminCtx());

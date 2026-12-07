@@ -60,7 +60,7 @@ export default async function Page() {
   const mayChange =
     !ent.coveredByDeal &&
     (await canServer("site.domain.manage", { tenantId: context.tenantId ?? "" }));
-  const websiteRows = websiteModuleRows(config?.modules ?? {}, ent);
+  const websiteRows = ent.publicSite ? websiteModuleRows(config?.modules ?? {}, ent) : [];
   const wsRows = workspaceModuleRows(ent, tenant?.siteConfig.workspaceModules);
   const upgradeHint = (key: "storage" | "editors" | "workspace") => (
     <Link href="#plans" className="font-semibold text-primary underline">
@@ -96,7 +96,13 @@ export default async function Page() {
           </span>
         </p>
         <ul className="flex flex-col gap-1 text-fs-2">
-          {plan.kind === "website" ? (
+          {plan.kind === "website" && !e.publicSite ? (
+            <>
+              <li>{t("catalog.noPublicSite")}</li>
+              <li>{t("catalog.ownSiteKept")}</li>
+              <li>{t("catalog.workspaceTiers")}</li>
+            </>
+          ) : plan.kind === "website" ? (
             <>
               <li>{t("catalog.storage", { gb: e.storageGb })}</li>
               <li>
@@ -183,34 +189,45 @@ export default async function Page() {
         <h2 id="limits-h" className="text-fs-5 font-semibold">
           {t("limits.title")}
         </h2>
-        <Meter
-          label={t("limits.storage")}
-          status={view.storage}
-          text={t("limits.storageUsed", { used: gb(view.storage.used), cap: gb(ent.storageGb) })}
-        />
-        {view.storage.level === "warning" || view.storage.level === "full" ? (
-          <Alert
-            tone={view.storage.level === "full" ? "danger" : "warning"}
-            title={t(`limits.storageAlert.${view.storage.level}`)}
-            action={upgradeHint("storage")}
-          />
-        ) : null}
-        <Meter
-          label={t("limits.editors")}
-          status={view.editors}
-          text={
-            ent.maxEditors === null
-              ? t("limits.editorsUnlimited", { used: view.editors.used })
-              : t("limits.editorsUsed", { used: view.editors.used, cap: ent.maxEditors })
-          }
-        />
-        {view.editors.level === "warning" || view.editors.level === "full" ? (
-          <Alert
-            tone={view.editors.level === "full" ? "danger" : "warning"}
-            title={t(`limits.editorsAlert.${view.editors.level}`)}
-            action={upgradeHint("editors")}
-          />
-        ) : null}
+        {ent.publicSite ? (
+          <>
+            <Meter
+              label={t("limits.storage")}
+              status={view.storage}
+              text={t("limits.storageUsed", {
+                used: gb(view.storage.used),
+                cap: gb(ent.storageGb),
+              })}
+            />
+            {view.storage.level === "warning" || view.storage.level === "full" ? (
+              <Alert
+                tone={view.storage.level === "full" ? "danger" : "warning"}
+                title={t(`limits.storageAlert.${view.storage.level}`)}
+                action={upgradeHint("storage")}
+              />
+            ) : null}
+            <Meter
+              label={t("limits.editors")}
+              status={view.editors}
+              text={
+                ent.maxEditors === null
+                  ? t("limits.editorsUnlimited", { used: view.editors.used })
+                  : t("limits.editorsUsed", { used: view.editors.used, cap: ent.maxEditors })
+              }
+            />
+            {view.editors.level === "warning" || view.editors.level === "full" ? (
+              <Alert
+                tone={view.editors.level === "full" ? "danger" : "warning"}
+                title={t(`limits.editorsAlert.${view.editors.level}`)}
+                action={upgradeHint("editors")}
+              />
+            ) : null}
+          </>
+        ) : (
+          <p className="text-muted" data-testid="plan-no-public-site">
+            {t("limits.noPublicSite")}
+          </p>
+        )}
         {view.workspaceUsers.level === "disabled" ? (
           <p className="text-muted">{t("limits.noWorkspace")}</p>
         ) : (
@@ -246,25 +263,27 @@ export default async function Page() {
             ) : null}
           </>
         )}
-        <ul className="flex flex-col gap-2" data-testid="plan-features">
-          <li className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">{t("features.domain")}</span>
-            {ent.customDomain ? (
-              <StatusPill status="success">{t("features.included")}</StatusPill>
-            ) : (
-              <>
-                <StatusPill status="warning">{t("features.notIncluded")}</StatusPill>
-                <span className="text-fs-2 text-muted">{t("features.domainUpgrade")}</span>
-              </>
-            )}
-          </li>
-          <li className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">{t("features.credit")}</span>
-            <StatusPill status={ent.footerCredit ? "neutral" : "success"}>
-              {ent.footerCredit ? t("features.creditShown") : t("features.creditHidden")}
-            </StatusPill>
-          </li>
-        </ul>
+        {ent.publicSite ? (
+          <ul className="flex flex-col gap-2" data-testid="plan-features">
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold">{t("features.domain")}</span>
+              {ent.customDomain ? (
+                <StatusPill status="success">{t("features.included")}</StatusPill>
+              ) : (
+                <>
+                  <StatusPill status="warning">{t("features.notIncluded")}</StatusPill>
+                  <span className="text-fs-2 text-muted">{t("features.domainUpgrade")}</span>
+                </>
+              )}
+            </li>
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold">{t("features.credit")}</span>
+              <StatusPill status={ent.footerCredit ? "neutral" : "success"}>
+                {ent.footerCredit ? t("features.creditShown") : t("features.creditHidden")}
+              </StatusPill>
+            </li>
+          </ul>
+        ) : null}
       </section>
 
       <section aria-labelledby="avail-h" className="flex flex-col gap-3" data-testid="plan-modules">

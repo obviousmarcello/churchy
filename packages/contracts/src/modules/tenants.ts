@@ -243,6 +243,17 @@ export type SiteConfig = z.infer<typeof SiteConfigSchema>;
  * What a tenant stores: overrides only (SDD §5.1). Each section is optional and shallow-partial;
  * `effectiveConfig = deepMerge(platformDefaults, preset, overrides)` lives in `packages/presets`.
  */
+/** https only, no credentials, at most 300 characters (the redirect target of a Munkatér-only church). */
+export const ExternalSiteUrlSchema = z
+  .url({ protocol: /^https$/ })
+  .max(300)
+  .refine((v) => {
+    // Runs even when the format check failed, so it must not throw.
+    if (!URL.canParse(v)) return false;
+    const u = new URL(v);
+    return u.username === "" && u.password === "";
+  });
+
 export const SiteConfigOverridesSchema = z.object({
   identity: SiteIdentitySchema.partial().optional(),
   denomination: DenominationSchema.optional(),
@@ -250,6 +261,8 @@ export const SiteConfigOverridesSchema = z.object({
   theme: SiteThemeSchema.partial().optional(),
   modules: z.partialRecord(ModuleKeySchema, z.boolean()).optional(),
   workspaceModules: z.partialRecord(WorkspaceModuleKeySchema, z.boolean()).optional(),
+  /** The church's own website (Munkatér-only plan): public hosts redirect there. */
+  externalSiteUrl: ExternalSiteUrlSchema.optional(),
   navigation: z.array(NavItemSchema).max(12).optional(),
   home: z.array(HomeSectionSchema).optional(),
   footer: SiteConfigSchema.shape.footer.partial().optional(),

@@ -52,6 +52,7 @@ function plan(
       maxEditors: monthly > 0 ? null : 2,
       modules: WEBSITE_MODULES,
       footerCredit: monthly === 0,
+      publicSite: true,
       workspaceAllowed: kind === "workspace" || monthly > 0,
       wsTier: "none",
       wsModules: [],

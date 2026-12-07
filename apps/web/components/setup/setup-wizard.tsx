@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IMPORT_STAGES, parseImportUrl, type ImportResult } from "@churchy/contracts";
-import { Alert, Button, Input, cn } from "@churchy/ui";
+import { Alert, Button, Fieldset, Input, Radio, cn } from "@churchy/ui";
 import { useT } from "@/i18n/client";
 import { draftFromResult, type SetupDraft } from "@/lib/setup/draft";
 import { pruneInvites, type Invite, type SetupSettings } from "@/lib/setup/invites";
+import { parseExternalSiteUrl } from "@/lib/public-site-redirect";
 import {
+  DEFAULT_SETUP_MODE,
   DEFAULT_SETUP_PLAN,
   defaultSelection,
   setupEntitlements,
+  setupPlanKey,
   type ModuleSelection,
+  type SetupMode,
 } from "@/lib/setup/modules";
 import {
   INITIAL_PROGRESS,
@@ -57,6 +61,10 @@ export function SetupWizard({
   const [address, setAddress] = useState(initialAddress);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [draft, setDraft] = useState<SetupDraft | null>(null);
+  // The first choice: a full website with the workspace, or only the workspace (own website kept).
+  const [mode, setMode] = useState<SetupMode>(DEFAULT_SETUP_MODE);
+  const [externalUrl, setExternalUrl] = useState("");
+  const [externalUrlError, setExternalUrlError] = useState<string | undefined>(undefined);
   const plan = DEFAULT_SETUP_PLAN;
   const [modules, setModules] = useState<ModuleSelection>(() =>
     defaultSelection(setupEntitlements(plan)),
@@ -127,14 +135,39 @@ export function SetupWizard({
     setStep("review");
   }
 
-  const index = STEPS.indexOf(step);
+  // Without a Churchy website there is no draft to review.
+  const steps: readonly Step[] =
+    mode === "munkaterOnly" ? STEPS.filter((id) => id !== "review") : STEPS;
+  const index = steps.indexOf(step);
+
+  function continueMunkaterOnly() {
+    const parsed = parseExternalSiteUrl(externalUrl);
+    if (!parsed.ok || parsed.url === null) {
+      setExternalUrlError(t("munkaterOnly.invalid"));
+      return;
+    }
+    setExternalUrl(parsed.url);
+    setExternalUrlError(undefined);
+    setStep("modules");
+  }
   const progress = phase.kind === "running" || phase.kind === "ready" ? phase.progress : null;
 
   return (
-    <div className="grid gap-8" data-testid="setup-wizard" data-step={step}>
+    <div
+      className="grid gap-8"
+      data-testid="setup-wizard"
+      data-step={step}
+      data-mode={mode}
+      data-plan={setupPlanKey(mode)}
+    >
       <nav aria-label={t("steps.label")}>
-        <ol className="grid list-none grid-cols-5 gap-2 p-0">
-          {STEPS.map((id, i) => (
+        <ol
+          className={cn(
+            "grid list-none gap-2 p-0",
+            steps.length === 4 ? "grid-cols-4" : "grid-cols-5",
+          )}
+        >
+          {steps.map((id, i) => (
             <li
               key={id}
               data-step-id={id}
@@ -160,7 +193,7 @@ export function SetupWizard({
           ))}
         </ol>
         <p className="mt-3 mb-0 text-fs-3 font-semibold sm:hidden" aria-hidden="true">
-          {t(`steps.${STEPS[index]!}`)}
+          {t(`steps.${steps[index]!}`)}
         </p>
       </nav>
 
@@ -175,6 +208,62 @@ export function SetupWizard({
       ) : null}
 
       {step === "site" ? (
+        <Fieldset legend={t("mode.legend")} description={t("mode.description")}>
+          <Radio
+            name="setup-mode"
+            label={t("mode.full")}
+            checked={mode === "full"}
+            onChange={() => setMode("full")}
+            data-testid="mode-full"
+          />
+          <Radio
+            name="setup-mode"
+            label={t("mode.munkaterOnly")}
+            checked={mode === "munkaterOnly"}
+            onChange={() => setMode("munkaterOnly")}
+            data-testid="mode-munkater-only"
+          />
+        </Fieldset>
+      ) : null}
+
+      {step === "site" && mode === "munkaterOnly" ? (
+        <form
+          className="grid max-w-2xl gap-5"
+          noValidate
+          data-testid="munkater-only-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            continueMunkaterOnly();
+          }}
+        >
+          <h2 className="m-0 text-fs-6 font-semibold tracking-[-0.01em]">
+            {t("munkaterOnly.heading")}
+          </h2>
+          <p className="max-w-prose text-fs-4 text-muted">{t("munkaterOnly.lead")}</p>
+          <Input
+            label={t("munkaterOnly.address")}
+            help={t("munkaterOnly.addressHelp")}
+            placeholder={t("munkaterOnly.addressPlaceholder")}
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            value={externalUrl}
+            error={externalUrlError}
+            onChange={(e) => {
+              setExternalUrl(e.target.value);
+              setExternalUrlError(undefined);
+            }}
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" size="lg" data-testid="munkater-only-next">
+              {t("munkaterOnly.next")}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+
+      {step === "site" && mode === "full" ? (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center">
           <form
             className="grid gap-5"
@@ -265,7 +354,7 @@ export function SetupWizard({
             setModules(next);
             setInvites((list) => pruneInvites(list, next));
           }}
-          onBack={() => setStep("review")}
+          onBack={() => setStep(mode === "munkaterOnly" ? "site" : "review")}
           onNext={() => setStep("invites")}
         />
       ) : null}
@@ -282,9 +371,15 @@ export function SetupWizard({
         />
       ) : null}
 
-      {step === "done" && draft ? (
+      {step === "done" && (mode === "munkaterOnly" || draft) ? (
         <DoneStep
-          outcome={{ draft, modules, invites, settings }}
+          outcome={{
+            draft: mode === "munkaterOnly" ? null : draft,
+            externalSiteUrl: mode === "munkaterOnly" ? externalUrl : null,
+            modules,
+            invites,
+            settings,
+          }}
           {...(exampleSiteHref ? { siteHref: exampleSiteHref } : {})}
         />
       ) : null}

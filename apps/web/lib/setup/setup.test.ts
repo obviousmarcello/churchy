@@ -12,9 +12,11 @@ import {
 } from "./draft";
 import { addInvite, availableRoles, pruneInvites } from "./invites";
 import {
+  DEFAULT_SETUP_MODE,
   SETUP_MODULES,
   defaultSelection,
   setupEntitlements,
+  setupPlanKey,
   toggleModule,
   workspaceModuleFlags,
 } from "./modules";
@@ -167,6 +169,37 @@ describe("checklist", () => {
     expect(by.schedule).toBe(false);
     expect(checklistProgress(items).total).toBe(9);
     for (const i of items) expect(i.href.startsWith("/")).toBe(true);
+  });
+
+  it("Munkatér-only: no website to finish, the church's own address and the sign-in link instead", () => {
+    const modules = defaultSelection(setupEntitlements("munkater"));
+    const settings = { notifyEmail: "", comingSoon: true, weeklyReminder: true };
+    const items = buildChecklist({
+      draft: null,
+      externalSiteUrl: null,
+      modules,
+      invites: [],
+      settings,
+    });
+    expect(items.map((i) => i.id)).toEqual(["externalSite", "login", "users", "workspace"]);
+    expect(items.find((i) => i.id === "externalSite")?.done).toBe(false);
+    const given = buildChecklist({
+      draft: null,
+      externalSiteUrl: "https://example.org",
+      modules,
+      invites: [],
+      settings,
+    });
+    expect(given.find((i) => i.id === "externalSite")?.done).toBe(true);
+    for (const i of given) expect(i.href.startsWith("/munkater")).toBe(true);
+  });
+});
+
+describe("setup mode", () => {
+  it("full website selects the Teljes plan, only Munkatér the Munkatér-only plan", () => {
+    expect(setupPlanKey("full")).toBe("teljes");
+    expect(setupPlanKey("munkaterOnly")).toBe("munkater");
+    expect(DEFAULT_SETUP_MODE).toBe("full");
   });
 });
 

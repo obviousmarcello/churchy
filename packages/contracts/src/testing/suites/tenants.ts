@@ -90,6 +90,32 @@ export const tenantsContract = defineContractSuite("tenants", (t) => {
     expect((await t.repo.current(t.ctx.a))?.siteConfig.workspaceModules).toBeUndefined();
   });
 
+  it("stores the church's own website address (https only) and reads it back", async () => {
+    const saved = await t.repo.updateSiteConfig(t.ctx.a, {
+      externalSiteUrl: "https://example.org",
+    });
+    expect(saved.siteConfig.externalSiteUrl).toBe("https://example.org");
+    expect((await t.repo.current(t.ctx.a))?.siteConfig.externalSiteUrl).toBe("https://example.org");
+    // The anonymous public host reads it to redirect; another church has none.
+    expect((await t.repo.current(t.ctx.anonA))?.siteConfig.externalSiteUrl).toBe(
+      "https://example.org",
+    );
+    expect((await t.repo.current(t.ctx.b))?.siteConfig.externalSiteUrl).toBeUndefined();
+    for (const bad of [
+      "http://example.org",
+      "javascript:alert(1)",
+      "https://user:secret@example.org",
+      "example.org",
+    ]) {
+      await expectContractError(
+        t.repo.updateSiteConfig(t.ctx.a, { externalSiteUrl: bad }),
+        "VALIDATION",
+      );
+    }
+    expect((await t.repo.current(t.ctx.a))?.siteConfig.externalSiteUrl).toBe("https://example.org");
+    await t.repo.updateSiteConfig(t.ctx.a, {});
+  });
+
   it("keeps the stored switch of a module that is not in the plan", async () => {
     const billing = t.need("billing");
     const before = await billing.getEntitlementSources(t.ctx.a);

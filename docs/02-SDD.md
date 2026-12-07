@@ -112,6 +112,8 @@ request.host
   └─ unknown                        → 404 "Ez az oldal nem található"
 ```
 
+**Public host of a church without a public site** (plan `munkater`, §19.1): every request (pages, feeds, sitemap, robots, forms) answers 302 to `externalSiteUrl`, or a bare 404 without one; decided in `proxy.ts` (host → plan and address, cached 60 s) with the same check as a second line in the public layout, route handlers and `publicAction()`. No cookie is set.
+
 Consequences: public hosts set **no cookies at all** (C-04 is enforced by construction); sessions live only on `*.churchy.hu` with host-only cookies; the neutral domain carries no product branding. The neutral domain name is a business decision (to be registered before M0 ends); it is a single configuration value (`PUBLIC_BASE_DOMAIN`).
 
 Implemented in Next.js middleware: host → `tenantId` lookup (cached in-memory LRU, 60 s TTL, invalidated on domain change). The tenant id is placed in a request header consumed by server components and route handlers.
@@ -673,9 +675,10 @@ flowchart LR
 
 ### 19.1 Plans & entitlements
 
-- `plans` (platform-defined): `key (ingyenes / teljes / ws_s50 / ws_m150 / ws_l300), name, price_monthly, price_yearly, entitlements jsonb`.
+- `plans` (platform-defined): `key (ingyenes / teljes / munkater / ws_s50 / ws_m150 / ws_l300), name, price_monthly, price_yearly, entitlements jsonb`.
 - `entitlements` example: `{ customDomain: false, storageGb: 1, maxEditors: 3, modules: [...core], footerCredit: true, workspaceAllowed: false }`.
 - One `entitlements(tenant)` function merges the tenant's active plan + add-ons (+ diocesan deal overrides) and is the **only** place features are checked: module registry (§5.5), domain settings, media upload quota, user invitations, workspace tiers (§20.1).
+- `munkater` (*Csak Munkatér*) is a website-less base plan: `publicSite: false`, no website modules, `workspaceAllowed: true`. Entitlement flag `publicSite` gates website editing (nav `entitlement`, `canOpenAdminSection()` and `requireWebsiteEditing()` answer 404) and the public host. The church's own site is `tenants.site_config.externalSiteUrl` (https only, Zod). Migration 0031 adds the enum value.
 - Downgrade (e.g. unpaid → *Ingyenes*): paid-only modules are hidden (content kept), custom domain redirects to the neutral address, uploads blocked above quota — nothing is deleted.
 
 ### 19.2 Billing & invoicing
@@ -708,6 +711,8 @@ Flows:
 ## 20. Workspace overview
 
 ### 20.1 Placement
+
+The workspace tiers S/M/L are allowed by `workspaceAllowed`, which both `teljes` and `munkater` grant; a church on `munkater` uses only the workspace (§19.1).
 
 - Same Next.js app, same tenant resolution (§4) and same login, at **`https://<slug>.churchy.hu/munkater`** (app domain). The website CMS (formerly `/admin`) is the *Weboldal* section (`/munkater/weboldal`) and the church settings are the *Beállítások* section (`/munkater/beallitasok`) inside it for users with website roles (§11.1 has the route map).
 - Workspace modules are tenant-level flags (plan-dependent), parallel to the website modules in §5.5:

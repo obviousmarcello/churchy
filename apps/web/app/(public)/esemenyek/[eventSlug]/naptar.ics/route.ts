@@ -8,6 +8,7 @@ import {
   getPublicTenantName,
 } from "@/server/public-events";
 import { getEnabledPublicModules } from "@/server/plans";
+import { publicSiteGuard } from "@/server/public-site-gate";
 import { siteOrigin } from "@/server/site-base";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,8 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ eventSlug: string }> },
 ): Promise<Response> {
+  const off = await publicSiteGuard();
+  if (off !== null) return off;
   const { eventSlug } = await params;
   // Part of the events module (switch and plan, D-25).
   if (!(await getEnabledPublicModules()).has("events")) {

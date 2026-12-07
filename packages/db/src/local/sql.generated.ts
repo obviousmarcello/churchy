@@ -1839,5 +1839,11 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
    "GRANT SELECT ON TABLE \"invoices\" TO churchy_platform;",
    "CREATE POLICY \"platform_read\" ON \"invoices\" AS PERMISSIVE FOR SELECT TO churchy_platform\n  USING (EXISTS (SELECT 1 FROM public.billing_accounts a WHERE a.id = \"billing_account_id\"));"
   ]
+ },
+ {
+  "tag": "0031_plan_munkater",
+  "statements": [
+   "-- Munkatér-only plan (owner decision 2026-12-06): a base plan without a public website. IF NOT EXISTS\n-- keeps `up → down → up` working: PostgreSQL cannot drop an enum value, see the down file.\nALTER TYPE \"public\".\"plan_key\" ADD VALUE IF NOT EXISTS 'munkater' BEFORE 'ws_s50';"
+  ]
  }
 ];

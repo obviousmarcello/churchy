@@ -63,7 +63,8 @@
         "hrConfidential": "Bizalmas ügyek",
         "docs": "Dokumentumok",
         "board": "Belső hírek",
-        "rota": "{serviceRota.nom}"
+        "rota": "{serviceRota.nom}",
+        "externalSite": "Saját weboldal és belépés"
       },
       "contact": "{contactPage.nom}"
     },
@@ -3036,17 +3037,42 @@
             "launch": {
               "title": "Oldal élesítése",
               "help": "Amíg nincs élesítve, a látogatók a „Hamarosan” oldalt látják."
+            },
+            "externalSite": {
+              "title": "A saját weboldal címe",
+              "help": "Ide irányít át a nyilvános címed."
+            },
+            "login": {
+              "title": "Belépési hivatkozás a weboldalra",
+              "help": "Másold ki a hivatkozást vagy a gombot, és tedd ki a saját weboldaladra."
             }
           }
         },
         "openAdmin": "Tovább a Munkatérbe",
         "demoNote": "Bemutató: a vázlat még nem kerül mentésre, a Munkatér a bemutató saját mintaadatait mutatja.",
         "viewSite": "Weboldal megtekintése",
-        "viewSiteHint": "Megnézheted, hogyan néz ki egy kész példa-oldal."
+        "viewSiteHint": "Megnézheted, hogyan néz ki egy kész példa-oldal.",
+        "titleMunkaterOnly": "Az első beállítás kész",
+        "leadMunkaterOnly": "A Munkatér használatra kész. A hátralévő lépéseket az alábbi ellenőrzőlistán követheted."
       },
       "preview": {
         "caption": "Az új oldal előnézete",
         "photoMark": "Fotó"
+      },
+      "mode": {
+        "legend": "Mit szeretnél használni?",
+        "description": "Ezt később a Csomag oldalon bármikor megváltoztathatod.",
+        "full": "Teljes weboldal és Munkatér",
+        "munkaterOnly": "Csak a Munkatér, a saját weboldalunkat megtartjuk"
+      },
+      "munkaterOnly": {
+        "heading": "A weboldalad marad a régi helyén",
+        "lead": "Nem készítünk új weboldalt. A nyilvános címed a megadott címre irányít át, a Munkatér pedig a belépési hivatkozáson keresztül érhető el.",
+        "address": "A jelenlegi weboldal címe",
+        "addressHelp": "https:// címmel kezdődjön.",
+        "addressPlaceholder": "https://plebania.example.hu",
+        "next": "Tovább a modulokhoz",
+        "invalid": "Írj be érvényes, https:// kezdetű webcímet."
       }
     },
     "requests": {
@@ -3670,7 +3696,8 @@
           "storage": "Nagyobb tárhely a Teljes csomaggal",
           "editors": "Korlátlan szerkesztő a Teljes csomaggal",
           "workspace": "Nagyobb munkatér-csomag"
-        }
+        },
+        "noPublicSite": "A csomagban nincs Churchy weboldal, ezért tárhely- és szerkesztőkorlát sincs."
       },
       "features": {
         "domain": "Saját webcím",
@@ -3755,7 +3782,7 @@
       },
       "catalog": {
         "title": "Csomagok",
-        "lead": "A munkatér a Teljes csomaghoz választható kiegészítés. Csomagváltáskor semmilyen tartalom nem törlődik.",
+        "lead": "A munkatér a Teljes vagy a Csak Munkatér csomaghoz választható kiegészítés. Csomagváltáskor semmilyen tartalom nem törlődik.",
         "ownerOnly": "A csomagot a tulajdonos válthatja.",
         "current": "Jelenlegi csomag",
         "perMonth": "havonta",
@@ -3770,7 +3797,10 @@
         "creditNo": "Felirat nélkül",
         "wsUsers": "Legfeljebb {count} munkatér-felhasználó",
         "wsModules": "{count} munkatér modul",
-        "workspaceNeedsPaid": "A munkatér a Teljes csomaggal együtt választható."
+        "workspaceNeedsPaid": "A munkatér a Teljes vagy a Csak Munkatér csomaggal együtt választható.",
+        "noPublicSite": "Nincs Churchy weboldal, a saját weboldalad marad",
+        "ownSiteKept": "A nyilvános címed átirányít a saját weboldalad címére",
+        "workspaceTiers": "Munkatér S, M vagy L kiegészítéssel"
       },
       "change": {
         "close": "Bezárás",
@@ -3880,6 +3910,32 @@
         "doneHeading": "A(z) {number} számla fizetése megerősítve",
         "doneBody": "Ez csak bemutató: nem történt valódi fizetés, és a számla állapota sem változott.",
         "backToBilling": "Vissza a számlázáshoz"
+      }
+    },
+    "externalSite": {
+      "lead": "Add meg a saját weboldalad címét, és másold ki a Munkatér belépési hivatkozását, hogy a weboldaladra is kitehesd.",
+      "invalid": "Írj be érvényes, https:// kezdetű webcímet, felhasználónév és jelszó nélkül.",
+      "url": {
+        "title": "A saját weboldalad címe",
+        "leadPublicSite": "A csomagodban van Churchy weboldal, ezért a nyilvános címed az jeleníti meg. A megadott cím csak akkor lép életbe, ha Csak Munkatér csomagra váltasz.",
+        "leadNoPublicSite": "A csomagodban nincs Churchy weboldal: a nyilvános címed (a semleges cím és minden saját domain) átirányít erre a címre.",
+        "missingTitle": "Még nincs megadva a weboldalad címe",
+        "missingBody": "Amíg nincs cím, a nyilvános címed üres, 404-es oldalt ad. Add meg az alábbi mezőben.",
+        "label": "A weboldal címe",
+        "help": "https:// címmel kezdődjön, például https://plebania.example.hu. Üresen hagyva törlődik.",
+        "save": "Mentés"
+      },
+      "login": {
+        "title": "Belépés a Munkatérbe",
+        "lead": "Ezt a hivatkozást tedd ki a saját weboldaladra, hogy a munkatársaid egy kattintással belépjenek. Nincs benne követés és szkript.",
+        "urlLabel": "Belépési cím",
+        "linkLabel": "Egyszerű hivatkozás (HTML)",
+        "buttonLabel": "Gomb (HTML, beágyazott stílussal)",
+        "linkText": "Belépés a Munkatérbe",
+        "copy": "Másolás",
+        "copied": "Kimásoltuk.",
+        "copyFailed": "A másolás nem sikerült, jelöld ki a szöveget kézzel.",
+        "note": "A gomb kinézete a beágyazott stílusból jön, ezért a saját weboldalad stílusától függetlenül ugyanúgy jelenik meg."
       }
     }
   },

@@ -44,7 +44,8 @@ export async function getModulesView(): Promise<ModulesView | null> {
     denomination: tenant.denomination,
     siteConfig: tenant.siteConfig,
   });
-  const website = websiteModuleRows(config.modules, ent);
+  // Without a public site (Munkatér-only plan) the website modules are not listed at all, not even locked.
+  const website = ent.publicSite ? websiteModuleRows(config.modules, ent) : [];
   const workspace = workspaceModuleRows(ent, tenant.siteConfig.workspaceModules);
   const values: Record<string, string> = {};
   const fields: FieldDef[] = [];

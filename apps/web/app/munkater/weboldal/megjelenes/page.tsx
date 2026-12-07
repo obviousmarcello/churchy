@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { BrandingForm } from "@/components/appearance/branding-form";
 import { getT } from "@/i18n/server";
 import { getPublicSite } from "@/server/public-seo";
+import { requireWebsiteEditing } from "@/server/public-site-gate";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("admin.appearance.branding"), getT("common")]);
@@ -10,6 +11,7 @@ export async function generateMetadata() {
 
 /** *Arculat*: name, tagline, theme, colours, fonts, hero style and radius with a live preview. */
 export default async function BrandingPage() {
+  await requireWebsiteEditing();
   const [site, t] = await Promise.all([getPublicSite(), getT("admin.appearance.branding")]);
   if (site === null) notFound();
   const { config } = site;

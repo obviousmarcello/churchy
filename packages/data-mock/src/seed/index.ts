@@ -21,6 +21,8 @@ export const DEMO_TENANT_IDS = {
   reformed: refSpec.tenant.id,
   baptist: baptSpec.tenant.id,
   placeholderParishes: ["t-alsoliget", "t-felsoliget"],
+  /** Munkatér-only church (plan `munkater`, own website `externalSiteUrl`). */
+  munkaterOnly: "t-felsoliget",
 } as const;
 
 /** Organization id of the demo diocese. */
@@ -73,6 +75,8 @@ export function createDemoDatasetWithPersonas(now: Date): {
     },
     emails,
   );
+
+  tenants["t-felsoliget"] = platform.munkaterOnlyPersonas;
 
   for (const part of [platform.ds, rk.ds, ref.ds, bapt.ds]) mergeInto(dataset, part);
   return { dataset, personas: { tenants, org: platform.personas } };

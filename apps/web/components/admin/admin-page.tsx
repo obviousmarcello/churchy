@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Alert, ButtonLink } from "@churchy/ui";
 import { getT } from "@/i18n/server";
 import { canOpenAdminSection } from "@/server/admin";
+import { getRequestEntitlements } from "@/server/entitlements";
 
 export interface Crumb {
   /** Visible text (already translated). */
@@ -16,8 +17,12 @@ export interface Crumb {
  * current page (without `href`).
  */
 export async function AdminBreadcrumbs({ trail }: { trail: readonly Crumb[] }) {
-  const t = await getT("admin.shell");
-  const crumbs: Crumb[] = [{ label: t("dashboard"), href: "/munkater/weboldal" }, ...trail];
+  const [t, ent] = await Promise.all([getT("admin.shell"), getRequestEntitlements()]);
+  // Without a public site (Munkatér-only plan) there is no website dashboard: the trail starts at the workspace.
+  const crumbs: Crumb[] = [
+    { label: t("dashboard"), href: ent.publicSite ? "/munkater/weboldal" : "/munkater" },
+    ...trail,
+  ];
   return (
     <nav aria-label={t("breadcrumbs")} data-testid="admin-breadcrumbs">
       <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 p-0 text-fs-2 text-muted">

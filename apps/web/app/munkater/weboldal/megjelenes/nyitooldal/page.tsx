@@ -3,6 +3,7 @@ import { HomeComposer } from "@/components/appearance/home-composer";
 import { getT } from "@/i18n/server";
 import { themeFromSiteTheme } from "@/lib/site-config";
 import { getPublicSite } from "@/server/public-seo";
+import { requireWebsiteEditing } from "@/server/public-site-gate";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("admin.appearance.home"), getT("common")]);
@@ -11,6 +12,7 @@ export async function generateMetadata() {
 
 /** *Nyitóoldal*: the home composer. */
 export default async function HomeComposerPage() {
+  await requireWebsiteEditing();
   const [site, t] = await Promise.all([getPublicSite(), getT("admin.appearance.home")]);
   if (site === null) notFound();
   const { config } = site;

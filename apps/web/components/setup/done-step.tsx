@@ -19,21 +19,29 @@ export function DoneStep({
   const items = buildChecklist(outcome);
   const { done, total } = checklistProgress(items);
   const { draft, invites, settings } = outcome;
-  const flagged = flaggedKeys(draft).length;
+  const flagged = draft === null ? 0 : flaggedKeys(draft).length;
   return (
     <div className="grid gap-6" data-testid="setup-done">
       <Alert
         tone="success"
-        title={t("title", { name: draft.shortName || draft.name })}
+        title={
+          draft === null
+            ? t("titleMunkaterOnly")
+            : t("title", { name: draft.shortName || draft.name })
+        }
         role="status"
       >
-        <p>{t("lead")}</p>
+        <p>{draft === null ? t("leadMunkaterOnly") : t("lead")}</p>
       </Alert>
 
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="done-summary">
-        <Stat label={t("stats.services")} value={draft.serviceTimes.length} />
-        <Stat label={t("stats.locations")} value={draft.locations.length} />
-        <Stat label={t("stats.people")} value={includedStaff(draft).length} />
+        {draft === null ? null : (
+          <>
+            <Stat label={t("stats.services")} value={draft.serviceTimes.length} />
+            <Stat label={t("stats.locations")} value={draft.locations.length} />
+            <Stat label={t("stats.people")} value={includedStaff(draft).length} />
+          </>
+        )}
         <Stat label={t("stats.invites")} value={invites.length} />
       </dl>
 
@@ -89,16 +97,22 @@ export function DoneStep({
       </section>
 
       <p className="flex flex-wrap gap-3">
-        <ButtonLink href="/munkater/weboldal" size="lg" data-testid="open-admin">
+        <ButtonLink
+          href={draft === null ? "/munkater" : "/munkater/weboldal"}
+          size="lg"
+          data-testid="open-admin"
+        >
           {t("openAdmin")}
         </ButtonLink>
-        {siteHref ? (
+        {siteHref && draft !== null ? (
           <ButtonLink href={siteHref} size="lg" variant="outline" data-testid="view-site">
             {t("viewSite")}
           </ButtonLink>
         ) : null}
       </p>
-      {siteHref ? <p className="text-fs-2 text-muted">{t("viewSiteHint")}</p> : null}
+      {siteHref && draft !== null ? (
+        <p className="text-fs-2 text-muted">{t("viewSiteHint")}</p>
+      ) : null}
       <p className="text-fs-2 text-muted">{t("demoNote")}</p>
     </div>
   );

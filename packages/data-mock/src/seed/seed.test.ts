@@ -394,6 +394,29 @@ describe("demo dataset — volumes per church (AC1)", () => {
     });
   }
 
+  it("Felsőliget is the Munkatér-only demo church: no public site, its own website, an owner", () => {
+    const t = DS.tenants.find((x) => x.id === DEMO_TENANT_IDS.munkaterOnly)!;
+    expect(t.planKey).toBe("munkater");
+    expect(t.wsTier).toBe("m150");
+    expect(t.siteConfig.externalSiteUrl).toBe("https://example.org");
+    expect(DS.plans.find((p) => p.key === "munkater")?.entitlements).toMatchObject({
+      publicSite: false,
+      modules: [],
+      workspaceAllowed: true,
+    });
+    expect(DS.memberships.some((m) => m.tenantId === t.id && m.role === "owner" && m.active)).toBe(
+      true,
+    );
+    // The three main demo churches keep their public site.
+    for (const id of [
+      DEMO_TENANT_IDS.catholic,
+      DEMO_TENANT_IDS.reformed,
+      DEMO_TENANT_IDS.baptist,
+    ]) {
+      expect(DS.tenants.find((x) => x.id === id)?.planKey).toBe("teljes");
+    }
+  });
+
   it("the diocese, its links/delegations and the two placeholder parishes exist", () => {
     expect(DS.organizations.map((o) => o.id)).toEqual([DEMO_ORG_ID]);
     expect(
@@ -421,10 +444,11 @@ describe("demo dataset — volumes per church (AC1)", () => {
     );
   });
 
-  it("the plan catalog contains ingyenes, teljes and the workspace tiers", () => {
+  it("the plan catalog contains ingyenes, teljes, munkater and the workspace tiers", () => {
     expect(DS.plans.map((p) => p.key)).toEqual([
       "ingyenes",
       "teljes",
+      "munkater",
       "ws_s50",
       "ws_m150",
       "ws_l300",

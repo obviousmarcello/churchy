@@ -10,6 +10,8 @@ import { getDraftSite } from "@/server/draft-site";
 import { DRAFT_TENANT_ID } from "@/server/site-builder/draft-site";
 import { demoStateFrom, getDemoState, type CookieReader, type DemoState } from "@/server/demo";
 import { repositoriesForDemo } from "@/server/repositories";
+import { entitlements } from "@/lib/plans/entitlements";
+import type { PublicSiteState } from "@/lib/public-site-redirect";
 import { requestContextFrom, type RequestContext } from "@/server/session";
 
 /**
@@ -58,4 +60,21 @@ export function siteConfigForRequest(
   siteTenantId?: string,
 ): Promise<SiteConfig> {
   return siteConfigForDemo(demoStateFrom(cookie, siteTenantId));
+}
+
+/**
+ * Whether a demo church (`/demo/<slug>`) has a public site, and where its own site is, for the
+ * proxy (which answers the public host of a Munkatér-only church with a redirect). Read as an
+ * anonymous visitor; `null` for an unknown church.
+ */
+export async function publicSiteStateForRequest(
+  cookie: CookieReader,
+  siteTenantId: string,
+): Promise<PublicSiteState | null> {
+  const repos = repositoriesForDemo(demoStateFrom(cookie, siteTenantId));
+  const ctx = { tenantId: siteTenantId, actor: ANONYMOUS_ACTOR };
+  const tenant = await repos.tenants.current(ctx);
+  if (tenant === null) return null;
+  const ent = entitlements(await repos.billing.getEntitlementSources(ctx));
+  return { publicSite: ent.publicSite, externalSiteUrl: tenant.siteConfig.externalSiteUrl };
 }

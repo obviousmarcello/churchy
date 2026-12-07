@@ -25,6 +25,7 @@ const base = {
   maxEditors: null,
   modules: [],
   footerCredit: false,
+  publicSite: true,
   workspaceAllowed: false,
   wsTier: "none" as const,
   wsModules: [],
@@ -73,6 +74,14 @@ const ws: Plan = {
     maxWorkspaceUsers: 50,
   },
 };
+const munkaterOnly: Plan = {
+  key: "munkater",
+  name: "Csak Munkatér",
+  kind: "website",
+  priceMonthly: 0,
+  priceYearly: 0,
+  entitlements: { ...base, publicSite: false, storageGb: 5, workspaceAllowed: true },
+};
 const sources = (over: Partial<EntitlementSources>): EntitlementSources => ({
   websitePlan: full,
   workspacePlan: ws,
@@ -100,6 +109,21 @@ describe("entitlements()", () => {
     expect(e.workspacePlanName).toBeNull();
     expect(e.footerCredit).toBe(true);
     expect(e.maxEditors).toBe(3);
+  });
+
+  it("Munkatér-only: no public site and no website modules, but the workspace tiers are allowed", () => {
+    const e = entitlements(sources({ websitePlan: munkaterOnly }));
+    expect(e.publicSite).toBe(false);
+    expect(e.modules).toEqual([]);
+    expect(e.workspaceAllowed).toBe(true);
+    // The add-on is kept: it needs `workspaceAllowed`, not a public site.
+    expect(e).toMatchObject({ wsTier: "s50", maxWorkspaceUsers: 50 });
+    expect(e.websitePlanName).toBe("Csak Munkatér");
+  });
+
+  it("every plan with a website keeps the public site on", () => {
+    expect(entitlements(sources({})).publicSite).toBe(true);
+    expect(entitlements(sources({ websitePlan: free })).publicSite).toBe(true);
   });
 
   it("recognises a diocesan deal that covers one of the plans", () => {
@@ -134,6 +158,8 @@ describe("plan changes", () => {
     expect(planChangeFor(free)).toEqual({ planKey: "ingyenes", wsTier: "none" });
     expect(planChangeFor(full)).toEqual({ planKey: "teljes" });
     expect(planChangeFor(ws)).toEqual({ wsTier: "s50" });
+    // The Munkatér-only plan allows the workspace, so the tier stays.
+    expect(planChangeFor(munkaterOnly)).toEqual({ planKey: "munkater" });
   });
   it("tells upgrades by price", () => {
     expect(isUpgrade(full, free)).toBe(true);

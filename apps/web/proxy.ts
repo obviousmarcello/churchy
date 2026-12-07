@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { termsForSiteConfig } from "@/i18n/terms";
+import { publicSiteDecision, publicSiteResponse } from "@/lib/public-site-redirect";
 import {
   DEMO_SESSION_COOKIE,
   demoCookieOptions,
@@ -23,7 +24,7 @@ import {
 import { TERM_ROUTE_HEADER, isTermRouteCandidate, termRouteTarget } from "@/lib/term-routes";
 import { demoDirectory } from "@/server/data-adapters";
 import { allowDraftSiteRequest, loadDraftSite } from "@/server/draft-site-load";
-import { siteConfigForRequest } from "@/server/site-config";
+import { publicSiteStateForRequest, siteConfigForRequest } from "@/server/site-config";
 import { redirectForRequest } from "@/server/term-redirects";
 
 /**
@@ -45,6 +46,11 @@ import { redirectForRequest } from "@/server/term-redirects";
  *   token (headers only the proxy sets) and rewritten to the church-relative route; the repository
  *   seam (`server/draft-site.ts`) then serves the draft's own data. Never a cookie, whatever the
  *   mode; a limit of requests per visitor; a token without a live draft is a 404.
+ * - Churches without a public site (Munkatér-only plan, SDD §4.1, §19.1): every request to the
+ *   church's public host (a demo church under `/demo/<slug>`, or in production the neutral and the
+ *   custom domains) answers 302 to the church's own website, or a bare 404 without one. Pages,
+ *   feeds, sitemap and forms alike; the answer carries no cookie and is decided before the demo
+ *   session is started.
  * - Demo mode (D-92): gives every visitor a demo session id before the first render, so each
  *   visitor works on their own in-memory copy of the demo data from the first request on. The id
  *   is also put on the forwarded request, so that very request already uses it. Without demo mode
@@ -70,6 +76,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     request.headers.set(SITE_BASE_HEADER, site.base);
     request.headers.set(SITE_TENANT_HEADER, site.tenantId);
   }
+
+  const off = await publicSiteOff(request, site?.tenantId);
+  if (off !== null) return off;
 
   // Crawlers and calendar clients keep no cookies, so their feeds never start a demo session.
   let newSessionId: string | null = null;
@@ -127,6 +136,36 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     );
   }
   return response;
+}
+
+/**
+ * The answer of a church without a public site: the redirect to its own website or a bare 404, with
+ * no cookie. `null` when the request is not for the public host of such a church. A demo church is
+ * known from its path prefix; in production the host decides (platform database, cached 60 s).
+ */
+async function publicSiteOff(
+  request: NextRequest,
+  demoTenantId: string | undefined,
+): Promise<NextResponse | null> {
+  let decision = null;
+  if (demoTenantId !== undefined) {
+    const state = await publicSiteStateForRequest(
+      (name) => request.cookies.get(name)?.value,
+      demoTenantId,
+    );
+    decision = state === null ? null : publicSiteDecision(state);
+  } else if (!demoModeEnabled() && process.env["DATABASE_URL_PLATFORM"]) {
+    try {
+      const { publicHostDecision } = await import("@/server/host-resolution.public");
+      decision = await publicHostDecision(request.headers.get("host"));
+    } catch {
+      // Host resolution is best effort here: an unreachable platform database must not take the app hosts down.
+      decision = null;
+    }
+  }
+  if (decision === null || decision.kind === "serve") return null;
+  const response = publicSiteResponse(decision);
+  return new NextResponse(response.body, { status: response.status, headers: response.headers });
 }
 
 /**

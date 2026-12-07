@@ -90,3 +90,13 @@ export const tenantIfModule = (keys: AnyModuleKey | readonly AnyModuleKey[]) =>
     const { tenantId } = await getRequestContext();
     return tenantId === undefined ? null : { tenantId };
   });
+
+/**
+ * `hasEntitlement` of `filterNav()`: plan features by name (`publicSite`). Website editing hides
+ * with the Munkatér-only plan; the routes 404 through `requireWebsiteEditing()` /
+ * `canOpenAdminSection()`.
+ */
+export async function entitlementNavGate(): Promise<(entitlement: string) => boolean> {
+  const ent = await getRequestEntitlements();
+  return (entitlement) => entitlement !== "publicSite" || ent.publicSite;
+}

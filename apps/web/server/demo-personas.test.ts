@@ -7,7 +7,10 @@ import { demoDirectory, demoIdentity } from "./data-adapters";
 import { actorFromIdentity } from "./session";
 
 const directory = demoDirectory();
-const tenants = directory.contexts.filter((c) => c.kind === "tenant");
+// The Munkatér-only church (Felsőliget) is a demo context too, but has the owner persona only.
+const MUNKATER_ONLY_ID = "t-felsoliget";
+const allTenants = directory.contexts.filter((c) => c.kind === "tenant");
+const tenants = allTenants.filter((c) => c.id !== MUNKATER_ONLY_ID);
 const org = directory.contexts.find((c) => c.kind === "org")!;
 
 const actorOf = (persona: DemoPersonaKey, contextId: string) =>
@@ -25,8 +28,13 @@ function visible(persona: DemoPersonaKey, contextId: string): string[] {
 }
 
 describe("demo directory", () => {
-  it("offers the 3 demo churches and the diocese, the Catholic parish first", () => {
-    expect(tenants.map((c) => c.id)).toEqual(["t-szenttivadar", "t-reformatus", "t-baptista"]);
+  it("offers the 3 demo churches, the Munkatér-only church and the diocese, the Catholic parish first", () => {
+    expect(allTenants.map((c) => c.id)).toEqual([
+      "t-szenttivadar",
+      "t-reformatus",
+      "t-baptista",
+      MUNKATER_ONLY_ID,
+    ]);
     expect(org.id).toBe("org-dunavolgyi");
     expect(directory.defaultTenantId).toBe("t-szenttivadar");
     for (const c of directory.contexts) expect(c.name.length).toBeGreaterThan(0);
@@ -71,6 +79,14 @@ describe("persona → actor (from the demo memberships)", () => {
       );
     });
   }
+
+  it("the Munkatér-only church has an owner who may manage its address and plan", () => {
+    const owner = actorOf("tulajdonos", MUNKATER_ONLY_ID);
+    expect(owner.kind).toBe("tenant");
+    expect(can(owner, "site.domain.manage", { tenantId: MUNKATER_ONLY_ID })).toBe(true);
+    // Not across churches.
+    expect(can(owner, "site.domain.manage", { tenantId: "t-szenttivadar" })).toBe(false);
+  });
 
   it("the diocesan HR is an organization actor with the parish links of the diocese", () => {
     const actor = actorOf("egyhazmegyeiHr", org.id);

@@ -24,6 +24,14 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
 }));
 
+// `publicAction()` asks the public-site gate (Munkatér-only churches take no public submissions).
+const publicSiteGate = vi.hoisted(() => ({ on: true }));
+vi.mock("@/server/public-site-gate", () => ({
+  requirePublicSite: async () => {
+    if (!publicSiteGate.on) throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+
 const TENANT = demoDirectory().defaultTenantId;
 const OTHER_TENANT = demoDirectory().contexts.find(
   (c) => c.kind === "tenant" && c.id !== TENANT,
@@ -35,6 +43,7 @@ beforeEach(() => {
   setPolicyAuditSink((e) => events.push(e));
 });
 afterEach(() => {
+  publicSiteGate.on = true;
   resetActorResolver();
   resetPolicyAuditSink();
   vi.unstubAllEnvs();
@@ -389,9 +398,16 @@ describe("withPolicyRoute", () => {
 });
 
 describe("exemptions", () => {
-  it("publicAction runs its handler as is", async () => {
+  it("publicAction runs its handler once the church's public site is on", async () => {
     const run = publicAction(async (a: number) => a + 1);
     expect(await run(1)).toBe(2);
+  });
+
+  it("publicAction is a 404 for a church without a public site and does not run the handler", async () => {
+    publicSiteGate.on = false;
+    const handler = vi.fn(async () => "sent");
+    await expect(publicAction(handler)()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it("demoAction runs in demo mode and in development", async () => {

@@ -6,6 +6,7 @@ import { appNavTabs, groupAppNav, type AppNavItem } from "@/lib/app-shell-nav";
 import { filterNav } from "@/lib/permissions/nav";
 import { getT } from "@/i18n/server";
 import { getAdminSections } from "@/server/admin";
+import { getRequestEntitlements } from "@/server/entitlements";
 import { getActor, getRequestContext } from "@/server/session";
 import { getSiteConfig } from "@/server/site-config";
 import { demoSiteBaseOf } from "@/server/site-base";
@@ -19,7 +20,7 @@ import { AppShell } from "./app-shell";
  * layout, so the workspace and the website editing are one app with one menu.
  */
 export async function AppFrame({ children }: { children: ReactNode }) {
-  const [workspace, admin, site, context, actor, shell, nav, common] = await Promise.all([
+  const [workspace, admin, site, context, actor, shell, nav, common, ent] = await Promise.all([
     getWorkspaceSections(),
     getAdminSections(),
     getSiteConfig(),
@@ -28,6 +29,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     getT("munkater.shell"),
     getT("common.nav"),
     getT("common"),
+    getRequestEntitlements(),
   ]);
 
   const portal = filterNav(buildAppNav(nav), actor, context).find((a) => a.id === "organization");
@@ -39,7 +41,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       href,
       area: "workspace" as const,
     })),
-    ...(admin.length > 0
+    ...(admin.length > 0 && ent.publicSite
       ? [
           {
             id: "adminHome",
@@ -98,7 +100,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         tab.id === "hr" ? { ...tab, label: shell("tabHr") } : tab,
       )}
       // The church's public site: `/demo/<slug>` in the demo, its own host in production.
-      siteHref={demoSiteBaseOf(context.tenantId) || "/"}
+      siteHref={ent.publicSite ? demoSiteBaseOf(context.tenantId) || "/" : null}
     >
       {children}
     </AppShell>

@@ -18,7 +18,20 @@ export const CHECKLIST_ITEMS = [
   "domain",
   "launch",
 ] as const;
-export type ChecklistId = (typeof CHECKLIST_ITEMS)[number];
+
+/**
+ * The checklist of a Munkatér-only church: no website to finish, but its own address and the
+ * sign-in link to put on it.
+ */
+export const MUNKATER_ONLY_CHECKLIST_ITEMS = [
+  "externalSite",
+  "login",
+  "users",
+  "workspace",
+] as const;
+
+export type ChecklistId =
+  (typeof CHECKLIST_ITEMS)[number] | (typeof MUNKATER_ONLY_CHECKLIST_ITEMS)[number];
 
 export interface ChecklistItem {
   id: ChecklistId;
@@ -27,17 +40,35 @@ export interface ChecklistItem {
 }
 
 export interface SetupOutcome {
-  draft: SetupDraft;
+  /** The imported draft site; `null` for a Munkatér-only church (no website to draft). */
+  draft: SetupDraft | null;
+  /** The church's own website address (Munkatér-only choice), when given. */
+  externalSiteUrl?: string | null;
   modules: ModuleSelection;
   invites: readonly Invite[];
   settings: SetupSettings;
 }
 
-export function buildChecklist({ draft, modules, invites }: SetupOutcome): ChecklistItem[] {
+const OWN_SITE_PAGE = "/munkater/beallitasok/sajat-weboldal";
+
+export function buildChecklist({
+  draft,
+  modules,
+  invites,
+  externalSiteUrl,
+}: SetupOutcome): ChecklistItem[] {
+  const workspace = Object.values(modules).some(Boolean);
+  if (draft === null) {
+    return [
+      { id: "externalSite", done: Boolean(externalSiteUrl), href: OWN_SITE_PAGE },
+      { id: "login", done: false, href: OWN_SITE_PAGE },
+      { id: "users", done: invites.length > 0, href: "/munkater/beallitasok/felhasznalok" },
+      { id: "workspace", done: workspace, href: "/munkater" },
+    ];
+  }
   const flagged = flaggedKeys(draft);
   const none = (prefix: string) => !flagged.some((k) => k.startsWith(prefix));
-  const workspace = Object.values(modules).some(Boolean);
-  const done: Record<ChecklistId, boolean> = {
+  const done: Record<(typeof CHECKLIST_ITEMS)[number], boolean> = {
     basics: draft.name.trim() !== "" && none("name") && none("denomination"),
     appearance: none("theme"),
     schedule: draft.serviceTimes.length > 0 && none("serviceTime:"),
@@ -48,7 +79,7 @@ export function buildChecklist({ draft, modules, invites }: SetupOutcome): Check
     domain: false,
     launch: false,
   };
-  const href: Record<ChecklistId, string> = {
+  const href: Record<(typeof CHECKLIST_ITEMS)[number], string> = {
     basics: "/munkater/weboldal/megjelenes",
     appearance: "/munkater/weboldal/megjelenes",
     schedule: "/munkater/weboldal/rend",

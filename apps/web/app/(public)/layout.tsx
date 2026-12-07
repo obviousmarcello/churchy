@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DraftSiteBanner } from "@/components/public/draft-site-banner";
 import { SiteFooter } from "@/components/public/site-footer";
+import { requirePublicSite } from "@/server/public-site-gate";
 import { isDraftSite } from "@/server/site-base";
 
 /**
@@ -10,6 +11,8 @@ import { isDraftSite } from "@/server/site-base";
  * A generated demo website (site builder) has its notice above the page on every page.
  */
 export default async function PublicLayout({ children }: { children: ReactNode }) {
+  // A church on the Munkatér-only plan has no public site: its host redirects (proxy), the rest is a 404.
+  await requirePublicSite();
   const draft = await isDraftSite();
   return (
     <div

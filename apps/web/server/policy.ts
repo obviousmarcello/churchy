@@ -288,7 +288,12 @@ export function withPolicyRoute<A extends Action, Args extends [Request, ...unkn
 export function publicAction<Args extends unknown[], R>(
   handler: (...args: Args) => Promise<R>,
 ): (...args: Args) => Promise<R> {
-  return async (...args: Args) => handler(...args);
+  return async (...args: Args) => {
+    // A church without a public site (Munkatér-only plan) takes no public submissions.
+    const { requirePublicSite } = await import("@/server/public-site-gate");
+    await requirePublicSite();
+    return handler(...args);
+  };
 }
 
 /**

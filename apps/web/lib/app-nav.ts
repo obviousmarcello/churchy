@@ -49,6 +49,7 @@ export type NavKey =
   | "sections.domain"
   | "sections.setup"
   | "sections.orgLink"
+  | "sections.externalSite"
   | "sections.modules"
   | "sections.plan"
   | "sections.billing"
@@ -334,6 +335,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
       children: [
         {
           id: "news",
+          entitlement: "publicSite",
           label: t("sections.news"),
           href: "/munkater/weboldal/hirek",
           module: "news",
@@ -341,6 +343,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "announcements",
+          entitlement: "publicSite",
           label: t("sections.announcements"),
           href: "/munkater/weboldal/hirdetesek",
           module: "announcements",
@@ -348,12 +351,14 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "pages",
+          entitlement: "publicSite",
           label: t("sections.pages"),
           href: "/munkater/weboldal/oldalak",
           requires: { action: "page.create" },
         },
         {
           id: "staff",
+          entitlement: "publicSite",
           label: t("sections.staff"),
           href: "/munkater/weboldal/munkatarsak",
           module: "staff",
@@ -362,6 +367,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "locations",
+          entitlement: "publicSite",
           label: t("sections.locations"),
           href: "/munkater/weboldal/helyszinek",
           module: "locations",
@@ -377,6 +383,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "schedule",
+          entitlement: "publicSite",
           label: t("sections.schedule"),
           href: "/munkater/weboldal/rend",
           module: "schedule",
@@ -384,6 +391,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "requests",
+          entitlement: "publicSite",
           label: t("sections.requests"),
           href: "/munkater/weboldal/kerelmek",
           // Requests come in through the rites' request forms.
@@ -392,6 +400,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "appearance",
+          entitlement: "publicSite",
           label: t("sections.appearance"),
           href: "/munkater/weboldal/megjelenes",
           requires: { action: "site.appearance.edit" },
@@ -415,6 +424,7 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
         },
         {
           id: "domain",
+          entitlement: "publicSite",
           label: t("sections.domain"),
           href: "/munkater/beallitasok/domain",
           requires: { action: "site.domain.manage" },
@@ -425,6 +435,14 @@ export function buildAppNav(t: NavTranslator): readonly PermissionNavItem[] {
           href: "/munkater/beallitasok/egyhazmegye",
           // The parish side of the diocesan link: approve, choose delegated HR categories, revoke.
           requires: { action: "site.orgLink.manage" },
+        },
+        {
+          id: "externalSite",
+          label: t("sections.externalSite"),
+          href: "/munkater/beallitasok/sajat-weboldal",
+          // The church's own website address and the Munkatér sign-in link to put on it: the owner's,
+          // like the domain.
+          requires: { action: "site.domain.manage" },
         },
         {
           id: "modules",

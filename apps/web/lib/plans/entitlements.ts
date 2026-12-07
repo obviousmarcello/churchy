@@ -25,6 +25,11 @@ export interface Entitlements {
   readonly maxEditors: number | null;
   /** Free tier shows the small *Készült a Churchy-vel* credit in the footer. */
   readonly footerCredit: boolean;
+  /**
+   * The church has a public site on Churchy. `false` (Munkatér-only plan): public hosts redirect to
+   * the church's own website and the website editing is hidden and 404.
+   */
+  readonly publicSite: boolean;
   readonly modules: readonly ModuleKey[];
   readonly workspaceAllowed: boolean;
   readonly wsTier: WsTier;
@@ -53,6 +58,7 @@ export function entitlements(sources: EntitlementSources): Entitlements {
     storageGb: web.storageGb,
     maxEditors: web.maxEditors,
     footerCredit: web.footerCredit,
+    publicSite: web.publicSite,
     modules: web.modules,
     workspaceAllowed: web.workspaceAllowed,
     wsTier: workspace?.wsTier ?? "none",
