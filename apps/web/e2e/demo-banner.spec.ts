@@ -29,6 +29,8 @@ const SAMPLE_PARAMS: Record<string, string> = {
   draftId: "nincs-ilyen",
   // An unknown document folder: renders the not-found page, which has the banner too.
   folderId: "nincs-ilyen",
+  // An unknown id: renders the not-found page, which has the banner too.
+  tenantId: "nincs-ilyen",
   // An unknown or malformed public site-builder draft token (landing page flow): the not-found page, which has the banner too.
   token: "nincs-ilyen",
   // An unknown course lesson (music courses): renders the not-found page, which has the banner too.

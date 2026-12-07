@@ -380,6 +380,8 @@ function cleanSvg(svg: string): string {
     FORBID_TAGS: ["a", "image", "foreignObject"],
     RETURN_DOM_FRAGMENT: true,
   });
+  // DOMPurify 3.5 types the fragment as nullable: nothing safe to show then.
+  if (page === null) return "";
   for (const use of page.querySelectorAll("use")) {
     const links = [use.getAttribute("href"), use.getAttribute("xlink:href")].filter(
       (link) => link !== null,
