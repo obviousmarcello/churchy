@@ -155,8 +155,36 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | --------------- | ----------------- | ----- |
 | `locations`     | `dbLocations`     | D-90  |
 | `announcements` | `dbAnnouncements` | D-90  |
+| `schedule`      | `dbSchedule`      | S2    |
+| `news`          | `dbNews`          | S2    |
+| `events`        | `dbEvents`        | S2    |
+| `pages`         | `dbPages`         | S2    |
+| `media`         | `dbMedia`         | S2    |
+| `contact`       | `dbContact`       | S2    |
 | `tenants`       | `dbTenants`       | S2/S7 |
 | `billing`       | `dbBilling`       | S2/S7 |
+
+**S2 website content** (migration `0033_site_content_be`). Notes on the schema ↔ contract mapping:
+
+- `news` / `pages`: public reads use the SQL form of `isPubliclyVisible` (published,
+  `published_at <= now()`, posts also not expired); `publishing.ts` is the shared publish /
+  unpublish / delete. Deleting a page with sub-pages and a media item that is still a cover, PDF or
+  photo are `CONFLICT` (the composite FKs stay `no action`); a page cannot become its own ancestor.
+- `schedule`: `time` columns are mapped to `HH:mm`. `replaceRules` keeps a rule whose weekday,
+  nth week, time and service type are unchanged (so its exceptions and occurrences survive a grid
+  save) and replaces the rest. 0033 makes `service_exceptions.rule_id` `ON DELETE CASCADE` and
+  `service_occurrences.rule_id` / `exception_id` `ON DELETE SET NULL (column)`: deleting a rule
+  removes its exceptions but never a materialized occurrence.
+- `events`: shares the table with the music module; an upsert never touches the music columns
+  (`setlist_id`, areas, templates, themes) or `calendars.is_music`. Deleting a calendar that still
+  has events is `CONFLICT`; deleting a series deletes its overrides (FK cascade).
+- `media`: metadata only, the file stays in object storage. `uploaded_by` is the ctx user.
+- `contact` (D-12): the form stores the visitor's message (personal data) in `contact_messages`
+  **only as ciphertext** (`payload_enc`, `DbAdapterOptions.encryptor`, D-30) for the job worker that
+  e-mails it to the office; nothing reads it back through a repository. The reference
+  `KAP-<year>-<serial>` comes from the per-church, per-year counter `contact_sequences`. Without an
+  encryptor `submit` throws instead of storing plaintext: `DATA_ADAPTER_CONTACT=db` stays off until
+  D-30 provides one (and the worker that delivers and purges `contact_messages` exists).
 
 `tenants` and `billing` serve **platform tables** (SDD §4.2), so they take a second connection: the
 platform role `churchy_platform` (`DATABASE_URL_PLATFORM`, `registerDbAdapter(source, platform)`),

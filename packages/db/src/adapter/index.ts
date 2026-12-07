@@ -8,8 +8,14 @@ import type { DataModule, RepositoryFactories, Repositories } from "@churchy/con
 import { dbAnnouncements } from "./announcements";
 import { createDbAdapterBase, type DbAdapterOptions, type DbSource } from "./base";
 import { dbBilling } from "./billing";
+import { dbContact } from "./contact";
+import { dbEvents } from "./events";
 import { dbLocations } from "./locations";
+import { dbMedia } from "./media";
+import { dbNews } from "./news";
+import { dbPages } from "./pages";
 import { createPlatformAdapterBase, type DbDeps } from "./platform-base";
+import { dbSchedule } from "./schedule";
 import { dbTenants } from "./tenants";
 
 type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories[M] };
@@ -21,6 +27,12 @@ type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories
 const BUILDERS = {
   locations: ({ base }) => dbLocations(base),
   announcements: ({ base }) => dbAnnouncements(base),
+  schedule: ({ base }) => dbSchedule(base),
+  news: ({ base }) => dbNews(base),
+  events: ({ base }) => dbEvents(base),
+  pages: ({ base }) => dbPages(base),
+  media: ({ base }) => dbMedia(base),
+  contact: ({ base, encryptor }) => dbContact(base, encryptor),
   tenants: dbTenants,
   billing: dbBilling,
 } satisfies DbRepositoryBuilders;
@@ -33,6 +45,7 @@ function createDeps(source: DbSource, options: DbAdapterOptions): DbDeps {
   return {
     base: createDbAdapterBase(source, options),
     platform: createPlatformAdapterBase(options.platform, options),
+    ...(options.encryptor === undefined ? {} : { encryptor: options.encryptor }),
   };
 }
 
@@ -79,5 +92,6 @@ export {
   type DbAdapterBase,
   type DbAdapterOptions,
   type DbSource,
+  type PayloadEncryptor,
 } from "./base";
 export { DbAdapterError, mapDbError, pgErrorOf, type PgErrorLike } from "./errors";

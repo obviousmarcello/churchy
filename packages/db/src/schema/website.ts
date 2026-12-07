@@ -22,6 +22,7 @@ import {
   jsonb,
   pgTable,
   point,
+  primaryKey,
   smallint,
   text,
   time,
@@ -187,7 +188,8 @@ export const serviceExceptions = pgTable(
     ...tenantIndexes("service_exceptions", t),
     index("service_exceptions_tenant_id_date_idx").on(t.tenantId, t.date),
     sameTenantFk("service_exceptions_location_id_fkey", t.tenantId, t.locationId, locations),
-    sameTenantFk("service_exceptions_rule_id_fkey", t.tenantId, t.ruleId, serviceRules),
+    // Deleting a rule (or its period) also removes the exceptions that refer to it (0033).
+    sameTenantFk("service_exceptions_rule_id_fkey", t.tenantId, t.ruleId, serviceRules, "cascade"),
     check("service_exceptions_modify_check", sql`${t.kind} <> 'modify' or ${t.ruleId} is not null`),
     check(
       "service_exceptions_add_check",
@@ -376,5 +378,51 @@ export const pastoralRequests = pgTable(
     index("pastoral_requests_tenant_id_status_idx").on(t.tenantId, t.status),
     index("pastoral_requests_purge_after_idx").on(t.purgeAfter),
     sameTenantFk("pastoral_requests_form_id_fkey", t.tenantId, t.formId, formDefinitions),
+  ],
+).enableRLS();
+
+// ---------------------------------------------------------------------------------------------
+// Contact form (D-12, FR-008)
+
+/**
+ * Delivery outbox of the public contact form. The visitor's message (name, email, phone, subject,
+ * text) is personal data: it is stored only as ciphertext (`payload_enc`, AES-256-GCM, D-30) until
+ * the job worker has e-mailed it to the office and `purge_after` has passed. Nothing in the
+ * application reads it back through a repository (the e-mail is the delivery).
+ */
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: idColumn(),
+    tenantId: tenantId(),
+    /** `KAP-<year>-<serial>`, shown to the visitor; unique per church. */
+    reference: text().notNull(),
+    payloadEnc: bytea().notNull(),
+    createdAt: timestamptz().notNull().defaultNow(),
+    /** Set by the job worker once the office e-mail was sent. */
+    deliveredAt: timestamptz(),
+    purgeAfter: timestamptz()
+      .notNull()
+      .default(sql`now() + interval '30 days'`),
+  },
+  (t) => [
+    ...tenantIndexes("contact_messages", t),
+    unique("contact_messages_tenant_id_reference_key").on(t.tenantId, t.reference),
+    index("contact_messages_purge_after_idx").on(t.purgeAfter),
+  ],
+).enableRLS();
+
+/** Per-church, per-year counter behind the contact reference numbers (no personal data). */
+export const contactSequences = pgTable(
+  "contact_sequences",
+  {
+    tenantId: tenantId(),
+    year: smallint().notNull(),
+    lastSerial: integer().notNull().default(0),
+  },
+  (t) => [
+    ...tenantIndexes("contact_sequences", t),
+    primaryKey({ name: "contact_sequences_pkey", columns: [t.tenantId, t.year] }),
+    check("contact_sequences_last_serial_check", sql`${t.lastSerial} >= 0`),
   ],
 ).enableRLS();

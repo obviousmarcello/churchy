@@ -16,6 +16,7 @@ import {
   type DbAdapterBase,
   type DbAdapterOptions,
   type DbSource,
+  type PayloadEncryptor,
 } from "./base";
 
 /** What a repository builder gets: the app-role base and the platform-role base. */
@@ -24,6 +25,8 @@ export interface DbDeps {
   base: DbAdapterBase;
   /** `churchy_platform`: platform tables, bound to the ctx's declared tenant/organization. */
   platform: DbAdapterBase;
+  /** D-30 encryption, when configured (repositories that store ciphertext fail closed without). */
+  encryptor?: PayloadEncryptor;
 }
 
 /** Fails unless the connection is the platform role (not a superuser/BYPASSRLS role, no app rights). */

@@ -214,6 +214,7 @@ describe("migrations", () => {
       "0030_platform_tenant_billing",
       "0031_plan_munkater",
       "0032_platform_operators",
+      "0033_site_content_be",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -223,6 +224,7 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0033_site_content_be"),
       readDownMigration("0032_platform_operators"),
       readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),
@@ -262,6 +264,7 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0033_site_content_be"),
       readDownMigration("0032_platform_operators"),
       readDownMigration("0029_site_build_public"),
       readDownMigration("0027_site_builder"),

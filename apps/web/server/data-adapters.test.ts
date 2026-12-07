@@ -35,9 +35,9 @@ describe("data-adapters: per-module adapter selection", () => {
   });
 
   it("fails at load time when a module without a DB adapter is set to db", async () => {
-    vi.stubEnv("DATA_ADAPTER_NEWS", "db");
+    vi.stubEnv("DATA_ADAPTER_DOCUMENTS", "db");
     await expect(loadCompositionRoot()).rejects.toThrow(
-      "No adapter registered for: DATA_ADAPTER_NEWS=db",
+      "No adapter registered for: DATA_ADAPTER_DOCUMENTS=db",
     );
   });
 });

@@ -30,6 +30,15 @@ import { mapDbError } from "./errors";
 /** A database, or a lazy getter (the app creates its pool only when a DB module is used). */
 export type DbSource = Db | (() => Db);
 
+/**
+ * Application-level encryption of personal data (D-30): AES-256-GCM under the tenant's data key.
+ * Structurally the seed's `SeedEncryptor`. Repositories that store ciphertext (`contact`) refuse
+ * to write while none is configured — never plaintext into a `*_enc` column.
+ */
+export interface PayloadEncryptor {
+  encrypt(tenantId: string, plaintext: string): Buffer | Promise<Buffer>;
+}
+
 export type DbAdapterOptions = {
   /**
    * Check once that the connected role cannot bypass RLS (default `true`). Only integration
@@ -47,6 +56,8 @@ export type DbAdapterOptions = {
    * that serve platform tables (`tenants`, `billing`). Without it they fail with a configuration error.
    */
   platform?: DbSource;
+  /** D-30 encryption for repositories that store personal data as ciphertext (`contact`). */
+  encryptor?: PayloadEncryptor;
 };
 
 export interface DbAdapterBase {

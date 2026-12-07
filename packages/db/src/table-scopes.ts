@@ -51,6 +51,8 @@ export const TABLE_SCOPES = {
   pages: "tenant",
   form_definitions: "tenant",
   pastoral_requests: "tenant",
+  contact_messages: "tenant",
+  contact_sequences: "tenant",
   // people, calendars, rooms
   people: "tenant",
   availability_blocks: "tenant",
