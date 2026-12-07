@@ -8,7 +8,13 @@ const never = (): never => {
 
 describe("registerDbAdapter (platform database guard)", () => {
   it("tenants, billing and members are DB modules that need the platform database", () => {
-    expect([...PLATFORM_DB_MODULES].sort()).toEqual(["billing", "members", "tenants"]);
+    expect([...PLATFORM_DB_MODULES].sort()).toEqual([
+      "billing",
+      "members",
+      "notifications",
+      "organizations",
+      "tenants",
+    ]);
     for (const module of PLATFORM_DB_MODULES) expect(DB_MODULES).toContain(module);
   });
 

@@ -169,6 +169,12 @@ Switching a further module: [`docs/runbooks/switch-module-to-db.md`](../../docs/
 | `rooms`         | `dbRooms`         | S4    |
 | `bookings`      | `dbBookings`      | S4    |
 | `members`       | `dbMembers`       | S4    |
+| `songs`         | `dbSongs`         | S5    |
+| `attachments`   | `dbAttachments`   | S5    |
+| `servicePlans`  | `dbServicePlans`  | S5    |
+| `assignments`   | `dbAssignments`   | S5    |
+| `notifications` | `dbNotifications` | S4    |
+| `organizations` | `dbOrganizations` | S4/S7 |
 
 **S2 website content** (migration `0033_site_content_be`). Notes on the schema ↔ contract mapping:
 
@@ -221,6 +227,41 @@ Ids and facts, never content. Entries outlive the request.
   needs a membership of the church; `addNote` is a compare-and-set on the previous ciphertext.
   The office/requester e-mails (D-29 AC2/AC3), PDF export and the daily purge job are not part of
   the repository.
+
+**Worship (S5: `songs`, `attachments`, `servicePlans`, `assignments`) and `notifications`, `organizations`.**
+
+- `songs`: `songs` / `arrangements` are the music module's tables (ADR-20; same CHECKs and
+  `tenant_isolation`); key, tempo, time signature and duration are generated columns. One default
+  arrangement per song (the new default replaces the old one). Hymnals are a catalog table
+  (`tenant_id` null = platform names, read-only); `song_hymnal_refs` has no tenant FK to `hymnals`,
+  so the adapter checks that every referenced hymnal is visible. A song or arrangement that a plan
+  item or setlist uses cannot be deleted (`CONFLICT`).
+- `attachments`: metadata only (`media_id` or `url`), versions per `(owner, label)` numbered under an
+  advisory lock; the polymorphic owner has no FK, so the adapter checks it on create and the owners'
+  repositories delete their attachments. **No file is served by this module**: signed URLs (5 min,
+  audited, never public: D-65 AC4, S5 exit criterion) need the storage layer, which is not built.
+- `servicePlans`: a `locked` plan is read-only (`CONFLICT`); `approved` stores the approver and a
+  snapshot of the items; `setItems` keeps the id (and comments) of items named in the input.
+  Deleting a plan keeps its rota entries (`plan_id` null). Presets (`plan_templates.tenant_id` null)
+  are read-only. Not here: the outbox notifications of the mock, the batched change summary and the
+  auto-lock job (D-68).
+- `assignments`: every status change locks the row, so of two concurrent answers or swap
+  acceptances one wins and the other gets `CONFLICT` (D-67 AC3, tested). Not here: signed one-tap
+  links, reminders, ranking (`packages/worship`).
+- `notifications`: `notifications` (tenant table, scoped to the actor's user) on `churchy_app`;
+  `notification_prefs` is a per-user platform table, so preferences go through the platform role
+  (`DATABASE_URL_PLATFORM` needed) with a policy that admits only users who are members of the
+  declared church (0036). Delivery is `packages/notify` / the worker.
+- `organizations`: platform role for `organizations`, `org_memberships`, `deals`, `tenants` and the
+  organization's side of `org_links` / `org_delegations`; `churchy_app` for the parish's side
+  (approve/revoke/request a link, set delegations). 0036 keys every organization-side policy on
+  `app.org_id` (delegations only of actively linked parishes); creating organizations and deals is
+  admitted for the platform ctx only. The parish overview returns name, slug, launched and link
+  status only.
+
+With `DATA_ADAPTER_NOTIFICATIONS=db` or `DATA_ADAPTER_ORGANIZATIONS=db`, `DATABASE_URL_PLATFORM` is
+required as well. Modules that depend on others (`attachments`, `servicePlans`, `assignments` need
+`songs`, `people`, `teams`, `locations`, `schedule`, `media` on the same adapter) must be switched together.
 
 `tenants` and `billing` serve **platform tables** (SDD §4.2), so they take a second connection: the
 platform role `churchy_platform` (`DATABASE_URL_PLATFORM`, `registerDbAdapter(source, platform)`),

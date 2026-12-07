@@ -6,6 +6,8 @@
  */
 import type { DataModule, RepositoryFactories, Repositories } from "@churchy/contracts";
 import { dbAnnouncements } from "./announcements";
+import { dbAssignments } from "./assignments";
+import { dbAttachments } from "./attachments";
 import { createDbAdapterBase, type DbAdapterOptions, type DbSource } from "./base";
 import { dbBilling } from "./billing";
 import { dbBookings } from "./bookings";
@@ -20,8 +22,12 @@ import { dbContact } from "./contact";
 import { dbEvents } from "./events";
 import { dbMedia } from "./media";
 import { dbNews } from "./news";
+import { dbNotifications } from "./notifications";
+import { dbOrganizations } from "./organizations";
 import { dbPages } from "./pages";
 import { dbSchedule } from "./schedule";
+import { dbServicePlans } from "./service-plans";
+import { dbSongs } from "./songs";
 import { dbTenants } from "./tenants";
 
 type DbRepositoryBuilders = { [M in DataModule]?: (deps: DbDeps) => Repositories[M] };
@@ -49,10 +55,27 @@ const BUILDERS = {
   rooms: ({ base }) => dbRooms(base),
   bookings: ({ base }) => dbBookings(base),
   members: dbMembers,
+  // S5 worship (D-64 … D-68) and the rest of S4: songs, attachments, plans, rota, notifications, dioceses.
+  songs: ({ base }) => dbSongs(base),
+  attachments: ({ base }) => dbAttachments(base),
+  servicePlans: ({ base }) => dbServicePlans(base),
+  assignments: ({ base }) => dbAssignments(base),
+  notifications: dbNotifications,
+  organizations: dbOrganizations,
 } satisfies DbRepositoryBuilders;
 
-/** Modules whose repositories need the platform database (`members`: profiles, platform table). */
-export const PLATFORM_DB_MODULES = ["tenants", "billing", "members"] as const;
+/**
+ * Modules whose repositories need the platform database (`members`: profiles; `notifications`:
+ * per-user preferences; `organizations`: organizations, members, deals and the organization side
+ * of the parish links — all platform tables).
+ */
+export const PLATFORM_DB_MODULES = [
+  "tenants",
+  "billing",
+  "members",
+  "notifications",
+  "organizations",
+] as const;
 
 /** The two adapter bases (app role, platform role) for one adapter instance. */
 function createDeps(source: DbSource, options: DbAdapterOptions): DbDeps {

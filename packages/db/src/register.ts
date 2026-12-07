@@ -95,7 +95,7 @@ export function registerDbAdapter(
     if (selectAdapter(module, env) === "db" && (env[PLATFORM_URL_ENV] ?? "").trim() === "") {
       throw new Error(
         `DATA_ADAPTER_${module.toUpperCase()}=db needs ${PLATFORM_URL_ENV} (role churchy_platform): ` +
-          "plans, subscriptions, the tenant row and user profiles are platform tables",
+          "plans, subscriptions, the tenant row, user profiles, notification preferences and diocesan organizations are platform tables",
       );
     }
   }

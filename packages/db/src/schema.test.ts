@@ -218,6 +218,7 @@ describe("migrations", () => {
       "0033_site_content_be",
       "0034_members_own_memberships",
       "0035_security_core",
+      "0036_platform_orgs_prefs",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -355,8 +356,13 @@ describe("migrations", () => {
         "billing_accounts",
         "subscriptions",
         "invoices",
+        // 0036_platform_orgs_prefs adds the organization/preference access (tested below).
+        "org_links",
+        "org_delegations",
+        "notification_prefs",
         ...SITE_BUILDER_SEED_TABLES,
       ];
+      const writtenLater = ["organizations", "org_memberships", "deals"]; // INSERT: 0036
       const declared = Object.entries(PLATFORM_ROLE_ACCESS)
         .filter(([t]) => !later.includes(t) && t !== "platform_operators") // 0032 (below)
         .flatMap(([t, a]) => [
@@ -365,7 +371,7 @@ describe("migrations", () => {
           ...(Array.isArray(a.select) && t !== "memberships"
             ? [`SELECT(${a.select.join(",")}) ${t}`]
             : []),
-          ...(a.insert ? [`INSERT ${t}`] : []),
+          ...(a.insert && !writtenLater.includes(t) ? [`INSERT ${t}`] : []),
         ]);
       const actual = grants.map((m) =>
         m[2] ? `${m[1]}(${m[2].replace(/[" ]/g, "")}) ${m[3]}` : `${m[1]} ${m[3]}`,
@@ -412,6 +418,51 @@ describe("migrations", () => {
         /CREATE POLICY "platform_(?:insert|update)" ON "(\w+)"[^;]*;/g,
       )) {
         expect(m[0], String(m[1])).toMatch(/current_tenant_id|app\.org_id|billing_accounts/);
+        expect(m[0], String(m[1])).not.toMatch(/(USING|WITH CHECK) \(true\)/);
+      }
+    });
+
+    it("0036 gives the platform role organization, link and preference access in the declared context, nothing else", () => {
+      const sql = readFileSync(`${MIGRATIONS_FOLDER}/0036_platform_orgs_prefs.sql`, "utf8").replace(
+        /--[^\n]*/g,
+        "",
+      );
+      expect(sql).not.toMatch(/SECURITY DEFINER/i);
+      expect(sql).not.toMatch(/GRANT (ALL|DELETE|TRUNCATE|REFERENCES|TRIGGER)/i);
+      expect(sql).not.toMatch(/churchy_app|churchy_music|anon|authenticated|PUBLIC/);
+      const sorted = (list: string) => list.replace(/[" ]/g, "").split(",").sort().join(",");
+      const grants = [
+        ...sql.matchAll(
+          /GRANT (SELECT|INSERT|UPDATE)(?: \(([^)]*)\))? ON TABLE "(\w+)" TO churchy_platform;/g,
+        ),
+      ].map((m) => `${m[1]}${m[2] ? `(${sorted(m[2])})` : ""} ${m[3]}`);
+      const cols = (list: readonly string[] | true | undefined) =>
+        Array.isArray(list) ? `(${[...list].sort().join(",")})` : "";
+      const declared = [
+        "organizations",
+        "org_memberships",
+        "deals",
+        "org_links",
+        "org_delegations",
+        "notification_prefs",
+      ].flatMap((t) => {
+        const a = PLATFORM_ROLE_ACCESS[t as keyof typeof PLATFORM_ROLE_ACCESS];
+        return [
+          // organizations, org_memberships and deals were already readable (0025)
+          ...(a?.select && !["organizations", "org_memberships", "deals"].includes(t)
+            ? [`SELECT ${t}`]
+            : []),
+          ...(Array.isArray(a?.insert) ? [`INSERT${cols(a?.insert)} ${t}`] : []),
+          ...(Array.isArray(a?.update) ? [`UPDATE${cols(a?.update)} ${t}`] : []),
+        ];
+      });
+      expect(grants.sort()).toEqual(declared.sort());
+      // a write policy is keyed on the declared context, or admits the platform ctx only
+      // (no tenant and no organization declared); never `true`
+      for (const m of sql.matchAll(
+        /CREATE POLICY "platform_(?:insert|update)" ON "(\w+)"[^;]*;/g,
+      )) {
+        expect(m[0], String(m[1])).toMatch(/current_tenant_id|app\.org_id/);
         expect(m[0], String(m[1])).not.toMatch(/(USING|WITH CHECK) \(true\)/);
       }
     });

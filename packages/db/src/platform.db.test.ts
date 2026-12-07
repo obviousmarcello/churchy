@@ -229,6 +229,11 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
           expect(p, table).toEqual({ t: false, c: true });
           continue;
         }
+        // org_links, org_delegations: the declared organization's rows only (0036, policy platform_read).
+        if (table === "org_links" || table === "org_delegations") {
+          expect(p, table).toEqual({ t: true, c: true });
+          continue;
+        }
         expect(p, table).toEqual({ t: false, c: false });
         expect(await attempt(platform, `select 1 from "${table}" limit 1`), table).toMatchObject(
           DENIED,
