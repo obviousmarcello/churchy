@@ -51,6 +51,9 @@ export const FORBIDDEN_DEMO_CREDENTIALS: Readonly<
       "PGUSER",
       "PGDATABASE",
       "SUPABASE_JWT_SECRET",
+      // D-30 master key: encrypted personal data never belongs next to a demo.
+      "CHURCHY_MASTER_KEY",
+      "CHURCHY_MASTER_KEY_PREVIOUS",
     ],
     prefixes: [],
   },
