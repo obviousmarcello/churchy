@@ -93,7 +93,8 @@ describe.skipIf(!ownerUrl || unsafe)("platform-db on a real database", () => {
       denomination: "rk",
       owner: { authUserId: u.id, email: u.email, name: "dr. Próba Péter" },
     });
-    expect(result).toMatchObject({ ok: true, slug, profileExisted: false });
+    // The auth.users trigger (0032) created the profile when the account was made.
+    expect(result).toMatchObject({ ok: true, slug, profileExisted: true });
     if (!result.ok) return;
 
     // ... and createTenant invalidates it.
@@ -138,8 +139,13 @@ describe.skipIf(!ownerUrl || unsafe)("platform-db on a real database", () => {
         owner: { authUserId: b.id, email: b.email, name: "Második Mari" },
       }),
     ).toEqual({ ok: false, reason: "slug_taken" });
-    expect((await owner!.query("select 1 from profiles where id = $1", [b.id])).rowCount).toBe(0);
+    expect(
+      (await owner!.query("select 1 from memberships where user_id = $1", [b.id])).rowCount,
+    ).toBe(0);
 
+    // An account from before the auth.users trigger (0032) has no profile yet: createTenant makes
+    // one, and an address another profile holds is reported.
+    await owner!.query("delete from profiles where id = $1", [b.id]);
     const other = `mail-${a.id.slice(0, 8)}`;
     expect(
       await mod.createTenant({
@@ -164,7 +170,7 @@ describe.skipIf(!ownerUrl || unsafe)("platform-db on a real database", () => {
     const s1 = `egy-${a.id.slice(0, 8)}`;
     const s2 = `ketto-${a.id.slice(0, 8)}`;
     slugs.push(s1, s2);
-    expect(await mk(s1)).toMatchObject({ ok: true, profileExisted: false });
+    expect(await mk(s1)).toMatchObject({ ok: true, profileExisted: true });
     expect(await mk(s2)).toMatchObject({ ok: true, profileExisted: true });
   });
 });

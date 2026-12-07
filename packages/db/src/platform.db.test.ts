@@ -91,10 +91,10 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
       `insert into tenants (id, slug, name, denomination, plan_key) values ($1, $2, 'Próba plébánia', 'rk', $3)`,
       [tenantId, slug, plan],
     );
-    await c.query(`insert into profiles (id, email, name) values ($1, $2, 'Próba Péter')`, [
-      userId,
-      `${userId}@example.test`,
-    ]);
+    await c.query(
+      `insert into profiles (id, email, name) values ($1, $2, 'Próba Péter') on conflict (id) do nothing`,
+      [userId, `${userId}@example.test`],
+    );
     await c.query(`insert into memberships (tenant_id, user_id, role) values ($1, $2, 'owner')`, [
       tenantId,
       userId,
@@ -224,7 +224,8 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
                   has_any_column_privilege($1, $2::regclass, 'SELECT') as c`,
           [PLATFORM_ROLE, `public."${table}"`],
         );
-        if (table === "domains") {
+        // domains: hostname lookup; memberships: a signed-in user's church (0032).
+        if (table === "domains" || table === "memberships") {
           expect(p, table).toEqual({ t: false, c: true });
           continue;
         }
@@ -329,10 +330,10 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
 
     it("cannot add owners or people to an existing church, and sees no billing row without a context", async () => {
       const userId = await newUser();
-      await owner.query(`insert into profiles (id, email, name) values ($1, $2, 'Próba Anna')`, [
-        userId,
-        `${userId}@example.test`,
-      ]);
+      await owner.query(
+        `insert into profiles (id, email, name) values ($1, $2, 'Próba Anna') on conflict (id) do nothing`,
+        [userId, `${userId}@example.test`],
+      );
       expect(
         await attempt(
           platform,
@@ -393,10 +394,10 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
         await c.query("begin");
         const tenantId = await bootstrap(c, `role-${userId.slice(0, 8)}`, userId);
         const other = await newUser();
-        await c.query(`insert into profiles (id, email, name) values ($1, $2, 'Más')`, [
-          other,
-          `${other}@example.test`,
-        ]);
+        await c.query(
+          `insert into profiles (id, email, name) values ($1, $2, 'Más') on conflict (id) do nothing`,
+          [other, `${other}@example.test`],
+        );
         await expect(
           c.query(`insert into memberships (tenant_id, user_id, role) values ($1, $2, 'admin')`, [
             tenantId,
@@ -450,7 +451,7 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
         await c.query("savepoint s");
         await expect(c.query("select 1 from events limit 1")).rejects.toMatchObject(DENIED);
         await c.query("rollback to savepoint s");
-        await expect(c.query("select 1 from memberships limit 1")).rejects.toMatchObject(DENIED);
+        await expect(c.query("select 1 from people limit 1")).rejects.toMatchObject(DENIED);
       } finally {
         await c.query("rollback");
         c.release();
@@ -810,10 +811,10 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
 
     it("site_drafts: the platform role has full access, nobody else any", async () => {
       const userId = await newUser();
-      await owner.query("insert into profiles (id, email, name) values ($1, $2, 'Op')", [
-        userId,
-        `${userId}@example.test`,
-      ]);
+      await owner.query(
+        "insert into profiles (id, email, name) values ($1, $2, 'Op') on conflict (id) do nothing",
+        [userId, `${userId}@example.test`],
+      );
       const c = await platform.connect();
       let id: string;
       try {
