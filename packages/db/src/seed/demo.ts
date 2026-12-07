@@ -116,8 +116,8 @@ async function insertRows<T extends PgTable>(
 
 /**
  * Writes the demo dataset. Re-runnable: the demo tenants, billing accounts and organization
- * (fixed UUIDs) are deleted first — cascading to all their rows — and platform rows (plans,
- * catalog hymnals/templates, profiles, workday calendar) are inserted with ON CONFLICT DO NOTHING.
+ * (fixed UUIDs) are deleted first — cascading to all their rows — and platform rows (catalog
+ * hymnals/templates, profiles, workday calendar) are inserted with ON CONFLICT DO NOTHING; plans are upserted.
  * Must run as the schema owner (bypasses RLS); never as the app role.
  */
 export async function seedDemo(db: Db, options: SeedOptions = {}): Promise<SeedReport> {
@@ -160,7 +160,24 @@ export async function seedDataset(
     await tx.delete(s.organizations).where(inArray(s.organizations.id, report.organizationIds));
 
     // 2. Platform rows.
-    await insertRows(tx, s.plans, ds.plans, report, "plans", true);
+    // Upsert: a plan row that exists already (e.g. a bare test stub with `{}` entitlements) must
+    // not survive with entitlements that do not parse against the contract.
+    for (const p of ds.plans) {
+      await tx
+        .insert(s.plans)
+        .values(p)
+        .onConflictDoUpdate({
+          target: s.plans.key,
+          set: {
+            name: sql`excluded.name`,
+            kind: sql`excluded.kind`,
+            priceMonthly: sql`excluded.price_monthly`,
+            priceYearly: sql`excluded.price_yearly`,
+            entitlements: sql`excluded.entitlements`,
+          },
+        });
+    }
+    report.counts["plans"] = (report.counts["plans"] ?? 0) + ds.plans.length;
     await insertRows(tx, s.workdayCalendar, ds.workdayCalendar, report, "workday_calendar", true);
     await insertRows(tx, s.organizations, ds.organizations, report, "organizations");
     await insertRows(

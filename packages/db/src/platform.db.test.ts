@@ -893,15 +893,16 @@ describe.skipIf(!url || unsafeEnv)("platform role churchy_platform (TEST_DATABAS
     }
   });
 
-  it("seedPlans upserts the five plan rows idempotently (catalog seed, placeholder prices)", async () => {
+  it("seedPlans upserts the six plan rows idempotently (catalog seed, placeholder prices)", async () => {
     const db = createDb(owner);
-    expect(await seedPlans(db)).toBe(5);
-    expect(await seedPlans(db)).toBe(5);
+    expect(await seedPlans(db)).toBe(6);
+    expect(await seedPlans(db)).toBe(6);
     const rows = await ownerRows<{ key: string; price_monthly: number; price_yearly: number }>(
       "select key, price_monthly, price_yearly from plans",
     );
     expect(rows.sort((a, b) => (a.key < b.key ? -1 : 1))).toEqual([
       { key: "ingyenes", price_monthly: 0, price_yearly: 0 },
+      { key: "munkater", price_monthly: 0, price_yearly: 0 },
       { key: "teljes", price_monthly: 4990, price_yearly: 49900 },
       { key: "ws_l300", price_monthly: 34900, price_yearly: 349000 },
       { key: "ws_m150", price_monthly: 19900, price_yearly: 199000 },
