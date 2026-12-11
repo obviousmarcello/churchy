@@ -9254,5 +9254,13 @@
       "orgTemplates": "Itt kezelheted majd a HR-kategóriák sablonjait és azok változatait, amelyeket a kapcsolt {community.plural} átvehetnek.",
       "orgMembers": "Itt kezelheted majd a portál munkatársait és azt, hogy ki milyen kategóriákhoz és {community.plural} ügyeihez fér hozzá."
     }
+  },
+  "jobs": {
+    "demo": {
+      "run": "Esedékes feladatok futtatása",
+      "runHint": "Lefuttatja az emlékeztetőket és az időzített feladatokat a bemutató órája szerint.",
+      "runDone": "Az esedékes feladatok lefutottak.",
+      "runFailed": "A feladatok futtatása nem sikerült teljesen. Próbáld újra."
+    }
   }
 }

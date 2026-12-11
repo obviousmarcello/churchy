@@ -12,7 +12,11 @@ import { DemoControls, type DemoOption } from "./demo-controls";
 export async function DemoMenu({ variant }: { variant: "chip" | "footer" }) {
   const demo = await getDemoState();
   if (demo === null) return null;
-  const [t, personas] = await Promise.all([getT("common.demo"), getT("common.demo.personas")]);
+  const [t, personas, tj] = await Promise.all([
+    getT("common.demo"),
+    getT("common.demo.personas"),
+    getT("jobs.demo"),
+  ]);
   const { selection, directory } = demo;
 
   const personaOptions: DemoOption[] = DEMO_PERSONA_KEYS.map((key) => ({
@@ -48,6 +52,10 @@ export async function DemoMenu({ variant }: { variant: "chip" | "footer" }) {
         resetHint: t("resetHint"),
         resetDone: t("resetDone"),
         resetFailed: t("resetFailed"),
+        runJobs: tj("run"),
+        runJobsHint: tj("runHint"),
+        runJobsDone: tj("runDone"),
+        runJobsFailed: tj("runFailed"),
       }}
     />
   );

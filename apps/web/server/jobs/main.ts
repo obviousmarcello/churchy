@@ -17,6 +17,8 @@ import {
   type JobDeps,
 } from "./handlers";
 import { purgeSiteDrafts } from "./site-builder-purge";
+import { WORKSPACE_JOBS } from "./workspace/registry";
+import { runForEachTenant, type WorkspaceJobDeps } from "./workspace/runner";
 import { cleanupSteps, research, sendDue } from "./steps";
 
 // The worker of the background jobs (phase 8c): `pnpm worker`. It is a process of its own, next to
@@ -27,6 +29,7 @@ import { cleanupSteps, research, sendDue } from "./steps";
 //   music-cleanup-hourly     at minute 7 of each hour   stray files, unused sets, expired rows
 //   music-cleanup-nightly    03:17 (Europe/Budapest)    removed courses, unused course images
 //   site-builder-purge       at minute 23 of each hour   expired, not applied site builder drafts
+//   <WORKSPACE_JOBS>         schedule of each entry of workspace/registry.ts (Europe/Budapest), one run per church
 
 const TZ = "Europe/Budapest";
 const SCHEDULES = [
@@ -67,12 +70,29 @@ async function main(): Promise<void> {
       console.error(message, error instanceof Error ? error.message : "error"),
   };
 
+  // The workspace jobs (rooms, rota, plans, events, HR, digests) go through the repositories, with
+  // the adapter selected per module like the web app; the churches come from the same list.
+  const workspaceDeps: WorkspaceJobDeps = {
+    listTenantIds: deps.listTenants,
+    repositories: () => repositoriesFor(null),
+    now: () => new Date(),
+    log: deps.log,
+    error: deps.error,
+  };
+
   const boss = new PgBoss(config.connectionString);
   boss.on("error", (error) => console.error("[jobs] pg-boss:", error.message));
   await boss.start();
   for (const { queue, cron } of SCHEDULES) {
     await boss.createQueue(queue);
     await boss.schedule(queue, cron, null, { tz: TZ });
+  }
+  for (const job of WORKSPACE_JOBS) {
+    await boss.createQueue(job.queue);
+    await boss.schedule(job.queue, job.cron, null, { tz: TZ });
+    await boss.work(job.queue, async () => {
+      await runForEachTenant(workspaceDeps, job.queue, job.run);
+    });
   }
   await boss.work(
     "music-due-notifications",

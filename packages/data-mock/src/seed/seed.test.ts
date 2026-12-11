@@ -80,6 +80,7 @@ const SCHEMAS: Record<
   notificationPrefs: C.NotificationPrefSchema,
   boardPosts: C.BoardPostSchema,
   boardReceipts: C.BoardReceiptSchema,
+  jobMarkers: C.JobMarkerSchema,
 };
 
 /** Friday, 13 November 2026, 10:00 Budapest. */

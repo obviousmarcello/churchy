@@ -15,6 +15,29 @@ the job runner of the stack, SDD §3; it is the only dependency added for the jo
 | `music-cleanup-nightly`   | 03:17                          | courses and lessons removed more than 90 days ago, course images that no course uses                                                                                                                    |
 | `site-builder-purge`      | minute 23 of each hour         | deletes expired, not applied site builder drafts (`site_drafts`); uses `DATABASE_URL_PLATFORM`, does nothing without it ([site-builder.md](site-builder.md))                                              |
 
+## Workspace jobs
+
+The jobs of the workspace (rooms, rota reminders, service plans, events, HR, digests) are not music jobs: they go through
+the repository interfaces (`@churchy/contracts`), with the adapter selected per module like the web app, so the same job runs
+against the mock store in the demo and against the database in the worker.
+
+- **Runner** (`server/jobs/workspace/runner.ts`). A job is a function for ONE church: `run({ ctx, repos, now, tenantId })`
+  returning `{ done, failed? }`. `runForEachTenant(deps, name, run)` calls it for every church in turn with
+  `systemCtx(tenantId)`; one church's failure is logged and counted and never stops the others. Logs carry counts and church
+  ids only. `main.ts` creates the queue, the schedule (`Europe/Budapest`) and the worker of every entry of `WORKSPACE_JOBS`
+  (`server/jobs/workspace/registry.ts`: `{ queue, cron, run }`; each job module adds one line).
+- **System actor.** `systemCtx` (`packages/contracts/src/ctx.ts`) is a tenant ctx whose actor is the fixed system user
+  `SYSTEM_USER_ID` with no person. It is not anonymous (writes are allowed), owns no notifications, and grants no permission:
+  `can()` is built from a session, never from a ctx. `isSystemActor(ctx)` tells it apart.
+- **Markers** (module `jobMarkers`, table `job_markers (tenant_id, key, claimed_at)`, primary key `(tenant_id, key)`, migration
+  0039). `claim(ctx, key)` returns `true` for the first caller and `false` afterwards (one `INSERT ... ON CONFLICT DO NOTHING`,
+  safe for retries and overlapping runs). Keys are `"<queue>:<entity id>:<variant>"`, e.g. `rota-reminders:<assignmentId>:3d`.
+  Claim before doing the work for an entity; markers hold no content.
+- **Demo.** The worker is off in demo mode, so the demo panel (the *Demo* chip) has *Esedékes feladatok futtatása*: it runs every
+  registered job once for the demo churches against the visitor's own store at the demo clock (`runDueWorkspaceJobs(sessionId, now)`
+  in `server/jobs/workspace/demo.ts`, through the demo-only server action `runDueJobs`). Time travel plus this button shows the
+  reminders and locks; pressing it twice repeats nothing, because the markers live in the session's store. *Visszaállítás* clears them.
+
 ## Starting it
 
 ```bash

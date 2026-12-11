@@ -2,7 +2,14 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { CheckIcon, RefreshIcon, UserIcon, buttonClasses, cn } from "@churchy/ui";
-import { resetDemo, switchContext, switchPersona, type ResetResult } from "@/server/demo-actions";
+import {
+  resetDemo,
+  runDueJobs,
+  switchContext,
+  switchPersona,
+  type ResetResult,
+  type RunJobsResult,
+} from "@/server/demo-actions";
 
 export interface DemoOption {
   value: string;
@@ -37,6 +44,10 @@ export interface DemoControlsProps {
     resetHint: string;
     resetDone: string;
     resetFailed: string;
+    runJobs: string;
+    runJobsHint: string;
+    runJobsDone: string;
+    runJobsFailed: string;
   };
 }
 
@@ -106,6 +117,10 @@ export function DemoControls({ variant, persona, context, labels }: DemoControls
   const [reset, resetAction, resetting] = useActionState<ResetResult, FormData>(
     (previous) => resetDemo(previous),
     { status: "idle", count: 0 },
+  );
+  const [jobs, jobsAction, jobsRunning] = useActionState<RunJobsResult, FormData>(
+    (previous) => runDueJobs(previous),
+    { status: "idle", count: 0, done: 0 },
   );
   const currentPersona = persona.options.find((o) => o.value === persona.value)?.label;
   const currentContext = context.options.find((o) => o.value === context.value)?.label;
@@ -236,6 +251,33 @@ export function DemoControls({ variant, persona, context, labels }: DemoControls
               </span>
             )}
             {reset.status === "failed" && <span className="text-danger">{labels.resetFailed}</span>}
+          </p>
+        </form>
+        <form
+          action={jobsAction}
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-divider pt-4"
+        >
+          <button
+            type="submit"
+            className={buttonClasses({ variant: "outline", size: "sm" })}
+            aria-disabled={jobsRunning || undefined}
+            data-testid="demo-run-jobs"
+          >
+            <RefreshIcon />
+            {labels.runJobs}
+          </button>
+          <p className="m-0 min-w-0 flex-1 basis-48 text-fs-2 text-muted">{labels.runJobsHint}</p>
+          <p
+            role="status"
+            className="m-0 basis-full text-fs-2 font-semibold"
+            data-testid="demo-run-jobs-status"
+          >
+            {jobs.status === "done" && (
+              <span key={jobs.count} className="text-success">
+                {labels.runJobsDone}
+              </span>
+            )}
+            {jobs.status === "failed" && <span className="text-danger">{labels.runJobsFailed}</span>}
           </p>
         </form>
       </div>

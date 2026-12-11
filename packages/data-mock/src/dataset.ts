@@ -21,6 +21,7 @@ import type {
   Booking,
   BoardPost,
   BoardReceipt,
+  JobMarker,
   BookingConflict,
   BookingSeries,
   Calendar,
@@ -145,6 +146,8 @@ export interface MockDataset {
   // Notice board
   boardPosts: BoardPost[];
   boardReceipts: BoardReceipt[];
+  // Background-job idempotency markers
+  jobMarkers: JobMarker[];
 }
 
 export type MockCollection = keyof MockDataset;
@@ -214,5 +217,6 @@ export function emptyDataset(): MockDataset {
     notificationPrefs: [],
     boardPosts: [],
     boardReceipts: [],
+    jobMarkers: [],
   };
 }
