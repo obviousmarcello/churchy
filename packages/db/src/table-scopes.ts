@@ -178,6 +178,8 @@ export const TABLE_SCOPES = {
   doc_files: "tenant",
   board_posts: "tenant",
   board_receipts: "tenant",
+  // background-job idempotency markers (SDD §26)
+  job_markers: "tenant",
 } as const satisfies Record<string, TableScope>;
 
 export type TableName = keyof typeof TABLE_SCOPES;

@@ -161,6 +161,18 @@ export function setDemoSessionNow(sessionId: string, at: Date | null): void {
   storeFor(sessionId).setNowOverride(at);
 }
 
+/** The clock of a demo session's store (the demo time-travel pin, else real time). */
+export function demoSessionNow(sessionId: string | null): Date {
+  return storeFor(sessionId).now();
+}
+
+/** Ids of the demo churches (tenants only, not the diocese), for the demo job button. */
+export function demoTenantIds(): string[] {
+  return demoDirectory()
+    .contexts.filter((c) => c.kind === "tenant")
+    .map((c) => c.id);
+}
+
 /** *Visszaállítás*: restores a demo session's seed data, outbox and simulation switches. */
 export function resetDemoSession(sessionId: string): void {
   demoSessions().reset(sessionId);

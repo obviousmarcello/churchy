@@ -33,4 +33,5 @@ export * from "./modules/notifications";
 export * from "./modules/contact";
 export * from "./modules/documents";
 export * from "./modules/board";
+export * from "./modules/job-markers";
 export * from "./modules/import";

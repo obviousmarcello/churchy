@@ -86,6 +86,18 @@ export function requirePlatform(ctx: Ctx): void {
   }
 }
 
+/**
+ * Background jobs (the worker, the demo's "run due jobs" button) are neither visitors nor people:
+ * they act as this fixed system user. `userId` is set, so `isAnonymous()` is false and tenant
+ * writes pass the "not anonymous" guard; `personId` is null, so nothing treats the job as a
+ * person (no own notifications, no authorship). The id is a reserved uuid-shaped constant that
+ * belongs to no profile. It is NOT a permission: the policy `can()` is built from a session
+ * subject, never from a ctx, so a system ctx grants no UI or server-action rights. Server code
+ * that must tell the two apart uses `isSystemActor()`.
+ */
+export const SYSTEM_USER_ID = "00000000-0000-4000-8000-00000000f001";
+export const SYSTEM_ACTOR: Actor = Object.freeze({ userId: SYSTEM_USER_ID, personId: null });
+
 /** Anonymous = public-site visitor. Repositories only ever return public data to such a ctx. */
 export function isAnonymous(ctx: Ctx): boolean {
   return ctx.actor.userId === null;
@@ -103,4 +115,14 @@ export function orgCtx(orgId: string, actor: Actor): Ctx {
 
 export function platformCtx(actor: Actor): Ctx {
   return { actor };
+}
+
+/** Tenant context for background work: the actor is `SYSTEM_ACTOR` (see there). */
+export function systemCtx(tenantId: string): Ctx {
+  return { tenantId, actor: SYSTEM_ACTOR };
+}
+
+/** True when the ctx was made for background work (`systemCtx`). */
+export function isSystemActor(ctx: Ctx): boolean {
+  return ctx.actor.userId === SYSTEM_USER_ID;
 }

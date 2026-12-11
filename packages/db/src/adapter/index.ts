@@ -14,6 +14,7 @@ import { dbBilling } from "./billing";
 import { dbBoard } from "./board";
 import { dbBookings } from "./bookings";
 import { dbDocuments } from "./documents";
+import { dbJobMarkers } from "./job-markers";
 import { dbLocations } from "./locations";
 import { dbMembers } from "./members";
 import { dbPeople } from "./people";
@@ -73,6 +74,8 @@ const BUILDERS = {
   // Internal documents library (D-79) and notice board (D-80): metadata only, tenant isolation in RLS.
   documents: ({ base }) => dbDocuments(base),
   board: ({ base }) => dbBoard(base),
+  // Background-job idempotency markers (SDD §26).
+  jobMarkers: ({ base }) => dbJobMarkers(base),
 } satisfies DbRepositoryBuilders;
 
 /**

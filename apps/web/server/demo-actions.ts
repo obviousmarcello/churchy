@@ -9,6 +9,7 @@ import { DemoPersonaKeySchema, contextOf, selectContext, selectPersona } from "@
 import { SITE_BASE_HEADER, demoSiteBase, siteHref } from "@/lib/site-base";
 import { TERM_ROUTE_HEADER, isTermRouteKey, termRoutePath } from "@/lib/term-routes";
 import { resetDemoSession } from "@/server/data-adapters";
+import { runDueWorkspaceJobs } from "@/server/jobs/workspace/demo";
 import { getDemoState, saveDemoSelection, type DemoState } from "@/server/demo";
 import { repositoriesForDemo } from "@/server/repositories";
 import { demoAction } from "@/server/policy";
@@ -88,4 +89,33 @@ export const resetDemo = demoAction(async (previous: ResetResult): Promise<Reset
   resetDemoSession(demo.sessionId);
   revalidatePath("/", "layout");
   return { status: "done", count: previous.count + 1 };
+});
+
+export interface RunJobsResult {
+  readonly status: "idle" | "done" | "failed";
+  /** Changes on every press, so the status message is announced again. */
+  readonly count: number;
+  /** Items the jobs processed in the last run. */
+  readonly done: number;
+}
+
+/**
+ * *Esedékes feladatok futtatása*: runs every workspace job once against the visitor's demo store
+ * at the demo clock (the background worker is off in demo mode). Any persona may do this; it only
+ * touches the visitor's own store.
+ */
+export const runDueJobs = demoAction(async (previous: RunJobsResult): Promise<RunJobsResult> => {
+  const demo = await requireDemo();
+  if (demo.sessionId === null) return { status: "failed", count: previous.count, done: 0 };
+  try {
+    const run = await runDueWorkspaceJobs(demo.sessionId, demo.nowOverride ?? undefined);
+    revalidatePath("/", "layout");
+    return {
+      status: run.failed > 0 ? "failed" : "done",
+      count: previous.count + 1,
+      done: run.done,
+    };
+  } catch {
+    return { status: "failed", count: previous.count, done: 0 };
+  }
 });
