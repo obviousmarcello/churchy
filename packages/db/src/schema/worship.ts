@@ -114,6 +114,26 @@ export const attachments = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * Content hashes of attachments that were taken down (§24.5, D-65 AC5). `attachments.create`
+ * refuses a blocked hash; `disable_by_hash` records it here even when no attachment has it yet.
+ * `created_by` is informational (no FK: a deleted person never blocks the record).
+ */
+export const attachmentTakedowns = pgTable(
+  "attachment_takedowns",
+  {
+    tenantId: tenantId(),
+    contentHash: text().notNull(),
+    reason: text(),
+    createdBy: uuid(),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tenantId, t.contentHash] }),
+    index("attachment_takedowns_tenant_id_idx").on(t.tenantId),
+  ],
+).enableRLS();
+
 /** `tenant_id` null = preset template (§24.2). */
 export const planTemplates = pgTable(
   "plan_templates",

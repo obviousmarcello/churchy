@@ -5,6 +5,7 @@ import { Alert, Badge, ButtonLink, FormattedDate, FormattedTime } from "@churchy
 import { PlanActions } from "@/components/worship/plan-actions";
 import { PlanMove } from "@/components/worship/plan-move";
 import { PlanComments } from "@/components/worship/plan-comments";
+import { PlanAttachments, type AttachmentGroup } from "@/components/worship/plan-attachments";
 import { PlanEditor, type EditorItem } from "@/components/worship/plan-editor";
 import { AssignPicker, SwapButton } from "@/components/worship/assignment-tools";
 import { AssignmentButtons } from "@/components/workspace/assignment-buttons";
@@ -13,6 +14,8 @@ import { getT } from "@/i18n/server";
 import { formatChord, type Notation } from "@/lib/worship/music";
 import { diffPlan, totalMinutes, transitionsFrom } from "@/lib/worship/plan-flow";
 import { rankCandidates, type RankReason } from "@/lib/worship/ranking";
+import { deleteAttachmentVersion, takedownAttachment } from "@/server/attachment-actions";
+import { loadPlanAttachments } from "@/server/attachments";
 import { respondToAssignment } from "@/server/workspace-actions";
 import { getMemberEnv } from "@/server/workspace";
 import { requireWorkspaceModule } from "@/server/workspace-nav";
@@ -65,6 +68,11 @@ const dateOnly = new Intl.DateTimeFormat("hu-HU", {
   dateStyle: "medium",
 });
 
+const sizeLabel = (bytes: number): string =>
+  bytes < 1024 * 1024
+    ? `${new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }).format(Math.max(1, bytes / 1024))} KB`
+    : `${new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024))} MB`;
+
 /** One plan (D-66, D-67, D-68): items, status flow, team, comments and the post-approval diff. */
 export default async function PlanPage({
   params,
@@ -74,20 +82,22 @@ export default async function PlanPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireWorkspaceModule("ws.worship");
-  const [{ id }, query, env, t, labels, tMove] = await Promise.all([
+  const [{ id }, query, env, t, labels, tMove, tAttachments] = await Promise.all([
     params,
     searchParams,
     getMemberEnv(),
     getT("munkater.worship"),
     getEntryLabels(),
     getT("serviceLifecycle.move"),
+    getT("attachments"),
   ]);
   const { repos, ctx, actor, tenantId, me } = env;
   const loaded = await repos.servicePlans.get(ctx, id);
   if (loaded === null) notFound();
   const { plan, items } = loaded;
   const assignments = await planAssignments(repos, ctx, plan);
-  if (!canViewPlan(actor, planViewResources(tenantId, assignments))) notFound();
+  const viewResources = planViewResources(tenantId, assignments);
+  if (!canViewPlan(actor, viewResources)) notFound();
 
   const notation: Notation = query["jeloles"] === "en" ? "en" : "hu";
   const locked = plan.status === "locked";
@@ -194,6 +204,39 @@ export default async function PlanPage({
       : r.kind === "servedRecently"
         ? t("assignments.reasons.servedRecently", { count: r.count })
         : t("assignments.reasons.overMonthlyMax");
+
+  // Attachments (D-65): only for who passes `attachment.view`; disabled (taken-down) versions are
+  // listed for the leaders who may take files down.
+  const mayViewAttachments = viewResources.some((r) => can(actor, "attachment.view", r));
+  const mayTakedown = mayApprove;
+  const attachmentGroups: AttachmentGroup[] = [];
+  if (mayViewAttachments) {
+    const loadedAttachments = await loadPlanAttachments(
+      repos,
+      ctx,
+      id,
+      items.map((i) => i.id),
+      { includeDisabled: mayTakedown },
+    );
+    const toRow = (a: (typeof loadedAttachments.plan)[number]) => ({
+      ...a,
+      when: dateTime.format(new Date(a.createdAt)),
+      by: personName(a.uploadedBy),
+      size: a.bytes === null ? null : sizeLabel(a.bytes),
+    });
+    attachmentGroups.push({
+      itemId: null,
+      title: tAttachments("planGroup"),
+      rows: loadedAttachments.plan.map(toRow),
+    });
+    for (const item of items) {
+      attachmentGroups.push({
+        itemId: item.id,
+        title: item.title,
+        rows: (loadedAttachments.items.get(item.id) ?? []).map(toRow),
+      });
+    }
+  }
 
   const commentViews = comments.map((c) => ({
     id: c.id,
@@ -339,6 +382,23 @@ export default async function PlanPage({
           </>
         )}
       </section>
+
+      {mayViewAttachments ? (
+        <section aria-labelledby="attachments-h" className="flex flex-col gap-2">
+          <h2 id="attachments-h" className="font-heading text-fs-5 font-bold">
+            {tAttachments("title")}
+          </h2>
+          <p className="text-muted">{tAttachments("lead")}</p>
+          <PlanAttachments
+            planId={id}
+            groups={attachmentGroups}
+            mayUpload={mayEdit && !locked}
+            mayTakedown={mayTakedown}
+            deleteVersion={deleteAttachmentVersion}
+            takedown={takedownAttachment}
+          />
+        </section>
+      ) : null}
 
       <section aria-labelledby="team-h" className="flex flex-col gap-3" data-testid="plan-team">
         <h2 id="team-h" className="font-heading text-fs-5 font-bold">

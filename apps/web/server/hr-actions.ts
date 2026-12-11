@@ -436,7 +436,11 @@ export const replyTicket = withPolicy(
     if (form.get("attach") === "on") {
       // Demo: the mock attaches an existing library document; storing real files is the BE part.
       const docs = await repos.media.list(scope.ctx, { kind: "pdf" });
-      attachmentMediaIds = docs.items.slice(0, 1).map((m) => m.id);
+      // never a workspace attachment (plan files, D-65): those are not library documents
+      attachmentMediaIds = docs.items
+        .filter((m) => !m.storageKey.includes("/ws/attachments/"))
+        .slice(0, 1)
+        .map((m) => m.id);
     }
     await repos.hr.addMessage(scope.ctx, id, { body, internal, attachmentMediaIds });
     await tell(scope, (deps) =>

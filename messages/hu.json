@@ -9617,5 +9617,65 @@
       "navLink": "Naptár-előfizetés",
       "failed": "A művelet nem sikerült. Próbáld újra később."
     }
+  },
+  "attachments": {
+    "title": "Mellékletek",
+    "lead": "Kották, akkordlapok, hangfelvételek és más fájlok a tervhez és az elemeihez. Csak az látja őket, aki a tervet is láthatja; a fájlok rövid ideig érvényes, személyes hivatkozással nyílnak meg.",
+    "empty": "Ehhez a tervhez még nincs melléklet.",
+    "noneYet": "Még nincs melléklet.",
+    "planGroup": "A teljes terv",
+    "history": "{count} korábbi verzió",
+    "version": "{version}. verzió",
+    "meta": "Feltöltötte: {name}, {when}",
+    "download": "Letöltés",
+    "openLink": "Hivatkozás megnyitása",
+    "delete": "Verzió törlése",
+    "failedTitle": "A művelet nem sikerült",
+    "failedBody": "Lehet, hogy a terv közben zárolt lett, vagy a melléklet már nem létezik. Frissítsd az oldalt, és próbáld újra.",
+    "preview": {
+      "show": "Előnézet",
+      "hide": "Előnézet elrejtése",
+      "loading": "Betöltés…",
+      "failed": "Az előnézet nem tölthető be. A fájlt letöltheted.",
+      "audioFallback": "A böngésző nem tudja lejátszani ezt a hangfájlt. Töltsd le a fájlt."
+    },
+    "takedown": {
+      "badge": "Letiltva",
+      "disabledHint": "Ezt a fájlt letiltották, nem tölthető le és nem látható.",
+      "action": "Letiltás",
+      "reason": "A letiltás oka",
+      "help": "A letiltás a fájl tartalmára vonatkozik: a gyülekezetben minden azonos tartalmú melléklet letiltódik, és a fájl nem tölthető fel újra.",
+      "confirm": "Fájl letiltása"
+    },
+    "upload": {
+      "title": "Új melléklet vagy új verzió",
+      "label": "Megnevezés",
+      "labelHelp": "Ugyanazzal a megnevezéssel feltöltött fájl az előző verzió helyébe lép, a régi verzió megmarad az előzményekben.",
+      "supersedes": "Ez a megnevezés már létezik: az új fájl az új verzió lesz.",
+      "part": "Szólam vagy hangszer",
+      "file": "Fájl",
+      "fileHelp": "PDF, kép, hangfelvétel, MusicXML vagy ChordPro szöveg, legfeljebb 25 MB.",
+      "url": "Vagy külső hivatkozás",
+      "urlHelp": "Fájl helyett egy webcímet is megadhatsz.",
+      "optional": "nem kötelező",
+      "rights": "Jogosult vagyok megosztani ezt a fájlt a csapattal",
+      "rightsHelp": "A feltöltéskor rögzítjük, hogy ezt megerősítetted. A fájl csak a csapaton belül látható, soha nem kerül ki a nyilvános oldalra.",
+      "submit": "Feltöltés",
+      "uploading": "Feltöltés…",
+      "done": "A mellékletet feltöltöttük.",
+      "errorTitle": "A feltöltés nem sikerült",
+      "errors": {
+        "label": "Adj meg egy megnevezést.",
+        "source": "Válassz ki egy fájlt, vagy adj meg egy hivatkozást, de ne mindkettőt.",
+        "rights": "Jelöld be, hogy jogosult vagy megosztani a fájlt.",
+        "invalid": "A feltöltés nem sikerült. Ellenőrizd az adatokat, és próbáld újra.",
+        "type": "Ez a fájltípus nem engedélyezett, vagy a fájl tartalma nem egyezik a kiterjesztésével.",
+        "tooLarge": "A fájl túl nagy, legfeljebb 25 MB lehet.",
+        "blocked": "Ezt a fájlt korábban letiltották, ezért nem tölthető fel újra.",
+        "locked": "A terv zárolt, már nem tehetsz hozzá mellékletet.",
+        "notFound": "A terv vagy az elem már nem létezik. Frissítsd az oldalt.",
+        "unavailable": "A fájltárolás most nem érhető el. Próbáld újra később."
+      }
+    }
   }
 }

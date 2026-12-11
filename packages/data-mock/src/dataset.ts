@@ -16,6 +16,7 @@ import type {
   Arrangement,
   Assignment,
   Attachment,
+  AttachmentTakedown,
   AvailabilityBlock,
   BillingAccount,
   Booking,
@@ -125,6 +126,8 @@ export interface MockDataset {
   songHymnalRefs: SongHymnalRef[];
   arrangements: Arrangement[];
   attachments: Attachment[];
+  /** Content hashes taken down (D-65 AC5). */
+  attachmentTakedowns: AttachmentTakedown[];
   planTemplates: PlanTemplate[];
   servicePlans: ServicePlan[];
   planItems: PlanItem[];
@@ -208,6 +211,7 @@ export function emptyDataset(): MockDataset {
     songHymnalRefs: [],
     arrangements: [],
     attachments: [],
+    attachmentTakedowns: [],
     planTemplates: [],
     servicePlans: [],
     planItems: [],
