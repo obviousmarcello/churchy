@@ -12,6 +12,7 @@ import { MusicEventAdded, MusicEventReminder, MusicSetlist } from "./templates/m
 import { HrTicketCreated, HrTicketReceived, HrTicketUpdated } from "./templates/hr";
 import { NotifyDigest } from "./templates/notify";
 import { PlanApproved, PlanMention, PlanReviewRequested } from "./templates/plan";
+import { ServiceCancelled, ServiceMoved, ServicePlanChanged } from "./templates/service";
 import { RequestConfirmation, RequestOfficeNotification } from "./templates/request";
 import type { EmailTemplateKey } from "./types";
 
@@ -38,6 +39,9 @@ export const EMAIL_TEMPLATES: Readonly<Record<EmailTemplateKey, EmailTemplate>> 
   "music.setlist": MusicSetlist,
   "board.published": BoardPublished,
   "notify.digest": NotifyDigest,
+  "service.cancelled": ServiceCancelled,
+  "service.moved": ServiceMoved,
+  "service.planChanged": ServicePlanChanged,
 };
 
 export function isEmailTemplateKey(value: string): value is EmailTemplateKey {

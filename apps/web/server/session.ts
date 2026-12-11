@@ -102,6 +102,30 @@ export function memberMayHandleRequests(
 }
 
 /**
+ * Whether a church member may approve worship plans (`can()` on the actor their membership
+ * describes). Used to find who to notify when a plan goes to review (D-68); the music leader's
+ * approval right is off here, like on the plan page.
+ */
+export function memberMayApprovePlans(
+  membership: Pick<Membership, "tenantId" | "userId" | "role" | "wsRoles" | "groupIds" | "active">,
+): boolean {
+  if (!membership.active) return false;
+  const actor = tenantActor({
+    tenantId: membership.tenantId,
+    userId: membership.userId,
+    personId: null,
+    websiteRoles: membership.role === null ? [] : [membership.role],
+    workspaceRoles: membership.wsRoles,
+    groupIds: membership.groupIds,
+  });
+  return can(actor, "servicePlan.approve", {
+    tenantId: membership.tenantId,
+    teamId: null,
+    musicLeaderMayApprove: false,
+  });
+}
+
+/**
  * The demo's platform operator (persona *Üzemeltető*): a `PlatformActor` with no church of its own.
  * Real operators sign in with Phase B auth, where this resolver looks the user up in the operator
  * list; until then the platform console is reachable in demo mode only.

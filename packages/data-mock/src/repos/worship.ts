@@ -8,6 +8,7 @@ import type {
   AttachmentRepo,
   Ctx,
   Hymnal,
+  MovedPlan,
   PlanComment,
   PlanItem,
   PlanTemplate,
@@ -16,6 +17,7 @@ import type {
   ServicePlanRepo,
   Song,
   SongRepo,
+  SongUsage,
 } from "@churchy/contracts";
 import {
   ArrangementInputSchema,
@@ -25,6 +27,7 @@ import {
   AttachmentInputSchema,
   ContractError,
   HymnalInputSchema,
+  IsoDateSchema,
   PlanCommentInputSchema,
   PlanItemInputSchema,
   PlanStatusSchema,
@@ -374,41 +377,91 @@ export function mockServicePlans({ store }: RepoDeps): ServicePlanRepo {
       }
       if (next === "locked") updated = { ...updated, lockedAt: stamp };
       save(d().servicePlans, updated);
-      const params = { planId: plan.id, link: `/munkater/szolgalatok/${plan.id}` };
-      if (next === "in_review" && plan.status !== "in_review") {
-        send(store, [
-          {
-            channel: "email",
-            template: "plan.reviewRequested",
-            recipient: { kind: "persona", persona: "planApprovers" },
-            tenantId: plan.tenantId,
-            params,
-          },
-          {
-            channel: "push",
-            template: "plan.reviewRequested",
-            recipient: { kind: "persona", persona: "planApprovers" },
-            tenantId: plan.tenantId,
-            params,
-          },
-        ]);
-      }
-      if (next === "approved" && plan.status !== "approved") {
-        send(store, {
-          channel: "push",
-          template: "plan.approved",
-          recipient: { kind: "person", personId: plan.leaderPersonId },
-          tenantId: plan.tenantId,
-          params,
-        });
-      }
+      // Review, approval and mention notifications go through `notify()` in the server layer
+      // (apps/web/server/worship/plan-notify.ts), the same for both adapters.
       return updated;
     },
     async delete(ctx, id) {
       const { plan } = editable(ctx, id);
       removeWhere(d().planItems, (i) => i.planId === plan.id);
       removeWhere(d().planComments, (c) => c.planId === plan.id);
+      removeWhere(d().songUsages, (u) => u.planId === plan.id);
       removeWhere(d().servicePlans, (p) => p.id === plan.id);
+    },
+    async moveToOccurrence(ctx, planId, occurrenceId): Promise<MovedPlan> {
+      const { tenantId, plan } = editable(ctx, planId);
+      const target = own(d().serviceOccurrences, tenantId, occurrenceId, "ServiceOccurrence");
+      if (plan.occurrenceId === null) throw conflict("Only the plan of a service can be moved");
+      if (
+        d().servicePlans.some(
+          (p) => p.id !== plan.id && p.tenantId === tenantId && p.occurrenceId === target.id,
+        )
+      ) {
+        throw conflict("The target service already has a plan");
+      }
+      const from = own(d().serviceOccurrences, tenantId, plan.occurrenceId, "ServiceOccurrence");
+      const shift = Date.parse(target.startsAt) - Date.parse(from.startsAt);
+      const moved: Assignment[] = [];
+      for (const a of d().assignments) {
+        if (
+          a.tenantId !== tenantId ||
+          a.occurrenceId !== from.id ||
+          (a.planId !== null && a.planId !== plan.id) ||
+          a.status === "cancelled" ||
+          a.status === "declined"
+        ) {
+          continue;
+        }
+        const next: Assignment = {
+          ...a,
+          occurrenceId: target.id,
+          startsAt: new Date(Date.parse(a.startsAt) + shift).toISOString(),
+          endsAt: new Date(Date.parse(a.endsAt) + shift).toISOString(),
+        };
+        save(d().assignments, next);
+        moved.push(next);
+      }
+      const updated = save(d().servicePlans, {
+        ...plan,
+        occurrenceId: target.id,
+        updatedAt: store.nowIso(),
+      });
+      return { plan: updated, assignments: moved };
+    },
+    async recordSongUsages(ctx, planId, occurrenceDate): Promise<SongUsage[]> {
+      const tenantId = writeTenant(ctx);
+      const plan = own(d().servicePlans, tenantId, planId, "ServicePlan");
+      const date = parseInput(IsoDateSchema, occurrenceDate);
+      if (plan.status !== "locked") throw conflict("Song usages are written when a plan is locked");
+      removeWhere(d().songUsages, (u) => u.planId === plan.id);
+      const rows: SongUsage[] = [];
+      for (const item of itemsOf(plan.id)) {
+        if (item.songId === null || rows.some((r) => r.songId === item.songId)) continue;
+        rows.push({
+          id: store.nextId("usage"),
+          tenantId,
+          songId: item.songId,
+          planId: plan.id,
+          occurrenceDate: date,
+          arrangementId: item.arrangementId,
+        });
+      }
+      d().songUsages.push(...rows);
+      return rows;
+    },
+    async listSongUsages(ctx, range, filter = {}) {
+      const tenantId = staffTenant(ctx);
+      const from = parseInput(IsoDateSchema, range.from);
+      const to = parseInput(IsoDateSchema, range.to);
+      return d()
+        .songUsages.filter(
+          (u) =>
+            u.tenantId === tenantId &&
+            u.occurrenceDate >= from &&
+            u.occurrenceDate <= to &&
+            (filter.songId === undefined || u.songId === filter.songId),
+        )
+        .sort((a, b) => a.occurrenceDate.localeCompare(b.occurrenceDate) || a.id.localeCompare(b.id));
     },
     async listTemplates(ctx, serviceType) {
       const tenantId = staffTenant(ctx);
@@ -455,16 +508,6 @@ export function mockServicePlans({ store }: RepoDeps): ServicePlanRepo {
         createdAt: store.nowIso(),
       };
       d().planComments.push(comment);
-      send(
-        store,
-        [...new Set(data.mentions)].map((personId) => ({
-          channel: "push",
-          template: "plan.mention",
-          recipient: { kind: "person", personId },
-          tenantId,
-          params: { planId: plan.id, link: `/munkater/szolgalatok/${plan.id}` },
-        })),
-      );
       return comment;
     },
     async setCommentResolved(ctx, id, resolved) {

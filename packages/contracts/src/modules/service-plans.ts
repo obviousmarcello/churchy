@@ -1,6 +1,13 @@
 import { z } from "zod";
 import type { Ctx } from "../ctx";
-import { IdSchema, IsoDateTimeSchema, MusicalKeySchema, TextSchema } from "../primitives";
+import {
+  IdSchema,
+  IsoDateSchema,
+  IsoDateTimeSchema,
+  MusicalKeySchema,
+  TextSchema,
+} from "../primitives";
+import type { Assignment } from "./assignments";
 import { DenominationSchema } from "./tenants";
 
 export const PlanStatusSchema = z.enum(["draft", "in_review", "approved", "locked"]);
@@ -120,6 +127,27 @@ export type PlanCommentInput = z.input<typeof PlanCommentInputSchema>;
 export type PlanWithItems = { plan: ServicePlan; items: PlanItem[] };
 
 /**
+ * `song_usages` (SDD §24.2) — written when a plan is locked (D-68 AC4): one row per distinct song
+ * of the plan, dated by the service (`occurrenceDate`, Europe/Budapest civil date). The song and
+ * usage reports (D-70) read them.
+ */
+export const SongUsageSchema = z.object({
+  id: IdSchema,
+  tenantId: IdSchema,
+  songId: IdSchema,
+  planId: IdSchema,
+  occurrenceDate: IsoDateSchema,
+  arrangementId: IdSchema.nullable(),
+});
+export type SongUsage = z.infer<typeof SongUsageSchema>;
+
+/** Inclusive civil-date range of a usage query. */
+export type SongUsageRange = { from: string; to: string };
+
+/** A plan and the assignments that moved with it (*Áthelyezés*, D-63 AC2). */
+export type MovedPlan = { plan: ServicePlan; assignments: Assignment[] };
+
+/**
  * Module `servicePlans` — worship plans, items, templates and comments (D-66, D-68). Internal.
  * Transition rules (who may move draft → in_review → approved) live in `packages/worship`; the
  * repository persists them and enforces: a `locked` plan is read-only (CONFLICT on any write).
@@ -149,6 +177,29 @@ export interface ServicePlanRepo {
   setStatus(ctx: Ctx, id: string, status: PlanStatus): Promise<ServicePlan>;
   /** Tenant ctx: delete a non-locked plan. */
   delete(ctx: Ctx, id: string): Promise<void>;
+  /**
+   * Tenant ctx: *Áthelyezés* (D-63 AC2) — in one step point the plan and its live assignments (not
+   * cancelled/declined; those of the plan or without a plan, on the plan's old occurrence) at
+   * `occurrenceId`; their `startsAt`/`endsAt` follow the new occurrence (same length). NOT_FOUND
+   * for an occurrence of another tenant; CONFLICT for a locked plan, a plan of an event, or when
+   * the target occurrence already has another plan.
+   */
+  moveToOccurrence(ctx: Ctx, planId: string, occurrenceId: string): Promise<MovedPlan>;
+  /**
+   * Tenant ctx: write the song usages of a `locked` plan (D-68 AC4), dated `occurrenceDate`.
+   * Idempotent: the plan's earlier usages are replaced by one row per distinct song of its items
+   * (the first item's arrangement). CONFLICT unless the plan is locked.
+   */
+  recordSongUsages(ctx: Ctx, planId: string, occurrenceDate: string): Promise<SongUsage[]>;
+  /**
+   * Usages with `occurrenceDate` in the inclusive range, optionally of one song, ordered by date
+   * then id (anonymous: empty).
+   */
+  listSongUsages(
+    ctx: Ctx,
+    range: SongUsageRange,
+    filter?: { songId?: string },
+  ): Promise<SongUsage[]>;
 
   /** Preset + tenant templates, optionally for one service type. */
   listTemplates(ctx: Ctx, serviceType?: string): Promise<PlanTemplate[]>;

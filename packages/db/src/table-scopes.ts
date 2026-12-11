@@ -93,6 +93,7 @@ export const TABLE_SCOPES = {
   service_plans: "tenant",
   plan_items: "tenant",
   plan_comments: "tenant",
+  song_usages: "tenant",
   assignments: "tenant",
   // music module (docs/music-merge/PLAN.md §4, MUSIC_TABLES); songs/arrangements replace Churchy's
   annotations: "tenant",

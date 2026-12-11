@@ -11,11 +11,16 @@
  *   comments) when the input names an existing item of the same plan; items left out are deleted
  *   with their comments and attachments.
  * - Templates are a catalog table: `tenant_id` null presets are shared and read-only.
- * - Not here (later slices): the review/approval/mention notifications the mock puts in its outbox
- *   (D-54, D-68), the batched post-approval change summary and the auto-lock job (D-68 AC3/AC4).
+ * - `moveToOccurrence` (*Áthelyezés*, D-63 AC2) re-points the plan and its live assignments at
+ *   another occurrence in one transaction; `recordSongUsages` / `listSongUsages` are the
+ *   `song_usages` write (when a plan is locked, D-68 AC4) and read side (usage reports, D-70).
+ * - Notifications are not sent here: review/approval/mention messages, the batched post-approval
+ *   change summary and the auto-lock job live in the server layer (`apps/web/server/worship/`,
+ *   `apps/web/server/jobs/workspace/plan-lock.ts`) and go through `notify()` for both adapters.
  */
 import {
   ContractError,
+  IsoDateSchema,
   PlanCommentInputSchema,
   PlanItemInputSchema,
   PlanStatusSchema,
@@ -24,6 +29,7 @@ import {
   conflict,
   parseInput,
   type Ctx,
+  type MovedPlan,
   type PlanComment,
   type PlanItem,
   type PlanStatus,
@@ -31,8 +37,23 @@ import {
   type ServicePlan,
   type ServicePlanInput,
   type ServicePlanRepo,
+  type SongUsage,
 } from "@churchy/contracts";
-import { and, asc, desc, eq, inArray, isNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { Tx } from "../client";
 import {
   arrangements,
@@ -45,8 +66,10 @@ import {
   planTemplates,
   serviceOccurrences,
   servicePlans,
+  songUsages,
   songs,
 } from "../schema";
+import { toAssignment } from "./assignments";
 import {
   asUuid,
   expectRow,
@@ -61,6 +84,18 @@ type PlanRow = typeof servicePlans.$inferSelect;
 type ItemRow = typeof planItems.$inferSelect;
 type TemplateRow = typeof planTemplates.$inferSelect;
 type CommentRow = typeof planComments.$inferSelect;
+type UsageRow = typeof songUsages.$inferSelect;
+
+function toUsage(row: UsageRow): SongUsage {
+  return {
+    id: row.id,
+    tenantId: row.tenantId,
+    songId: row.songId,
+    planId: row.planId,
+    occurrenceDate: row.occurrenceDate,
+    arrangementId: row.arrangementId,
+  };
+}
 
 function toPlan(row: PlanRow): ServicePlan {
   return {
@@ -476,6 +511,126 @@ export function dbServicePlans(base: DbAdapterBase): ServicePlanRepo {
         await tx
           .delete(servicePlans)
           .where(and(eq(servicePlans.tenantId, tenantId), eq(servicePlans.id, plan.id)));
+      });
+    },
+    moveToOccurrence(ctx, planId, occurrenceId) {
+      return base.write(ctx, async (tx, tenantId): Promise<MovedPlan> => {
+        const plan = await editablePlan(tx, tenantId, planId);
+        if (plan.occurrenceId === null) throw conflict("Only the plan of a service can be moved");
+        const targetId = requireUuid(occurrenceId, "ServiceOccurrence");
+        const occurrenceRows = await tx
+          .select()
+          .from(serviceOccurrences)
+          .where(
+            and(
+              eq(serviceOccurrences.tenantId, tenantId),
+              inArray(serviceOccurrences.id, [targetId, plan.occurrenceId]),
+            ),
+          );
+        const target = occurrenceRows.find((o) => o.id === targetId);
+        const from = occurrenceRows.find((o) => o.id === plan.occurrenceId);
+        if (target === undefined) throw new ContractError("NOT_FOUND", "ServiceOccurrence not found");
+        if (from === undefined) throw new ContractError("NOT_FOUND", "ServiceOccurrence not found");
+        const taken = await tx
+          .select({ id: servicePlans.id })
+          .from(servicePlans)
+          .where(
+            and(
+              eq(servicePlans.tenantId, tenantId),
+              eq(servicePlans.occurrenceId, targetId),
+              ne(servicePlans.id, plan.id),
+            ),
+          );
+        if (taken.length > 0) throw conflict("The target service already has a plan");
+        const shift = Date.parse(isoInstant(target.startsAt)) - Date.parse(isoInstant(from.startsAt));
+        const rows = await tx
+          .select()
+          .from(assignments)
+          .where(
+            and(
+              eq(assignments.tenantId, tenantId),
+              eq(assignments.occurrenceId, from.id),
+              or(isNull(assignments.planId), eq(assignments.planId, plan.id)),
+              notInArray(assignments.status, ["cancelled", "declined"]),
+            ),
+          )
+          .for("update");
+        const moved = [];
+        for (const row of rows) {
+          const updated = await tx
+            .update(assignments)
+            .set({
+              occurrenceId: targetId,
+              startsAt: new Date(Date.parse(isoInstant(row.startsAt)) + shift),
+              endsAt: new Date(Date.parse(isoInstant(row.endsAt)) + shift),
+            })
+            .where(and(eq(assignments.tenantId, tenantId), eq(assignments.id, row.id)))
+            .returning();
+          moved.push(toAssignment(expectRow(updated, "Assignment", row.id)));
+        }
+        const planRows = await tx
+          .update(servicePlans)
+          .set({ occurrenceId: targetId, updatedAt: sql`now()` })
+          .where(and(eq(servicePlans.tenantId, tenantId), eq(servicePlans.id, plan.id)))
+          .returning();
+        return { plan: toPlan(expectRow(planRows, "ServicePlan", planId)), assignments: moved };
+      });
+    },
+    recordSongUsages(ctx, planId, occurrenceDate) {
+      return base.write(ctx, async (tx, tenantId) => {
+        const uuid = requireUuid(planId, "ServicePlan");
+        const date = parseInput(IsoDateSchema, occurrenceDate);
+        const plan = expectRow(
+          await tx
+            .select()
+            .from(servicePlans)
+            .where(and(eq(servicePlans.tenantId, tenantId), eq(servicePlans.id, uuid)))
+            .for("update"),
+          "ServicePlan",
+          planId,
+        );
+        if (plan.status !== "locked") {
+          throw conflict("Song usages are written when a plan is locked");
+        }
+        const items = await itemsOf(tx, tenantId, plan.id);
+        const values: (typeof songUsages.$inferInsert)[] = [];
+        for (const item of items) {
+          if (item.songId === null || values.some((v) => v.songId === item.songId)) continue;
+          values.push({
+            tenantId,
+            planId: plan.id,
+            songId: item.songId,
+            occurrenceDate: date,
+            arrangementId: item.arrangementId,
+          });
+        }
+        await tx
+          .delete(songUsages)
+          .where(and(eq(songUsages.tenantId, tenantId), eq(songUsages.planId, plan.id)));
+        if (values.length === 0) return [];
+        const rows = await tx.insert(songUsages).values(values).returning();
+        return rows.map(toUsage);
+      });
+    },
+    listSongUsages(ctx, range, filter = {}) {
+      return staffRead(base, ctx, [], async (tx, tenantId) => {
+        const from = parseInput(IsoDateSchema, range.from);
+        const to = parseInput(IsoDateSchema, range.to);
+        const songId = filter.songId === undefined ? undefined : asUuid(filter.songId);
+        if (songId === null) return [];
+        const rows = await tx
+          .select()
+          .from(songUsages)
+          .where(
+            and(
+              eq(songUsages.tenantId, tenantId),
+              gte(songUsages.occurrenceDate, from),
+              lte(songUsages.occurrenceDate, to),
+              songId === undefined ? undefined : eq(songUsages.songId, songId),
+            ),
+          )
+          .orderBy(asc(songUsages.occurrenceDate), asc(songUsages.id));
+        return rows.map(toUsage);
       });
     },
 

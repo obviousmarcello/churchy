@@ -1,5 +1,5 @@
 import { dayWindow } from "@churchy/events";
-import { addDays } from "@churchy/hu";
+import { addDays, formatDateLong, formatTime } from "@churchy/hu";
 import { can, type Actor, type ServicePlanResource } from "@churchy/policy";
 import { resolve } from "@churchy/schedule";
 import type {
@@ -168,7 +168,19 @@ export interface PlanWhen {
 
 /** When and where a plan's service takes place (occurrence or event). */
 export async function planWhen(env: WorkspaceEnv, plan: ServicePlan): Promise<PlanWhen> {
-  const { repos, ctx, today } = env;
+  return planWhenFor(env.repos, env.ctx, env.today, plan);
+}
+
+/** Length of a service whose end nobody recorded (assignments carry the real window). */
+export const DEFAULT_SERVICE_MINUTES = 75;
+
+/** {@link planWhen} without a request: the background jobs pass their own repositories and day. */
+export async function planWhenFor(
+  repos: Repositories,
+  ctx: Ctx,
+  today: string,
+  plan: ServicePlan,
+): Promise<PlanWhen> {
   if (plan.occurrenceId !== null) {
     const window = dayWindow(addDays(today, -400), addDays(today, 400));
     const occ = (await repos.schedule.listOccurrences(ctx, window)).find(
@@ -178,7 +190,8 @@ export async function planWhen(env: WorkspaceEnv, plan: ServicePlan): Promise<Pl
       const loc = (await repos.locations.list(ctx)).find((l) => l.id === occ.locationId);
       const peers = (await planAssignments(repos, ctx, plan)).find((a) => a.startsAt !== "");
       const endsAt =
-        peers?.endsAt ?? new Date(Date.parse(occ.startsAt) + 75 * 60_000).toISOString();
+        peers?.endsAt ??
+        new Date(Date.parse(occ.startsAt) + DEFAULT_SERVICE_MINUTES * 60_000).toISOString();
       return { startsAt: occ.startsAt, endsAt, occurrence: occ, locationName: loc?.name ?? null };
     }
   }
@@ -187,13 +200,58 @@ export async function planWhen(env: WorkspaceEnv, plan: ServicePlan): Promise<Pl
     if (event) {
       return {
         startsAt: event.startsAt,
-        endsAt: event.endsAt ?? new Date(Date.parse(event.startsAt) + 75 * 60_000).toISOString(),
+        endsAt:
+          event.endsAt ??
+          new Date(Date.parse(event.startsAt) + DEFAULT_SERVICE_MINUTES * 60_000).toISOString(),
         occurrence: null,
         locationName: null,
       };
     }
   }
   return { startsAt: null, endsAt: null, occurrence: null, locationName: null };
+}
+
+export interface MoveTarget {
+  readonly id: string;
+  /** `2026. november 15., vasárnap, 10:00 · Főtemplom`. */
+  readonly label: string;
+}
+
+/**
+ * Where the plan of a cancelled or moved service can go (*Áthelyezés*, D-63 AC2): a moved service
+ * offers its new occurrence; a cancelled one the upcoming services that have no plan yet. Only
+ * services that still take place are offered, and only when the plan itself is not locked.
+ */
+export async function planMoveTargets(
+  env: WorkspaceEnv,
+  plan: ServicePlan,
+  occurrence: ServiceOccurrence,
+): Promise<MoveTarget[]> {
+  const { repos, ctx, today, now } = env;
+  const [occurrences, locations] = await Promise.all([
+    repos.schedule.listOccurrences(ctx, dayWindow(today, addDays(today, 120))),
+    repos.locations.list(ctx),
+  ]);
+  const candidates = occurrences.filter(
+    (o) =>
+      o.id !== occurrence.id &&
+      o.status === "scheduled" &&
+      Date.parse(o.startsAt) > now.getTime() &&
+      (occurrence.status !== "moved" || o.id === occurrence.movedToId),
+  );
+  const taken = new Set(
+    (await repos.servicePlans.list(ctx, { occurrenceIds: candidates.map((o) => o.id) }))
+      .filter((p) => p.id !== plan.id)
+      .map((p) => p.occurrenceId),
+  );
+  const places = new Map(locations.map((l) => [l.id, l.name]));
+  return candidates
+    .filter((o) => !taken.has(o.id))
+    .slice(0, 30)
+    .map((o) => ({
+      id: o.id,
+      label: `${formatDateLong(o.startsAt)}, ${formatTime(o.startsAt)} · ${places.get(o.locationId) ?? ""}`,
+    }));
 }
 
 export type { PlanItem };

@@ -484,6 +484,22 @@ export function buildPlans(b: Build): void {
     };
     ds.servicePlans.push(plan);
     ds.planItems.push(...items);
+    if (pl.status === "locked") {
+      // Locking writes the song usages (D-68 AC4): one per distinct song, dated by the service.
+      const songIds = new Set<string>();
+      for (const item of items) {
+        if (item.songId === null || songIds.has(item.songId)) continue;
+        songIds.add(item.songId);
+        ds.songUsages.push({
+          id: `su-${k}-${n + 1}-${songIds.size}`,
+          tenantId: tid,
+          songId: item.songId,
+          planId,
+          occurrenceDate: date,
+          arrangementId: item.arrangementId,
+        });
+      }
+    }
     (pl.comments ?? []).forEach((cm, j) => {
       ds.planComments.push({
         id: `pc-${k}-${n + 1}-${j + 1}`,

@@ -38,6 +38,15 @@ against the mock store in the demo and against the database in the worker.
   in `server/jobs/workspace/demo.ts`, through the demo-only server action `runDueJobs`). Time travel plus this button shows the
   reminders and locks; pressing it twice repeats nothing, because the markers live in the session's store. *Visszaállítás* clears them.
 
+### Service lifecycle jobs (D-63, D-68)
+
+| Queue                  | Cron (Budapest)  | What it does                                                                                                                                                                                              |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `occurrences-materialize` | 02:15            | `ensureOccurrence` for every service the schedule engine yields for the next 8 weeks (idempotent).                                                                                                        |
+| `occurrences-sync`     | every 5 minutes  | Marks future occurrences cancelled or moved by a schedule exception and notifies the plan leader and the assigned team once (`notify()`, dedupe per occurrence and change). *Áthelyezés* on the plan page moves plan and team. |
+| `plan-auto-lock`       | minute 5 hourly  | Locks approved plans 6 h after the service and writes `song_usages` (one per distinct song); catches up a missing usage write for plans locked in the last 3 days.                                         |
+| `plan-change-summary`  | every 10 minutes | One summary of the edits made to an approved plan since approval (counts only) once the plan has been quiet for 10 minutes; the same state is announced once.                                            |
+
 ## Starting it
 
 ```bash
