@@ -42,7 +42,7 @@ import {
   validationError,
 } from "@churchy/contracts";
 import type { RepoDeps } from "./helpers";
-import { own, ownRef, removeWhere, save, send, staffTenant, writeTenant } from "./helpers";
+import { own, ownRef, removeWhere, save, staffTenant, writeTenant } from "./helpers";
 
 /** The ctx actor's person (authors of comments, approvers); FORBIDDEN without one. */
 function actorPerson(ctx: Ctx): string {
