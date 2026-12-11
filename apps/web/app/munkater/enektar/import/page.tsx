@@ -18,13 +18,13 @@ import { ImportWizard } from "./import-wizard";
 export const maxDuration = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getT("songImport");
+  const t = await getT("munkater.songImport");
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 
 /** *Énekek importálása CSV-ből* (D-64 AC3/AC4). Needs `music.song.manage`; the actions check it again. */
 export default async function SongImportPage() {
-  const [user, t] = await Promise.all([requirePageUser(), getT("songImport")]);
+  const [user, t] = await Promise.all([requirePageUser(), getT("munkater.songImport")]);
   await requireWorkspaceModule("ws.music.songs");
   return (
     <div className="flex flex-1 flex-col">

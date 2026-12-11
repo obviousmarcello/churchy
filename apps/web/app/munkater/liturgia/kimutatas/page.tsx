@@ -13,7 +13,7 @@ import { canViewUsageReport, loadUsageData, usageRange } from "@/server/worship-
 import { getRightsLabel } from "@/server/worship-usage-labels";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("planReports.usage"), getT("common")]);
+  const [t, common] = await Promise.all([getT("munkater.planReports.usage"), getT("common")]);
   return {
     title: `${t("metaTitle")} · ${common("appName")}`,
     robots: { index: false, follow: false },
@@ -38,7 +38,7 @@ export default async function SongUsageReportPage({
   await requireWorkspaceModule("ws.worship");
   const [env, t, query, rightsLabel] = await Promise.all([
     getMemberEnv(),
-    getT("planReports.usage"),
+    getT("munkater.planReports.usage"),
     searchParams,
     getRightsLabel(),
   ]);

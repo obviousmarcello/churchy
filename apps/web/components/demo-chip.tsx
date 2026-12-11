@@ -15,7 +15,7 @@ export async function DemoMenu({ variant }: { variant: "chip" | "footer" }) {
   const [t, personas, tj] = await Promise.all([
     getT("common.demo"),
     getT("common.demo.personas"),
-    getT("jobs.demo"),
+    getT("munkater.jobs.demo"),
   ]);
   const { selection, directory } = demo;
 

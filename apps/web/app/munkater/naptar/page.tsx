@@ -26,7 +26,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   const [env, t, feedT, labels] = await Promise.all([
     getMemberEnv(),
     getT("munkater.calendar"),
-    getT("eventInvites.feed"),
+    getT("munkater.eventInvites.feed"),
     getEntryLabels(),
   ]);
   const params = parseCalendarParams(await searchParams, env.today);

@@ -41,7 +41,7 @@ const asItems = (data: OfflinePlanData) => data.items as unknown as PlanItem[];
  * server's (`updatedAt`), summarises the changes (`diffPlan`) and offers to refresh the copy.
  */
 export function OfflinePlanBanner({ planId, dataPath }: { planId: string; dataPath: string }) {
-  const t = useT("offlinePlans.banner");
+  const t = useT("munkater.offlinePlans.banner");
   const online = useOnline();
   const [meta, setMeta] = useState<OfflinePlanMeta | null>(null);
   const [reconnected, setReconnected] = useState(false);

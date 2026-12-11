@@ -14,7 +14,7 @@ type Action = (state: OneTapAnswer | null, form: FormData) => Promise<OneTapAnsw
  * A decline may carry an optional reason that only the team's leaders see.
  */
 export function AnswerForm({ action, kind }: { action: Action; kind: OneTapAction }) {
-  const t = useT("rotaJobs.answer");
+  const t = useT("public.rotaAnswer");
   const [state, formAction, pending] = useActionState(action, null);
 
   if (state?.status === "done") {

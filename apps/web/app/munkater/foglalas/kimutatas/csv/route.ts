@@ -25,7 +25,7 @@ export async function GET(request: Request) {
   const usage = await loadRoomUsage(env, range);
   if (usage === null) return new Response(null, { status: 404 });
 
-  const t = await getT("roomJobs.report");
+  const t = await getT("munkater.roomJobs.report");
   const names = { room: usage.roomName, team: usage.teamName };
   const rows =
     params.get("reszletes") === "1"

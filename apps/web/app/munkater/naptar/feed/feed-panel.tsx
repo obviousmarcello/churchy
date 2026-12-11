@@ -21,7 +21,7 @@ export function FeedPanel({
   initiallyOn: boolean;
   initialHideDetails: boolean;
 }) {
-  const t = useT("eventInvites.feed");
+  const t = useT("munkater.eventInvites.feed");
   const [on, setOn] = useState(initiallyOn);
   const [hideDetails, setHideDetails] = useState(initialHideDetails);
   const [link, setLink] = useState<string | null>(null);

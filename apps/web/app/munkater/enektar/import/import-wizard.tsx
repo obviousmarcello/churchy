@@ -20,7 +20,7 @@ type Step =
 
 /** Upload → preview with duplicate decisions → confirm → summary (D-64 AC3). */
 export function ImportWizard() {
-  const t = useT("songImport");
+  const t = useT("munkater.songImport");
   const [state, setState] = useState<Step>({ step: "choose", error: null });
   const [file, setFile] = useState<File | null>(null);
   const [pending, startTransition] = useTransition();
@@ -130,7 +130,7 @@ export function ImportWizard() {
 }
 
 function IssueText({ issue }: { issue: ImportIssue }) {
-  const t = useT("songImport");
+  const t = useT("munkater.songImport");
   const text = issue.message ?? t(`issues.${issue.code}`, issue.params ?? {});
   return (
     <li className={issue.severity === "error" ? "text-danger" : "text-muted"}>
@@ -155,7 +155,7 @@ function Preview({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const t = useT("songImport");
+  const t = useT("munkater.songImport");
   const { counts } = preview;
   const toWrite = useMemo(
     () =>
@@ -254,7 +254,7 @@ function PreviewLine({
   decision: Decision;
   onDecision: (decision: Decision) => void;
 }) {
-  const t = useT("songImport");
+  const t = useT("munkater.songImport");
   const blocked = row.status === "error";
   const problems = [...row.issues];
   return (
@@ -297,7 +297,7 @@ function PreviewLine({
 }
 
 function Summary({ summary, onAgain }: { summary: SongImportSummary; onAgain: () => void }) {
-  const t = useT("songImport");
+  const t = useT("munkater.songImport");
   const problems = summary.details.filter((d) => d.outcome === "failed");
   return (
     <div className="flex flex-col gap-4 p-4 sm:p-6">

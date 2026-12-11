@@ -89,9 +89,9 @@ export default async function PlanPage({
     getMemberEnv(),
     getT("munkater.worship"),
     getEntryLabels(),
-    getT("serviceLifecycle.move"),
-    getT("planReports.sheet"),
-    getT("attachments"),
+    getT("munkater.serviceLifecycle.move"),
+    getT("munkater.planReports.sheet"),
+    getT("munkater.attachments"),
   ]);
   const { repos, ctx, actor, tenantId, me } = env;
   const loaded = await repos.servicePlans.get(ctx, id);

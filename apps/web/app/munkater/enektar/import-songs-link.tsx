@@ -9,7 +9,7 @@ import { useT } from "@/i18n/client";
 // Only song admins see the link (`canEditSongs`). This only hides it: the import actions check
 // `music.song.manage` again.
 export function ImportSongsLink() {
-  const t = useT("songImport");
+  const t = useT("munkater.songImport");
   return (
     <Link href="/munkater/enektar/import" className={buttonVariants({ variant: "outline" })}>
       <FileUpIcon />

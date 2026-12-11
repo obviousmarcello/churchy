@@ -30,7 +30,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ file: strin
     const feed = await repos.events.findFeedByToken(systemCtx(tenantId), token);
     if (feed === null) return notFound();
     const [t, tenant] = await Promise.all([
-      getTranslations({ locale: LOCALE, namespace: "eventInvites.feed" }),
+      getTranslations({ locale: LOCALE, namespace: "munkater.eventInvites.feed" }),
       repos.tenants.current(systemCtx(tenantId)),
     ]);
     calendar = await buildEventFeed({

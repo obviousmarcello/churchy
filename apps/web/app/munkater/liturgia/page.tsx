@@ -39,7 +39,7 @@ export default async function WorshipPage({
     getMemberEnv(),
     getT("munkater.worship"),
     getEntryLabels(),
-    getT("planReports.usage"),
+    getT("munkater.planReports.usage"),
   ]);
   const { repos, ctx, actor, tenantId } = env;
   const status = typeof query["allapot"] === "string" ? query["allapot"] : "";
