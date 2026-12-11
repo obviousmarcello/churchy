@@ -221,6 +221,11 @@ describe("migrations", () => {
       "0036_platform_orgs_prefs",
       "0037_hr_diocesan_branch",
       "0038_docs_board",
+      "0039_job_markers",
+      "0040_outbox",
+      "0041_song_usages",
+      "0042_event_invites",
+      "0043_attachments",
     ]);
     for (const e of journal) {
       expect(existsSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`), e.tag).toBe(true);
@@ -230,6 +235,11 @@ describe("migrations", () => {
 
   it("down of 0001 / 0006 / 0008 drops every table and enum of the schema", () => {
     const down = [
+      readDownMigration("0043_attachments"),
+      readDownMigration("0042_event_invites"),
+      readDownMigration("0041_song_usages"),
+      readDownMigration("0040_outbox"),
+      readDownMigration("0039_job_markers"),
       readDownMigration("0037_hr_diocesan_branch"),
       readDownMigration("0038_docs_board"),
       readDownMigration("0035_security_core"),
@@ -273,6 +283,11 @@ describe("migrations", () => {
       .map((e) => readFileSync(`${MIGRATIONS_FOLDER}/${e.tag}.sql`, "utf8"))
       .join("\n");
     const down = [
+      readDownMigration("0043_attachments"),
+      readDownMigration("0042_event_invites"),
+      readDownMigration("0041_song_usages"),
+      readDownMigration("0040_outbox"),
+      readDownMigration("0039_job_markers"),
       readDownMigration("0037_hr_diocesan_branch"),
       readDownMigration("0038_docs_board"),
       readDownMigration("0035_security_core"),
