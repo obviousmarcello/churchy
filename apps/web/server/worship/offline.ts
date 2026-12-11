@@ -11,17 +11,22 @@ import {
  */
 
 /**
- * SEAM to the signed-URL attachment download (agent E, D-65, 5-minute expiry): the one place that
- * turns an attachment into a URL the service worker can fetch. The integrator connects it to E's
- * route/function; until then it points at the conventional download route and an attachment
- * without a stored file (`mediaId` null, i.e. an external link) is not saved offline.
+ * The one place that turns an attachment into a URL the service worker can fetch: the
+ * session-bound download route of D-65, `GET /munkater/csatolmany/<id>?terv=<plan id>&letoltes=1`.
+ * The route checks `attachment.view` for the plan and answers with a 302 to a storage URL that
+ * lives 5 minutes, so callers must ask for the URL right before each download (see
+ * `offlineAttachmentRefs`); `terv` names the plan and is required for plan-item attachments.
+ * An attachment without a stored file (`mediaId` null, i.e. an external link) is not saved offline.
  *
- * The URL must be same-origin or CORS-enabled, return the file bytes (or redirect to the signed
- * storage URL), and be authorised for the current user (`attachment.view`).
+ * OPEN ITEM (test pass): with the live Supabase storage the redirect target is cross-origin, so
+ * the response the service worker caches may be opaque or CORS-limited. Verify that the cached
+ * copy can be read back offline; if not, the route should stream the bytes (or storage CORS must
+ * allow the app origin).
  */
-export async function attachmentDownloadUrl(attachment: Attachment): Promise<string | null> {
+export function attachmentDownloadUrl(attachment: Attachment, planId: string): string | null {
   if (attachment.mediaId === null || attachment.kind === "link") return null;
-  return `/api/attachments/${attachment.id}/download`;
+  const query = new URLSearchParams({ terv: planId, letoltes: "1" });
+  return `/munkater/csatolmany/${encodeURIComponent(attachment.id)}?${query.toString()}`;
 }
 
 /** Attachments of the plan, its items and the songs/arrangements on it (newest version, not disabled). */
@@ -103,7 +108,7 @@ export async function offlineAttachmentRefs(
 ): Promise<OfflineAttachmentRef[]> {
   const refs: OfflineAttachmentRef[] = [];
   for (const { attachment } of await planAttachments(repos, ctx, plan, items)) {
-    const url = await attachmentDownloadUrl(attachment);
+    const url = attachmentDownloadUrl(attachment, plan.id);
     if (url === null) continue;
     refs.push({
       id: attachment.id,

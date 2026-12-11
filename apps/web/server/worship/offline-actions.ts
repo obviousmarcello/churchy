@@ -25,8 +25,8 @@ async function viewResource(scope: PolicyScope, planId: string) {
 /**
  * Fresh download references (URL valid for about 5 minutes, stable offline path) for the
  * attachments of a plan, for "Offline mentés". The URL source is the seam
- * `attachmentDownloadUrl()` in `server/worship/offline.ts` (to be connected to the signed-URL
- * attachment route). Returns `[]` when nothing can be saved.
+ * `attachmentDownloadUrl()` in `server/worship/offline.ts` (connected to the signed-URL
+ * attachment route, `/munkater/csatolmany/<id>?terv=<plan id>&letoltes=1`). Returns `[]` when nothing can be saved.
  */
 export const getOfflineAttachmentUrls = withPolicy(
   "servicePlan.view",
