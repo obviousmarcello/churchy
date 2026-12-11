@@ -75,14 +75,28 @@ export function OfflinePlanBanner({ planId, dataPath }: { planId: string; dataPa
     void getOfflinePlan(planId).then(setMeta);
   }, [planId]);
 
+  // The connection state changes arrive as events; the state is set from the handlers, not the body.
   useEffect(() => {
-    if (!online) {
+    const goneOffline = () => {
       wasOffline.current = true;
-      return;
-    }
-    if (wasOffline.current) setReconnected(true);
-    void check();
-  }, [online, check]);
+    };
+    const backOnline = () => {
+      if (wasOffline.current) setReconnected(true);
+      void check();
+    };
+    window.addEventListener("offline", goneOffline);
+    window.addEventListener("online", backOnline);
+    // The first look at the server's copy runs after mount, outside the effect body.
+    const first = setTimeout(() => {
+      if (navigator.onLine) void check();
+      else wasOffline.current = true;
+    }, 0);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener("offline", goneOffline);
+      window.removeEventListener("online", backOnline);
+    };
+  }, [check]);
 
   const refresh = async () => {
     setRefreshing(true);

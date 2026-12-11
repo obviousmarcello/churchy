@@ -12,5 +12,5 @@ export function toExcelCsv(rows: readonly (readonly string[])[]): string {
     const safe = FORMULA_START.test(value) && !NUMBER_LIKE.test(value) ? `'${value}` : value;
     return /[;"\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
   };
-  return `﻿${rows.map((r) => r.map(cell).join(";")).join("\r\n")}\r\n`;
+  return `\uFEFF${rows.map((r) => r.map(cell).join(";")).join("\r\n")}\r\n`;
 }

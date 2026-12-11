@@ -33,7 +33,7 @@ import { getRequestContext } from "@/server/session";
 type Outcome = "ok" | "nothingNew" | "invalid" | "notFound";
 
 /** The policy resource of managing the event: its own visibility and team (as `deleteWorkspaceEvent`). */
-async function manageResource(scope: PolicyScope, eventId: string) {
+async function manageResource(scope: PolicyScope, eventId: string, ..._rest: unknown[]) {
   const { tenantId } = await getRequestContext();
   if (tenantId === undefined || !(await moduleOnFor("ws.calendar"))) return null;
   const repos = await getRequestRepositories();
@@ -47,7 +47,7 @@ async function manageResource(scope: PolicyScope, eventId: string) {
 }
 
 /** A tenant resource for the actions every workspace member may use (`directory.open`). */
-async function memberResource() {
+async function memberResource(_scope: PolicyScope, ..._args: unknown[]) {
   const { tenantId } = await getRequestContext();
   if (tenantId === undefined || !(await moduleOnFor("ws.calendar"))) return null;
   return { tenantId };

@@ -53,9 +53,13 @@ export function OfflinePlanControl({
   }, [ownerPersonId, planId]);
 
   useEffect(() => {
-    const ok = offlineSupported();
-    setSupported(ok);
-    if (ok) void reload();
+    // Feature detection runs after mount (the server render has no `indexedDB`); set from a callback.
+    const timer = setTimeout(() => {
+      const ok = offlineSupported();
+      setSupported(ok);
+      if (ok) void reload();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [reload]);
 
   if (!supported) return null;
