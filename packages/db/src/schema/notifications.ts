@@ -2,7 +2,7 @@
  * In-app notifications and per-user channel preferences (SDD §26.1). Payloads carry no sensitive
  * content (D-54 AC4; the contract restricts them to short scalars).
  */
-import type { Notification } from "@churchy/contracts";
+import type { Notification, OutboxParams, OutboxRecipient } from "@churchy/contracts";
 import { sql } from "drizzle-orm";
 import { boolean, check, index, jsonb, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core";
 import { idColumn, tenantIndexes, timestamptz } from "./columns";
@@ -42,4 +42,28 @@ export const notificationPrefs = pgTable(
     digest: boolean().notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.userId, t.kind] })],
+).enableRLS();
+
+/**
+ * Stored outgoing email and push messages (module `outbox`, D-54). `not_before` holds a message
+ * back until quiet hours end; `recipient` and `params` are the contract's shapes (short scalars
+ * only, no HR/pastoral content).
+ */
+export const outbox = pgTable(
+  "outbox",
+  {
+    id: idColumn(),
+    tenantId: tenantId(),
+    at: timestamptz().notNull().defaultNow(),
+    channel: text().notNull(),
+    template: text().notNull(),
+    recipient: jsonb().$type<OutboxRecipient>().notNull(),
+    params: jsonb().$type<OutboxParams>().notNull().default({}),
+    notBefore: timestamptz(),
+  },
+  (t) => [
+    ...tenantIndexes("outbox", t),
+    index("outbox_tenant_id_at_idx").on(t.tenantId, t.at),
+    check("outbox_channel_check", sql`${t.channel} in ('email', 'push')`),
+  ],
 ).enableRLS();

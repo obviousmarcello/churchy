@@ -173,6 +173,7 @@ export const TABLE_SCOPES = {
   leave_entitlements: "tenant",
   // notifications
   notifications: "tenant",
+  outbox: "tenant",
   // internal documents library and notice board (D-79, D-80)
   doc_folders: "tenant",
   doc_files: "tenant",

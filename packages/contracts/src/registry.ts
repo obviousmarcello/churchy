@@ -15,6 +15,7 @@ import type { MediaRepo } from "./modules/media";
 import type { MembershipRepo } from "./modules/members";
 import type { PostRepo } from "./modules/news";
 import type { NotificationRepo } from "./modules/notifications";
+import type { OutboxRepo } from "./modules/outbox";
 import type { OrganizationRepo } from "./modules/organizations";
 import type { PageRepo } from "./modules/pages";
 import type { PersonRepo } from "./modules/people";
@@ -51,6 +52,7 @@ export interface Repositories {
   hr: HrRepo;
   absences: AbsenceRepo;
   notifications: NotificationRepo;
+  outbox: OutboxRepo;
   contact: ContactRepo;
   documents: DocumentsRepo;
   board: BoardRepo;
@@ -83,6 +85,7 @@ export const DATA_MODULES = [
   "hr",
   "absences",
   "notifications",
+  "outbox",
   "contact",
   "documents",
   "board",

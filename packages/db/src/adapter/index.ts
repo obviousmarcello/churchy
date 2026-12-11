@@ -28,6 +28,7 @@ import { dbHr } from "./hr";
 import { dbMedia } from "./media";
 import { dbNews } from "./news";
 import { dbNotifications } from "./notifications";
+import { dbOutbox } from "./outbox";
 import { dbOrganizations } from "./organizations";
 import { dbPages } from "./pages";
 import { dbSchedule } from "./schedule";
@@ -66,6 +67,8 @@ const BUILDERS = {
   servicePlans: ({ base }) => dbServicePlans(base),
   assignments: ({ base }) => dbAssignments(base),
   notifications: dbNotifications,
+  // Stored outgoing email/push (D-54): the notify service appends, the sending worker reads.
+  outbox: ({ base }) => dbOutbox(base),
   organizations: dbOrganizations,
   // S6 HR & diocese (D-71 … D-74, D-84, D-85): tickets encrypted (D-30) and access-logged, diocesan
   // branch by RLS; absences read the working-day calendar through the platform role.
