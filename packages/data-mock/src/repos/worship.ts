@@ -203,6 +203,14 @@ export function mockAttachments({ store }: RepoDeps): AttachmentRepo {
       const tenantId = writeTenant(ctx);
       const { rightsConfirmed: _confirmed, ...data } = parseInput(AttachmentInputSchema, input);
       assertOwner(tenantId, data.ownerType, data.ownerId);
+      if (
+        data.contentHash !== null &&
+        d().attachmentTakedowns.some(
+          (x) => x.tenantId === tenantId && x.contentHash === data.contentHash,
+        )
+      ) {
+        throw conflict("This file was taken down and cannot be attached again");
+      }
       ownRef(d().media, tenantId, data.mediaId, "Media");
       own(d().people, tenantId, data.rightsConfirmedBy, "Person");
       const previous = d()
@@ -226,16 +234,32 @@ export function mockAttachments({ store }: RepoDeps): AttachmentRepo {
       d().attachments.push(row);
       return row;
     },
-    async disableByHash(ctx, contentHash) {
+    async disableByHash(ctx, contentHash, reason = null) {
       const tenantId = writeTenant(ctx);
+      if (contentHash.trim() === "") throw conflict("A content hash is required");
+      if (!d().attachmentTakedowns.some((x) => x.tenantId === tenantId && x.contentHash === contentHash)) {
+        d().attachmentTakedowns.push({
+          tenantId,
+          contentHash,
+          reason,
+          createdBy: ctx.actor.personId,
+          createdAt: store.nowIso(),
+        });
+      }
       let count = 0;
       for (const [i, a] of d().attachments.entries()) {
-        if (a.tenantId === tenantId && a.contentHash === contentHash) {
+        if (a.tenantId === tenantId && a.contentHash === contentHash && !a.disabled) {
           d().attachments[i] = { ...a, disabled: true };
           count += 1;
         }
       }
       return count;
+    },
+    async isHashBlocked(ctx, contentHash) {
+      const tenantId = staffTenant(ctx);
+      return d().attachmentTakedowns.some(
+        (x) => x.tenantId === tenantId && x.contentHash === contentHash,
+      );
     },
     async delete(ctx, id) {
       const row = own(d().attachments, writeTenant(ctx), id, "Attachment");

@@ -3,12 +3,15 @@
  * sheet music, charts and audio of songs, arrangements, plans and plan items. Internal only —
  * anonymous contexts get nothing, and nothing here is ever public.
  *
+ * Takedown (D-65 AC5): `disableByHash` records the hash in `attachment_takedowns` and disables the
+ * attachments with it; `create` refuses a blocked hash (CONFLICT). The block is per tenant.
+ *
  * Storage seam: this adapter persists metadata only. A file attachment points at a `media` row
  * (`media_id`, whose `storage_key` is `t/<tenant_id>/…`), an external one at a `url`; the bytes
  * live in object storage. Handing a file to a browser (a signed URL that expires after 5 minutes,
- * audited, never listed on public surfaces, D-65 AC4) is a storage-layer concern that is not built
- * yet: the repository has no method that returns a download link, so a caller can only reach a
- * file by resolving `mediaId` itself.
+ * audited, never listed on public surfaces, D-65 AC4) is a storage-layer concern of the web app
+ * (`apps/web/server/attachment-storage.ts`, route `/munkater/csatolmany/<id>`): the repository
+ * has no method that returns a download link.
  *
  * `owner_id` is polymorphic (`owner_type`), so it has no FK: the adapter checks that the owner
  * belongs to the tenant on create, and the repositories that delete owners remove their
@@ -17,6 +20,7 @@
  */
 import {
   AttachmentInputSchema,
+  conflict,
   huCollator,
   parseInput,
   type Attachment,
@@ -27,6 +31,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { Tx } from "../client";
 import {
   arrangements,
+  attachmentTakedowns,
   attachments,
   media,
   people,
@@ -142,6 +147,21 @@ export function dbAttachments(base: DbAdapterBase): AttachmentRepo {
             mediaId,
           );
         }
+        if (data.contentHash !== null) {
+          const blocked = await tx
+            .select({ h: attachmentTakedowns.contentHash })
+            .from(attachmentTakedowns)
+            .where(
+              and(
+                eq(attachmentTakedowns.tenantId, tenantId),
+                eq(attachmentTakedowns.contentHash, data.contentHash),
+              ),
+            )
+            .limit(1);
+          if (blocked.length > 0) {
+            throw conflict("This file was taken down and cannot be attached again");
+          }
+        }
         const confirmedBy = requireUuid(data.rightsConfirmedBy, "Person");
         expectRow(
           await tx
@@ -191,14 +211,41 @@ export function dbAttachments(base: DbAdapterBase): AttachmentRepo {
         return toAttachment(expectRow(rows, "Attachment", "new"));
       });
     },
-    disableByHash(ctx, contentHash) {
+    disableByHash(ctx, contentHash, reason = null) {
       return base.write(ctx, async (tx, tenantId) => {
+        if (contentHash.trim() === "") throw conflict("A content hash is required");
+        const by = asUuid(ctx.actor.personId);
+        await tx
+          .insert(attachmentTakedowns)
+          .values({ tenantId, contentHash, reason, createdBy: by })
+          .onConflictDoNothing();
         const rows = await tx
           .update(attachments)
           .set({ disabled: true })
-          .where(and(eq(attachments.tenantId, tenantId), eq(attachments.contentHash, contentHash)))
+          .where(
+            and(
+              eq(attachments.tenantId, tenantId),
+              eq(attachments.contentHash, contentHash),
+              eq(attachments.disabled, false),
+            ),
+          )
           .returning({ id: attachments.id });
         return rows.length;
+      });
+    },
+    isHashBlocked(ctx, contentHash) {
+      return staffRead(base, ctx, false, async (tx, tenantId) => {
+        const rows = await tx
+          .select({ h: attachmentTakedowns.contentHash })
+          .from(attachmentTakedowns)
+          .where(
+            and(
+              eq(attachmentTakedowns.tenantId, tenantId),
+              eq(attachmentTakedowns.contentHash, contentHash),
+            ),
+          )
+          .limit(1);
+        return rows.length > 0;
       });
     },
     delete(ctx, id) {

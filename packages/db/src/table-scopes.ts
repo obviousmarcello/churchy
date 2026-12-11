@@ -89,6 +89,7 @@ export const TABLE_SCOPES = {
   hymnals: "catalog",
   song_hymnal_refs: "tenant",
   attachments: "tenant",
+  attachment_takedowns: "tenant",
   plan_templates: "catalog",
   service_plans: "tenant",
   plan_items: "tenant",
