@@ -38,7 +38,6 @@ import {
   parseInput,
   validationError,
 } from "@churchy/contracts";
-import type { OutboxDraft } from "../outbox";
 import type { RepoDeps } from "./helpers";
 import { own, ownRef, removeWhere, save, send, staffTenant, writeTenant } from "./helpers";
 
@@ -482,18 +481,6 @@ const DeclineReasonSchema = AssignmentSchema.shape.declineReason;
 
 export function mockAssignments({ store }: RepoDeps): AssignmentRepo {
   const d = () => store.data;
-  const notify = (
-    a: Assignment,
-    template: OutboxDraft["template"],
-    recipient: OutboxDraft["recipient"],
-  ) => {
-    const params = { assignmentId: a.id, startsAt: a.startsAt, link: `/munkater/beosztas/${a.id}` };
-    send(store, [
-      { channel: "email", template, recipient, tenantId: a.tenantId, params },
-      { channel: "push", template, recipient, tenantId: a.tenantId, params },
-    ]);
-  };
-
   return {
     async list(ctx, filter) {
       const tenantId = staffTenant(ctx);
@@ -547,8 +534,6 @@ export function mockAssignments({ store }: RepoDeps): AssignmentRepo {
         createdAt: store.nowIso(),
       }));
       d().assignments.push(...created);
-      for (const a of created)
-        notify(a, "assignment.requested", { kind: "person", personId: a.personId });
       return created;
     },
     async respond(ctx, id, response) {
@@ -579,13 +564,6 @@ export function mockAssignments({ store }: RepoDeps): AssignmentRepo {
         status: "swap_requested",
         swapWithPersonId: swapWithPersonId ?? null,
       });
-      notify(
-        updated,
-        "assignment.swapRequested",
-        swapWithPersonId
-          ? { kind: "person", personId: swapWithPersonId }
-          : { kind: "persona", persona: "team" },
-      );
       return updated;
     },
     async acceptSwap(ctx, id, personId) {
@@ -606,7 +584,6 @@ export function mockAssignments({ store }: RepoDeps): AssignmentRepo {
         createdAt: stamp,
       };
       d().assignments.push(taken);
-      notify(taken, "assignment.swapAccepted", { kind: "person", personId: row.personId });
       return taken;
     },
     async cancel(ctx, id) {

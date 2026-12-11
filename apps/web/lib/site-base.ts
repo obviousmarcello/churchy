@@ -47,6 +47,7 @@ const PLATFORM_ROOTS: ReadonlySet<string> = new Set([
   "piszkozat",
   "platform",
   "webhely-keszito",
+  "valasz",
 ]);
 
 /**

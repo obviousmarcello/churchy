@@ -24,6 +24,11 @@ export interface TemplateSpec {
   values?: (params: EmailParams, t: Translate) => Record<string, string>;
   /** Labelled rows under the text; labels are messages under `email.labels`. */
   facts?: (params: EmailParams, t: Translate) => Fact[];
+  /**
+   * Further links under the button (e.g. the one-tap answer links of a duty request). Each `param`
+   * is an app path in a message param; a missing or non-path value leaves the link out.
+   */
+  secondary?: readonly { param: string; label: (t: Translate) => string }[];
   /** Whether `params.link` becomes a button (default true). */
   link?: boolean;
   /**
@@ -72,6 +77,10 @@ export function defineTemplate(key: EmailTemplateKey, spec: TemplateSpec = {}): 
       facts: spec.facts?.(params, t),
       quote: spec.quote?.(params, t) ?? null,
       action: url ? { label: t(`${key}.cta`, values), url } : null,
+      secondary: (spec.secondary ?? []).flatMap((s) => {
+        const href = absoluteLink(params[s.param], ctx.baseUrl);
+        return href ? [{ label: s.label(t), url: href }] : [];
+      }),
       linkFallbackLabel: t("layout.linkFallback"),
       churchName: ctx.churchName,
       brand: t("layout.brand"),

@@ -1,8 +1,11 @@
 import type { EmailTemplate } from "./define";
 import { BillingPaymentFailed, MemberInvitation } from "./templates/account";
 import {
+  AssignmentDeclined,
+  AssignmentReminder,
   AssignmentRequested,
   AssignmentSwapAccepted,
+  AssignmentSwapLeader,
   AssignmentSwapRequested,
 } from "./templates/assignment";
 import { BoardPublished } from "./templates/board";
@@ -25,6 +28,9 @@ export const EMAIL_TEMPLATES: Readonly<Record<EmailTemplateKey, EmailTemplate>> 
   "assignment.requested": AssignmentRequested,
   "assignment.swapRequested": AssignmentSwapRequested,
   "assignment.swapAccepted": AssignmentSwapAccepted,
+  "assignment.reminder": AssignmentReminder,
+  "assignment.declined": AssignmentDeclined,
+  "assignment.swapLeader": AssignmentSwapLeader,
   "booking.requested": BookingRequested,
   "booking.decided": BookingDecided,
   "plan.reviewRequested": PlanReviewRequested,

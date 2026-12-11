@@ -10,6 +10,8 @@ const ACTION_WRAPPERS = {
   withPolicy: null,
   // Anonymous public-site submissions only.
   publicAction: /\/apps\/web\/app\/\(public\)\//,
+  // The signed one-tap answer links of duty requests (no sign-in; the token authorises).
+  tokenAction: /\/apps\/web\/app\/valasz\//,
   // Demo switcher and developer tools only.
   demoAction: /\/apps\/web\/(server\/demo-actions\.ts$|app\/fejlesztes\/)/,
   // Sign-in/out and the second-factor pages: the person has no actor yet.

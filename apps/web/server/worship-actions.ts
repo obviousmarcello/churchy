@@ -8,6 +8,12 @@ import { findTransition } from "@/lib/worship/plan-flow";
 import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
+import {
+  notifyAssignmentsRequested,
+  notifySwapAccepted,
+  notifySwapRequested,
+} from "@/server/rota-notify";
+import { rotaNotifyJob } from "@/server/rota-notify-request";
 import { getRequestContext } from "@/server/session";
 import { getWorkspaceEnv } from "@/server/workspace";
 import { isWorkspaceModuleOn } from "@/server/workspace-nav";
@@ -209,7 +215,7 @@ export const assignPerson = withPolicy(
       const startsAt = when.startsAt ?? peers[0]?.startsAt;
       const endsAt = when.endsAt ?? peers[0]?.endsAt;
       if (!startsAt || !endsAt) throw new Error("time");
-      await repos.assignments.create(scope.ctx, [
+      const created = await repos.assignments.create(scope.ctx, [
         {
           occurrenceId: loaded.plan.occurrenceId,
           eventId: loaded.plan.eventId,
@@ -221,6 +227,7 @@ export const assignPerson = withPolicy(
           endsAt,
         },
       ]);
+      await notifyAssignmentsRequested(await rotaNotifyJob(scope.ctx, repos), created);
       revalidatePath(`/munkater/liturgia/${planId}`);
     }),
 );
@@ -242,7 +249,8 @@ export const requestAssignmentSwap = withPolicy(
     const a = await repos.assignments.get(scope.ctx, id);
     if (a === null || a.personId !== scope.ctx.actor.personId) return "invalid" as Outcome;
     return guarded(async () => {
-      await repos.assignments.requestSwap(scope.ctx, id);
+      const swapped = await repos.assignments.requestSwap(scope.ctx, id);
+      await notifySwapRequested(await rotaNotifyJob(scope.ctx, repos), swapped);
       revalidatePath("/munkater", "layout");
     });
   },
@@ -264,7 +272,11 @@ export const takeOverAssignment = withPolicy(
     if (me === null) return "invalid" as Outcome;
     return guarded(async () => {
       const repos = await getRequestRepositories();
-      await repos.assignments.acceptSwap(scope.ctx, id, me);
+      const original = await repos.assignments.get(scope.ctx, id);
+      const taken = await repos.assignments.acceptSwap(scope.ctx, id, me);
+      if (original !== null) {
+        await notifySwapAccepted(await rotaNotifyJob(scope.ctx, repos), original, taken);
+      }
       revalidatePath("/munkater", "layout");
     });
   },

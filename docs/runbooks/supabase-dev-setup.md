@@ -171,6 +171,7 @@ Never committed, never in the demo (demo mode refuses to start when any of them 
 | `DATABASE_URL` | **yes** | App DB connection as `churchy_app_login` (below) |
 | `DATABASE_URL_PLATFORM` | **yes** | Platform DB connection as `churchy_platform_login` (below): host resolution, profiles, plans, church creation. Never the same as `DATABASE_URL`; demo mode refuses to start with it set |
 | `APP_BASE_DOMAIN` / `PUBLIC_BASE_DOMAIN` | no | `churchy.hu` (default) and the neutral public domain (SDD §4.1) used by host resolution |
+| `ROTA_LINK_SECRET` | for one-tap duty links | at least 32 characters (`openssl rand -base64 32`); signs the accept / decline links of duty emails, same value in the web app and the worker (`docs/runbooks/jobs-worker.md`) |
 | `PGBOSS_DATABASE_URL` | **yes** | pg-boss worker connection (session mode/direct; the worker needs LISTEN and advisory locks, not the transaction pooler) |
 | `VAPID_PUBLIC_KEY` | no (public) | Web push |
 | `VAPID_PRIVATE_KEY` | **yes** | Web push |

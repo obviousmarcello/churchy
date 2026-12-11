@@ -321,6 +321,19 @@ export function publicRoute<Args extends [Request, ...unknown[]]>(
 }
 
 /**
+ * Exemption for the one-tap answer links of duty requests (`app/valasz/`, D-67 AC2): the person
+ * is not signed in; the signed, single-purpose, single-use, 14-day link IS the authorisation
+ * (`lib/worship/one-tap-token.ts`, verified in `server/one-tap.ts`). The handler may only answer
+ * the one assignment the token names, as the assigned person. Allowed only under `app/valasz/`
+ * (lint).
+ */
+export function tokenAction<Args extends unknown[], R>(
+  handler: (...args: Args) => Promise<R>,
+): (...args: Args) => Promise<R> {
+  return (...args: Args) => handler(...args);
+}
+
+/**
  * Exemption for demo and developer tools (demo switcher, *Visszaállítás*, outbox tools, D-92):
  * they act on the visitor's own in-memory demo store, never on tenant data. Refused with 404
  * unless demo mode is on or the dev routes are visible. Allowed only in `server/demo-actions.ts`

@@ -38,6 +38,15 @@ against the mock store in the demo and against the database in the worker.
   in `server/jobs/workspace/demo.ts`, through the demo-only server action `runDueJobs`). Time travel plus this button shows the
   reminders and locks; pressing it twice repeats nothing, because the markers live in the session's store. *Visszaállítás* clears them.
 
+- **`rota-reminders`** (hourly, `server/jobs/workspace/rota-reminders.ts`, D-67 AC4). Reminds the assigned person of a requested or
+  accepted duty 1 day (duty within 24 h) and 3 days (24-72 h) before; each reminder once per duty (`notify()` `dedupeKey`
+  `rota-reminders:<assignmentId>:3d|1d`), quiet hours applied by `notify()`. A pending duty's email carries the one-tap links.
+- **One-tap links** (`/valasz/<token>`, D-67 AC2). Signed with `ROTA_LINK_SECRET` (at least 32 characters, e.g.
+  `openssl rand -base64 32`; the worker and the web app need the same value). Without it no link is made and none is accepted: the
+  message goes out with its app link only. Demo mode derives a fixed demo-only secret. Tokens: HMAC-SHA256, one purpose (accept or
+  decline) for one assignment, 14 days, single use through a `jobMarkers` key `one-tap:<assignmentId>:<hash of the signature>`.
+  Rotating the secret invalidates all links in flight.
+
 ## Starting it
 
 ```bash

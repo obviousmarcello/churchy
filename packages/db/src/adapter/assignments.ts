@@ -8,9 +8,11 @@
  * ("first eligible acceptance wins", D-67 AC3). `startsAt` / `endsAt` are denormalized from the
  * occurrence or event for overlap queries.
  *
- * Not here (later slices): the request / swap notifications the mock puts in its outbox (D-54),
- * the signed one-tap answer links (D-67 AC2), the 3- and 1-day reminders (D-67 AC4) and the
- * candidate ranking, which is pure logic in `packages/worship`.
+ * Not here: the request / swap / decline notifications, the signed one-tap answer links (D-67 AC2)
+ * and the 3- and 1-day reminders (AC4). They are sent by the server layer through `notify()`
+ * (`apps/web/server/rota-notify.ts`, job `rota-reminders`), identically for both adapters; the
+ * links are single-use through `jobMarkers`. The candidate ranking is pure logic in
+ * `packages/worship`.
  */
 import {
   AssignmentInputSchema,
