@@ -1543,7 +1543,12 @@
       "senderEmail": "E-mail-cím",
       "senderPhone": "Telefonszám",
       "subject": "Tárgy",
-      "message": "Üzenet"
+      "message": "Üzenet",
+      "newWhen": "Új időpont",
+      "changeAdded": "Új elem",
+      "changeRemoved": "Törölt elem",
+      "changeMoved": "Áthelyezett elem",
+      "changeKeys": "Módosított hangnem"
     },
     "request": {
       "officeNotification": {
@@ -1697,6 +1702,35 @@
         "cta": "Megjegyzés megnyitása",
         "pushTitle": "Megemlítettek",
         "pushBody": "Megemlítettek {service.article} {service.lower} tervében."
+      }
+    },
+    "service": {
+      "cancelled": {
+        "subject": "Elmarad {service.article} {service.lower}: {when}",
+        "preheader": "Egy alkalom, amelyben érintett vagy, elmarad.",
+        "heading": "Elmarad {service.article} {service.lower}",
+        "body": "Az alkalom ({when}) elmarad. A hozzá tartozó terv és a beosztásod érintett: nézd meg a Munkatérben, mi lett belőle.",
+        "cta": "Megnyitás",
+        "pushTitle": "Elmarad egy alkalom",
+        "pushBody": "Elmarad {service.article} {service.lower}: {when}."
+      },
+      "moved": {
+        "subject": "Áthelyezték {service.article} {service.lower} időpontját: {newWhen}",
+        "preheader": "Egy alkalom, amelyben érintett vagy, új időpontot kapott.",
+        "heading": "Új időpontot kapott {service.article} {service.lower}",
+        "body": "Az alkalom ({when}) új időpontot kapott: {newWhen}. A Munkatérben megnézheted a tervet és a beosztásodat.",
+        "cta": "Megnyitás",
+        "pushTitle": "Áthelyezett alkalom",
+        "pushBody": "Új időpont: {newWhen}."
+      },
+      "planChanged": {
+        "subject": "Módosult {service.article} {service.lower} jóváhagyott terve",
+        "preheader": "A jóváhagyás után változtak a terv elemei.",
+        "heading": "Módosult a jóváhagyott terv",
+        "body": "A jóváhagyás óta változtak {service.article} {service.lower} tervének elemei. Az összefoglaló számokat lent látod, a részleteket a Munkatérben.",
+        "cta": "Terv megnyitása",
+        "pushTitle": "Módosult a terv",
+        "pushBody": "A jóváhagyott terven változtattak."
       }
     },
     "member": {
@@ -9377,6 +9411,19 @@
       "empty": "Ebben az időszakban nincs jóváhagyott foglalás a termeidben.",
       "invalidRange": "A kezdő dátum nem lehet későbbi a záró dátumnál, és legfeljebb két évet kérdezhetsz le egyszerre.",
       "filename": "teremhasznalat-{from}-{to}"
+    }
+  },
+  "serviceLifecycle": {
+    "move": {
+      "cancelledTitle": "Elmarad ez az alkalom",
+      "cancelledBody": "Az alkalom elmarad, de a hozzá tartozó terv és a beosztás megmaradt. Válassz egy másik alkalmat, és mindkettőt áthelyezheted.",
+      "movedTitle": "Áthelyezték ezt az alkalmat",
+      "movedBody": "Az alkalom új időpontot kapott, de a hozzá tartozó terv és a beosztás még a régi alkalomhoz tartozik. Egy lépésben áthelyezheted őket az új időpontra.",
+      "target": "Új alkalom",
+      "noTarget": "Nincs szabad alkalom, amelyre át lehetne helyezni. Hozz létre egy új alkalmat a szolgálati rendben, vagy töröld a tervet.",
+      "action": "Áthelyezés",
+      "failedTitle": "Az áthelyezés nem sikerült",
+      "failedBody": "Lehet, hogy az új alkalomnak már van terve, vagy a terv zárolt. Frissítsd az oldalt, és próbáld újra."
     }
   }
 }

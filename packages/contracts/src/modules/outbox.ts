@@ -54,7 +54,10 @@ export type OutboxTemplate =
   | "music.eventReminder"
   | "music.setlist"
   | "board.published"
-  | "notify.digest";
+  | "notify.digest"
+  | "service.cancelled"
+  | "service.moved"
+  | "service.planChanged";
 
 export type OutboxParams = Record<string, string | number | boolean | null>;
 

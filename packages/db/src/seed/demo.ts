@@ -307,6 +307,7 @@ export async function seedDataset(
     await insertRows(tx, s.servicePlans, ds.servicePlans, report, "service_plans");
     await insertRows(tx, s.planItems, ds.planItems, report, "plan_items");
     await insertRows(tx, s.planComments, ds.planComments, report, "plan_comments");
+    await insertRows(tx, s.songUsages, ds.songUsages, report, "song_usages");
     await insertRows(tx, s.assignments, ds.assignments, report, "assignments");
 
     // 7. HR (+ pastoral requests): ciphertext only.

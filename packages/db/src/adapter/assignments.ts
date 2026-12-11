@@ -47,7 +47,7 @@ type Row = typeof assignments.$inferSelect;
 
 const DeclineReasonSchema = AssignmentSchema.shape.declineReason;
 
-function toAssignment(row: Row): Assignment {
+export function toAssignment(row: Row): Assignment {
   return {
     id: row.id,
     tenantId: row.tenantId,

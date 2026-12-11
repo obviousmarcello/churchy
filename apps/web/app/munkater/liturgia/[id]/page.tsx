@@ -3,6 +3,7 @@ import { formatPersonName } from "@churchy/hu";
 import { can } from "@churchy/policy";
 import { Alert, Badge, ButtonLink, FormattedDate, FormattedTime } from "@churchy/ui";
 import { PlanActions } from "@/components/worship/plan-actions";
+import { PlanMove } from "@/components/worship/plan-move";
 import { PlanComments } from "@/components/worship/plan-comments";
 import { PlanEditor, type EditorItem } from "@/components/worship/plan-editor";
 import { AssignPicker, SwapButton } from "@/components/worship/assignment-tools";
@@ -20,6 +21,7 @@ import {
   hymnalRefLabels,
   lastUsedBySong,
   planAssignments,
+  planMoveTargets,
   planViewResources,
   planWhen,
 } from "@/server/worship";
@@ -27,6 +29,7 @@ import {
   addPlanComment,
   assignPerson,
   decidePlan,
+  movePlanToOccurrence,
   requestAssignmentSwap,
   resolvePlanComment,
   savePlanItems,
@@ -71,12 +74,13 @@ export default async function PlanPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireWorkspaceModule("ws.worship");
-  const [{ id }, query, env, t, labels] = await Promise.all([
+  const [{ id }, query, env, t, labels, tMove] = await Promise.all([
     params,
     searchParams,
     getMemberEnv(),
     getT("munkater.worship"),
     getEntryLabels(),
+    getT("serviceLifecycle.move"),
   ]);
   const { repos, ctx, actor, tenantId, me } = env;
   const loaded = await repos.servicePlans.get(ctx, id);
@@ -105,6 +109,12 @@ export default async function PlanPage({
       repos.assignments.list(ctx, { statuses: ["requested", "accepted", "swap_requested"] }),
       repos.teams.listMembers(ctx, {}),
     ]);
+  // Cancelled or moved service: the plan and its team can be moved in one action (D-63 AC2).
+  const occurrence = when.occurrence;
+  const moveTargets =
+    mayEdit && !locked && occurrence !== null && occurrence.status !== "scheduled"
+      ? await planMoveTargets(env, plan, occurrence)
+      : null;
   const nameOf = new Map(
     people.map((p) => [
       p.id,
@@ -228,6 +238,16 @@ export default async function PlanPage({
           available={available}
         />
       </header>
+
+      {moveTargets !== null && occurrence !== null ? (
+        <Alert
+          tone="warning"
+          title={occurrence.status === "moved" ? tMove("movedTitle") : tMove("cancelledTitle")}
+        >
+          <p>{occurrence.status === "moved" ? tMove("movedBody") : tMove("cancelledBody")}</p>
+          <PlanMove targets={moveTargets} move={movePlanToOccurrence.bind(null, id)} />
+        </Alert>
+      ) : null}
 
       {locked ? (
         <Alert tone="info" title={t("lockedTitle")}>

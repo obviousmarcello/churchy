@@ -65,6 +65,7 @@ import type {
   ServiceRule,
   Song,
   SongHymnalRef,
+  SongUsage,
   StaffProfile,
   Subscription,
   Team,
@@ -125,6 +126,8 @@ export interface MockDataset {
   servicePlans: ServicePlan[];
   planItems: PlanItem[];
   planComments: PlanComment[];
+  /** Written when a plan is locked (D-68 AC4); read by the usage reports (D-70). */
+  songUsages: SongUsage[];
   assignments: Assignment[];
   // HR
   hrCategories: HrCategory[];
@@ -201,6 +204,7 @@ export function emptyDataset(): MockDataset {
     servicePlans: [],
     planItems: [],
     planComments: [],
+    songUsages: [],
     assignments: [],
     hrCategories: [],
     hrTickets: [],

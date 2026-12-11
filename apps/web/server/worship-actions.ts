@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isContractError, type PlanItemInput } from "@churchy/contracts";
 import { can } from "@churchy/policy";
 import { findTransition } from "@/lib/worship/plan-flow";
+import { getRequestNow } from "@/server/clock";
 import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
@@ -12,6 +13,12 @@ import { getRequestContext } from "@/server/session";
 import { getWorkspaceEnv } from "@/server/workspace";
 import { isWorkspaceModuleOn } from "@/server/workspace-nav";
 import { planAssignments, planViewResources, planWhen } from "@/server/worship";
+import { planApproverRecipients } from "@/server/worship/plan-approvers";
+import {
+  notifyMentions,
+  notifyPlanApproved,
+  notifyPlanReview,
+} from "@/server/worship/plan-notify";
 
 /**
  * Mutations of the worship screens (D-64, D-66 … D-68). Each one goes through `withPolicy()`:
@@ -36,6 +43,15 @@ async function guarded(run: () => Promise<void>): Promise<Outcome> {
     if (isContractError(error, "NOT_FOUND")) return "notFound";
     if (isContractError(error)) return "invalid";
     throw error;
+  }
+}
+
+/** Notifications never fail the change that caused them; nothing but a generic line is logged. */
+async function notifySafely(run: () => Promise<unknown>): Promise<void> {
+  try {
+    await run();
+  } catch (error) {
+    console.error("[plans] notification failed:", error instanceof Error ? error.name : "error");
   }
 }
 
@@ -123,7 +139,15 @@ async function moveStatus(
   if (loaded === null) return "notFound";
   if (findTransition(loaded.plan.status, to) === undefined) return "invalid";
   return guarded(async () => {
-    await repos.servicePlans.setStatus(scope.ctx, planId, to);
+    const updated = await repos.servicePlans.setStatus(scope.ctx, planId, to);
+    const job = { ctx: scope.ctx, repos, now: await getRequestNow() };
+    if (to === "in_review") {
+      await notifySafely(async () =>
+        notifyPlanReview(job, updated, await planApproverRecipients(scope.ctx, repos)),
+      );
+    } else if (to === "approved") {
+      await notifySafely(() => notifyPlanApproved(job, updated));
+    }
     revalidatePath(`/munkater/liturgia/${planId}`);
     revalidatePath("/munkater/liturgia");
     revalidatePath("/munkater");
@@ -150,6 +174,25 @@ export const decidePlan = withPolicy(
     moveStatus(scope, planId, decision === "approve" ? "approved" : "draft"),
 );
 
+/**
+ * *Áthelyezés* (D-63 AC2): the plan of a cancelled or moved service goes, with its assignments,
+ * to another occurrence in one action. The people involved were told about the change by the
+ * occurrence sync job; the move itself only re-points the plan and the rota entries.
+ */
+export const movePlanToOccurrence = withPolicy(
+  "servicePlan.edit",
+  forPlan,
+  async (scope, planId: string, occurrenceId: string) =>
+    guarded(async () => {
+      const repos = await getRequestRepositories();
+      await repos.servicePlans.moveToOccurrence(scope.ctx, planId, occurrenceId);
+      revalidatePath(`/munkater/liturgia/${planId}`);
+      revalidatePath("/munkater/liturgia");
+      revalidatePath("/munkater/beosztas");
+      revalidatePath("/munkater");
+    }),
+);
+
 // ---------------------------------------------------------------------------------------------
 // Comments, assignments, swaps
 // ---------------------------------------------------------------------------------------------
@@ -174,7 +217,17 @@ export const addPlanComment = withPolicy(
   async (scope, planId: string, body: string, itemId: string | null, mentions: string[]) =>
     guarded(async () => {
       const repos = await getRequestRepositories();
-      await repos.servicePlans.addComment(scope.ctx, { planId, body, itemId, mentions });
+      const comment = await repos.servicePlans.addComment(scope.ctx, {
+        planId,
+        body,
+        itemId,
+        mentions,
+      });
+      const plan = (await repos.servicePlans.get(scope.ctx, planId))?.plan;
+      if (plan !== undefined && comment.mentions.length > 0) {
+        const job = { ctx: scope.ctx, repos, now: await getRequestNow() };
+        await notifySafely(() => notifyMentions(job, plan, comment.mentions));
+      }
       revalidatePath(`/munkater/liturgia/${planId}`);
     }),
 );

@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -224,6 +225,31 @@ export const planComments = pgTable(
     sameTenantFk("plan_comments_plan_id_fkey", t.tenantId, t.planId, servicePlans, "cascade"),
     sameTenantFk("plan_comments_item_id_fkey", t.tenantId, t.itemId, planItems, "cascade"),
     sameTenantFk("plan_comments_author_person_id_fkey", t.tenantId, t.authorPersonId, people),
+  ],
+).enableRLS();
+
+/**
+ * Song usages, written when a plan is locked (D-68 AC4, SDD §24.2): one row per distinct song of
+ * the plan, dated by the service (Europe/Budapest civil date). The reports (D-70) read them.
+ */
+export const songUsages = pgTable(
+  "song_usages",
+  {
+    id: idColumn(),
+    tenantId: tenantId(),
+    songId: uuid().notNull(),
+    planId: uuid().notNull(),
+    occurrenceDate: date({ mode: "string" }).notNull(),
+    arrangementId: uuid(),
+  },
+  (t) => [
+    ...tenantIndexes("song_usages", t),
+    unique("song_usages_tenant_id_plan_id_song_id_key").on(t.tenantId, t.planId, t.songId),
+    index("song_usages_tenant_id_occurrence_date_idx").on(t.tenantId, t.occurrenceDate),
+    index("song_usages_song_id_idx").on(t.songId),
+    sameTenantFk("song_usages_plan_id_fkey", t.tenantId, t.planId, servicePlans, "cascade"),
+    sameTenantFk("song_usages_song_id_fkey", t.tenantId, t.songId, songs, "cascade"),
+    sameTenantFk("song_usages_arrangement_id_fkey", t.tenantId, t.arrangementId, arrangements),
   ],
 ).enableRLS();
 

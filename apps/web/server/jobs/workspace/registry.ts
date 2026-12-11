@@ -3,6 +3,8 @@ import { digestJob } from "./digest";
 import { roomDailyListJob } from "./rooms-daily-list";
 import { roomHoldExpiryJob } from "./rooms-hold-expiry";
 import { roomServiceBlocksJob } from "./rooms-service-blocks";
+import { occurrenceMaterializeJob, occurrenceSyncJob } from "./occurrences";
+import { planAutoLockJob, planChangeSummaryJob } from "./plan-lock";
 
 /** A scheduled workspace job: `run` works on one tenant; the runner calls it for every tenant. */
 export type WorkspaceJob = {
@@ -19,4 +21,8 @@ export const WORKSPACE_JOBS: WorkspaceJob[] = [
   roomHoldExpiryJob,
   roomServiceBlocksJob,
   roomDailyListJob,
+  occurrenceMaterializeJob,
+  occurrenceSyncJob,
+  planAutoLockJob,
+  planChangeSummaryJob,
 ];

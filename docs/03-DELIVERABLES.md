@@ -780,6 +780,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
   1. Occurrences created lazily and by nightly job for 8 weeks; unique key prevents duplicates (concurrency test).
   2. Cancelling or moving a service via schedule exception updates occurrence status and notifies plan owner + team within ≤ 5 min; *Áthelyezés* moves plan and assignments in one action.
 - **Verification:** integration tests.
+- **Progress (jobs + server, no tests yet):** jobs `occurrences-materialize` (nightly) and `occurrences-sync` (every 5 min) in `apps/web/server/jobs/workspace/occurrences.ts`; `ServicePlanRepo.moveToOccurrence` (both adapters) behind the *Áthelyezés* action on `/munkater/liturgia/[id]`. **Left:** the concurrency test of AC1, integration tests, switching the schedule/plans modules to the DB adapter.
 
 ### D-64 Song library, hymnals & arrangements
 - **Traces:** FR-803, FR-804, L-11 · SDD §24.2, §24.6 · **Priority:** P0 (P1 arrangements) · **Est.:** 7 pd
@@ -826,6 +827,7 @@ From W9 onward the dates are set by people, not agents: the pentest, the lawyer 
   3. Post-approval edits produce **one** batched change summary listing added/removed/reordered items and key changes (diff test fixtures).
   4. Auto-lock 6 h after service writes song usages.
 - **Verification:** unit + E2E.
+- **Progress (jobs + server, no tests yet):** `plan-auto-lock` (hourly) and `plan-change-summary` (every 10 min) in `apps/web/server/jobs/workspace/plan-lock.ts`; table `song_usages` (migration 0042) with `ServicePlanRepo.recordSongUsages` / `listSongUsages`; review, approval, mention and change-summary messages through `notify()` (`apps/web/server/worship/plan-notify.ts`), no longer written by the repositories. **Left:** tests, DB-adapter integration tests.
 
 ### D-69 Stage/rehearsal view & offline plans
 - **Traces:** FR-808, NFR-14, G7 · SDD §24.7 · **Priority:** P1 · **Est.:** 5 pd
