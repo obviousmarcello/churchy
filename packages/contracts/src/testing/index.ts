@@ -13,6 +13,7 @@ import { attachmentsContract } from "./suites/attachments";
 import { billingContract } from "./suites/billing";
 import { boardContract } from "./suites/board";
 import { jobMarkersContract } from "./suites/job-markers";
+import { outboxContract } from "./suites/outbox";
 import { bookingsContract } from "./suites/bookings";
 import { contactContract } from "./suites/contact";
 import { documentsContract } from "./suites/documents";
@@ -44,6 +45,7 @@ export {
   billingContract,
   boardContract,
   jobMarkersContract,
+  outboxContract,
   bookingsContract,
   contactContract,
   documentsContract,
@@ -95,6 +97,7 @@ export const CONTRACT_SUITES: { [M in DataModule]: ContractSuite<M> } = {
   documents: documentsContract,
   board: boardContract,
   jobMarkers: jobMarkersContract,
+  outbox: outboxContract,
 };
 
 /**
