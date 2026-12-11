@@ -9617,5 +9617,114 @@
       "navLink": "Naptár-előfizetés",
       "failed": "A művelet nem sikerült. Próbáld újra később."
     }
+  },
+  "songImport": {
+    "title": "Énekek importálása CSV-ből",
+    "back": "Vissza az énektárhoz",
+    "navLink": "Importálás",
+    "lead": "Tölts fel egy CSV-fájlt, és a dalok egyszerre bekerülnek az énektárba. Importálás előtt megmutatjuk, mi fog történni: a hibás sorokat nem írjuk be, a már meglévő énekekről pedig te döntesz.",
+    "arrangementName": "Alap",
+    "templateFilename": "enektar-sablon",
+    "forbidden": {
+      "title": "Az importáláshoz nincs jogosultságod",
+      "description": "Az énektár feltöltéséhez énektár-szerkesztői jogosultság kell. Kérd meg a gyülekezet zenei vezetőjét."
+    },
+    "template": {
+      "title": "Sablon",
+      "hint": "Magyar fejlécű minta, UTF-8 kódolású, pontosvesszővel tagolt fájl. Excelben közvetlenül megnyílik. A Cím oszlop kötelező, a többi elhagyható; a témákat függőleges vonallal (|) válaszd el.",
+      "download": "Sablon letöltése"
+    },
+    "upload": {
+      "title": "Fájl feltöltése",
+      "label": "CSV-fájl",
+      "hint": "Legfeljebb 5 MB és 5000 sor. Elfogadott: UTF-8 (BOM-mal vagy anélkül) és Windows-1250 kódolás, elválasztó a pontosvessző, a vessző vagy a tabulátor.",
+      "preview": "Előnézet",
+      "busy": "Feldolgozás…"
+    },
+    "errors": {
+      "noFile": "Válassz ki egy CSV-fájlt.",
+      "tooBig": "A fájl túl nagy, legfeljebb 5 MB lehet.",
+      "badDecisions": "A döntéseket nem sikerült beolvasni. Kezdd újra az előnézettel.",
+      "forbidden": "Ehhez nincs jogosultságod, vagy az énektár most nem érhető el.",
+      "failed": "Az importálás nem sikerült. Próbáld újra később."
+    },
+    "preview": {
+      "heading": "Előnézet",
+      "counts": "{total} sor: {ok} rendben, {warning} figyelmeztetéssel, {error} hibás, {duplicates} már létező vagy ismétlődő.",
+      "newHymnals": "Új énekeskönyv jön létre: {names}.",
+      "bulk": "Minden már meglévő énekre:",
+      "noTitle": "(nincs cím)",
+      "confirm": "Importálás indítása ({count} ének)",
+      "busy": "Importálás…",
+      "cancel": "Másik fájl"
+    },
+    "columns": {
+      "line": "Sor",
+      "title": "Cím",
+      "hymnal": "Énekeskönyv",
+      "key": "Hangnem",
+      "status": "Állapot",
+      "decision": "Teendő",
+      "decisionFor": "A(z) {line}. sor teendője",
+      "problems": "Megjegyzések"
+    },
+    "status": {
+      "ok": "Rendben",
+      "warning": "Figyelmeztetés",
+      "error": "Hiba"
+    },
+    "decision": {
+      "skip": "Kihagy",
+      "update": "Frissít",
+      "create": "Új énekként"
+    },
+    "duplicate": {
+      "title": "Már van ilyen című ének: {title}",
+      "hymnalNumber": "Ugyanez az énekeskönyvi szám már megvan: {title}",
+      "titleAndNumber": "Már megvan: {title}"
+    },
+    "issues": {
+      "empty": "A fájl üres, nincs benne feldolgozható sor.",
+      "missingTitleColumn": "Nincs „{header}” oszlop a fájlban. A fejlécnek az első sorban kell lennie.",
+      "tooManyRows": "A fájlban legfeljebb {max} sor lehet. Oszd több fájlra.",
+      "unknownColumn": "A(z) „{header}” oszlopot nem ismerjük, ezért kihagytuk.",
+      "duplicateColumn": "A(z) „{header}” oszlop már szerepelt, ezt az ismétlést kihagytuk.",
+      "encodingFallback": "A fájl nem UTF-8 kódolású, ezért Windows-1250-ként olvastuk be. Ellenőrizd az ékezetes betűket.",
+      "extraCells": "A sorban {count} cellával több van, mint a fejlécben. A felesleget kihagytuk.",
+      "missingTitle": "A cím kötelező.",
+      "tooLong": "A szöveg legfeljebb {max} karakter lehet.",
+      "badKey": "A(z) „{value}” nem hangnem. Példák: G, Dm, F#m, H, B.",
+      "ambiguousKey": "A(z) „{value}” hangnevet a magyar jelölés szerint B♭-nek ({key}) vettük. Ha B-dúrra gondolsz, írj H-t.",
+      "badTempo": "A(z) „{value}” nem érvényes tempó. 20 és 300 közötti egész számot írj (ütés/perc).",
+      "badNumber": "A(z) „{value}” nem érvényes énekszám. Számot írj, legfeljebb egy betűvel (például 42 vagy 42a).",
+      "hymnalWithoutNumber": "Énekeskönyv van megadva, de szám nincs. Az énekeskönyvi hivatkozást kihagytuk.",
+      "numberWithoutHymnal": "Szám van megadva, de énekeskönyv nincs. Az énekeskönyvi hivatkozást kihagytuk.",
+      "newHymnal": "A(z) „{name}” énekeskönyv még nincs a listádon, az import új énekeskönyvként létrehozza.",
+      "unknownHymnal": "A(z) „{name}” énekeskönyv nem ismert, és a neve hosszabb {max} karakternél, ezért rövidítésként sem hozható létre.",
+      "unknownRights": "A(z) „{value}” jogi státuszt nem ismerjük, ezért „ismeretlen” lett. Lehetséges: közkincs, licencelt, engedélyezett, részleges, ismeretlen.",
+      "badCcli": "A CCLI-szám általában csak számjegyekből áll („{value}”). A megjegyzésbe így is bekerül.",
+      "duplicateTag": "A(z) „{tag}” téma kétszer szerepel, egyszer vettük.",
+      "schema": "Az érték nem megfelelő.",
+      "fileDuplicate": "Ugyanaz az ének, mint a(z) {line}. sorban. Alapból kimarad."
+    },
+    "summary": {
+      "heading": "Az importálás kész",
+      "created": "Új ének: {count}",
+      "updated": "Frissített ének: {count}",
+      "skipped": "Kihagyott sor: {count}",
+      "failed": "Sikertelen sor: {count}",
+      "newHymnals": "Új énekeskönyv: {names}",
+      "failedRows": "Sikertelen sorok",
+      "failedRow": "{line}. sor ({title}): {reason}",
+      "reasons": {
+        "notFound": "a hivatkozott ének vagy énekeskönyv nem található",
+        "conflict": "ütközés egy másik változtatással",
+        "invalid": "érvénytelen adat",
+        "unknown": "ismeretlen hiba"
+      },
+      "notAtomic": "Az import soronként ment végbe, ezért a sikeres sorok megmaradtak. A javított sorokat egy új fájlban töltsd fel újra.",
+      "toLibrary": "Az énektárba",
+      "again": "Újabb fájl"
+    }
   }
 }
