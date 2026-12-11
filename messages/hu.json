@@ -1736,6 +1736,34 @@
         "pushTitle": "Új belső hír",
         "pushBody": "Új hír érkezett a Munkatérben."
       }
+    },
+    "notify": {
+      "digest": {
+        "subject": "Napi összefoglaló: {count} olvasatlan értesítés",
+        "preheader": "Ennyi olvasatlan értesítésed gyűlt össze az elmúlt 24 órában.",
+        "heading": "Napi összefoglaló az értesítéseidről",
+        "body": "Az elmúlt 24 órában {count} olvasatlan értesítésed érkezett, amelyeket összefoglalóban kérsz. A részleteket a Munkatérben találod.",
+        "cta": "Értesítések megnyitása",
+        "pushTitle": "Napi összefoglaló",
+        "pushBody": "{count} olvasatlan értesítésed van."
+      },
+      "kinds": {
+        "assignmentRequest": "Új beosztás",
+        "assignmentReminder": "Szolgálati emlékeztető",
+        "swapRequest": "Szolgálatcsere-kérés",
+        "planReview": "Áttekintésre váró terv",
+        "planApproved": "Jóváhagyott terv",
+        "planChanged": "Módosult terv",
+        "occurrenceMoved": "Áthelyezett alkalom",
+        "mention": "Említés",
+        "bookingRequested": "Foglalási kérés",
+        "bookingDecided": "Foglalási döntés",
+        "bookingConflict": "Foglalási ütközés",
+        "hrTicketUpdate": "Munkatársi ügy frissítése",
+        "eventInvitation": "Eseménymeghívó",
+        "eventReminder": "Esemény-emlékeztető",
+        "facilityDailyList": "Napi teremlista"
+      }
     }
   },
   "admin": {
@@ -9253,6 +9281,28 @@
       "title": "Még nem érhető el",
       "orgTemplates": "Itt kezelheted majd a HR-kategóriák sablonjait és azok változatait, amelyeket a kapcsolt {community.plural} átvehetnek.",
       "orgMembers": "Itt kezelheted majd a portál munkatársait és azt, hogy ki milyen kategóriákhoz és {community.plural} ügyeihez fér hozzá."
+    }
+  },
+  "notify": {
+    "kinds": {
+      "assignmentRequest": "Új beosztás",
+      "assignmentReminder": "Szolgálati emlékeztető",
+      "swapRequest": "Szolgálatcsere-kérés",
+      "planReview": "Áttekintésre váró terv",
+      "planApproved": "Jóváhagyott terv",
+      "planChanged": "Módosult terv",
+      "occurrenceMoved": "Áthelyezett alkalom",
+      "mention": "Említés",
+      "bookingRequested": "Foglalási kérés",
+      "bookingDecided": "Foglalási döntés",
+      "bookingConflict": "Foglalási ütközés",
+      "hrTicketUpdate": "Munkatársi ügy frissítése",
+      "eventInvitation": "Eseménymeghívó",
+      "eventReminder": "Esemény-emlékeztető",
+      "facilityDailyList": "Napi teremlista"
+    },
+    "digest": {
+      "title": "Napi összefoglaló"
     }
   }
 }

@@ -25,6 +25,7 @@ import { mockAbsences, mockHr, mockNotifications } from "./repos/hr";
 import { mockContact } from "./repos/contact";
 import { mockDocuments } from "./repos/documents";
 import { mockBoard } from "./repos/board";
+import { mockOutbox } from "./repos/outbox";
 
 type Builders = { [M in DataModule]: (deps: RepoDeps) => Repositories[M] };
 
@@ -52,6 +53,7 @@ const BUILDERS: Builders = {
   hr: mockHr,
   absences: mockAbsences,
   notifications: mockNotifications,
+  outbox: mockOutbox,
   contact: mockContact,
   documents: mockDocuments,
   board: mockBoard,

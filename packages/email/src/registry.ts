@@ -10,6 +10,7 @@ import { BookingDecided, BookingRequested } from "./templates/booking";
 import { ContactMessage } from "./templates/contact";
 import { MusicEventAdded, MusicEventReminder, MusicSetlist } from "./templates/music";
 import { HrTicketCreated, HrTicketReceived, HrTicketUpdated } from "./templates/hr";
+import { NotifyDigest } from "./templates/notify";
 import { PlanApproved, PlanMention, PlanReviewRequested } from "./templates/plan";
 import { RequestConfirmation, RequestOfficeNotification } from "./templates/request";
 import type { EmailTemplateKey } from "./types";
@@ -36,6 +37,7 @@ export const EMAIL_TEMPLATES: Readonly<Record<EmailTemplateKey, EmailTemplate>> 
   "music.eventReminder": MusicEventReminder,
   "music.setlist": MusicSetlist,
   "board.published": BoardPublished,
+  "notify.digest": NotifyDigest,
 };
 
 export function isEmailTemplateKey(value: string): value is EmailTemplateKey {

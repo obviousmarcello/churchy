@@ -30,6 +30,7 @@ export * from "./modules/assignments";
 export * from "./modules/hr";
 export * from "./modules/absences";
 export * from "./modules/notifications";
+export * from "./modules/outbox";
 export * from "./modules/contact";
 export * from "./modules/documents";
 export * from "./modules/board";

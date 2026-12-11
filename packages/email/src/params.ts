@@ -39,3 +39,9 @@ export function textOf(params: EmailParams, key: string): string | null {
   const value = params[key];
   return typeof value === "string" ? value : null;
 }
+
+/** A numeric param, or `null` when absent or not a number. */
+export function numberOf(params: EmailParams, key: string): number | null {
+  const value = params[key];
+  return typeof value === "number" ? value : null;
+}

@@ -46,7 +46,7 @@ export interface MockStore {
   beforeCall(): Promise<void>;
 
   /** Append a message that would have been sent. */
-  appendOutbox(draft: OutboxDraft): OutboxEntry;
+  appendOutbox(draft: OutboxDraft, at?: string): OutboxEntry;
   /** Outbox entries, oldest first (copies). */
   listOutbox(filter?: OutboxFilter): OutboxEntry[];
   clearOutbox(): void;
@@ -110,12 +110,12 @@ export function createMockStore(dataset: MockDataset, options: MockStoreOptions 
       if (switches.offline) throw new MockOfflineError();
     },
 
-    appendOutbox(draft) {
+    appendOutbox(draft, at) {
       assertSafeParams(draft.params, LONG_TEXT_PARAMS[draft.template]);
       const entry: OutboxEntry = {
         ...structuredClone(draft),
         id: store.nextId("out"),
-        at: store.nowIso(),
+        at: at ?? store.nowIso(),
       };
       outbox.push(entry);
       return structuredClone(entry);
