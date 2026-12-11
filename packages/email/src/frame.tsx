@@ -171,6 +171,8 @@ export interface EmailFrameProps {
   quote?: { label: string; text: string } | null;
   /** Call to action; rendered only when there is a link. */
   action?: { label: string; url: string } | null;
+  /** Further plain links under the call to action (e.g. accept / decline in one tap). */
+  secondary?: readonly { label: string; url: string }[];
   linkFallbackLabel: string;
   churchName: string;
   /** The quiet product wordmark beside the church name. */
@@ -215,6 +217,7 @@ export function EmailFrame({
   facts = [],
   quote = null,
   action = null,
+  secondary = [],
   linkFallbackLabel,
   churchName,
   brand,
@@ -370,6 +373,13 @@ export function EmailFrame({
                             </p>
                           </>
                         ) : null}
+                        {secondary.map((link) => (
+                          <p key={link.url} className="em-muted" style={styles.fallback}>
+                            <a href={link.url} className="em-link" style={styles.footerLink}>
+                              {link.label}
+                            </a>
+                          </p>
+                        ))}
                       </td>
                     </tr>
                     <tr>
@@ -439,6 +449,7 @@ export function emailFrameText({
   facts = [],
   quote = null,
   action = null,
+  secondary = [],
   churchName,
   brand,
   footer,
@@ -451,6 +462,7 @@ export function emailFrameText({
   }
   if (quote) blocks.push(`${quote.label}:\n${quote.text}`);
   if (action) blocks.push(`${action.label}:\n${action.url}`);
+  for (const link of secondary) blocks.push(`${link.label}:\n${link.url}`);
   blocks.push(rule);
   const footerLines = [footer.why];
   if (footer.settings) {

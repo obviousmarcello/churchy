@@ -5,6 +5,8 @@ import { isContractError } from "@churchy/contracts";
 import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
+import { notifyAssignmentDeclined } from "@/server/rota-notify";
+import { rotaNotifyJob } from "@/server/rota-notify-request";
 import { getRequestContext } from "@/server/session";
 
 /**
@@ -36,7 +38,10 @@ export const respondToAssignment = withPolicy(
     const own = scope.ctx.actor.personId;
     if (assignment === null || own === null || assignment.personId !== own) return "invalid";
     try {
-      await repos.assignments.respond(scope.ctx, id, { accept });
+      const answered = await repos.assignments.respond(scope.ctx, id, { accept });
+      if (!accept) {
+        await notifyAssignmentDeclined(await rotaNotifyJob(scope.ctx, repos), answered);
+      }
     } catch (error) {
       if (isContractError(error)) return "invalid";
       throw error;

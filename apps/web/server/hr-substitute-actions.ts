@@ -3,6 +3,8 @@
 import { moduleOnFor } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
+import { notifyAssignmentsRequested } from "@/server/rota-notify";
+import { rotaNotifyJob } from "@/server/rota-notify-request";
 import { getRequestContext } from "@/server/session";
 
 /**
@@ -29,7 +31,7 @@ export const requestSubstitute = withPolicy(
     const original = await repos.assignments.get(scope.ctx, assignmentId);
     if (original === null || original.personId === personId) return "conflict";
     if (original.status !== "requested" && original.status !== "accepted") return "conflict";
-    await repos.assignments.create(scope.ctx, [
+    const created = await repos.assignments.create(scope.ctx, [
       {
         occurrenceId: original.occurrenceId,
         eventId: original.eventId,
@@ -43,6 +45,7 @@ export const requestSubstitute = withPolicy(
       },
     ]);
     await repos.assignments.cancel(scope.ctx, assignmentId);
+    await notifyAssignmentsRequested(await rotaNotifyJob(scope.ctx, repos), created);
     return "ok";
   },
   { conceal: true },

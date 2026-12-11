@@ -163,72 +163,8 @@ describe("outbox", () => {
     expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "persona", persona: "hrHandlers" });
   });
 
-  describe("assignments", () => {
-    async function setup() {
-      const team = await repos.teams.upsert(ctxA, { name: "Zenei szolgálat", kind: "music" });
-      const position = await repos.teams.upsertPosition(ctxA, { teamId: team.id, name: "Gitár" });
-      const anna = await person("Anna");
-      const bence = await person("Bence");
-      const loc = await repos.locations.upsert(ctxA, {
-        name: "Templom",
-        slug: "templom",
-        kind: "templom",
-      });
-      const occ = await repos.schedule.ensureOccurrence(ctxA, {
-        locationId: loc.id,
-        startsAt: "2032-06-06T10:00:00+02:00",
-        serviceType: "szentmise",
-      });
-      const [assignment] = await repos.assignments.create(ctxA, [
-        {
-          occurrenceId: occ.id,
-          teamId: team.id,
-          positionId: position.id,
-          personId: anna.id,
-          startsAt: "2032-06-06T10:00:00+02:00",
-          endsAt: "2032-06-06T11:00:00+02:00",
-        },
-      ]);
-      return { assignment: assignment!, anna, bence };
-    }
-
-    it("create → assignment.requested email + push to the person", async () => {
-      const { assignment, anna } = await setup();
-      expect(templates(store.listOutbox())).toEqual([
-        "email:assignment.requested",
-        "push:assignment.requested",
-      ]);
-      expect(store.listOutbox()[0]).toMatchObject({
-        recipient: { kind: "person", personId: anna.id },
-        params: { assignmentId: assignment.id },
-      });
-    });
-
-    it("requestSwap → assignment.swapRequested; acceptSwap → assignment.swapAccepted", async () => {
-      const { assignment, anna, bence } = await setup();
-      store.clearOutbox();
-      await repos.assignments.requestSwap(ctxA, assignment.id, bence.id);
-      expect(templates(store.listOutbox())).toEqual([
-        "email:assignment.swapRequested",
-        "push:assignment.swapRequested",
-      ]);
-      expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "person", personId: bence.id });
-      store.clearOutbox();
-      await repos.assignments.acceptSwap(ctxA, assignment.id, bence.id);
-      expect(templates(store.listOutbox())).toEqual([
-        "email:assignment.swapAccepted",
-        "push:assignment.swapAccepted",
-      ]);
-      expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "person", personId: anna.id });
-    });
-
-    it("an open swap request goes to the team persona", async () => {
-      const { assignment } = await setup();
-      store.clearOutbox();
-      await repos.assignments.requestSwap(ctxA, assignment.id);
-      expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "persona", persona: "team" });
-    });
-  });
+  // Assignment messages (requested, swap, reminders) are sent by the server layer through
+  // `notify()` (apps/web/server/rota-notify.ts), identically for both adapters; see its tests.
 
   it("bookings.create (pending) → booking.requested; decide → booking.decided email + push", async () => {
     const manager = await person("Teremfelelős");

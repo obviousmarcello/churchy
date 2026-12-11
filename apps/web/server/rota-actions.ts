@@ -8,6 +8,13 @@ import { parseMonth } from "@/lib/rota/month";
 import { withModule } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
+import {
+  notifyAssignmentDeclined,
+  notifyAssignmentsRequested,
+  notifySwapAccepted,
+  notifySwapRequested,
+} from "@/server/rota-notify";
+import { rotaNotifyJob } from "@/server/rota-notify-request";
 import { getRequestContext } from "@/server/session";
 import { loadRotaMonth } from "@/server/rota";
 import { getWorkspaceEnv } from "@/server/workspace";
@@ -86,7 +93,7 @@ async function createFor(
     serviceType: service.serviceType,
     startsAt: service.startsAt,
   });
-  await repos.assignments.create(
+  const created = await repos.assignments.create(
     ctx,
     places.map((p) => ({
       occurrenceId: occurrence.id,
@@ -99,6 +106,7 @@ async function createFor(
       endsAt: service.endsAt,
     })),
   );
+  await notifyAssignmentsRequested(await rotaNotifyJob(ctx, repos), created);
 }
 
 /** The leader of the team puts one person on a position of a service. */
@@ -186,7 +194,8 @@ export const requestRotaSwap = withPolicy(
     const a = await repos.assignments.get(scope.ctx, id);
     if (a === null || a.personId !== scope.ctx.actor.personId) return "invalid";
     const result = await guarded(async () => {
-      await repos.assignments.requestSwap(scope.ctx, id);
+      const swapped = await repos.assignments.requestSwap(scope.ctx, id);
+      await notifySwapRequested(await rotaNotifyJob(scope.ctx, repos), swapped);
       return "ok" as const;
     });
     if (result === "ok") revalidatePath("/munkater", "layout");
@@ -202,8 +211,12 @@ export const takeOverRotaDuty = withPolicy(
     const me = scope.ctx.actor.personId;
     if (me === null) return "invalid";
     const repos = await getRequestRepositories();
+    const original = await repos.assignments.get(scope.ctx, id);
     const result = await guarded(async () => {
-      await repos.assignments.acceptSwap(scope.ctx, id, me);
+      const taken = await repos.assignments.acceptSwap(scope.ctx, id, me);
+      if (original !== null) {
+        await notifySwapAccepted(await rotaNotifyJob(scope.ctx, repos), original, taken);
+      }
       return "ok" as const;
     });
     if (result === "ok") revalidatePath("/munkater", "layout");
@@ -220,7 +233,10 @@ export const respondToRotaDuty = withPolicy(
     const a = await repos.assignments.get(scope.ctx, id);
     if (a === null || a.personId !== scope.ctx.actor.personId) return "invalid";
     const result = await guarded(async () => {
-      await repos.assignments.respond(scope.ctx, id, { accept });
+      const answered = await repos.assignments.respond(scope.ctx, id, { accept });
+      if (!accept) {
+        await notifyAssignmentDeclined(await rotaNotifyJob(scope.ctx, repos), answered);
+      }
       return "ok" as const;
     });
     if (result === "ok") revalidatePath("/munkater", "layout");

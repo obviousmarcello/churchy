@@ -1387,7 +1387,10 @@
         "assignment": {
           "requested": "Beosztás: új",
           "swapRequested": "Beosztás: cserekérés",
-          "swapAccepted": "Beosztás: csere elfogadva"
+          "swapAccepted": "Beosztás: csere elfogadva",
+          "reminder": "Beosztás: emlékeztető",
+          "declined": "Beosztás: visszamondva",
+          "swapLeader": "Beosztás: csere (vezetőnek)"
         },
         "booking": {
           "requested": "Foglalás: új kérés",
@@ -1604,7 +1607,7 @@
         "subject": "Új szolgálati beosztás: {when}",
         "preheader": "Beosztottak egy szolgálatra. Jelezd, hogy vállalod‑e.",
         "heading": "Új szolgálati beosztást kaptál",
-        "body": "Beosztottak egy szolgálatra. A Munkatérben jelezd, hogy vállalod‑e.",
+        "body": "Beosztottak egy szolgálatra. Jelezd, hogy vállalod‑e: a Munkatérben, vagy bejelentkezés nélkül az alábbi hivatkozásokkal.",
         "cta": "Beosztás megnyitása",
         "pushTitle": "Új beosztás",
         "pushBody": "Beosztottak: {when}."
@@ -1626,6 +1629,37 @@
         "cta": "Beosztás megnyitása",
         "pushTitle": "Szolgálatcsere elfogadva",
         "pushBody": "A cserét elfogadták: {when}."
+      },
+      "links": {
+        "accept": "Elfogadom a szolgálatot",
+        "decline": "Nem tudok részt venni"
+      },
+      "reminder": {
+        "subject": "Emlékeztető: szolgálatod közeleg ({when})",
+        "preheader": "Hamarosan szolgálatod van.",
+        "heading": "Hamarosan szolgálatod van",
+        "body": "Ez egy emlékeztető a közelgő szolgálatodról. Ha még nem válaszoltál, vagy közbejött valami, jelezd időben a Munkatérben.",
+        "cta": "Beosztás megnyitása",
+        "pushTitle": "Szolgálati emlékeztető",
+        "pushBody": "Szolgálatod: {when}."
+      },
+      "declined": {
+        "subject": "Visszamondtak egy szolgálatot: {when}",
+        "preheader": "Egy beosztott nem tud részt venni a szolgálaton.",
+        "heading": "Visszamondtak egy szolgálatot",
+        "body": "Egy beosztott nem tud részt venni a szolgálaton. A Munkatérben új embert tudsz keresni a helyére.",
+        "cta": "Beosztás megnyitása",
+        "pushTitle": "Visszamondott szolgálat",
+        "pushBody": "Visszamondtak egy szolgálatot: {when}."
+      },
+      "swapLeader": {
+        "subject": "Szolgálatcserét kértek: {when}",
+        "preheader": "Egy beosztott szolgálatcserét kért a csapatodban.",
+        "heading": "Szolgálatcserét kértek",
+        "body": "Egy beosztott szolgálatcserét kért a csapatodban. Az első vállalkozó átveszi a szolgálatot, a Munkatérben követheted, hogyan alakul.",
+        "cta": "Beosztás megnyitása",
+        "pushTitle": "Szolgálatcsere-kérés",
+        "pushBody": "Szolgálatcserét kértek: {when}."
       }
     },
     "booking": {
@@ -9424,6 +9458,30 @@
       "action": "Áthelyezés",
       "failedTitle": "Az áthelyezés nem sikerült",
       "failedBody": "Lehet, hogy az új alkalomnak már van terve, vagy a terv zárolt. Frissítsd az oldalt, és próbáld újra."
+    }
+  },
+  "rotaJobs": {
+    "answer": {
+      "titleAccept": "Szolgálat elfogadása",
+      "titleDecline": "Szolgálat visszamondása",
+      "leadAccept": "Vállalod ezt a szolgálatot?",
+      "leadDecline": "Biztosan nem tudsz részt venni ezen a szolgálaton?",
+      "when": "Időpont",
+      "team": "Csapat",
+      "position": "Szolgálat",
+      "reasonLabel": "Ok (nem kötelező)",
+      "reasonHint": "Csak a csapat vezetője látja.",
+      "confirmAccept": "Igen, vállalom",
+      "confirmDecline": "Igen, nem tudok részt venni",
+      "noPrefetch": "Az e-mailben lévő hivatkozás megnyitása még nem küld választ: ezt a gombot kell megnyomnod.",
+      "doneAccept": "Köszönjük, a szolgálatot elfogadtad.",
+      "doneDecline": "Köszönjük, jelezted, hogy nem tudsz részt venni. A csapat vezetője értesül.",
+      "invalid": "Ez a hivatkozás nem érvényes. Nyisd meg a Munkatért, és ott válaszolhatsz.",
+      "expired": "Ez a hivatkozás lejárt: 14 napig érvényes. Nyisd meg a Munkatért, és ott válaszolhatsz.",
+      "used": "Erre a szolgálatra már válaszoltak, vagy a hivatkozást már felhasználták.",
+      "unavailable": "A gyors válasz most nem érhető el. Nyisd meg a Munkatért, és ott válaszolhatsz.",
+      "failed": "A válaszod most nem rögzíthető. Próbáld újra, vagy nyisd meg a Munkatért.",
+      "openApp": "Munkatér megnyitása"
     }
   }
 }
