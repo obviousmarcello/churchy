@@ -13,13 +13,21 @@ import {
 } from "./index";
 import { createClock, localToIso } from "./clock";
 
+/** Collections the demo leaves empty by design (or that are embedded / hash-only). */
+type EmptyByDesign =
+  "songHymnalRefs" | "hrAnonymousCodes" | "eventFeeds" | "jobMarkers" | "attachmentTakedowns";
+const EMPTY_BY_DESIGN: readonly string[] = [
+  "songHymnalRefs",
+  "hrAnonymousCodes",
+  "eventFeeds",
+  "jobMarkers",
+  "attachmentTakedowns",
+];
+
 type AnySchema = { safeParse: (v: unknown) => { success: boolean; error?: { issues: unknown[] } } };
 
 /** One contract schema per collection of the dataset (songHymnalRefs are embedded in songs). */
-const SCHEMAS: Record<
-  Exclude<keyof MockDataset, "songHymnalRefs" | "hrAnonymousCodes" | "eventFeeds">,
-  AnySchema
-> = {
+const SCHEMAS: Record<Exclude<keyof MockDataset, EmptyByDesign>, AnySchema> = {
   tenants: C.TenantSchema,
   domains: C.DomainSchema,
   redirects: C.RedirectSchema,
@@ -80,7 +88,7 @@ const SCHEMAS: Record<
   notificationPrefs: C.NotificationPrefSchema,
   boardPosts: C.BoardPostSchema,
   boardReceipts: C.BoardReceiptSchema,
-  jobMarkers: C.JobMarkerSchema,
+  songUsages: C.SongUsageSchema,
   eventInvitations: C.EventInvitationSchema,
   eventReminders: C.EventReminderRowSchema,
 };
@@ -114,9 +122,7 @@ describe("demo dataset — contract validity (AC2)", () => {
   }
 
   it("covers every collection of MockDataset", () => {
-    const keys = Object.keys(emptyDataset()).filter(
-      (k) => k !== "songHymnalRefs" && k !== "hrAnonymousCodes" && k !== "eventFeeds",
-    );
+    const keys = Object.keys(emptyDataset()).filter((k) => !EMPTY_BY_DESIGN.includes(k));
     expect(Object.keys(SCHEMAS).sort()).toEqual(keys.sort());
   });
 

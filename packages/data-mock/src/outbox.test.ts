@@ -97,71 +97,9 @@ describe("outbox", () => {
     ).toThrow(TypeError);
   });
 
-  it("hr.createTicket / updateTicket / addMessage → handler + requester messages, reference only", async () => {
-    const handler = await person("Kezelő");
-    const category = await repos.hr.upsertCategory(ctxA, {
-      key: "panasz",
-      name: "Panasz",
-      handlerPersonIds: [handler.id],
-      fields: [{ type: "textarea", key: "leiras", label: "Leírás", required: true }],
-    });
-    const ticket = await repos.hr.createTicket(ctxA, {
-      categoryId: category.id,
-      requesterPersonId: env.actorA.personId,
-      subject: "Bizalmas tárgy (fiktív)",
-      data: { leiras: "Bizalmas tartalom (fiktív)" },
-    });
-    expect(templates(store.listOutbox())).toEqual([
-      "email:hr.ticketCreated",
-      "email:hr.ticketReceived",
-    ]);
-    expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "person", personId: handler.id });
-    store.clearOutbox();
-
-    await repos.hr.updateTicket(ctxA, ticket.id, { status: "folyamatban" });
-    expect(templates(store.listOutbox())).toEqual([
-      "email:hr.ticketUpdated",
-      "push:hr.ticketUpdated",
-    ]);
-    store.clearOutbox();
-    await repos.hr.updateTicket(ctxA, ticket.id, { currentStep: 1 }); // no status change → silent
-    await repos.hr.addMessage(ctxA, ticket.id, { body: "Belső", internal: true }); // internal → silent
-    expect(store.listOutbox()).toEqual([]);
-
-    const otherCtx = {
-      tenantId: env.tenantA,
-      actor: { userId: env.actorA.userId, personId: handler.id },
-    };
-    await repos.hr.addMessage(otherCtx, ticket.id, { body: "Válasz a kérelmezőnek (fiktív)" });
-    expect(templates(store.listOutbox())).toEqual([
-      "email:hr.ticketUpdated",
-      "push:hr.ticketUpdated",
-    ]);
-    for (const entry of store.listOutbox()) {
-      expect(entry.params).toEqual({
-        reference: ticket.reference,
-        link: `/munkater/hr/${ticket.id}`,
-      });
-      expect(entry.recipient).toEqual({ kind: "person", personId: env.actorA.personId });
-    }
-    expect(allText()).not.toContain("Bizalmas");
-  });
-
-  it("hr tickets without handlers notify the HR handler persona; anonymous ones get no receipt", async () => {
-    const category = await repos.hr.upsertCategory(ctxA, {
-      key: "nevtelen",
-      name: "Névtelen panasz",
-      allowAnonymous: true,
-    });
-    await repos.hr.createTicket(ctxA, {
-      categoryId: category.id,
-      requesterPersonId: null,
-      anonymous: true,
-      subject: "Névtelen bejelentés (fiktív)",
-    });
-    expect(store.listOutbox()).toHaveLength(1);
-    expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "persona", persona: "hrHandlers" });
-  });
+  // HR ticket messages (hr-notify.ts) and plan messages (worship/plan-notify.ts) are sent by the
+  // server layer through `notify()`; see apps/web/server/hr-notify.test.ts and
+  // apps/web/server/worship/plan-notify.test.ts.
 
   // Assignment messages (requested, swap, reminders) are sent by the server layer through
   // `notify()` (apps/web/server/rota-notify.ts), identically for both adapters; see its tests.
@@ -215,52 +153,6 @@ describe("outbox", () => {
       title: "Függő",
     });
     expect(store.listOutbox()[0]?.recipient).toEqual({ kind: "persona", persona: "roomManagers" });
-  });
-
-  it("service plans: in_review → plan.reviewRequested, approved → plan.approved, mentions → plan.mention", async () => {
-    const loc = await repos.locations.upsert(ctxA, {
-      name: "Templom",
-      slug: "templom",
-      kind: "templom",
-    });
-    const occ = await repos.schedule.ensureOccurrence(ctxA, {
-      locationId: loc.id,
-      startsAt: "2032-06-06T10:00:00+02:00",
-      serviceType: "szentmise",
-    });
-    const plan = await repos.servicePlans.upsert(ctxA, {
-      occurrenceId: occ.id,
-      title: "Vasárnapi szentmise",
-      leaderPersonId: env.actorA.personId,
-    });
-    await repos.servicePlans.setStatus(ctxA, plan.id, "in_review");
-    expect(templates(store.listOutbox())).toEqual([
-      "email:plan.reviewRequested",
-      "push:plan.reviewRequested",
-    ]);
-    store.clearOutbox();
-    await repos.servicePlans.setStatus(ctxA, plan.id, "approved");
-    expect(store.listOutbox()).toMatchObject([
-      {
-        channel: "push",
-        template: "plan.approved",
-        recipient: { kind: "person", personId: env.actorA.personId },
-      },
-    ]);
-    store.clearOutbox();
-    const kantor = await person("Kántor");
-    await repos.servicePlans.addComment(ctxA, {
-      planId: plan.id,
-      body: "Kérlek, nézd meg.",
-      mentions: [kantor.id, kantor.id],
-    });
-    expect(store.listOutbox()).toMatchObject([
-      {
-        channel: "push",
-        template: "plan.mention",
-        recipient: { kind: "person", personId: kantor.id },
-      },
-    ]);
   });
 
   it("members.invite → member.invitation email to the user", async () => {

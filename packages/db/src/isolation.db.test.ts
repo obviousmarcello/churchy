@@ -1876,4 +1876,42 @@ async function supplementFixtures(owner: pg.Pool): Promise<void> {
       [tenant],
     );
   }
+  // Jobs/notifications (0039-0040), event invitations/reminders/feeds (0042) and attachment
+  // takedowns (0043): one row per church, built on that church's first event and person.
+  for (const [i, tenant] of [A, B].entries()) {
+    await owner.query(
+      `insert into job_markers (tenant_id, key) values ($1, 'iso-fixture') on conflict do nothing`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into outbox (tenant_id, channel, template, recipient, params)
+       select $1, 'email', 'iso.fixture', '{"kind":"persona","persona":"office"}'::jsonb, '{}'::jsonb
+       where not exists (select 1 from outbox where tenant_id = $1)`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into event_invitations (tenant_id, event_id, person_id)
+       select $1, (select id from events where tenant_id = $1 order by id limit 1),
+              (select id from people where tenant_id = $1 order by id limit 1)
+       on conflict do nothing`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into event_reminders (tenant_id, event_id, offset_minutes)
+       select $1, (select id from events where tenant_id = $1 order by id limit 1), 60
+       on conflict do nothing`,
+      [tenant],
+    );
+    await owner.query(
+      `insert into event_feeds (tenant_id, person_id, token_hash)
+       select $1, (select id from people where tenant_id = $1 order by id limit 1), $2
+       on conflict do nothing`,
+      [tenant, String(i + 1).repeat(64)],
+    );
+    await owner.query(
+      `insert into attachment_takedowns (tenant_id, content_hash, reason)
+       values ($1, $2, 'Teszt eltávolítás') on conflict do nothing`,
+      [tenant, String(i + 1).repeat(64)],
+    );
+  }
 }
