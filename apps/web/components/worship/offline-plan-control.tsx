@@ -34,7 +34,7 @@ export function OfflinePlanControl({
   planUpdatedAt: string;
   ownerPersonId: string;
 }) {
-  const t = useT("offlinePlans.control");
+  const t = useT("munkater.offlinePlans.control");
   const [supported, setSupported] = useState(false);
   const [meta, setMeta] = useState<OfflinePlanMeta | null>(null);
   const [storage, setStorage] = useState<StorageStatus | null>(null);

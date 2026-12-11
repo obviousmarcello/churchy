@@ -11,7 +11,7 @@ import { canViewPlan, planAssignments, planViewResources, planWhen } from "@/ser
 import { buildOfflinePlanData, planAttachments } from "@/server/worship/offline";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("offlinePlans.view"), getT("common")]);
+  const [t, common] = await Promise.all([getT("munkater.offlinePlans.view"), getT("common")]);
   return { title: `${t("title")} · ${common("appName")}`, robots: { index: false, follow: false } };
 }
 
@@ -24,7 +24,7 @@ export async function generateMetadata() {
 export default async function OfflinePlanPage({ params }: { params: Promise<{ id: string }> }) {
   await requireWorkspaceModule("ws.worship");
   const { id } = await params;
-  const [env, t] = await Promise.all([getMemberEnv(), getT("offlinePlans.view")]);
+  const [env, t] = await Promise.all([getMemberEnv(), getT("munkater.offlinePlans.view")]);
   const { repos, ctx, actor, tenantId } = env;
   const loaded = await repos.servicePlans.get(ctx, id);
   if (loaded === null) notFound();

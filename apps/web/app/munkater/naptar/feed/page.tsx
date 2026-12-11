@@ -5,7 +5,7 @@ import { requireWorkspaceModule } from "@/server/workspace-nav";
 import { FeedPanel } from "./feed-panel";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("eventInvites.feed"), getT("common")]);
+  const [t, common] = await Promise.all([getT("munkater.eventInvites.feed"), getT("common")]);
   return {
     title: `${t("metaTitle")} · ${common("appName")}`,
     robots: { index: false, follow: false },
@@ -19,7 +19,7 @@ export async function generateMetadata() {
  */
 export default async function EventFeedPage() {
   await requireWorkspaceModule("ws.calendar");
-  const [env, t] = await Promise.all([getMemberEnv(), getT("eventInvites.feed")]);
+  const [env, t] = await Promise.all([getMemberEnv(), getT("munkater.eventInvites.feed")]);
   const feed = await env.repos.events.getFeed(env.ctx);
   return (
     <div className="flex max-w-2xl flex-col gap-5" data-testid="event-feed">

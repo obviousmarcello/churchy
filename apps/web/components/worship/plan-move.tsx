@@ -26,7 +26,7 @@ export function PlanMove({
   targets: readonly MoveTarget[];
   move: (occurrenceId: string) => Promise<Outcome>;
 }) {
-  const t = useT("serviceLifecycle.move");
+  const t = useT("munkater.serviceLifecycle.move");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [target, setTarget] = useState(targets.length === 1 ? (targets[0]?.id ?? "") : "");

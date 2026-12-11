@@ -7,7 +7,7 @@ import { loadRoomUsage, reportRange } from "@/server/room-usage";
 import { getMemberEnv } from "@/server/workspace";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("roomJobs.report"), getT("common")]);
+  const [t, common] = await Promise.all([getT("munkater.roomJobs.report"), getT("common")]);
   return {
     title: `${t("metaTitle")} · ${common("appName")}`,
     robots: { index: false, follow: false },
@@ -30,7 +30,7 @@ export default async function RoomUsageReportPage({
 }) {
   const [env, t, query] = await Promise.all([
     getMemberEnv(),
-    getT("roomJobs.report"),
+    getT("munkater.roomJobs.report"),
     searchParams,
   ]);
   const one = (key: string) => (typeof query[key] === "string" ? query[key] : undefined);

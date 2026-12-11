@@ -49,7 +49,7 @@ export function PlanAttachments({
   deleteVersion: (planId: string, attachmentId: string) => Promise<Outcome>;
   takedown: (planId: string, attachmentId: string, reason: string) => Promise<Outcome>;
 }) {
-  const t = useT("attachments");
+  const t = useT("munkater.attachments");
   const empty = groups.every((g) => g.rows.length === 0);
   return (
     <div className="flex flex-col gap-4" data-testid="plan-attachments">
@@ -84,7 +84,7 @@ function GroupBlock({
   deleteVersion: (planId: string, attachmentId: string) => Promise<Outcome>;
   takedown: (planId: string, attachmentId: string, reason: string) => Promise<Outcome>;
 }) {
-  const t = useT("attachments");
+  const t = useT("munkater.attachments");
   // newest version per label, then the older ones of that label
   const labels = [...new Set(group.rows.map((r) => r.label))];
   if (group.rows.length === 0 && !mayUpload) return null;
@@ -163,7 +163,7 @@ function VersionRow({
   deleteVersion: (planId: string, attachmentId: string) => Promise<Outcome>;
   takedown: (planId: string, attachmentId: string, reason: string) => Promise<Outcome>;
 }) {
-  const t = useT("attachments");
+  const t = useT("munkater.attachments");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [showPreview, setShowPreview] = useState(false);
@@ -285,7 +285,7 @@ function Preview({
   url: string;
   label: string;
 }) {
-  const t = useT("attachments.preview");
+  const t = useT("munkater.attachments.preview");
   if (kind === "pdf") {
     return (
       <iframe
@@ -319,7 +319,7 @@ function Preview({
 }
 
 function TextPreview({ url }: { url: string }) {
-  const t = useT("attachments.preview");
+  const t = useT("munkater.attachments.preview");
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -353,7 +353,7 @@ function UploadForm({
   itemId: string | null;
   knownLabels: readonly string[];
 }) {
-  const t = useT("attachments.upload");
+  const t = useT("munkater.attachments.upload");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

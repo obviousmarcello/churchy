@@ -5,7 +5,7 @@ import type { SongColumn } from "./columns";
 export type IssueSeverity = "error" | "warning";
 
 /**
- * Codes of the validation report. The UI renders `songImport.issues.<code>` with `params`;
+ * Codes of the validation report. The UI renders `munkater.songImport.issues.<code>` with `params`;
  * `message` is a ready Hungarian sentence from the schema (`huZodErrorMap`, `@churchy/i18n`)
  * and takes precedence when present.
  */

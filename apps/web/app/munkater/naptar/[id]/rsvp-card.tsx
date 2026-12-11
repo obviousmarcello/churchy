@@ -17,8 +17,8 @@ export function RsvpCard({
   eventId: string;
   response: InvitationResponse;
 }) {
-  const t = useT("eventInvites.rsvp");
-  const answers = useT("eventInvites.panel.responses");
+  const t = useT("munkater.eventInvites.rsvp");
+  const answers = useT("munkater.eventInvites.panel.responses");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [current, setCurrent] = useState(response);

@@ -50,9 +50,9 @@ type Notice = "sent" | "nothingNew" | "removed" | "reminders" | "invalid" | "fai
  */
 export function InvitationsPanel(props: InvitationsPanelProps) {
   const { eventId, invitees, counts, people, teams, reminders, presets } = props;
-  const t = useT("eventInvites.panel");
-  const responses = useT("eventInvites.panel.responses");
-  const offsetLabel = useT("eventInvites.panel.reminders.offsets");
+  const t = useT("munkater.eventInvites.panel");
+  const responses = useT("munkater.eventInvites.panel.responses");
+  const offsetLabel = useT("munkater.eventInvites.panel.reminders.offsets");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [notice, setNotice] = useState<Notice>(null);

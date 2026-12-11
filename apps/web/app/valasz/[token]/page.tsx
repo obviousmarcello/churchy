@@ -12,7 +12,7 @@ import { answerDutyByLink } from "./actions";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("rotaJobs.answer"), getT("common")]);
+  const [t, common] = await Promise.all([getT("public.rotaAnswer"), getT("common")]);
   return {
     title: `${t("titleAccept")} · ${common("appName")}`,
     // The address carries a bearer token: never indexed, never sent on as a referrer.
@@ -30,7 +30,7 @@ export async function generateMetadata() {
 export default async function OneTapPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const [t, common, repos, now] = await Promise.all([
-    getT("rotaJobs.answer"),
+    getT("public.rotaAnswer"),
     getT("common"),
     getRequestRepositories(),
     getRequestNow(),

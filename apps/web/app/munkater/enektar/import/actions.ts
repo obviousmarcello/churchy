@@ -73,7 +73,7 @@ export const confirmImportAction = withPolicy(
     if (typeof bytes === "string") return { status: "error", error: bytes };
     const decisions = readDecisions(formData);
     if (decisions === null) return { status: "error", error: "badDecisions" };
-    const [repos, t] = await Promise.all([getRequestRepositories(), getT("songImport")]);
+    const [repos, t] = await Promise.all([getRequestRepositories(), getT("munkater.songImport")]);
     const summary = await runSongImport(repos, scope.ctx, bytes, decisions, t("arrangementName"));
     revalidatePath("/munkater/enektar");
     return { status: "ok", summary };

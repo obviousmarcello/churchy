@@ -18,7 +18,7 @@ export default async function RoomsLayout({ children }: { children: ReactNode })
     getMemberEnv(),
     getT("munkater.rooms.tabs"),
     getT("munkater.rooms"),
-    getT("roomJobs.tabs"),
+    getT("munkater.roomJobs.tabs"),
   ]);
   const views = await loadRoomViews(env);
   const approvable = new Set(views.filter((v) => v.canApprove).map((v) => v.room.id));

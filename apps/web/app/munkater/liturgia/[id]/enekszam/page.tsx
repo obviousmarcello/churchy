@@ -8,7 +8,7 @@ import { loadPlanSheet } from "@/server/worship-print";
 import "@/components/worship/plan-print.css";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("planReports.board"), getT("common")]);
+  const [t, common] = await Promise.all([getT("munkater.planReports.board"), getT("common")]);
   return { title: `${t("title")} · ${common("appName")}`, robots: { index: false, follow: false } };
 }
 
@@ -30,7 +30,7 @@ export default async function HymnBoardPage({
     params,
     searchParams,
     getMemberEnv(),
-    getT("planReports.board"),
+    getT("munkater.planReports.board"),
   ]);
   const sheet = await loadPlanSheet(env, id);
   if (sheet === null) notFound();

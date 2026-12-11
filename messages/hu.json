@@ -840,6 +840,28 @@
         "formsNotice": "Ez egy bemutató weboldal: az űrlapok nem működnek.",
         "formsNoticeTitle": "Az űrlap itt nem érhető el"
       }
+    },
+    "rotaAnswer": {
+      "titleAccept": "Szolgálat elfogadása",
+      "titleDecline": "Szolgálat visszamondása",
+      "leadAccept": "Vállalod ezt a szolgálatot?",
+      "leadDecline": "Biztosan nem tudsz részt venni ezen a szolgálaton?",
+      "when": "Időpont",
+      "team": "Csapat",
+      "position": "Szolgálat",
+      "reasonLabel": "Ok (nem kötelező)",
+      "reasonHint": "Csak a csapat vezetője látja.",
+      "confirmAccept": "Igen, vállalom",
+      "confirmDecline": "Igen, nem tudok részt venni",
+      "noPrefetch": "Az e-mailben lévő hivatkozás megnyitása még nem küld választ: ezt a gombot kell megnyomnod.",
+      "doneAccept": "Köszönjük, a szolgálatot elfogadtad.",
+      "doneDecline": "Köszönjük, jelezted, hogy nem tudsz részt venni. A csapat vezetője értesül.",
+      "invalid": "Ez a hivatkozás nem érvényes. Nyisd meg a Munkatért, és ott válaszolhatsz.",
+      "expired": "Ez a hivatkozás lejárt: 14 napig érvényes. Nyisd meg a Munkatért, és ott válaszolhatsz.",
+      "used": "Erre a szolgálatra már válaszoltak, vagy a hivatkozást már felhasználták.",
+      "unavailable": "A gyors válasz most nem érhető el. Nyisd meg a Munkatért, és ott válaszolhatsz.",
+      "failed": "A válaszod most nem rögzíthető. Próbáld újra, vagy nyisd meg a Munkatért.",
+      "openApp": "Munkatér megnyitása"
     }
   },
   "dev": {
@@ -1426,6 +1448,14 @@
         "event": {
           "invitation": "Esemény: meghívó",
           "reminder": "Esemény: emlékeztető"
+        },
+        "notify": {
+          "digest": "Napi összefoglaló (értesítések)"
+        },
+        "service": {
+          "cancelled": "Alkalom: elmarad",
+          "moved": "Alkalom: áthelyezve",
+          "planChanged": "Alkalom: módosult a terv"
         }
       }
     },
@@ -5188,6 +5218,424 @@
       },
       "errors": {
         "noAudience": "Válaszd ki, kiknek szól a hír, különben nem tudjuk közzétenni."
+      }
+    },
+    "jobs": {
+      "demo": {
+        "run": "Esedékes feladatok futtatása",
+        "runHint": "Lefuttatja az emlékeztetőket és az időzített feladatokat a bemutató órája szerint.",
+        "runDone": "Az esedékes feladatok lefutottak.",
+        "runFailed": "A feladatok futtatása nem sikerült teljesen. Próbáld újra."
+      }
+    },
+    "roomJobs": {
+      "tabs": {
+        "report": "Kimutatás"
+      },
+      "report": {
+        "metaTitle": "Teremhasználati kimutatás",
+        "title": "Teremhasználat",
+        "lead": "A jóváhagyott foglalások havonta, teremenként és csoportonként. A letöltött CSV magyar Excelben közvetlenül megnyílik.",
+        "from": "Ettől",
+        "to": "Eddig",
+        "show": "Mutasd",
+        "download": "Letöltés CSV-ben",
+        "downloadDetail": "Részletes lista CSV-ben",
+        "tableLabel": "Teremhasználat havonta",
+        "month": "Hónap",
+        "room": "Terem",
+        "team": "Csoport",
+        "bookings": "Foglalások",
+        "hours": "Órák",
+        "date": "Dátum",
+        "fromTime": "Kezdés",
+        "toTime": "Vége",
+        "titleColumn": "Cím",
+        "attendees": "Létszám",
+        "noTeam": "Csoport nélkül",
+        "total": "Összesen",
+        "empty": "Ebben az időszakban nincs jóváhagyott foglalás a termeidben.",
+        "invalidRange": "A kezdő dátum nem lehet későbbi a záró dátumnál, és legfeljebb két évet kérdezhetsz le egyszerre.",
+        "filename": "teremhasznalat-{from}-{to}"
+      }
+    },
+    "serviceLifecycle": {
+      "move": {
+        "cancelledTitle": "Elmarad ez az alkalom",
+        "cancelledBody": "Az alkalom elmarad, de a hozzá tartozó terv és a beosztás megmaradt. Válassz egy másik alkalmat, és mindkettőt áthelyezheted.",
+        "movedTitle": "Áthelyezték ezt az alkalmat",
+        "movedBody": "Az alkalom új időpontot kapott, de a hozzá tartozó terv és a beosztás még a régi alkalomhoz tartozik. Egy lépésben áthelyezheted őket az új időpontra.",
+        "target": "Új alkalom",
+        "noTarget": "Nincs szabad alkalom, amelyre át lehetne helyezni. Hozz létre egy új alkalmat a szolgálati rendben, vagy töröld a tervet.",
+        "action": "Áthelyezés",
+        "failedTitle": "Az áthelyezés nem sikerült",
+        "failedBody": "Lehet, hogy az új alkalomnak már van terve, vagy a terv zárolt. Frissítsd az oldalt, és próbáld újra."
+      }
+    },
+    "eventInvites": {
+      "panel": {
+        "title": "Meghívottak",
+        "lead": "Hívj meg embereket vagy egész csapatokat. A meghívottak értesítést kapnak, és jelezhetik, hogy ott lesznek-e.",
+        "empty": "Még nem hívtál meg senkit.",
+        "counts": {
+          "yes": "Igen",
+          "maybe": "Talán",
+          "no": "Nem",
+          "pending": "Nincs válasz",
+          "total": "Összesen"
+        },
+        "countsLabel": "Válaszok összesítése",
+        "listLabel": "A meghívottak és válaszaik",
+        "columnPerson": "Név",
+        "columnVia": "Meghívás módja",
+        "columnResponse": "Válasz",
+        "viaPerson": "Személyesen",
+        "viaTeam": "Csapaton keresztül",
+        "responses": {
+          "pending": "Nincs válasz",
+          "yes": "Igen",
+          "no": "Nem",
+          "maybe": "Talán"
+        },
+        "remove": "Eltávolítás",
+        "removeLabel": "Meghívott eltávolítása",
+        "inviteHeading": "Új meghívottak",
+        "peopleLabel": "Személyek",
+        "peopleHelp": "Több személyt is kijelölhetsz.",
+        "teamsLabel": "Csapatok",
+        "teamsHelp": "A csapat tagjait egyenként hívjuk meg, a meghívás pillanatában.",
+        "send": "Meghívók küldése",
+        "sent": "A meghívókat elküldtük.",
+        "nothingNew": "Mindenki, akit kijelöltél, már meg volt hívva.",
+        "removed": "A meghívottat eltávolítottuk.",
+        "invalid": "Jelölj ki legalább egy személyt vagy csapatot.",
+        "reminders": {
+          "heading": "Emlékeztetők",
+          "lead": "A meghívottak, akik nem mondtak nemet, a kezdés előtt emlékeztetőt kapnak.",
+          "save": "Emlékeztetők mentése",
+          "saved": "Az emlékeztetőket elmentettük.",
+          "offsets": {
+            "15": "15 perccel előtte",
+            "60": "1 órával előtte",
+            "180": "3 órával előtte",
+            "1440": "1 nappal előtte",
+            "2880": "2 nappal előtte",
+            "10080": "1 héttel előtte"
+          },
+          "minutesSuffix": "perccel előtte"
+        }
+      },
+      "rsvp": {
+        "heading": "Meghívtak erre az eseményre",
+        "lead": "Jelezd, hogy ott leszel-e. Később bármikor módosíthatod.",
+        "yes": "Ott leszek",
+        "maybe": "Talán",
+        "no": "Nem tudok jönni",
+        "current": "A válaszod: {answer}",
+        "pending": "Még nem válaszoltál.",
+        "saved": "A válaszodat elmentettük.",
+        "failed": "A választ nem sikerült elmenteni."
+      },
+      "feed": {
+        "metaTitle": "Naptár-előfizetés",
+        "title": "Naptár-előfizetés",
+        "back": "Vissza a naptárhoz",
+        "lead": "Iratkozz fel a Munkatér eseményeire a saját naptáralkalmazásodban (Google Naptár, Apple Naptár, Outlook). Csak azokat az eseményeket tartalmazza, amelyeket te is láthatsz.",
+        "statusOn": "Az előfizetés be van kapcsolva.",
+        "statusOff": "Az előfizetés ki van kapcsolva.",
+        "secretWarning": "A link titkos: aki ismeri, látja az eseményeidet. Ne oszd meg másokkal.",
+        "linkLabel": "Az előfizetési linked",
+        "linkHelp": "A linket csak most mutatjuk meg. Másold be a naptáralkalmazásodba, mert később nem tudjuk megjeleníteni.",
+        "linkHidden": "A link biztonsági okból nem jeleníthető meg újra. Ha elvesztetted, készíts újat.",
+        "hideDetails": "Részletek elrejtése",
+        "hideDetailsHelp": "Ha bekapcsolod, a naptárad csak foglalt idősávokat mutat, cím és helyszín nélkül.",
+        "consent": "Tudomásul veszem, hogy a link titkos, és a naptáralkalmazásom rendszeresen letölti az eseményeimet.",
+        "enable": "Link készítése",
+        "regenerate": "Új link készítése",
+        "regenerateWarning": "Az eddigi link azonnal érvénytelen lesz.",
+        "saveOptions": "Beállítás mentése",
+        "disable": "Előfizetés kikapcsolása",
+        "calendarName": "Munkatér – {church}",
+        "busy": "Foglalt",
+        "openLink": "Megnyitás a Munkatérben",
+        "navLink": "Naptár-előfizetés",
+        "failed": "A művelet nem sikerült. Próbáld újra később."
+      }
+    },
+    "planReports": {
+      "sheet": {
+        "title": "Szolgálati terv nyomtatása",
+        "back": "Vissza a tervhez",
+        "print": "Nyomtatás / PDF",
+        "openBoard": "Énekszám-tábla",
+        "leader": "Vezeti: {name}",
+        "unapproved": "Ez a terv még nem jóváhagyott, a menete változhat.",
+        "items": "Az alkalom menete",
+        "columns": {
+          "number": "Sorszám",
+          "time": "Idő",
+          "item": "Elem",
+          "song": "Ének",
+          "responsible": "Felelős",
+          "duration": "Hossz"
+        },
+        "key": "({key})",
+        "verses": "Versek: {verses}",
+        "minutes": "{minutes} perc",
+        "total": "Összesen: {minutes} perc",
+        "team": "Szolgálók",
+        "notes": "Megjegyzések"
+      },
+      "board": {
+        "title": "Énekszám-tábla",
+        "back": "Vissza a tervhez",
+        "print": "Nyomtatás / PDF",
+        "landscape": "Fekvő lap",
+        "portrait": "Álló lap",
+        "verses": "Versek: {verses}",
+        "noNumber": "Nincs énekeskönyvi szám.",
+        "empty": "Ebben a tervben még nincs ének."
+      },
+      "usage": {
+        "link": "Énekhasználat",
+        "metaTitle": "Énekhasználati kimutatás",
+        "heading": "Énekhasználati kimutatás",
+        "back": "Vissza a tervekhez",
+        "lead": "Hányszor hangzott el az egyes énekek az időszakban. Csak a lezárt tervek számítanak.",
+        "from": "Ettől",
+        "to": "Eddig",
+        "song": "Ének",
+        "allSongs": "Minden ének",
+        "location": "Helyszín",
+        "allLocations": "Minden helyszín",
+        "show": "Megjelenítés",
+        "download": "Letöltés (CSV)",
+        "downloadDetail": "Részletes letöltés (CSV)",
+        "invalidRange": "Az időszak érvénytelen, ezért a mai napig tartó utolsó évet mutatjuk.",
+        "empty": "Ebben az időszakban nincs rögzített énekhasználat.",
+        "summaryHeading": "Énekek az időszakban",
+        "summaryLabel": "Énekek használata az időszakban",
+        "detailHeading": "Alkalmak",
+        "detailLabel": "Az énekek használata alkalmanként",
+        "title": "Cím",
+        "hymnalRefs": "Énekeskönyvi szám",
+        "authors": "Szerzők",
+        "copyright": "Szerzői jog",
+        "rightsStatus": "Jogállás",
+        "count": "Alkalom",
+        "firstUsed": "Először",
+        "lastUsed": "Utoljára",
+        "date": "Dátum",
+        "plan": "Terv",
+        "total": "Összesen",
+        "filename": "enekhasznalat-{from}-{to}"
+      }
+    },
+    "songImport": {
+      "title": "Énekek importálása CSV-ből",
+      "back": "Vissza az énektárhoz",
+      "navLink": "Importálás",
+      "lead": "Tölts fel egy CSV-fájlt, és a dalok egyszerre bekerülnek az énektárba. Importálás előtt megmutatjuk, mi fog történni: a hibás sorokat nem írjuk be, a már meglévő énekekről pedig te döntesz.",
+      "arrangementName": "Alap",
+      "templateFilename": "enektar-sablon",
+      "forbidden": {
+        "title": "Az importáláshoz nincs jogosultságod",
+        "description": "Az énektár feltöltéséhez énektár-szerkesztői jogosultság kell. Kérd meg a gyülekezet zenei vezetőjét."
+      },
+      "template": {
+        "title": "Sablon",
+        "hint": "Magyar fejlécű minta, UTF-8 kódolású, pontosvesszővel tagolt fájl. Excelben közvetlenül megnyílik. A Cím oszlop kötelező, a többi elhagyható; a témákat függőleges vonallal (|) válaszd el.",
+        "download": "Sablon letöltése"
+      },
+      "upload": {
+        "title": "Fájl feltöltése",
+        "label": "CSV-fájl",
+        "hint": "Legfeljebb 5 MB és 5000 sor. Elfogadott: UTF-8 (BOM-mal vagy anélkül) és Windows-1250 kódolás, elválasztó a pontosvessző, a vessző vagy a tabulátor.",
+        "preview": "Előnézet",
+        "busy": "Feldolgozás…"
+      },
+      "errors": {
+        "noFile": "Válassz ki egy CSV-fájlt.",
+        "tooBig": "A fájl túl nagy, legfeljebb 5 MB lehet.",
+        "badDecisions": "A döntéseket nem sikerült beolvasni. Kezdd újra az előnézettel.",
+        "forbidden": "Ehhez nincs jogosultságod, vagy az énektár most nem érhető el.",
+        "failed": "Az importálás nem sikerült. Próbáld újra később."
+      },
+      "preview": {
+        "heading": "Előnézet",
+        "counts": "{total} sor: {ok} rendben, {warning} figyelmeztetéssel, {error} hibás, {duplicates} már létező vagy ismétlődő.",
+        "newHymnals": "Új énekeskönyv jön létre: {names}.",
+        "bulk": "Minden már meglévő énekre:",
+        "noTitle": "(nincs cím)",
+        "confirm": "Importálás indítása ({count} ének)",
+        "busy": "Importálás…",
+        "cancel": "Másik fájl"
+      },
+      "columns": {
+        "line": "Sor",
+        "title": "Cím",
+        "hymnal": "Énekeskönyv",
+        "key": "Hangnem",
+        "status": "Állapot",
+        "decision": "Teendő",
+        "decisionFor": "A(z) {line}. sor teendője",
+        "problems": "Megjegyzések"
+      },
+      "status": {
+        "ok": "Rendben",
+        "warning": "Figyelmeztetés",
+        "error": "Hiba"
+      },
+      "decision": {
+        "skip": "Kihagy",
+        "update": "Frissít",
+        "create": "Új énekként"
+      },
+      "duplicate": {
+        "title": "Már van ilyen című ének: {title}",
+        "hymnalNumber": "Ugyanez az énekeskönyvi szám már megvan: {title}",
+        "titleAndNumber": "Már megvan: {title}"
+      },
+      "issues": {
+        "empty": "A fájl üres, nincs benne feldolgozható sor.",
+        "missingTitleColumn": "Nincs „{header}” oszlop a fájlban. A fejlécnek az első sorban kell lennie.",
+        "tooManyRows": "A fájlban legfeljebb {max} sor lehet. Oszd több fájlra.",
+        "unknownColumn": "A(z) „{header}” oszlopot nem ismerjük, ezért kihagytuk.",
+        "duplicateColumn": "A(z) „{header}” oszlop már szerepelt, ezt az ismétlést kihagytuk.",
+        "encodingFallback": "A fájl nem UTF-8 kódolású, ezért Windows-1250-ként olvastuk be. Ellenőrizd az ékezetes betűket.",
+        "extraCells": "A sorban {count} cellával több van, mint a fejlécben. A felesleget kihagytuk.",
+        "missingTitle": "A cím kötelező.",
+        "tooLong": "A szöveg legfeljebb {max} karakter lehet.",
+        "badKey": "A(z) „{value}” nem hangnem. Példák: G, Dm, F#m, H, B.",
+        "ambiguousKey": "A(z) „{value}” hangnevet a magyar jelölés szerint B♭-nek ({key}) vettük. Ha B-dúrra gondolsz, írj H-t.",
+        "badTempo": "A(z) „{value}” nem érvényes tempó. 20 és 300 közötti egész számot írj (ütés/perc).",
+        "badNumber": "A(z) „{value}” nem érvényes énekszám. Számot írj, legfeljebb egy betűvel (például 42 vagy 42a).",
+        "hymnalWithoutNumber": "Énekeskönyv van megadva, de szám nincs. Az énekeskönyvi hivatkozást kihagytuk.",
+        "numberWithoutHymnal": "Szám van megadva, de énekeskönyv nincs. Az énekeskönyvi hivatkozást kihagytuk.",
+        "newHymnal": "A(z) „{name}” énekeskönyv még nincs a listádon, az import új énekeskönyvként létrehozza.",
+        "unknownHymnal": "A(z) „{name}” énekeskönyv nem ismert, és a neve hosszabb {max} karakternél, ezért rövidítésként sem hozható létre.",
+        "unknownRights": "A(z) „{value}” jogi státuszt nem ismerjük, ezért „ismeretlen” lett. Lehetséges: közkincs, licencelt, engedélyezett, részleges, ismeretlen.",
+        "badCcli": "A CCLI-szám általában csak számjegyekből áll („{value}”). A megjegyzésbe így is bekerül.",
+        "duplicateTag": "A(z) „{tag}” téma kétszer szerepel, egyszer vettük.",
+        "schema": "Az érték nem megfelelő.",
+        "fileDuplicate": "Ugyanaz az ének, mint a(z) {line}. sorban. Alapból kimarad."
+      },
+      "summary": {
+        "heading": "Az importálás kész",
+        "created": "Új ének: {count}",
+        "updated": "Frissített ének: {count}",
+        "skipped": "Kihagyott sor: {count}",
+        "failed": "Sikertelen sor: {count}",
+        "newHymnals": "Új énekeskönyv: {names}",
+        "failedRows": "Sikertelen sorok",
+        "failedRow": "{line}. sor ({title}): {reason}",
+        "reasons": {
+          "notFound": "a hivatkozott ének vagy énekeskönyv nem található",
+          "conflict": "ütközés egy másik változtatással",
+          "invalid": "érvénytelen adat",
+          "unknown": "ismeretlen hiba"
+        },
+        "notAtomic": "Az import soronként ment végbe, ezért a sikeres sorok megmaradtak. A javított sorokat egy új fájlban töltsd fel újra.",
+        "toLibrary": "Az énektárba",
+        "again": "Újabb fájl"
+      }
+    },
+    "offlinePlans": {
+      "control": {
+        "title": "Offline mentés",
+        "lead": "Mentsd el a tervet a csatolt fájlokkal együtt erre az eszközre, hogy internet nélkül is megnyithasd.",
+        "saved": "Mentve: {size}, {when}.",
+        "outdated": "A terv azóta módosult. Frissítsd a mentett példányt.",
+        "save": "Offline mentés",
+        "refresh": "Mentett példány frissítése",
+        "open": "Megnyitás offline nézetben",
+        "remove": "Mentett példány törlése",
+        "busy": "Mentés folyamatban ({done}/{total})…",
+        "errorTitle": "A mentés nem sikerült",
+        "errorBody": "Ellenőrizd a kapcsolatot, és próbáld újra. A korábban mentett példány megmaradt.",
+        "failedFilesTitle": "Néhány fájl nem került mentésre",
+        "failedFiles": "Ezeket nem sikerült letölteni: {files}.",
+        "warnTitle": "Kevés a hely az eszközön",
+        "warnBody": "A mentett tervek már {size} helyet foglalnak. Töröld a már nem szükséges példányokat, hogy ne fogyjon el a tárhely."
+      },
+      "view": {
+        "title": "Offline terv",
+        "leader": "Vezető: {name}",
+        "items": "Rend",
+        "files": "Csatolt fájlok"
+      },
+      "banner": {
+        "offline": "Nincs kapcsolat, a mentett példányt látod (mentve: {when}).",
+        "offlineNoMeta": "Nincs kapcsolat, a mentett példányt látod.",
+        "reconnected": "Kapcsolat helyreállt",
+        "unchanged": "A terv nem változott a mentés óta.",
+        "changed": "A terv módosult a mentés óta",
+        "added": "Új elem: {title}",
+        "removed": "Törölt elem: {title}",
+        "moved": "Áthelyezett elem: {title}",
+        "keyChanged": "Másik hangnem: {title}",
+        "renamed": "Új cím: {title}",
+        "refresh": "Frissítés"
+      }
+    },
+    "attachments": {
+      "title": "Mellékletek",
+      "lead": "Kották, akkordlapok, hangfelvételek és más fájlok a tervhez és az elemeihez. Csak az látja őket, aki a tervet is láthatja; a fájlok rövid ideig érvényes, személyes hivatkozással nyílnak meg.",
+      "empty": "Ehhez a tervhez még nincs melléklet.",
+      "noneYet": "Még nincs melléklet.",
+      "planGroup": "A teljes terv",
+      "history": "{count} korábbi verzió",
+      "version": "{version}. verzió",
+      "meta": "Feltöltötte: {name}, {when}",
+      "download": "Letöltés",
+      "openLink": "Hivatkozás megnyitása",
+      "delete": "Verzió törlése",
+      "failedTitle": "A művelet nem sikerült",
+      "failedBody": "Lehet, hogy a terv közben zárolt lett, vagy a melléklet már nem létezik. Frissítsd az oldalt, és próbáld újra.",
+      "preview": {
+        "show": "Előnézet",
+        "hide": "Előnézet elrejtése",
+        "loading": "Betöltés…",
+        "failed": "Az előnézet nem tölthető be. A fájlt letöltheted.",
+        "audioFallback": "A böngésző nem tudja lejátszani ezt a hangfájlt. Töltsd le a fájlt."
+      },
+      "takedown": {
+        "badge": "Letiltva",
+        "disabledHint": "Ezt a fájlt letiltották, nem tölthető le és nem látható.",
+        "action": "Letiltás",
+        "reason": "A letiltás oka",
+        "help": "A letiltás a fájl tartalmára vonatkozik: a gyülekezetben minden azonos tartalmú melléklet letiltódik, és a fájl nem tölthető fel újra.",
+        "confirm": "Fájl letiltása"
+      },
+      "upload": {
+        "title": "Új melléklet vagy új verzió",
+        "label": "Megnevezés",
+        "labelHelp": "Ugyanazzal a megnevezéssel feltöltött fájl az előző verzió helyébe lép, a régi verzió megmarad az előzményekben.",
+        "supersedes": "Ez a megnevezés már létezik: az új fájl az új verzió lesz.",
+        "part": "Szólam vagy hangszer",
+        "file": "Fájl",
+        "fileHelp": "PDF, kép, hangfelvétel, MusicXML vagy ChordPro szöveg, legfeljebb 25 MB.",
+        "url": "Vagy külső hivatkozás",
+        "urlHelp": "Fájl helyett egy webcímet is megadhatsz.",
+        "optional": "nem kötelező",
+        "rights": "Jogosult vagyok megosztani ezt a fájlt a csapattal",
+        "rightsHelp": "A feltöltéskor rögzítjük, hogy ezt megerősítetted. A fájl csak a csapaton belül látható, soha nem kerül ki a nyilvános oldalra.",
+        "submit": "Feltöltés",
+        "uploading": "Feltöltés…",
+        "done": "A mellékletet feltöltöttük.",
+        "errorTitle": "A feltöltés nem sikerült",
+        "errors": {
+          "label": "Adj meg egy megnevezést.",
+          "source": "Válassz ki egy fájlt, vagy adj meg egy hivatkozást, de ne mindkettőt.",
+          "rights": "Jelöld be, hogy jogosult vagy megosztani a fájlt.",
+          "invalid": "A feltöltés nem sikerült. Ellenőrizd az adatokat, és próbáld újra.",
+          "type": "Ez a fájltípus nem engedélyezett, vagy a fájl tartalma nem egyezik a kiterjesztésével.",
+          "tooLarge": "A fájl túl nagy, legfeljebb 25 MB lehet.",
+          "blocked": "Ezt a fájlt korábban letiltották, ezért nem tölthető fel újra.",
+          "locked": "A terv zárolt, már nem tehetsz hozzá mellékletet.",
+          "notFound": "A terv vagy az elem már nem létezik. Frissítsd az oldalt.",
+          "unavailable": "A fájltárolás most nem érhető el. Próbáld újra később."
+        }
       }
     }
   },
@@ -9428,470 +9876,6 @@
       "title": "Még nem érhető el",
       "orgTemplates": "Itt kezelheted majd a HR-kategóriák sablonjait és azok változatait, amelyeket a kapcsolt {community.plural} átvehetnek.",
       "orgMembers": "Itt kezelheted majd a portál munkatársait és azt, hogy ki milyen kategóriákhoz és {community.plural} ügyeihez fér hozzá."
-    }
-  },
-  "jobs": {
-    "demo": {
-      "run": "Esedékes feladatok futtatása",
-      "runHint": "Lefuttatja az emlékeztetőket és az időzített feladatokat a bemutató órája szerint.",
-      "runDone": "Az esedékes feladatok lefutottak.",
-      "runFailed": "A feladatok futtatása nem sikerült teljesen. Próbáld újra."
-    }
-  },
-  "notify": {
-    "kinds": {
-      "assignmentRequest": "Új beosztás",
-      "assignmentReminder": "Szolgálati emlékeztető",
-      "swapRequest": "Szolgálatcsere-kérés",
-      "planReview": "Áttekintésre váró terv",
-      "planApproved": "Jóváhagyott terv",
-      "planChanged": "Módosult terv",
-      "occurrenceMoved": "Áthelyezett alkalom",
-      "mention": "Említés",
-      "bookingRequested": "Foglalási kérés",
-      "bookingDecided": "Foglalási döntés",
-      "bookingConflict": "Foglalási ütközés",
-      "hrTicketUpdate": "Munkatársi ügy frissítése",
-      "eventInvitation": "Eseménymeghívó",
-      "eventReminder": "Esemény-emlékeztető",
-      "facilityDailyList": "Napi teremlista"
-    },
-    "digest": {
-      "title": "Napi összefoglaló"
-    }
-  },
-  "roomJobs": {
-    "tabs": {
-      "report": "Kimutatás"
-    },
-    "report": {
-      "metaTitle": "Teremhasználati kimutatás",
-      "title": "Teremhasználat",
-      "lead": "A jóváhagyott foglalások havonta, teremenként és csoportonként. A letöltött CSV magyar Excelben közvetlenül megnyílik.",
-      "from": "Ettől",
-      "to": "Eddig",
-      "show": "Mutasd",
-      "download": "Letöltés CSV-ben",
-      "downloadDetail": "Részletes lista CSV-ben",
-      "tableLabel": "Teremhasználat havonta",
-      "month": "Hónap",
-      "room": "Terem",
-      "team": "Csoport",
-      "bookings": "Foglalások",
-      "hours": "Órák",
-      "date": "Dátum",
-      "fromTime": "Kezdés",
-      "toTime": "Vége",
-      "titleColumn": "Cím",
-      "attendees": "Létszám",
-      "noTeam": "Csoport nélkül",
-      "total": "Összesen",
-      "empty": "Ebben az időszakban nincs jóváhagyott foglalás a termeidben.",
-      "invalidRange": "A kezdő dátum nem lehet későbbi a záró dátumnál, és legfeljebb két évet kérdezhetsz le egyszerre.",
-      "filename": "teremhasznalat-{from}-{to}"
-    }
-  },
-  "serviceLifecycle": {
-    "move": {
-      "cancelledTitle": "Elmarad ez az alkalom",
-      "cancelledBody": "Az alkalom elmarad, de a hozzá tartozó terv és a beosztás megmaradt. Válassz egy másik alkalmat, és mindkettőt áthelyezheted.",
-      "movedTitle": "Áthelyezték ezt az alkalmat",
-      "movedBody": "Az alkalom új időpontot kapott, de a hozzá tartozó terv és a beosztás még a régi alkalomhoz tartozik. Egy lépésben áthelyezheted őket az új időpontra.",
-      "target": "Új alkalom",
-      "noTarget": "Nincs szabad alkalom, amelyre át lehetne helyezni. Hozz létre egy új alkalmat a szolgálati rendben, vagy töröld a tervet.",
-      "action": "Áthelyezés",
-      "failedTitle": "Az áthelyezés nem sikerült",
-      "failedBody": "Lehet, hogy az új alkalomnak már van terve, vagy a terv zárolt. Frissítsd az oldalt, és próbáld újra."
-    }
-  },
-  "rotaJobs": {
-    "answer": {
-      "titleAccept": "Szolgálat elfogadása",
-      "titleDecline": "Szolgálat visszamondása",
-      "leadAccept": "Vállalod ezt a szolgálatot?",
-      "leadDecline": "Biztosan nem tudsz részt venni ezen a szolgálaton?",
-      "when": "Időpont",
-      "team": "Csapat",
-      "position": "Szolgálat",
-      "reasonLabel": "Ok (nem kötelező)",
-      "reasonHint": "Csak a csapat vezetője látja.",
-      "confirmAccept": "Igen, vállalom",
-      "confirmDecline": "Igen, nem tudok részt venni",
-      "noPrefetch": "Az e-mailben lévő hivatkozás megnyitása még nem küld választ: ezt a gombot kell megnyomnod.",
-      "doneAccept": "Köszönjük, a szolgálatot elfogadtad.",
-      "doneDecline": "Köszönjük, jelezted, hogy nem tudsz részt venni. A csapat vezetője értesül.",
-      "invalid": "Ez a hivatkozás nem érvényes. Nyisd meg a Munkatért, és ott válaszolhatsz.",
-      "expired": "Ez a hivatkozás lejárt: 14 napig érvényes. Nyisd meg a Munkatért, és ott válaszolhatsz.",
-      "used": "Erre a szolgálatra már válaszoltak, vagy a hivatkozást már felhasználták.",
-      "unavailable": "A gyors válasz most nem érhető el. Nyisd meg a Munkatért, és ott válaszolhatsz.",
-      "failed": "A válaszod most nem rögzíthető. Próbáld újra, vagy nyisd meg a Munkatért.",
-      "openApp": "Munkatér megnyitása"
-    }
-  },
-  "eventInvites": {
-    "panel": {
-      "title": "Meghívottak",
-      "lead": "Hívj meg embereket vagy egész csapatokat. A meghívottak értesítést kapnak, és jelezhetik, hogy ott lesznek-e.",
-      "empty": "Még nem hívtál meg senkit.",
-      "counts": {
-        "yes": "Igen",
-        "maybe": "Talán",
-        "no": "Nem",
-        "pending": "Nincs válasz",
-        "total": "Összesen"
-      },
-      "countsLabel": "Válaszok összesítése",
-      "listLabel": "A meghívottak és válaszaik",
-      "columnPerson": "Név",
-      "columnVia": "Meghívás módja",
-      "columnResponse": "Válasz",
-      "viaPerson": "Személyesen",
-      "viaTeam": "Csapaton keresztül",
-      "responses": {
-        "pending": "Nincs válasz",
-        "yes": "Igen",
-        "no": "Nem",
-        "maybe": "Talán"
-      },
-      "remove": "Eltávolítás",
-      "removeLabel": "Meghívott eltávolítása",
-      "inviteHeading": "Új meghívottak",
-      "peopleLabel": "Személyek",
-      "peopleHelp": "Több személyt is kijelölhetsz.",
-      "teamsLabel": "Csapatok",
-      "teamsHelp": "A csapat tagjait egyenként hívjuk meg, a meghívás pillanatában.",
-      "send": "Meghívók küldése",
-      "sent": "A meghívókat elküldtük.",
-      "nothingNew": "Mindenki, akit kijelöltél, már meg volt hívva.",
-      "removed": "A meghívottat eltávolítottuk.",
-      "invalid": "Jelölj ki legalább egy személyt vagy csapatot.",
-      "reminders": {
-        "heading": "Emlékeztetők",
-        "lead": "A meghívottak, akik nem mondtak nemet, a kezdés előtt emlékeztetőt kapnak.",
-        "save": "Emlékeztetők mentése",
-        "saved": "Az emlékeztetőket elmentettük.",
-        "offsets": {
-          "15": "15 perccel előtte",
-          "60": "1 órával előtte",
-          "180": "3 órával előtte",
-          "1440": "1 nappal előtte",
-          "2880": "2 nappal előtte",
-          "10080": "1 héttel előtte"
-        },
-        "minutesSuffix": "perccel előtte"
-      }
-    },
-    "rsvp": {
-      "heading": "Meghívtak erre az eseményre",
-      "lead": "Jelezd, hogy ott leszel-e. Később bármikor módosíthatod.",
-      "yes": "Ott leszek",
-      "maybe": "Talán",
-      "no": "Nem tudok jönni",
-      "current": "A válaszod: {answer}",
-      "pending": "Még nem válaszoltál.",
-      "saved": "A válaszodat elmentettük.",
-      "failed": "A választ nem sikerült elmenteni."
-    },
-    "feed": {
-      "metaTitle": "Naptár-előfizetés",
-      "title": "Naptár-előfizetés",
-      "back": "Vissza a naptárhoz",
-      "lead": "Iratkozz fel a Munkatér eseményeire a saját naptáralkalmazásodban (Google Naptár, Apple Naptár, Outlook). Csak azokat az eseményeket tartalmazza, amelyeket te is láthatsz.",
-      "statusOn": "Az előfizetés be van kapcsolva.",
-      "statusOff": "Az előfizetés ki van kapcsolva.",
-      "secretWarning": "A link titkos: aki ismeri, látja az eseményeidet. Ne oszd meg másokkal.",
-      "linkLabel": "Az előfizetési linked",
-      "linkHelp": "A linket csak most mutatjuk meg. Másold be a naptáralkalmazásodba, mert később nem tudjuk megjeleníteni.",
-      "linkHidden": "A link biztonsági okból nem jeleníthető meg újra. Ha elvesztetted, készíts újat.",
-      "hideDetails": "Részletek elrejtése",
-      "hideDetailsHelp": "Ha bekapcsolod, a naptárad csak foglalt idősávokat mutat, cím és helyszín nélkül.",
-      "consent": "Tudomásul veszem, hogy a link titkos, és a naptáralkalmazásom rendszeresen letölti az eseményeimet.",
-      "enable": "Link készítése",
-      "regenerate": "Új link készítése",
-      "regenerateWarning": "Az eddigi link azonnal érvénytelen lesz.",
-      "saveOptions": "Beállítás mentése",
-      "disable": "Előfizetés kikapcsolása",
-      "calendarName": "Munkatér – {church}",
-      "busy": "Foglalt",
-      "openLink": "Megnyitás a Munkatérben",
-      "navLink": "Naptár-előfizetés",
-      "failed": "A művelet nem sikerült. Próbáld újra később."
-    }
-  },
-  "planReports": {
-    "sheet": {
-      "title": "Szolgálati terv nyomtatása",
-      "back": "Vissza a tervhez",
-      "print": "Nyomtatás / PDF",
-      "openBoard": "Énekszám-tábla",
-      "leader": "Vezeti: {name}",
-      "unapproved": "Ez a terv még nem jóváhagyott, a menete változhat.",
-      "items": "Az alkalom menete",
-      "columns": {
-        "number": "Sorszám",
-        "time": "Idő",
-        "item": "Elem",
-        "song": "Ének",
-        "responsible": "Felelős",
-        "duration": "Hossz"
-      },
-      "key": "({key})",
-      "verses": "Versek: {verses}",
-      "minutes": "{minutes} perc",
-      "total": "Összesen: {minutes} perc",
-      "team": "Szolgálók",
-      "notes": "Megjegyzések"
-    },
-    "board": {
-      "title": "Énekszám-tábla",
-      "back": "Vissza a tervhez",
-      "print": "Nyomtatás / PDF",
-      "landscape": "Fekvő lap",
-      "portrait": "Álló lap",
-      "verses": "Versek: {verses}",
-      "noNumber": "Nincs énekeskönyvi szám.",
-      "empty": "Ebben a tervben még nincs ének."
-    },
-    "usage": {
-      "link": "Énekhasználat",
-      "metaTitle": "Énekhasználati kimutatás",
-      "heading": "Énekhasználati kimutatás",
-      "back": "Vissza a tervekhez",
-      "lead": "Hányszor hangzott el az egyes énekek az időszakban. Csak a lezárt tervek számítanak.",
-      "from": "Ettől",
-      "to": "Eddig",
-      "song": "Ének",
-      "allSongs": "Minden ének",
-      "location": "Helyszín",
-      "allLocations": "Minden helyszín",
-      "show": "Megjelenítés",
-      "download": "Letöltés (CSV)",
-      "downloadDetail": "Részletes letöltés (CSV)",
-      "invalidRange": "Az időszak érvénytelen, ezért a mai napig tartó utolsó évet mutatjuk.",
-      "empty": "Ebben az időszakban nincs rögzített énekhasználat.",
-      "summaryHeading": "Énekek az időszakban",
-      "summaryLabel": "Énekek használata az időszakban",
-      "detailHeading": "Alkalmak",
-      "detailLabel": "Az énekek használata alkalmanként",
-      "title": "Cím",
-      "hymnalRefs": "Énekeskönyvi szám",
-      "authors": "Szerzők",
-      "copyright": "Szerzői jog",
-      "rightsStatus": "Jogállás",
-      "count": "Alkalom",
-      "firstUsed": "Először",
-      "lastUsed": "Utoljára",
-      "date": "Dátum",
-      "plan": "Terv",
-      "total": "Összesen",
-      "filename": "enekhasznalat-{from}-{to}"
-    }
-  },
-  "songImport": {
-    "title": "Énekek importálása CSV-ből",
-    "back": "Vissza az énektárhoz",
-    "navLink": "Importálás",
-    "lead": "Tölts fel egy CSV-fájlt, és a dalok egyszerre bekerülnek az énektárba. Importálás előtt megmutatjuk, mi fog történni: a hibás sorokat nem írjuk be, a már meglévő énekekről pedig te döntesz.",
-    "arrangementName": "Alap",
-    "templateFilename": "enektar-sablon",
-    "forbidden": {
-      "title": "Az importáláshoz nincs jogosultságod",
-      "description": "Az énektár feltöltéséhez énektár-szerkesztői jogosultság kell. Kérd meg a gyülekezet zenei vezetőjét."
-    },
-    "template": {
-      "title": "Sablon",
-      "hint": "Magyar fejlécű minta, UTF-8 kódolású, pontosvesszővel tagolt fájl. Excelben közvetlenül megnyílik. A Cím oszlop kötelező, a többi elhagyható; a témákat függőleges vonallal (|) válaszd el.",
-      "download": "Sablon letöltése"
-    },
-    "upload": {
-      "title": "Fájl feltöltése",
-      "label": "CSV-fájl",
-      "hint": "Legfeljebb 5 MB és 5000 sor. Elfogadott: UTF-8 (BOM-mal vagy anélkül) és Windows-1250 kódolás, elválasztó a pontosvessző, a vessző vagy a tabulátor.",
-      "preview": "Előnézet",
-      "busy": "Feldolgozás…"
-    },
-    "errors": {
-      "noFile": "Válassz ki egy CSV-fájlt.",
-      "tooBig": "A fájl túl nagy, legfeljebb 5 MB lehet.",
-      "badDecisions": "A döntéseket nem sikerült beolvasni. Kezdd újra az előnézettel.",
-      "forbidden": "Ehhez nincs jogosultságod, vagy az énektár most nem érhető el.",
-      "failed": "Az importálás nem sikerült. Próbáld újra később."
-    },
-    "preview": {
-      "heading": "Előnézet",
-      "counts": "{total} sor: {ok} rendben, {warning} figyelmeztetéssel, {error} hibás, {duplicates} már létező vagy ismétlődő.",
-      "newHymnals": "Új énekeskönyv jön létre: {names}.",
-      "bulk": "Minden már meglévő énekre:",
-      "noTitle": "(nincs cím)",
-      "confirm": "Importálás indítása ({count} ének)",
-      "busy": "Importálás…",
-      "cancel": "Másik fájl"
-    },
-    "columns": {
-      "line": "Sor",
-      "title": "Cím",
-      "hymnal": "Énekeskönyv",
-      "key": "Hangnem",
-      "status": "Állapot",
-      "decision": "Teendő",
-      "decisionFor": "A(z) {line}. sor teendője",
-      "problems": "Megjegyzések"
-    },
-    "status": {
-      "ok": "Rendben",
-      "warning": "Figyelmeztetés",
-      "error": "Hiba"
-    },
-    "decision": {
-      "skip": "Kihagy",
-      "update": "Frissít",
-      "create": "Új énekként"
-    },
-    "duplicate": {
-      "title": "Már van ilyen című ének: {title}",
-      "hymnalNumber": "Ugyanez az énekeskönyvi szám már megvan: {title}",
-      "titleAndNumber": "Már megvan: {title}"
-    },
-    "issues": {
-      "empty": "A fájl üres, nincs benne feldolgozható sor.",
-      "missingTitleColumn": "Nincs „{header}” oszlop a fájlban. A fejlécnek az első sorban kell lennie.",
-      "tooManyRows": "A fájlban legfeljebb {max} sor lehet. Oszd több fájlra.",
-      "unknownColumn": "A(z) „{header}” oszlopot nem ismerjük, ezért kihagytuk.",
-      "duplicateColumn": "A(z) „{header}” oszlop már szerepelt, ezt az ismétlést kihagytuk.",
-      "encodingFallback": "A fájl nem UTF-8 kódolású, ezért Windows-1250-ként olvastuk be. Ellenőrizd az ékezetes betűket.",
-      "extraCells": "A sorban {count} cellával több van, mint a fejlécben. A felesleget kihagytuk.",
-      "missingTitle": "A cím kötelező.",
-      "tooLong": "A szöveg legfeljebb {max} karakter lehet.",
-      "badKey": "A(z) „{value}” nem hangnem. Példák: G, Dm, F#m, H, B.",
-      "ambiguousKey": "A(z) „{value}” hangnevet a magyar jelölés szerint B♭-nek ({key}) vettük. Ha B-dúrra gondolsz, írj H-t.",
-      "badTempo": "A(z) „{value}” nem érvényes tempó. 20 és 300 közötti egész számot írj (ütés/perc).",
-      "badNumber": "A(z) „{value}” nem érvényes énekszám. Számot írj, legfeljebb egy betűvel (például 42 vagy 42a).",
-      "hymnalWithoutNumber": "Énekeskönyv van megadva, de szám nincs. Az énekeskönyvi hivatkozást kihagytuk.",
-      "numberWithoutHymnal": "Szám van megadva, de énekeskönyv nincs. Az énekeskönyvi hivatkozást kihagytuk.",
-      "newHymnal": "A(z) „{name}” énekeskönyv még nincs a listádon, az import új énekeskönyvként létrehozza.",
-      "unknownHymnal": "A(z) „{name}” énekeskönyv nem ismert, és a neve hosszabb {max} karakternél, ezért rövidítésként sem hozható létre.",
-      "unknownRights": "A(z) „{value}” jogi státuszt nem ismerjük, ezért „ismeretlen” lett. Lehetséges: közkincs, licencelt, engedélyezett, részleges, ismeretlen.",
-      "badCcli": "A CCLI-szám általában csak számjegyekből áll („{value}”). A megjegyzésbe így is bekerül.",
-      "duplicateTag": "A(z) „{tag}” téma kétszer szerepel, egyszer vettük.",
-      "schema": "Az érték nem megfelelő.",
-      "fileDuplicate": "Ugyanaz az ének, mint a(z) {line}. sorban. Alapból kimarad."
-    },
-    "summary": {
-      "heading": "Az importálás kész",
-      "created": "Új ének: {count}",
-      "updated": "Frissített ének: {count}",
-      "skipped": "Kihagyott sor: {count}",
-      "failed": "Sikertelen sor: {count}",
-      "newHymnals": "Új énekeskönyv: {names}",
-      "failedRows": "Sikertelen sorok",
-      "failedRow": "{line}. sor ({title}): {reason}",
-      "reasons": {
-        "notFound": "a hivatkozott ének vagy énekeskönyv nem található",
-        "conflict": "ütközés egy másik változtatással",
-        "invalid": "érvénytelen adat",
-        "unknown": "ismeretlen hiba"
-      },
-      "notAtomic": "Az import soronként ment végbe, ezért a sikeres sorok megmaradtak. A javított sorokat egy új fájlban töltsd fel újra.",
-      "toLibrary": "Az énektárba",
-      "again": "Újabb fájl"
-    }
-  },
-  "offlinePlans": {
-    "control": {
-      "title": "Offline mentés",
-      "lead": "Mentsd el a tervet a csatolt fájlokkal együtt erre az eszközre, hogy internet nélkül is megnyithasd.",
-      "saved": "Mentve: {size}, {when}.",
-      "outdated": "A terv azóta módosult. Frissítsd a mentett példányt.",
-      "save": "Offline mentés",
-      "refresh": "Mentett példány frissítése",
-      "open": "Megnyitás offline nézetben",
-      "remove": "Mentett példány törlése",
-      "busy": "Mentés folyamatban ({done}/{total})…",
-      "errorTitle": "A mentés nem sikerült",
-      "errorBody": "Ellenőrizd a kapcsolatot, és próbáld újra. A korábban mentett példány megmaradt.",
-      "failedFilesTitle": "Néhány fájl nem került mentésre",
-      "failedFiles": "Ezeket nem sikerült letölteni: {files}.",
-      "warnTitle": "Kevés a hely az eszközön",
-      "warnBody": "A mentett tervek már {size} helyet foglalnak. Töröld a már nem szükséges példányokat, hogy ne fogyjon el a tárhely."
-    },
-    "view": {
-      "title": "Offline terv",
-      "leader": "Vezető: {name}",
-      "items": "Rend",
-      "files": "Csatolt fájlok"
-    },
-    "banner": {
-      "offline": "Nincs kapcsolat, a mentett példányt látod (mentve: {when}).",
-      "offlineNoMeta": "Nincs kapcsolat, a mentett példányt látod.",
-      "reconnected": "Kapcsolat helyreállt",
-      "unchanged": "A terv nem változott a mentés óta.",
-      "changed": "A terv módosult a mentés óta",
-      "added": "Új elem: {title}",
-      "removed": "Törölt elem: {title}",
-      "moved": "Áthelyezett elem: {title}",
-      "keyChanged": "Másik hangnem: {title}",
-      "renamed": "Új cím: {title}",
-      "refresh": "Frissítés"
-    }
-  },
-  "attachments": {
-    "title": "Mellékletek",
-    "lead": "Kották, akkordlapok, hangfelvételek és más fájlok a tervhez és az elemeihez. Csak az látja őket, aki a tervet is láthatja; a fájlok rövid ideig érvényes, személyes hivatkozással nyílnak meg.",
-    "empty": "Ehhez a tervhez még nincs melléklet.",
-    "noneYet": "Még nincs melléklet.",
-    "planGroup": "A teljes terv",
-    "history": "{count} korábbi verzió",
-    "version": "{version}. verzió",
-    "meta": "Feltöltötte: {name}, {when}",
-    "download": "Letöltés",
-    "openLink": "Hivatkozás megnyitása",
-    "delete": "Verzió törlése",
-    "failedTitle": "A művelet nem sikerült",
-    "failedBody": "Lehet, hogy a terv közben zárolt lett, vagy a melléklet már nem létezik. Frissítsd az oldalt, és próbáld újra.",
-    "preview": {
-      "show": "Előnézet",
-      "hide": "Előnézet elrejtése",
-      "loading": "Betöltés…",
-      "failed": "Az előnézet nem tölthető be. A fájlt letöltheted.",
-      "audioFallback": "A böngésző nem tudja lejátszani ezt a hangfájlt. Töltsd le a fájlt."
-    },
-    "takedown": {
-      "badge": "Letiltva",
-      "disabledHint": "Ezt a fájlt letiltották, nem tölthető le és nem látható.",
-      "action": "Letiltás",
-      "reason": "A letiltás oka",
-      "help": "A letiltás a fájl tartalmára vonatkozik: a gyülekezetben minden azonos tartalmú melléklet letiltódik, és a fájl nem tölthető fel újra.",
-      "confirm": "Fájl letiltása"
-    },
-    "upload": {
-      "title": "Új melléklet vagy új verzió",
-      "label": "Megnevezés",
-      "labelHelp": "Ugyanazzal a megnevezéssel feltöltött fájl az előző verzió helyébe lép, a régi verzió megmarad az előzményekben.",
-      "supersedes": "Ez a megnevezés már létezik: az új fájl az új verzió lesz.",
-      "part": "Szólam vagy hangszer",
-      "file": "Fájl",
-      "fileHelp": "PDF, kép, hangfelvétel, MusicXML vagy ChordPro szöveg, legfeljebb 25 MB.",
-      "url": "Vagy külső hivatkozás",
-      "urlHelp": "Fájl helyett egy webcímet is megadhatsz.",
-      "optional": "nem kötelező",
-      "rights": "Jogosult vagyok megosztani ezt a fájlt a csapattal",
-      "rightsHelp": "A feltöltéskor rögzítjük, hogy ezt megerősítetted. A fájl csak a csapaton belül látható, soha nem kerül ki a nyilvános oldalra.",
-      "submit": "Feltöltés",
-      "uploading": "Feltöltés…",
-      "done": "A mellékletet feltöltöttük.",
-      "errorTitle": "A feltöltés nem sikerült",
-      "errors": {
-        "label": "Adj meg egy megnevezést.",
-        "source": "Válassz ki egy fájlt, vagy adj meg egy hivatkozást, de ne mindkettőt.",
-        "rights": "Jelöld be, hogy jogosult vagy megosztani a fájlt.",
-        "invalid": "A feltöltés nem sikerült. Ellenőrizd az adatokat, és próbáld újra.",
-        "type": "Ez a fájltípus nem engedélyezett, vagy a fájl tartalma nem egyezik a kiterjesztésével.",
-        "tooLarge": "A fájl túl nagy, legfeljebb 25 MB lehet.",
-        "blocked": "Ezt a fájlt korábban letiltották, ezért nem tölthető fel újra.",
-        "locked": "A terv zárolt, már nem tehetsz hozzá mellékletet.",
-        "notFound": "A terv vagy az elem már nem létezik. Frissítsd az oldalt.",
-        "unavailable": "A fájltárolás most nem érhető el. Próbáld újra később."
-      }
     }
   }
 }

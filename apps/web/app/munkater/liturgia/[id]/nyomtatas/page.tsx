@@ -11,7 +11,7 @@ import { loadPlanSheet } from "@/server/worship-print";
 import "@/components/worship/plan-print.css";
 
 export async function generateMetadata() {
-  const [t, common] = await Promise.all([getT("planReports.sheet"), getT("common")]);
+  const [t, common] = await Promise.all([getT("munkater.planReports.sheet"), getT("common")]);
   return { title: `${t("title")} · ${common("appName")}`, robots: { index: false, follow: false } };
 }
 
@@ -28,7 +28,7 @@ export default async function PlanSheetPage({ params }: { params: Promise<{ id: 
   const [{ id }, env, t, tWorship, labels] = await Promise.all([
     params,
     getMemberEnv(),
-    getT("planReports.sheet"),
+    getT("munkater.planReports.sheet"),
     getT("munkater.worship"),
     getEntryLabels(),
   ]);

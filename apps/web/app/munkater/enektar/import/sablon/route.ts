@@ -23,7 +23,7 @@ export async function GET() {
   ) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  const t = await getT("songImport");
+  const t = await getT("munkater.songImport");
   const body = toExcelCsv([TEMPLATE_HEADERS, SONG_COLUMNS.map((c) => TEMPLATE_EXAMPLE[c])]);
   return new Response(body, {
     headers: {
