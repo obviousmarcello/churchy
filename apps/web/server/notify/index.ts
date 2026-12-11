@@ -142,7 +142,7 @@ export async function notify(
         userId: target.userId,
         kind: input.kind,
         link,
-        payload: params,
+        payload: inAppPayload(params, LONG_TEXT_PARAMS[input.template]),
       });
     }
     for (const channel of decision.outbox) {
@@ -173,6 +173,10 @@ function entryFor(
     ...(notBefore === undefined ? {} : { notBefore }),
   };
 }
+
+/** In-app payloads hold short scalars only: the long-text params of a template go to the email alone. */
+const inAppPayload = (params: OutboxParams, longTextKeys: readonly string[] = []): OutboxParams =>
+  Object.fromEntries(Object.entries(params).filter(([key]) => !longTextKeys.includes(key)));
 
 const batchKeyOf = (params: Record<string, unknown>): string | undefined =>
   typeof params.batchKey === "string" ? params.batchKey : undefined;

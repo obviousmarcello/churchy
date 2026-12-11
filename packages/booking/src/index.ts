@@ -27,3 +27,30 @@ export {
 } from "./series";
 export { mergeOccupancies, serviceOccupancies, type BlockableService } from "./service-blocks";
 export { localParts, localToInstant, minutesOf } from "./time";
+export {
+  conflictsToResolve,
+  planServiceBlocks,
+  type OpenConflict,
+  type ServiceBlockPlan,
+  type StoredBlock,
+} from "./service-block-sync";
+export {
+  dailyListEntries,
+  encodeDailyList,
+  groupDailyLists,
+  type DailyListEntry,
+  type DailyListGroup,
+} from "./facility";
+export {
+  formatUsageMonth,
+  toExcelCsv,
+  usageCsvRows,
+  usageDetailRows,
+  usageRows,
+  usageTotals,
+  type UsageCsvLabels,
+  type UsageDetailLabels,
+  type UsageQuery,
+  type UsageRow,
+  type UsageTotals,
+} from "./usage-report";

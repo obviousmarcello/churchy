@@ -6,7 +6,13 @@ import {
   AssignmentSwapRequested,
 } from "./templates/assignment";
 import { BoardPublished } from "./templates/board";
-import { BookingDecided, BookingRequested } from "./templates/booking";
+import {
+  BookingConflict,
+  BookingDailyList,
+  BookingDecided,
+  BookingHoldExpired,
+  BookingRequested,
+} from "./templates/booking";
 import { ContactMessage } from "./templates/contact";
 import { MusicEventAdded, MusicEventReminder, MusicSetlist } from "./templates/music";
 import { HrTicketCreated, HrTicketReceived, HrTicketUpdated } from "./templates/hr";
@@ -27,6 +33,9 @@ export const EMAIL_TEMPLATES: Readonly<Record<EmailTemplateKey, EmailTemplate>> 
   "assignment.swapAccepted": AssignmentSwapAccepted,
   "booking.requested": BookingRequested,
   "booking.decided": BookingDecided,
+  "booking.holdExpired": BookingHoldExpired,
+  "booking.conflict": BookingConflict,
+  "booking.dailyList": BookingDailyList,
   "plan.reviewRequested": PlanReviewRequested,
   "plan.approved": PlanApproved,
   "plan.mention": PlanMention,

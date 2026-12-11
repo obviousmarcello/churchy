@@ -1391,7 +1391,10 @@
         },
         "booking": {
           "requested": "Foglalás: új kérés",
-          "decided": "Foglalás: döntés"
+          "decided": "Foglalás: döntés",
+          "holdExpired": "Foglalás: lejárt kérés",
+          "conflict": "Foglalás: ütközés szolgálattal",
+          "dailyList": "Foglalás: napi teremlista"
         },
         "plan": {
           "reviewRequested": "Terv: jóváhagyásra vár",
@@ -1531,6 +1534,11 @@
       "decision": "Döntés",
       "approved": "Jóváhagyva",
       "rejected": "Elutasítva",
+      "unlock": "Nyitás: {time}",
+      "attendees": "{count} fő",
+      "setupNotes": "Előkészítés",
+      "moreLabel": "További foglalások",
+      "more": "Még {count} foglalás, nyisd meg a Munkatérben.",
       "senderName": "Feladó",
       "senderEmail": "E-mail-cím",
       "senderPhone": "Telefonszám",
@@ -1633,6 +1641,33 @@
         "cta": "Foglalás megnyitása",
         "pushTitle": "Döntés a foglalásról",
         "pushBody": "A foglalási kérésed: {decision}."
+      },
+      "holdExpired": {
+        "subject": "Lejárt a teremfoglalási kérésed",
+        "preheader": "A kérésedre nem érkezett döntés a határidőig, ezért lemondtuk.",
+        "heading": "Lejárt a teremfoglalási kérésed",
+        "body": "A teremfoglalási kérésedről ({room}) nem született döntés a határidőig, ezért lemondtuk. Ha még szükséged van a teremre, kérj új foglalást a Munkatérben.",
+        "cta": "Foglalás megnyitása",
+        "pushTitle": "Lejárt a foglalási kérésed",
+        "pushBody": "A foglalási kérésedre nem érkezett döntés, lemondtuk."
+      },
+      "conflict": {
+        "subject": "Ütközés a foglalások között: {room}",
+        "preheader": "Egy szolgálat blokkja ütközik egy meglévő foglalással.",
+        "heading": "Egy szolgálat ütközik egy foglalással",
+        "body": "A következő szolgálat terembeosztása ({service}) ütközik egy meglévő foglalással ebben a teremben: {room}. Semmit nem mondtunk le magától. Told el vagy mondd le a foglalást a Munkatérben, utána a szolgálat blokkja magától rákerül a teremre.",
+        "cta": "Foglalás megnyitása",
+        "pushTitle": "Foglalási ütközés",
+        "pushBody": "Egy szolgálat ütközik egy foglalással: {room}."
+      },
+      "dailyList": {
+        "subject": "Napi teremlista: {date}",
+        "preheader": "A mai foglalások a kezelésedben lévő termekben.",
+        "heading": "Napi teremlista",
+        "body": "{date}: {count} foglalás a kezelésedben lévő termekben. Az előkészítési megjegyzéseket a listában találod.",
+        "cta": "Foglaltság megnyitása",
+        "pushTitle": "Napi teremlista",
+        "pushBody": "Ma {count} foglalás van a termeidben."
       }
     },
     "plan": {
@@ -9311,6 +9346,37 @@
     },
     "digest": {
       "title": "Napi összefoglaló"
+    }
+  },
+  "roomJobs": {
+    "tabs": {
+      "report": "Kimutatás"
+    },
+    "report": {
+      "metaTitle": "Teremhasználati kimutatás",
+      "title": "Teremhasználat",
+      "lead": "A jóváhagyott foglalások havonta, teremenként és csoportonként. A letöltött CSV magyar Excelben közvetlenül megnyílik.",
+      "from": "Ettől",
+      "to": "Eddig",
+      "show": "Mutasd",
+      "download": "Letöltés CSV-ben",
+      "downloadDetail": "Részletes lista CSV-ben",
+      "tableLabel": "Teremhasználat havonta",
+      "month": "Hónap",
+      "room": "Terem",
+      "team": "Csoport",
+      "bookings": "Foglalások",
+      "hours": "Órák",
+      "date": "Dátum",
+      "fromTime": "Kezdés",
+      "toTime": "Vége",
+      "title": "Cím",
+      "attendees": "Létszám",
+      "noTeam": "Csoport nélkül",
+      "total": "Összesen",
+      "empty": "Ebben az időszakban nincs jóváhagyott foglalás a termeidben.",
+      "invalidRange": "A kezdő dátum nem lehet későbbi a záró dátumnál, és legfeljebb két évet kérdezhetsz le egyszerre.",
+      "filename": "teremhasznalat-{from}-{to}"
     }
   }
 }

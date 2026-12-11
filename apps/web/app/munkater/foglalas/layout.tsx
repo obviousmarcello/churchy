@@ -14,10 +14,11 @@ export default async function RoomsLayout({ children }: { children: ReactNode })
   await requireWorkspaceModule("ws.rooms");
   const sections = await getWorkspaceSections();
   if (!sections.some((s) => s.id === "rooms")) notFound();
-  const [env, t, rooms] = await Promise.all([
+  const [env, t, rooms, jobs] = await Promise.all([
     getMemberEnv(),
     getT("munkater.rooms.tabs"),
     getT("munkater.rooms"),
+    getT("roomJobs.tabs"),
   ]);
   const views = await loadRoomViews(env);
   const approvable = new Set(views.filter((v) => v.canApprove).map((v) => v.room.id));
@@ -51,6 +52,10 @@ export default async function RoomsLayout({ children }: { children: ReactNode })
                   count: pending,
                 },
               ]
+            : []),
+          // Usage report (D-62): same audience as the approvals, decided by `can()` per room.
+          ...(approvable.size > 0
+            ? [{ id: "report", label: jobs("report"), href: "/munkater/foglalas/kimutatas" }]
             : []),
         ]}
       />

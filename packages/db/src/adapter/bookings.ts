@@ -13,8 +13,12 @@
  * answer without a failed statement. `bookings_conflict.test` in `bookings.db.test.ts` proves it
  * with parallel transactions.
  *
- * Not in the adapter (later slices): the booking notifications of the mock (outbox, D-54) and the
- * service-block materialization job (§23.4).
+ * Service blocks (§23.4): the job (`apps/web/server/jobs/workspace/rooms-service-blocks.ts`) writes
+ * `source = 'service'` bookings through `create`/`update`/`cancel` and records clashes with
+ * `recordServiceConflict` / `resolveServiceConflict` (the `booking_conflicts` table, migration 0001).
+ *
+ * Not in the adapter (later slice): the booking notifications of the mock (outbox, D-54); the jobs
+ * send them through `notify()`.
  */
 import {
   BookingInputSchema,
@@ -32,7 +36,7 @@ import {
 } from "@churchy/contracts";
 import { and, asc, eq, gt, inArray, isNull, lt, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { Tx } from "../client";
-import { bookingConflicts, bookingSeries, bookings, rooms } from "../schema";
+import { bookingConflicts, bookingSeries, bookings, rooms, serviceOccurrences } from "../schema";
 import {
   asUuid,
   expectRow,
@@ -73,6 +77,16 @@ function toBooking(row: Row): Booking {
     holdExpiresAt: isoInstantOrNull(row.holdExpiresAt),
     source: row.source as Booking["source"],
     createdAt: isoInstant(row.createdAt),
+  };
+}
+
+function toConflict(r: typeof bookingConflicts.$inferSelect): BookingConflict {
+  return {
+    tenantId: r.tenantId,
+    serviceOccurrenceId: r.serviceOccurrenceId,
+    bookingId: r.bookingId,
+    detectedAt: isoInstant(r.detectedAt),
+    resolvedAt: isoInstantOrNull(r.resolvedAt),
   };
 }
 
@@ -489,6 +503,95 @@ export function dbBookings(base: DbAdapterBase): BookingRepo {
         return rows.length;
       });
     },
+    listExpiredHolds(ctx, now) {
+      const limit = utc(parseInput(IsoDateTimeSchema, now));
+      return staffRead<Booking[]>(base, ctx, [], async (tx, tenantId) => {
+        const rows = await tx
+          .select()
+          .from(bookings)
+          .where(
+            and(
+              eq(bookings.tenantId, tenantId),
+              eq(bookings.status, "pending"),
+              lt(bookings.holdExpiresAt, limit),
+            ),
+          )
+          .orderBy(asc(bookings.startsAt), asc(bookings.id));
+        return rows.map(toBooking);
+      });
+    },
+    recordServiceConflict(ctx, input) {
+      return base.write(ctx, async (tx, tenantId) => {
+        const occurrenceId = requireUuid(input.serviceOccurrenceId, "ServiceOccurrence");
+        const bookingId = requireUuid(input.bookingId, ENTITY);
+        expectRow(
+          await tx
+            .select({ id: serviceOccurrences.id })
+            .from(serviceOccurrences)
+            .where(
+              and(eq(serviceOccurrences.tenantId, tenantId), eq(serviceOccurrences.id, occurrenceId)),
+            ),
+          "ServiceOccurrence",
+          input.serviceOccurrenceId,
+        );
+        expectRow(
+          await tx
+            .select({ id: bookings.id })
+            .from(bookings)
+            .where(and(eq(bookings.tenantId, tenantId), eq(bookings.id, bookingId))),
+          ENTITY,
+          input.bookingId,
+        );
+        const key = and(
+          eq(bookingConflicts.tenantId, tenantId),
+          eq(bookingConflicts.serviceOccurrenceId, occurrenceId),
+          eq(bookingConflicts.bookingId, bookingId),
+        );
+        const existing = (await tx.select().from(bookingConflicts).where(key).for("update"))[0];
+        if (existing !== undefined && existing.resolvedAt === null) {
+          return { conflict: toConflict(existing), created: false };
+        }
+        const row =
+          existing === undefined
+            ? (
+                await tx
+                  .insert(bookingConflicts)
+                  .values({ tenantId, serviceOccurrenceId: occurrenceId, bookingId })
+                  .returning()
+              )[0]
+            : (
+                await tx
+                  .update(bookingConflicts)
+                  .set({ detectedAt: sql`now()`, resolvedAt: null })
+                  .where(key)
+                  .returning()
+              )[0];
+        return {
+          conflict: toConflict(expectRow(row === undefined ? [] : [row], "BookingConflict", "new")),
+          created: true,
+        };
+      });
+    },
+    resolveServiceConflict(ctx, input) {
+      return base.write(ctx, async (tx, tenantId) => {
+        const occurrenceId = asUuid(input.serviceOccurrenceId);
+        const bookingId = asUuid(input.bookingId);
+        if (occurrenceId === null || bookingId === null) return false;
+        const rows = await tx
+          .update(bookingConflicts)
+          .set({ resolvedAt: sql`now()` })
+          .where(
+            and(
+              eq(bookingConflicts.tenantId, tenantId),
+              eq(bookingConflicts.serviceOccurrenceId, occurrenceId),
+              eq(bookingConflicts.bookingId, bookingId),
+              isNull(bookingConflicts.resolvedAt),
+            ),
+          )
+          .returning({ bookingId: bookingConflicts.bookingId });
+        return rows.length > 0;
+      });
+    },
     listServiceConflicts(ctx): Promise<BookingConflict[]> {
       return staffRead<BookingConflict[]>(base, ctx, [], async (tx, tenantId) => {
         const rows = await tx
@@ -496,13 +599,7 @@ export function dbBookings(base: DbAdapterBase): BookingRepo {
           .from(bookingConflicts)
           .where(and(eq(bookingConflicts.tenantId, tenantId), isNull(bookingConflicts.resolvedAt)))
           .orderBy(asc(bookingConflicts.detectedAt), asc(bookingConflicts.bookingId));
-        return rows.map((r) => ({
-          tenantId: r.tenantId,
-          serviceOccurrenceId: r.serviceOccurrenceId,
-          bookingId: r.bookingId,
-          detectedAt: isoInstant(r.detectedAt),
-          resolvedAt: isoInstantOrNull(r.resolvedAt),
-        }));
+        return rows.map(toConflict);
       });
     },
   };

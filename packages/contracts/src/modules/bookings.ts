@@ -172,4 +172,24 @@ export interface BookingRepo {
   expireHolds(ctx: Ctx, now: string): Promise<number>;
   /** Unresolved service-block clashes (SDD §23.4). */
   listServiceConflicts(ctx: Ctx): Promise<BookingConflict[]>;
+  /**
+   * Tenant ctx: the pending bookings whose hold has lapsed at `now` (`holdExpiresAt` < now), not
+   * yet cancelled. Read before `expireHolds` so the requesters can be told (D-60 AC4).
+   */
+  listExpiredHolds(ctx: Ctx, now: string): Promise<Booking[]>;
+  /**
+   * Tenant ctx: records that the service occurrence's block clashes with a user booking (SDD
+   * §23.4). Idempotent: `created` is false when the clash is already open; a resolved clash that
+   * reappears is reopened (`created` true). NOT_FOUND for an occurrence or booking outside the
+   * tenant. Nothing is cancelled.
+   */
+  recordServiceConflict(
+    ctx: Ctx,
+    input: { serviceOccurrenceId: string; bookingId: string },
+  ): Promise<{ conflict: BookingConflict; created: boolean }>;
+  /** Tenant ctx: marks an open clash resolved; false when there was none. */
+  resolveServiceConflict(
+    ctx: Ctx,
+    input: { serviceOccurrenceId: string; bookingId: string },
+  ): Promise<boolean>;
 }
