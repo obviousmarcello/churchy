@@ -45,6 +45,8 @@ export type { CapitalizeOptions, MonthDayOptions, RelativeDayOptions } from "./d
 export { formatDateTime, formatTime, formatTimeRange, toCivilTime } from "./time";
 export type { TimeOptions } from "./time";
 
+export { toExcelCsv } from "./csv";
+
 export { formatPersonName } from "./name";
 export type { PersonName, PersonNameOptions } from "./name";
 

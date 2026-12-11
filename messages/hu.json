@@ -9617,5 +9617,74 @@
       "navLink": "Naptár-előfizetés",
       "failed": "A művelet nem sikerült. Próbáld újra később."
     }
+  },
+  "planReports": {
+    "sheet": {
+      "title": "Szolgálati terv nyomtatása",
+      "back": "Vissza a tervhez",
+      "print": "Nyomtatás / PDF",
+      "openBoard": "Énekszám-tábla",
+      "leader": "Vezeti: {name}",
+      "unapproved": "Ez a terv még nem jóváhagyott, a menete változhat.",
+      "items": "Az alkalom menete",
+      "columns": {
+        "number": "Sorszám",
+        "time": "Idő",
+        "item": "Elem",
+        "song": "Ének",
+        "responsible": "Felelős",
+        "duration": "Hossz"
+      },
+      "key": "({key})",
+      "verses": "Versek: {verses}",
+      "minutes": "{minutes} perc",
+      "total": "Összesen: {minutes} perc",
+      "team": "Szolgálók",
+      "notes": "Megjegyzések"
+    },
+    "board": {
+      "title": "Énekszám-tábla",
+      "back": "Vissza a tervhez",
+      "print": "Nyomtatás / PDF",
+      "landscape": "Fekvő lap",
+      "portrait": "Álló lap",
+      "verses": "Versek: {verses}",
+      "noNumber": "Nincs énekeskönyvi szám.",
+      "empty": "Ebben a tervben még nincs ének."
+    },
+    "usage": {
+      "link": "Énekhasználat",
+      "metaTitle": "Énekhasználati kimutatás",
+      "heading": "Énekhasználati kimutatás",
+      "back": "Vissza a tervekhez",
+      "lead": "Hányszor hangzott el az egyes énekek az időszakban. Csak a lezárt tervek számítanak.",
+      "from": "Ettől",
+      "to": "Eddig",
+      "song": "Ének",
+      "allSongs": "Minden ének",
+      "location": "Helyszín",
+      "allLocations": "Minden helyszín",
+      "show": "Megjelenítés",
+      "download": "Letöltés (CSV)",
+      "downloadDetail": "Részletes letöltés (CSV)",
+      "invalidRange": "Az időszak érvénytelen, ezért a mai napig tartó utolsó évet mutatjuk.",
+      "empty": "Ebben az időszakban nincs rögzített énekhasználat.",
+      "summaryHeading": "Énekek az időszakban",
+      "summaryLabel": "Énekek használata az időszakban",
+      "detailHeading": "Alkalmak",
+      "detailLabel": "Az énekek használata alkalmanként",
+      "title": "Cím",
+      "hymnalRefs": "Énekeskönyvi szám",
+      "authors": "Szerzők",
+      "copyright": "Szerzői jog",
+      "rightsStatus": "Jogállás",
+      "count": "Alkalom",
+      "firstUsed": "Először",
+      "lastUsed": "Utoljára",
+      "date": "Dátum",
+      "plan": "Terv",
+      "total": "Összesen",
+      "filename": "enekhasznalat-{from}-{to}"
+    }
   }
 }
