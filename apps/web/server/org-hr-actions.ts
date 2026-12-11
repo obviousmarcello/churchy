@@ -6,6 +6,7 @@ import { canTransition, type TicketStatus } from "@churchy/hr";
 import { getT } from "@/i18n/server";
 import type { FormState } from "@/lib/admin/content-form";
 import { getRequestNow } from "@/server/clock";
+import { notifyHrTicketChanged } from "@/server/hr-notify";
 import { isConfidential, orgTicketResource } from "@/server/org-hr";
 import { logOrgAccess, type OrgAccessKind } from "@/server/org-audit";
 import { withPolicy, type PolicyScope } from "@/server/policy";
@@ -22,6 +23,26 @@ import { getRequestRepositories } from "@/server/repositories";
 
 type Outcome = "ok" | "invalid" | "conflict";
 const CONCEAL = { conceal: true } as const;
+
+/**
+ * Tells the requester of the parish's ticket (reference and link only, D-71 AC4). The diocesan
+ * actor has no tenant ctx of its own, so the notification runs with the parish's system ctx.
+ * Never blocks the action; nothing about the ticket is logged.
+ */
+async function tell(
+  ticket: HrTicket,
+  options?: { reply: { internal: boolean; authorPersonId: string | null } },
+): Promise<void> {
+  try {
+    await notifyHrTicketChanged(
+      { repos: await getRequestRepositories(), tenantId: ticket.tenantId, now: await getRequestNow() },
+      ticket.id,
+      options,
+    );
+  } catch {
+    console.error("[hr] A ticket notification could not be sent.");
+  }
+}
 
 async function loadTicket(
   scope: PolicyScope,
@@ -62,6 +83,7 @@ async function move(
   const repos = await getRequestRepositories();
   await repos.hr.updateTicket(scope.ctx, id, { status: to });
   await audit(scope, loaded.ticket, kind);
+  await tell(loaded.ticket);
   return "ok";
 }
 
@@ -103,6 +125,9 @@ export const replyOrgTicket = withPolicy(
       body,
       internal: form.get("internal") === "on",
       attachmentMediaIds: [],
+    });
+    await tell(loaded.ticket, {
+      reply: { internal: form.get("internal") === "on", authorPersonId: null },
     });
     await audit(scope, loaded.ticket, "reply");
     // A different URL (not just a hash) so the page is rendered afresh with the new message.

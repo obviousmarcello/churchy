@@ -288,6 +288,13 @@
       "when": 1796900000010,
       "tag": "0040_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796900000044,
+      "tag": "0044_event_invites",
+      "breakpoints": true
     }
   ]
 }

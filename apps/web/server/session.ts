@@ -1,7 +1,8 @@
 import { cache } from "react";
 import type { Actor } from "@churchy/policy";
 import { can, orgActor, tenantActor } from "@churchy/policy";
-import type { Membership } from "@churchy/contracts";
+import type { TenantActor } from "@churchy/policy";
+import type { Ctx, Membership, Repositories } from "@churchy/contracts";
 import { contextOf } from "@/lib/demo/personas";
 import { demoDirectory, demoIdentity, type DemoIdentity } from "@/server/data-adapters";
 import { getDraftSite } from "@/server/draft-site";
@@ -264,4 +265,65 @@ export function leaderPersonIds(
     members.filter((m) => m.active && m.wsRoles.includes("leader")).map((m) => m.userId),
   );
   return people.filter((p) => p.userId !== null && leaders.has(p.userId)).map((p) => p.id);
+}
+
+/** A church member as the policy sees them, for work done without their session. */
+export interface MemberActor {
+  readonly personId: string;
+  readonly userId: string;
+  readonly actor: TenantActor;
+}
+
+/**
+ * The policy actors of the church's active members (optionally of one person), built the way
+ * `actorFromIdentity()` builds them for a session: membership roles and scopes, team memberships,
+ * direct reports and the confidential split of HR categories. Background work (HR notifications,
+ * the personal iCal feed, whose clients have no session) asks `can()` about THESE actors instead
+ * of inspecting roles, so a notification or a feed never reaches further than the person's own
+ * session would. One of the few places that read a membership's roles, with `actorFromIdentity()`.
+ */
+export async function tenantMemberActors(
+  repos: Repositories,
+  ctx: Ctx,
+  only?: { personId: string },
+): Promise<MemberActor[]> {
+  const tenantId = ctx.tenantId;
+  if (tenantId === undefined) return [];
+  const [members, people, teamMembers, categories, profiles] = await Promise.all([
+    repos.members.list(ctx),
+    repos.people.list(ctx, only === undefined ? { active: true } : { ids: [only.personId] }),
+    repos.teams.listMembers(ctx, only === undefined ? {} : { personId: only.personId }),
+    repos.hr.listCategories(ctx),
+    repos.absences.listStaffProfiles(ctx),
+  ]);
+  const confidential = new Set(categories.filter((c) => c.confidential).map((c) => c.id));
+  const memberOf = new Map(members.filter((m) => m.active).map((m) => [m.userId, m] as const));
+  const out: MemberActor[] = [];
+  for (const person of people) {
+    if (person.userId === null || !person.active) continue;
+    const membership = memberOf.get(person.userId);
+    if (membership === undefined) continue;
+    const teamsOfPerson = teamMembers.filter((m) => m.personId === person.id);
+    out.push({
+      personId: person.id,
+      userId: person.userId,
+      actor: tenantActor({
+        tenantId,
+        userId: person.userId,
+        personId: person.id,
+        websiteRoles: membership.role === null ? [] : [membership.role],
+        workspaceRoles: membership.wsRoles,
+        groupIds: membership.groupIds,
+        leadTeamIds: teamsOfPerson.filter((m) => m.isLeader).map((m) => m.teamId),
+        memberTeamIds: teamsOfPerson.map((m) => m.teamId),
+        managedRoomIds: membership.roomIds,
+        hrCategoryIds: membership.hrCategoryIds.filter((id) => !confidential.has(id)),
+        confidentialCategoryIds: membership.hrCategoryIds.filter((id) => confidential.has(id)),
+        directReportPersonIds: profiles
+          .filter((p) => p.managerPersonId === person.id)
+          .map((p) => p.personId),
+      }),
+    });
+  }
+  return out;
 }

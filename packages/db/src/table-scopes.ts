@@ -181,6 +181,10 @@ export const TABLE_SCOPES = {
   board_receipts: "tenant",
   // background-job idempotency markers (SDD §26)
   job_markers: "tenant",
+  // event invitations, reminders and personal iCal feeds (D-59)
+  event_invitations: "tenant",
+  event_reminders: "tenant",
+  event_feeds: "tenant",
 } as const satisfies Record<string, TableScope>;
 
 export type TableName = keyof typeof TABLE_SCOPES;

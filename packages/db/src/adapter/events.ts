@@ -36,6 +36,7 @@ import {
   type DbAdapterBase,
 } from "./base";
 import { pgErrorOf } from "./errors";
+import { dbEventInvites } from "./event-invites";
 
 type EventRow = typeof events.$inferSelect;
 type CalendarRow = typeof calendars.$inferSelect;
@@ -282,5 +283,8 @@ export function dbEvents(base: DbAdapterBase): EventRepo {
         expectRow(rows, CALENDAR, id);
       });
     },
+
+    // Invitations, RSVP, reminders and personal feeds (D-59).
+    ...dbEventInvites(base),
   };
 }

@@ -46,6 +46,7 @@ import {
   validationError,
 } from "@churchy/contracts";
 import { MockSimulationError } from "../simulation";
+import { mockEventInvites } from "./event-invites";
 import type { RepoDeps } from "./helpers";
 import {
   emptyPage,
@@ -528,7 +529,15 @@ export function mockEvents({ store }: RepoDeps): EventRepo {
     },
     async delete(ctx, id) {
       const row = own(d().events, writeTenant(ctx), id, "Event");
-      removeWhere(d().events, (e) => e.id === row.id || e.parentEventId === row.id);
+      const gone = new Set(
+        d()
+          .events.filter((e) => e.id === row.id || e.parentEventId === row.id)
+          .map((e) => e.id),
+      );
+      removeWhere(d().events, (e) => gone.has(e.id));
+      // Invitations and reminders go with the event (the DB does it through the foreign keys).
+      removeWhere(d().eventInvitations, (i) => i.tenantId === row.tenantId && gone.has(i.eventId));
+      removeWhere(d().eventReminders, (r) => r.tenantId === row.tenantId && gone.has(r.eventId));
     },
     async listCalendars(ctx) {
       const tenantId = staffTenant(ctx);
@@ -552,6 +561,7 @@ export function mockEvents({ store }: RepoDeps): EventRepo {
       }
       removeWhere(d().calendars, (c) => c.id === row.id);
     },
+    ...mockEventInvites({ store }),
   };
 }
 

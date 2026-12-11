@@ -21,3 +21,9 @@ export const HrTicketReceived = defineTemplate("hr.ticketReceived", spec);
 
 /** The requester's ticket changed (status, assignee, a reply). */
 export const HrTicketUpdated = defineTemplate("hr.ticketUpdated", spec);
+
+/** The SLA of a ticket is 75 % used (to the handler). Reference and link only. */
+export const HrSlaReminder = defineTemplate("hr.slaReminder", spec);
+
+/** The SLA of a ticket has passed (to the handler and the escalation). Reference and link only. */
+export const HrSlaOverdue = defineTemplate("hr.slaOverdue", spec);

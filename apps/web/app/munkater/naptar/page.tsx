@@ -23,9 +23,10 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
  */
 export default async function CalendarPage({ searchParams }: { searchParams: SearchParams }) {
   await requireWorkspaceModule("ws.calendar");
-  const [env, t, labels] = await Promise.all([
+  const [env, t, feedT, labels] = await Promise.all([
     getMemberEnv(),
     getT("munkater.calendar"),
+    getT("eventInvites.feed"),
     getEntryLabels(),
   ]);
   const params = parseCalendarParams(await searchParams, env.today);
@@ -50,7 +51,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
             <PeriodTitle view={params.view} date={params.date} />
           </p>
         </div>
-        {canCreate ? <ButtonLink href="/munkater/naptar/uj">{t("newEvent")}</ButtonLink> : null}
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/munkater/naptar/feed" variant="outline">
+            {feedT("navLink")}
+          </ButtonLink>
+          {canCreate ? <ButtonLink href="/munkater/naptar/uj">{t("newEvent")}</ButtonLink> : null}
+        </div>
       </header>
       <CalendarToolbar
         params={params}

@@ -1,15 +1,20 @@
 import { notFound } from "next/navigation";
+import type { EventInvitation } from "@churchy/contracts";
 import { budapestDate, describeRecurrence, richTextPlain } from "@churchy/events";
+import { formatPersonName } from "@churchy/hu";
 import { Badge, ButtonLink, FormattedDate, FormattedTime } from "@churchy/ui";
 import { DeleteButton } from "@/components/admin/content/delete-button";
 import { EntityForm } from "@/components/admin/content/entity-form";
 import { SavedNotice } from "@/components/admin/content/list-parts";
 import { getT } from "@/i18n/server";
+import { countResponses, REMINDER_PRESETS } from "@/lib/events/invitations";
 import { eventVisibleTo, mayEditEvent } from "@/lib/workspace/event-access";
 import { deleteWorkspaceEvent, updateWorkspaceEvent } from "@/server/workspace-event-actions";
 import { eventFormFields, eventFormValues } from "@/server/workspace-event-form";
 import { getMemberEnv } from "@/server/workspace";
 import { requireWorkspaceModule } from "@/server/workspace-nav";
+import { InvitationsPanel, type InviteeRow } from "./invitations-panel";
+import { RsvpCard } from "./rsvp-card";
 
 type Params = Promise<{ id: string }>;
 
@@ -41,8 +46,13 @@ export default async function EventPage({
     repos.events.listCalendars(ctx),
   ]);
   const calendar = event ? calendars.find((c) => c.id === event.calendarId) : undefined;
-  // A hidden event looks exactly like a missing one.
-  if (event === null || !eventVisibleTo(actor, event, calendar)) notFound();
+  // An invitation lets the invited person see the event (D-59); anything else hidden looks exactly
+  // like a missing event.
+  const invitations =
+    event === null ? [] : await repos.events.listInvitations(ctx, { eventId: event.id });
+  const myPersonId = env.me?.personId ?? null;
+  const mine = invitations.find((i) => i.personId === myPersonId);
+  if (event === null || !(eventVisibleTo(actor, event, calendar) || mine !== undefined)) notFound();
 
   const location =
     event.locationId === null ? null : await repos.locations.get(ctx, event.locationId);
@@ -53,6 +63,7 @@ export default async function EventPage({
       : describeRecurrence(event.rrule, { start: event.startsAt, allDay: event.allDay });
   const body = event.body === null ? "" : richTextPlain(event.body);
   const editable = mayEditEvent(actor, event, calendar);
+  const guestList = editable ? await loadGuestList(env, event.id, invitations) : null;
 
   return (
     <div className="flex max-w-2xl flex-col gap-5" data-testid="workspace-event">
@@ -70,6 +81,7 @@ export default async function EventPage({
         </div>
       </header>
       <SavedNotice saved={query["mentve"] === "1"} />
+      {mine ? <RsvpCard eventId={event.id} response={mine.response} /> : null}
       <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
         <dt className="font-semibold">{t("when")}</dt>
         <dd>
@@ -95,6 +107,7 @@ export default async function EventPage({
           </>
         )}
       </dl>
+      {guestList ? <InvitationsPanel eventId={event.id} {...guestList} /> : null}
       {editable ? (
         <section
           aria-labelledby="edit-heading"
@@ -123,4 +136,39 @@ export default async function EventPage({
       ) : null}
     </div>
   );
+}
+
+/**
+ * What the organiser sees: the guests with their answers and the counts. Built on the server so
+ * other people's answers never reach a viewer who may not edit the event.
+ */
+async function loadGuestList(
+  env: Awaited<ReturnType<typeof getMemberEnv>>,
+  eventId: string,
+  invitations: readonly EventInvitation[],
+) {
+  const { repos, ctx } = env;
+  const [people, teams, reminders] = await Promise.all([
+    repos.people.list(ctx, { active: true }),
+    repos.teams.list(ctx),
+    repos.events.listReminders(ctx, eventId),
+  ]);
+  const nameOf = new Map(
+    people.map((p) => [p.id, formatPersonName({ familyName: p.familyName, givenName: p.givenName })]),
+  );
+  const teamName = new Map(teams.map((tm) => [tm.id, tm.name]));
+  const invitees: InviteeRow[] = invitations.map((i) => ({
+    personId: i.personId,
+    name: nameOf.get(i.personId) ?? i.personId,
+    teamName: i.teamId === null ? null : (teamName.get(i.teamId) ?? null),
+    response: i.response,
+  }));
+  return {
+    invitees,
+    counts: countResponses(invitations),
+    people: people.map((p) => ({ id: p.id, name: nameOf.get(p.id) ?? p.id })),
+    teams: teams.map((tm) => ({ id: tm.id, name: tm.name })),
+    reminders,
+    presets: REMINDER_PRESETS,
+  };
 }

@@ -9,7 +9,14 @@ import { BoardPublished } from "./templates/board";
 import { BookingDecided, BookingRequested } from "./templates/booking";
 import { ContactMessage } from "./templates/contact";
 import { MusicEventAdded, MusicEventReminder, MusicSetlist } from "./templates/music";
-import { HrTicketCreated, HrTicketReceived, HrTicketUpdated } from "./templates/hr";
+import { EventInvitation, EventReminder } from "./templates/event";
+import {
+  HrSlaOverdue,
+  HrSlaReminder,
+  HrTicketCreated,
+  HrTicketReceived,
+  HrTicketUpdated,
+} from "./templates/hr";
 import { NotifyDigest } from "./templates/notify";
 import { PlanApproved, PlanMention, PlanReviewRequested } from "./templates/plan";
 import { RequestConfirmation, RequestOfficeNotification } from "./templates/request";
@@ -22,6 +29,10 @@ export const EMAIL_TEMPLATES: Readonly<Record<EmailTemplateKey, EmailTemplate>> 
   "hr.ticketCreated": HrTicketCreated,
   "hr.ticketReceived": HrTicketReceived,
   "hr.ticketUpdated": HrTicketUpdated,
+  "hr.slaReminder": HrSlaReminder,
+  "hr.slaOverdue": HrSlaOverdue,
+  "event.invitation": EventInvitation,
+  "event.reminder": EventReminder,
   "assignment.requested": AssignmentRequested,
   "assignment.swapRequested": AssignmentSwapRequested,
   "assignment.swapAccepted": AssignmentSwapAccepted,

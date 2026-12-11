@@ -834,9 +834,9 @@ GET /munkater/api/calendar?from=…&to=…&layers=events,services,bookings,absen
 
 ### 22.2 Invitations, reminders, feeds
 
-- **`event_invitations`**: `event_id, person_id | team_id, response(pending/yes/no/maybe), responded_at`. Team invitations expand to members at send time.
-- **Reminders**: `event_reminders(event_id, offset_minutes, channel)` + user defaults; scheduled as pg-boss jobs on create/update, rescheduled on change.
-- **Personal iCal feed**: `/munkater/ical/<token>.ics`. Token = 32 random bytes, stored as SHA-256 hash, revocable/regenerable in *Profilom*. Contains only what the user may see; option *„Részletek elrejtése”* exports busy blocks only.
+- **`event_invitations`**: `event_id, person_id, team_id? (the team the person was invited through), response(pending/yes/no/maybe), responded_at, invited_by_person_id`, one row per invited person. Team invitations expand to members at send time. An invitation makes the event visible to the invited person.
+- **Reminders**: `event_reminders(event_id, offset_minutes)` (no per-reminder channel: the person's notification preferences for `eventReminder` decide the channels). The 15-minute job `event-reminders` expands recurring events and reminds each invitee who did not decline, once per occurrence and offset (idempotent through `job_markers`); a changed event reschedules itself because the marker carries the occurrence start. Not a pg-boss job per event.
+- **Personal iCal feed**: `/munkater/ical/<token>.ics`, table `event_feeds(person_id, token_hash, hide_details, created_at, rotated_at)`: one per person, a separate table from the music module's `calendar_feeds` (that one is keyed on the login, consent-gated and read through supabase-js, ADR-20). Token = 32 random bytes, stored as SHA-256 hash, shown once, regenerable (the old link stops working at once; the page is `/munkater/naptar/feed`). Contains only what the person may see (`eventVisibleTo()` with the actor their own session would have, plus invited events); option *„Részletek elrejtése”* exports busy blocks only.
 - Two-way sync (P2) is out of scope for R2 GA; the design keeps `events.external_ref` for a later CalDAV/Graph adapter.
 
 ## 23. Room & resource booking
@@ -1048,6 +1048,7 @@ workingDays(person, from, to, halfDays) =
 
 - Emails never contain ticket content: *„Új HR-kérés érkezett: HR-2026-0012 (Szabadságkérelem). Megtekintés: …”*.
 - `due_at` computed from `sla_hours` in working hours (08:00–16:00 on working days by default); reminder at 75 % and at overdue to assignee and HR lead.
+  - **Implementation (D-72):** the hourly job `hr-sla` reminds the current handler at 75 % (approvers of the current step, else the assignee, else the category's handlers). When overdue it also notifies the escalation. The policy has no *HR lead* role, so the escalation is every other person `can()` lets handle the ticket (*HR-felelős* scoped to the category). Everyone notified is checked through `can()`; a confidential ticket reaches only the scoped *Bizalmas ügyek kezelője* (never *Vezető*, other HR handlers or the shared mailbox). Messages carry reference and link only. Ticket emails (created, received, updated) are sent by the server layer through `notify()` for both adapters, not by the adapters.
 - HR dashboard: counts by status/category, overdue list, median resolution time per category.
 
 ### 25.6 Payroll export

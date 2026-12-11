@@ -38,6 +38,16 @@ against the mock store in the demo and against the database in the worker.
   in `server/jobs/workspace/demo.ts`, through the demo-only server action `runDueJobs`). Time travel plus this button shows the
   reminders and locks; pressing it twice repeats nothing, because the markers live in the session's store. *Visszaállítás* clears them.
 
+- **`event-reminders`** (`*/15 * * * *`, D-59). Invitees of an event who did not answer *no* get a reminder at every offset set in
+  `event_reminders` (kind `eventReminder`, template `event.reminder`: start time and link only). Recurring events are reminded per
+  occurrence. A reminder is sent once `start − offset` has passed and for 30 minutes after it (two runs); marker
+  `event-reminders:<event>:<occurrence start>:<person>:<offset>`, so a moved event is reminded again at its new time.
+- **`hr-sla`** (`0 * * * *`, D-72 AC2). For open tickets of categories with an SLA: at 75 % of the SLA (working hours) the current
+  handler (current approval step's approvers, else the assignee, else the category's handlers) gets `hr.slaReminder`; when it is
+  overdue they and every other `can()`-eligible handler get `hr.slaOverdue`. References and links only. Confidential tickets reach only
+  the scoped confidential handlers and nothing is sent while `ws.hr.confidential` is off. Marker
+  `hr-sla:<ticket>:<status>-<step>:75|100` (via `notify()`'s `dedupeKey`).
+
 ## Starting it
 
 ```bash

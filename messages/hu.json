@@ -1382,7 +1382,9 @@
         "hr": {
           "ticketCreated": "HR: új ügy",
           "ticketReceived": "HR: ügy rögzítve",
-          "ticketUpdated": "HR: ügy frissítve"
+          "ticketUpdated": "HR: ügy frissítve",
+          "slaReminder": "HR: határidő-emlékeztető",
+          "slaOverdue": "HR: lejárt határidő"
         },
         "assignment": {
           "requested": "Beosztás: új",
@@ -1414,6 +1416,10 @@
         },
         "board": {
           "published": "Belső hír: új közzététel"
+        },
+        "event": {
+          "invitation": "Esemény: meghívó",
+          "reminder": "Esemény: emlékeztető"
         }
       }
     },
@@ -1584,6 +1590,24 @@
         "cta": "Ügy megnyitása",
         "pushTitle": "Frissült az ügyed",
         "pushBody": "Változás történt az ügyedben: {reference}."
+      },
+      "slaReminder": {
+        "subject": "Közeleg egy ügy határideje: {reference}",
+        "preheader": "Egy kezelésedre váró ügy határideje közeledik.",
+        "heading": "Közeleg egy ügy határideje",
+        "body": "Egy kezelésedre váró ügy határidejének már háromnegyede eltelt. Az ügy tartalma adatvédelmi okból nem szerepel az üzenetben: nyisd meg a Munkatérben.",
+        "cta": "Ügy megnyitása",
+        "pushTitle": "Közeleg a határidő",
+        "pushBody": "Közeleg egy ügy határideje: {reference}."
+      },
+      "slaOverdue": {
+        "subject": "Lejárt egy ügy határideje: {reference}",
+        "preheader": "Egy ügy határideje lejárt.",
+        "heading": "Lejárt egy ügy határideje",
+        "body": "Egy ügy határideje lejárt. Az ügy tartalma adatvédelmi okból nem szerepel az üzenetben: nyisd meg a Munkatérben.",
+        "cta": "Ügy megnyitása",
+        "pushTitle": "Lejárt határidő",
+        "pushBody": "Lejárt egy ügy határideje: {reference}."
       }
     },
     "assignment": {
@@ -1763,6 +1787,26 @@
         "eventInvitation": "Eseménymeghívó",
         "eventReminder": "Esemény-emlékeztető",
         "facilityDailyList": "Napi teremlista"
+      }
+    },
+    "event": {
+      "invitation": {
+        "subject": "Meghívtak egy eseményre: {when}",
+        "preheader": "Meghívtak egy eseményre. Jelezd, hogy ott leszel-e.",
+        "heading": "Meghívtak egy eseményre",
+        "body": "Meghívtak egy eseményre. A részleteket és a válaszgombokat a Munkatérben találod.",
+        "cta": "Esemény megnyitása",
+        "pushTitle": "Új meghívó",
+        "pushBody": "Meghívtak egy eseményre."
+      },
+      "reminder": {
+        "subject": "Közeleg az esemény: {when}",
+        "preheader": "Hamarosan kezdődik egy esemény, amelyre meghívtak.",
+        "heading": "Közeleg az esemény",
+        "body": "Hamarosan kezdődik egy esemény, amelyre meghívtak. A részleteket a Munkatérben találod.",
+        "cta": "Esemény megnyitása",
+        "pushTitle": "Közeleg az esemény",
+        "pushBody": "Hamarosan kezdődik egy esemény, amelyre meghívtak."
       }
     }
   },
@@ -9311,6 +9355,96 @@
     },
     "digest": {
       "title": "Napi összefoglaló"
+    }
+  },
+  "eventInvites": {
+    "panel": {
+      "title": "Meghívottak",
+      "lead": "Hívj meg embereket vagy egész csapatokat. A meghívottak értesítést kapnak, és jelezhetik, hogy ott lesznek-e.",
+      "empty": "Még nem hívtál meg senkit.",
+      "counts": {
+        "yes": "Igen",
+        "maybe": "Talán",
+        "no": "Nem",
+        "pending": "Nincs válasz",
+        "total": "Összesen"
+      },
+      "countsLabel": "Válaszok összesítése",
+      "listLabel": "A meghívottak és válaszaik",
+      "columnPerson": "Név",
+      "columnVia": "Meghívás módja",
+      "columnResponse": "Válasz",
+      "viaPerson": "Személyesen",
+      "viaTeam": "Csapaton keresztül",
+      "responses": {
+        "pending": "Nincs válasz",
+        "yes": "Igen",
+        "no": "Nem",
+        "maybe": "Talán"
+      },
+      "remove": "Eltávolítás",
+      "removeLabel": "Meghívott eltávolítása",
+      "inviteHeading": "Új meghívottak",
+      "peopleLabel": "Személyek",
+      "peopleHelp": "Több személyt is kijelölhetsz.",
+      "teamsLabel": "Csapatok",
+      "teamsHelp": "A csapat tagjait egyenként hívjuk meg, a meghívás pillanatában.",
+      "send": "Meghívók küldése",
+      "sent": "A meghívókat elküldtük.",
+      "nothingNew": "Mindenki, akit kijelöltél, már meg volt hívva.",
+      "removed": "A meghívottat eltávolítottuk.",
+      "invalid": "Jelölj ki legalább egy személyt vagy csapatot.",
+      "reminders": {
+        "heading": "Emlékeztetők",
+        "lead": "A meghívottak, akik nem mondtak nemet, a kezdés előtt emlékeztetőt kapnak.",
+        "save": "Emlékeztetők mentése",
+        "saved": "Az emlékeztetőket elmentettük.",
+        "offsets": {
+          "15": "15 perccel előtte",
+          "60": "1 órával előtte",
+          "180": "3 órával előtte",
+          "1440": "1 nappal előtte",
+          "2880": "2 nappal előtte",
+          "10080": "1 héttel előtte"
+        },
+        "minutesSuffix": "perccel előtte"
+      }
+    },
+    "rsvp": {
+      "heading": "Meghívtak erre az eseményre",
+      "lead": "Jelezd, hogy ott leszel-e. Később bármikor módosíthatod.",
+      "yes": "Ott leszek",
+      "maybe": "Talán",
+      "no": "Nem tudok jönni",
+      "current": "A válaszod: {answer}",
+      "pending": "Még nem válaszoltál.",
+      "saved": "A válaszodat elmentettük.",
+      "failed": "A választ nem sikerült elmenteni."
+    },
+    "feed": {
+      "metaTitle": "Naptár-előfizetés",
+      "title": "Naptár-előfizetés",
+      "back": "Vissza a naptárhoz",
+      "lead": "Iratkozz fel a Munkatér eseményeire a saját naptáralkalmazásodban (Google Naptár, Apple Naptár, Outlook). Csak azokat az eseményeket tartalmazza, amelyeket te is láthatsz.",
+      "statusOn": "Az előfizetés be van kapcsolva.",
+      "statusOff": "Az előfizetés ki van kapcsolva.",
+      "secretWarning": "A link titkos: aki ismeri, látja az eseményeidet. Ne oszd meg másokkal.",
+      "linkLabel": "Az előfizetési linked",
+      "linkHelp": "A linket csak most mutatjuk meg. Másold be a naptáralkalmazásodba, mert később nem tudjuk megjeleníteni.",
+      "linkHidden": "A link biztonsági okból nem jeleníthető meg újra. Ha elvesztetted, készíts újat.",
+      "hideDetails": "Részletek elrejtése",
+      "hideDetailsHelp": "Ha bekapcsolod, a naptárad csak foglalt idősávokat mutat, cím és helyszín nélkül.",
+      "consent": "Tudomásul veszem, hogy a link titkos, és a naptáralkalmazásom rendszeresen letölti az eseményeimet.",
+      "enable": "Link készítése",
+      "regenerate": "Új link készítése",
+      "regenerateWarning": "Az eddigi link azonnal érvénytelen lesz.",
+      "saveOptions": "Beállítás mentése",
+      "disable": "Előfizetés kikapcsolása",
+      "calendarName": "Munkatér – {church}",
+      "busy": "Foglalt",
+      "openLink": "Megnyitás a Munkatérben",
+      "navLink": "Naptár-előfizetés",
+      "failed": "A művelet nem sikerült. Próbáld újra később."
     }
   }
 }

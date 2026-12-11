@@ -1,5 +1,7 @@
 import type { JobContext, JobResult } from "./runner";
 import { digestJob } from "./digest";
+import { eventRemindersJob } from "./event-reminders";
+import { hrSlaJob } from "./hr-sla";
 
 /** A scheduled workspace job: `run` works on one tenant; the runner calls it for every tenant. */
 export type WorkspaceJob = {
@@ -11,4 +13,4 @@ export type WorkspaceJob = {
 };
 
 /** Every workspace job; each job module adds one line here. */
-export const WORKSPACE_JOBS: WorkspaceJob[] = [digestJob];
+export const WORKSPACE_JOBS: WorkspaceJob[] = [digestJob, eventRemindersJob, hrSlaJob];

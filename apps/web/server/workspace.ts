@@ -8,6 +8,7 @@ import { formatPersonName, todayInBudapest } from "@churchy/hu";
 import { can, type Actor, type TenantActor } from "@churchy/policy";
 import { resolve } from "@churchy/schedule";
 import { scheduleInput } from "@/lib/service-schedule/view";
+import { invitedEventIds } from "@/lib/events/invitations";
 import { eventVisibleTo } from "@/lib/workspace/event-access";
 import type { CalendarSources, Layer, ServiceSource } from "@/lib/workspace/calendar";
 import { getRequestNow } from "@/server/clock";
@@ -83,9 +84,16 @@ export async function loadCalendarSources(
   const locationNames = new Map(locations.map((l) => [l.id, l.name]));
   const calendarById = new Map(calendars.map((c) => [c.id, c]));
 
+  // An invitation makes the event visible to the invited person (D-59), whatever its visibility.
+  const invited =
+    on.has("events") && personId !== null
+      ? invitedEventIds(await repos.events.listInvitations(ctx, { personId }))
+      : new Set<string>();
   const events = on.has("events")
-    ? (await repos.events.list(ctx, window)).filter((e) =>
-        eventVisibleTo(actor, e, calendarById.get(e.calendarId)),
+    ? (await repos.events.list(ctx, window)).filter(
+        (e) =>
+          eventVisibleTo(actor, e, calendarById.get(e.calendarId)) ||
+          invited.has(e.parentEventId ?? e.id),
       )
     : [];
 

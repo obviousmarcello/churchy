@@ -57,7 +57,6 @@ import {
   ownRef,
   removeWhere,
   save,
-  send,
   staffTenant,
   writeTenant,
 } from "./helpers";
@@ -132,29 +131,9 @@ export function mockHr({ store }: RepoDeps): HrRepo {
     if (ticket.handover !== null) throw conflict("The ticket was handed over and is read-only");
     return ticket;
   };
-  const link = (ticket: HrTicket) => `/munkater/hr/${ticket.id}`;
-  const notifyRequester = (ticket: HrTicket) => {
-    if (ticket.requesterPersonId === null) return;
-    const recipient = { kind: "person", personId: ticket.requesterPersonId } as const;
-    const params = { reference: ticket.reference, link: link(ticket) };
-    send(store, [
-      {
-        channel: "email",
-        template: "hr.ticketUpdated",
-        recipient,
-        tenantId: ticket.tenantId,
-        params,
-      },
-      {
-        channel: "push",
-        template: "hr.ticketUpdated",
-        recipient,
-        tenantId: ticket.tenantId,
-        params,
-      },
-    ]);
-  };
-
+  // Ticket emails are not sent from the adapter: the server layer sends them through `notify()`
+  // after the policy checks (reference and link only; who is notified depends on the category's
+  // confidentiality, SDD §25.4), so both adapters behave the same.
   /** The anonymous ticket of this reference when the code matches (hash compare), else null. */
   const byCode = async (ctx: Ctx, reference: string, code: string): Promise<HrTicket | null> => {
     const tenantId = tenantWrite(ctx);
@@ -261,34 +240,6 @@ export function mockHr({ store }: RepoDeps): HrRepo {
         updatedAt: stamp,
       };
       d().hrTickets.push(ticket);
-      const params = { reference: ticket.reference, link: link(ticket) };
-      send(
-        store,
-        category.handlerPersonIds.length > 0
-          ? category.handlerPersonIds.map((personId) => ({
-              channel: "email" as const,
-              template: "hr.ticketCreated" as const,
-              recipient: { kind: "person" as const, personId },
-              tenantId,
-              params,
-            }))
-          : {
-              channel: "email",
-              template: "hr.ticketCreated",
-              recipient: { kind: "persona", persona: "hrHandlers" },
-              tenantId,
-              params,
-            },
-      );
-      if (ticket.requesterPersonId !== null) {
-        send(store, {
-          channel: "email",
-          template: "hr.ticketReceived",
-          recipient: { kind: "person", personId: ticket.requesterPersonId },
-          tenantId,
-          params,
-        });
-      }
       return ticket;
     },
     async updateTicket(ctx, id, patch) {
@@ -308,7 +259,6 @@ export function mockHr({ store }: RepoDeps): HrRepo {
         next = { ...next, closedAt: null, purgeAfter: null };
       }
       save(d().hrTickets, next);
-      if (next.status !== ticket.status) notifyRequester(next);
       return next;
     },
     async handOver(ctx, id, handover) {
@@ -339,8 +289,6 @@ export function mockHr({ store }: RepoDeps): HrRepo {
         createdAt: store.nowIso(),
       };
       d().hrTicketMessages.push(message);
-      if (!message.internal && message.authorPersonId !== ticket.requesterPersonId)
-        notifyRequester(ticket);
       return message;
     },
     async listApprovals(ctx, ticketId) {
