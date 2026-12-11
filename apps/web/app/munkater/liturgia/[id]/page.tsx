@@ -74,13 +74,14 @@ export default async function PlanPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireWorkspaceModule("ws.worship");
-  const [{ id }, query, env, t, labels, tMove] = await Promise.all([
+  const [{ id }, query, env, t, labels, tMove, tReports] = await Promise.all([
     params,
     searchParams,
     getMemberEnv(),
     getT("munkater.worship"),
     getEntryLabels(),
     getT("serviceLifecycle.move"),
+    getT("planReports.sheet"),
   ]);
   const { repos, ctx, actor, tenantId, me } = env;
   const loaded = await repos.servicePlans.get(ctx, id);
@@ -230,6 +231,14 @@ export default async function PlanPage({
           <span className="text-muted">
             {t("leader", { name: personName(plan.leaderPersonId) })}
           </span>
+        </div>
+        <div className="flex flex-wrap gap-2" data-testid="plan-print-links">
+          <ButtonLink href={`/munkater/liturgia/${id}/nyomtatas`} variant="outline" size="sm">
+            {tReports("print")}
+          </ButtonLink>
+          <ButtonLink href={`/munkater/liturgia/${id}/enekszam`} variant="outline" size="sm">
+            {tReports("openBoard")}
+          </ButtonLink>
         </div>
         <PlanActions
           submit={mayEdit ? submitPlanForReview.bind(null, id) : null}

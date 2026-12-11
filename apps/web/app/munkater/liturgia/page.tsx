@@ -13,6 +13,7 @@ import {
   planViewResources,
 } from "@/server/worship";
 import { createPlanForService } from "@/server/worship-actions";
+import { canViewUsageReport } from "@/server/worship-usage";
 
 export async function generateMetadata() {
   const [t, common] = await Promise.all([getT("munkater.worship"), getT("common")]);
@@ -33,11 +34,12 @@ export default async function WorshipPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireWorkspaceModule("ws.worship");
-  const [query, env, t, labels] = await Promise.all([
+  const [query, env, t, labels, tReports] = await Promise.all([
     searchParams,
     getMemberEnv(),
     getT("munkater.worship"),
     getEntryLabels(),
+    getT("planReports.usage"),
   ]);
   const { repos, ctx, actor, tenantId } = env;
   const status = typeof query["allapot"] === "string" ? query["allapot"] : "";
@@ -75,9 +77,16 @@ export default async function WorshipPage({
           </h1>
           <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
         </div>
-        <ButtonLink href="/munkater/liturgia/sablonok" variant="outline" className="ml-auto">
-          {t("templates")}
-        </ButtonLink>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {canViewUsageReport(env) ? (
+            <ButtonLink href="/munkater/liturgia/kimutatas" variant="outline">
+              {tReports("link")}
+            </ButtonLink>
+          ) : null}
+          <ButtonLink href="/munkater/liturgia/sablonok" variant="outline">
+            {t("templates")}
+          </ButtonLink>
+        </div>
       </header>
 
       <section aria-labelledby="up-h" className="flex flex-col gap-2">
