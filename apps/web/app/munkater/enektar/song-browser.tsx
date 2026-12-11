@@ -60,6 +60,7 @@ import { SongLinkAnchor, SoundFilePlayer } from "@/components/music/song-media";
 import { imageHref, pdfHref, sheetHref } from "@/lib/music/next-path";
 import type { SongFileModules } from "./data";
 import { AddSongLink } from "./add-song-link";
+import { ImportSongsLink } from "./import-songs-link";
 import { DeleteSongButton } from "./delete-song-button";
 import { SongFilterBar } from "./song-filter-bar";
 
@@ -323,6 +324,7 @@ export function SongBrowser({
                     {rightsProposals > 0 && <span className="sm:hidden">{rightsProposals}</span>}
                   </Link>
                 )}
+                {canEditSongs && <ImportSongsLink />}
                 {canEditSongs && <AddSongLink>{m.songs.page.addSong}</AddSongLink>}
               </>
             }
