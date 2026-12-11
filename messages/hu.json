@@ -9617,5 +9617,43 @@
       "navLink": "Naptár-előfizetés",
       "failed": "A művelet nem sikerült. Próbáld újra később."
     }
+  },
+  "offlinePlans": {
+    "control": {
+      "title": "Offline mentés",
+      "lead": "Mentsd el a tervet a csatolt fájlokkal együtt erre az eszközre, hogy internet nélkül is megnyithasd.",
+      "saved": "Mentve: {size}, {when}.",
+      "outdated": "A terv azóta módosult. Frissítsd a mentett példányt.",
+      "save": "Offline mentés",
+      "refresh": "Mentett példány frissítése",
+      "open": "Megnyitás offline nézetben",
+      "remove": "Mentett példány törlése",
+      "busy": "Mentés folyamatban ({done}/{total})…",
+      "errorTitle": "A mentés nem sikerült",
+      "errorBody": "Ellenőrizd a kapcsolatot, és próbáld újra. A korábban mentett példány megmaradt.",
+      "failedFilesTitle": "Néhány fájl nem került mentésre",
+      "failedFiles": "Ezeket nem sikerült letölteni: {files}.",
+      "warnTitle": "Kevés a hely az eszközön",
+      "warnBody": "A mentett tervek már {size} helyet foglalnak. Töröld a már nem szükséges példányokat, hogy ne fogyjon el a tárhely."
+    },
+    "view": {
+      "title": "Offline terv",
+      "leader": "Vezető: {name}",
+      "items": "Rend",
+      "files": "Csatolt fájlok"
+    },
+    "banner": {
+      "offline": "Nincs kapcsolat, a mentett példányt látod (mentve: {when}).",
+      "offlineNoMeta": "Nincs kapcsolat, a mentett példányt látod.",
+      "reconnected": "Kapcsolat helyreállt",
+      "unchanged": "A terv nem változott a mentés óta.",
+      "changed": "A terv módosult a mentés óta",
+      "added": "Új elem: {title}",
+      "removed": "Törölt elem: {title}",
+      "moved": "Áthelyezett elem: {title}",
+      "keyChanged": "Másik hangnem: {title}",
+      "renamed": "Új cím: {title}",
+      "refresh": "Frissítés"
+    }
   }
 }
