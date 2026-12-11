@@ -561,8 +561,8 @@ export function dbServicePlans(base: DbAdapterBase): ServicePlanRepo {
             .update(assignments)
             .set({
               occurrenceId: targetId,
-              startsAt: new Date(Date.parse(isoInstant(row.startsAt)) + shift),
-              endsAt: new Date(Date.parse(isoInstant(row.endsAt)) + shift),
+              startsAt: new Date(Date.parse(isoInstant(row.startsAt)) + shift).toISOString(),
+              endsAt: new Date(Date.parse(isoInstant(row.endsAt)) + shift).toISOString(),
             })
             .where(and(eq(assignments.tenantId, tenantId), eq(assignments.id, row.id)))
             .returning();

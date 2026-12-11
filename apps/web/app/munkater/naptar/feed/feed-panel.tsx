@@ -55,13 +55,14 @@ export function FeedPanel({
         </Alert>
       ) : null}
       {link ? (
-        <div className="flex flex-col gap-1">
-          <label htmlFor="feed-link" className="font-semibold">
-            {t("linkLabel")}
-          </label>
-          <Input id="feed-link" readOnly value={link} onFocus={(e) => e.target.select()} />
-          <p className="m-0 text-fs-3 text-muted">{t("linkHelp")}</p>
-        </div>
+        <Input
+          id="feed-link"
+          label={t("linkLabel")}
+          help={t("linkHelp")}
+          readOnly
+          value={link}
+          onFocus={(e) => e.target.select()}
+        />
       ) : on ? (
         <p className="m-0 text-muted">{t("linkHidden")}</p>
       ) : null}
