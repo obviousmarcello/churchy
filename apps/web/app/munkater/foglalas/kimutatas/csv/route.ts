@@ -35,7 +35,7 @@ export async function GET(request: Request) {
           to: t("toTime"),
           room: t("room"),
           team: t("team"),
-          title: t("title"),
+          title: t("titleColumn"),
           attendees: t("attendees"),
           noTeam: t("noTeam"),
         })

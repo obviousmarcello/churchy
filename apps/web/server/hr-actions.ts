@@ -19,6 +19,7 @@ import { activeGrantFor, logConfidentialRead } from "@/server/hr-audit";
 import { getRequestNow } from "@/server/clock";
 import { ANONYMOUS_CODE_COOKIE, packCredentials } from "@/server/hr-anonymous";
 import { accessOf, chainOf, getHrEnv, ticketResource } from "@/server/hr";
+import { notifyHrTicketChanged, notifyHrTicketCreated } from "@/server/hr-notify";
 import { moduleOnFor, tenantIfModule } from "@/server/modules";
 import { withPolicy, type PolicyScope } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
@@ -34,6 +35,23 @@ import { getRequestContext } from "@/server/session";
 
 type Outcome = "ok" | "invalid" | "conflict";
 const CONCEAL = { conceal: true } as const;
+
+/**
+ * Sends the ticket emails (reference and link only, D-71 AC4) after the change was saved. A
+ * failing notification never undoes or blocks the change; nothing about the ticket is logged.
+ */
+async function tell(
+  scope: PolicyScope,
+  run: (deps: { repos: Awaited<ReturnType<typeof getRequestRepositories>>; tenantId: string; now: Date }) => Promise<void>,
+): Promise<void> {
+  const tenantId = scope.ctx.tenantId;
+  if (tenantId === undefined) return;
+  try {
+    await run({ repos: await getRequestRepositories(), tenantId, now: await getRequestNow() });
+  } catch {
+    console.error("[hr] A ticket notification could not be sent.");
+  }
+}
 
 /** A confidential category is out of reach while the *Bizalmas ügyek* module is off. */
 const unreachable = async (category: { confidential: boolean }): Promise<boolean> =>
@@ -195,6 +213,7 @@ export const submitTicket = withPolicy(
         status: "requested",
       });
     }
+    await tell(scope, (deps) => notifyHrTicketCreated(deps, created.id));
     if (anonymous) {
       // The one-time code is shown once, on the next screen, through a short-lived cookie that
       // only the server reads: it never appears in a URL, a log or the browser history.
@@ -226,6 +245,7 @@ async function move(
   if (!canTransition(ticket.status, to)) return "conflict";
   const repos = await getRequestRepositories();
   await repos.hr.updateTicket(scope.ctx, ticket.id, { status: to, ...extra });
+  await tell(scope, (deps) => notifyHrTicketChanged(deps, ticket.id));
   return "ok";
 }
 
@@ -312,6 +332,7 @@ async function decide(
     if (absence) await repos.absences.setStatus(scope.ctx, absence.id, "approved");
   } else if (after.state === "waiting") {
     await repos.hr.updateTicket(scope.ctx, id, { currentStep: after.step.index });
+    await tell(scope, (deps) => notifyHrTicketChanged(deps, id));
   }
   return "ok";
 }
@@ -418,6 +439,11 @@ export const replyTicket = withPolicy(
       attachmentMediaIds = docs.items.slice(0, 1).map((m) => m.id);
     }
     await repos.hr.addMessage(scope.ctx, id, { body, internal, attachmentMediaIds });
+    await tell(scope, (deps) =>
+      notifyHrTicketChanged(deps, id, {
+        reply: { internal, authorPersonId: scope.ctx.actor.personId },
+      }),
+    );
     // Same path as the open page: without this the client keeps the stale thread until a reload.
     revalidatePath(`/munkater/hr/${id}`);
     redirect(`/munkater/hr/${id}#uzenetek`);

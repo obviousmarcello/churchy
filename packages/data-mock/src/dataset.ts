@@ -22,6 +22,9 @@ import type {
   BoardPost,
   BoardReceipt,
   JobMarker,
+  EventFeed,
+  EventInvitation,
+  EventReminderRow,
   BookingConflict,
   BookingSeries,
   Calendar,
@@ -151,6 +154,11 @@ export interface MockDataset {
   boardReceipts: BoardReceipt[];
   // Background-job idempotency markers
   jobMarkers: JobMarker[];
+  // Event invitations, reminders and personal iCal feeds (D-59)
+  eventInvitations: EventInvitation[];
+  eventReminders: EventReminderRow[];
+  /** Only the SHA-256 of the feed token is kept. */
+  eventFeeds: (EventFeed & { tokenHash: string })[];
 }
 
 export type MockCollection = keyof MockDataset;
@@ -222,5 +230,8 @@ export function emptyDataset(): MockDataset {
     boardPosts: [],
     boardReceipts: [],
     jobMarkers: [],
+    eventInvitations: [],
+    eventReminders: [],
+    eventFeeds: [],
   };
 }

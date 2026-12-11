@@ -290,10 +290,17 @@
       "breakpoints": true
     },
     {
-      "idx": 42,
+      "idx": 41,
       "version": "7",
       "when": 1796900000030,
-      "tag": "0042_song_usages",
+      "tag": "0041_song_usages",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796900000044,
+      "tag": "0042_event_invites",
       "breakpoints": true
     }
   ]

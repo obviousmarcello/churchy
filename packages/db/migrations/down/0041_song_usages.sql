@@ -1,4 +1,4 @@
--- Down of 0042_song_usages: drops the song usages table.
+-- Down of 0041_song_usages: drops the song usages table.
 DROP POLICY IF EXISTS "tenant_isolation" ON "song_usages";
 --> statement-breakpoint
 REVOKE ALL ON TABLE "song_usages" FROM churchy_app;

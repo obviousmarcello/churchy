@@ -17,7 +17,7 @@ type AnySchema = { safeParse: (v: unknown) => { success: boolean; error?: { issu
 
 /** One contract schema per collection of the dataset (songHymnalRefs are embedded in songs). */
 const SCHEMAS: Record<
-  Exclude<keyof MockDataset, "songHymnalRefs" | "hrAnonymousCodes">,
+  Exclude<keyof MockDataset, "songHymnalRefs" | "hrAnonymousCodes" | "eventFeeds">,
   AnySchema
 > = {
   tenants: C.TenantSchema,
@@ -81,6 +81,8 @@ const SCHEMAS: Record<
   boardPosts: C.BoardPostSchema,
   boardReceipts: C.BoardReceiptSchema,
   jobMarkers: C.JobMarkerSchema,
+  eventInvitations: C.EventInvitationSchema,
+  eventReminders: C.EventReminderRowSchema,
 };
 
 /** Friday, 13 November 2026, 10:00 Budapest. */
@@ -113,7 +115,7 @@ describe("demo dataset — contract validity (AC2)", () => {
 
   it("covers every collection of MockDataset", () => {
     const keys = Object.keys(emptyDataset()).filter(
-      (k) => k !== "songHymnalRefs" && k !== "hrAnonymousCodes",
+      (k) => k !== "songHymnalRefs" && k !== "hrAnonymousCodes" && k !== "eventFeeds",
     );
     expect(Object.keys(SCHEMAS).sort()).toEqual(keys.sort());
   });

@@ -13,6 +13,10 @@ export const EMAIL_TEMPLATE_KEYS = [
   "hr.ticketCreated",
   "hr.ticketReceived",
   "hr.ticketUpdated",
+  "hr.slaReminder",
+  "hr.slaOverdue",
+  "event.invitation",
+  "event.reminder",
   "assignment.requested",
   "assignment.swapRequested",
   "assignment.swapAccepted",
@@ -52,6 +56,8 @@ export const REFERENCE_ONLY_TEMPLATES = [
   "hr.ticketCreated",
   "hr.ticketReceived",
   "hr.ticketUpdated",
+  "hr.slaReminder",
+  "hr.slaOverdue",
 ] as const satisfies readonly EmailTemplateKey[];
 
 /** Translator scoped to the `email` namespace: `t("request.confirmation.subject", { reference })`. */

@@ -2,7 +2,7 @@
 -- distinct song of the plan, dated by the service) and read by the usage reports (D-70). The table,
 -- constraints and indexes are `drizzle-kit generate`; hand-written after them (SDD §4.2): tenant
 -- table, RLS forced, canonical `tenant_isolation` policy and DML grant for churchy_app.
--- down: migrations/down/0042_song_usages.sql.
+-- down: migrations/down/0041_song_usages.sql.
 CREATE TABLE "song_usages" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" uuid NOT NULL,

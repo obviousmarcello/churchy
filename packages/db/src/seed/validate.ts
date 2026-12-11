@@ -79,7 +79,7 @@ type Parser = {
 
 /** One contract schema per dataset collection (compile error if a collection is added). */
 export const COLLECTION_SCHEMAS: {
-  [K in Exclude<keyof MockDataset, "hrAnonymousCodes" | "jobMarkers">]: Parser;
+  [K in Exclude<keyof MockDataset, "hrAnonymousCodes" | "jobMarkers" | "eventFeeds" | "eventInvitations" | "eventReminders">]: Parser;
 } = {
   tenants: TenantSchema,
   domains: DomainSchema,
