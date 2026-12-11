@@ -20,11 +20,7 @@ import { getWorkspaceEnv } from "@/server/workspace";
 import { isWorkspaceModuleOn } from "@/server/workspace-nav";
 import { planAssignments, planViewResources, planWhen } from "@/server/worship";
 import { planApproverRecipients } from "@/server/worship/plan-approvers";
-import {
-  notifyMentions,
-  notifyPlanApproved,
-  notifyPlanReview,
-} from "@/server/worship/plan-notify";
+import { notifyMentions, notifyPlanApproved, notifyPlanReview } from "@/server/worship/plan-notify";
 
 /**
  * Mutations of the worship screens (D-64, D-66 … D-68). Each one goes through `withPolicy()`:

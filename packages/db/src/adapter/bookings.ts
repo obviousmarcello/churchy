@@ -529,7 +529,10 @@ export function dbBookings(base: DbAdapterBase): BookingRepo {
             .select({ id: serviceOccurrences.id })
             .from(serviceOccurrences)
             .where(
-              and(eq(serviceOccurrences.tenantId, tenantId), eq(serviceOccurrences.id, occurrenceId)),
+              and(
+                eq(serviceOccurrences.tenantId, tenantId),
+                eq(serviceOccurrences.id, occurrenceId),
+              ),
             ),
           "ServiceOccurrence",
           input.serviceOccurrenceId,

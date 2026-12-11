@@ -20,8 +20,23 @@ import {
   type InvitationResponse,
 } from "@churchy/contracts";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { eventFeeds, eventInvitations, eventReminders, events, people, teamMembers, teams } from "../schema";
-import { asUuid, expectRow, isoInstant, isoInstantOrNull, requireUuid, type DbAdapterBase } from "./base";
+import {
+  eventFeeds,
+  eventInvitations,
+  eventReminders,
+  events,
+  people,
+  teamMembers,
+  teams,
+} from "../schema";
+import {
+  asUuid,
+  expectRow,
+  isoInstant,
+  isoInstantOrNull,
+  requireUuid,
+  type DbAdapterBase,
+} from "./base";
 
 export type EventInviteMethods = Pick<
   EventRepo,
@@ -60,7 +75,8 @@ const toFeed = (row: FeedRow): EventFeed => ({
   rotatedAt: isoInstantOrNull(row.rotatedAt),
 });
 
-const sha256Hex = (value: string): string => createHash("sha256").update(value, "utf8").digest("hex");
+const sha256Hex = (value: string): string =>
+  createHash("sha256").update(value, "utf8").digest("hex");
 
 export function dbEventInvites(base: DbAdapterBase): EventInviteMethods {
   const actorPerson = (ctx: Parameters<EventRepo["getFeed"]>[0]): string => {

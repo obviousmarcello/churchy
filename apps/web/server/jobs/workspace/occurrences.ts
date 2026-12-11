@@ -42,11 +42,16 @@ const sameKey = (o: ServiceOccurrence, s: Service) =>
 
 type Resolved = { live: Service[]; cancelled: Service[] };
 
-async function resolveWindow(job: JobContext): Promise<{ today: string; to: string; services: Resolved }> {
+async function resolveWindow(
+  job: JobContext,
+): Promise<{ today: string; to: string; services: Resolved }> {
   const { ctx, repos, now } = job;
   const today = todayInBudapest(now);
   const to = addDays(today, MATERIALIZE_WEEKS * 7);
-  const [locations, data] = await Promise.all([repos.locations.list(ctx), repos.schedule.getScheduleData(ctx)]);
+  const [locations, data] = await Promise.all([
+    repos.locations.list(ctx),
+    repos.schedule.getScheduleData(ctx),
+  ]);
   const all = resolve(scheduleInput({ locations, data }), today, to, { includeCancelled: true });
   return {
     today,
@@ -86,9 +91,7 @@ export async function materializeOccurrences(job: JobContext): Promise<JobResult
   return { done, failed };
 }
 
-type Change =
-  | { status: "cancelled"; target: null }
-  | { status: "moved"; target: Service };
+type Change = { status: "cancelled"; target: null } | { status: "moved"; target: Service };
 
 /** What happened to a scheduled occurrence that no live service matches any more. */
 function changeOf(o: ServiceOccurrence, services: Resolved): Change {

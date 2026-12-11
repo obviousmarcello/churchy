@@ -47,7 +47,8 @@ export const GET = withPolicyRoute(
     const repos = await getRequestRepositories();
     const attachment = await repos.attachments.get(scope.ctx, id);
     const notFound = () => new Response(null, { status: 404, headers: HEADERS });
-    if (attachment === null || attachment.disabled || attachment.mediaId === null) return notFound();
+    if (attachment === null || attachment.disabled || attachment.mediaId === null)
+      return notFound();
     // a taken-down hash is never served, even if a row slipped past `disabled`
     if (
       attachment.contentHash !== null &&
@@ -64,7 +65,10 @@ export const GET = withPolicyRoute(
       url = await getAttachmentStorage(scope.ctx.actor.userId).signedUrl(
         scope.resource.tenantId,
         media.storageKey,
-        { expiresIn: ATTACHMENT_URL_SECONDS, ...(download ? { downloadName: media.filename } : {}) },
+        {
+          expiresIn: ATTACHMENT_URL_SECONDS,
+          ...(download ? { downloadName: media.filename } : {}),
+        },
       );
     } catch (error) {
       if (error instanceof StorageNotConfiguredError) {

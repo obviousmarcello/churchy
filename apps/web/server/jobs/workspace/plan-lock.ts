@@ -86,7 +86,8 @@ export async function sendPlanChangeSummaries(job: JobContext): Promise<JobResul
   const { ctx, repos, now } = job;
   const today = todayInBudapest(now);
   const approved = (await repos.servicePlans.list(ctx, { status: "approved" })).filter(
-    (p: ServicePlan) => p.approvedSnapshot !== null && now.getTime() - Date.parse(p.updatedAt) >= QUIET_MS,
+    (p: ServicePlan) =>
+      p.approvedSnapshot !== null && now.getTime() - Date.parse(p.updatedAt) >= QUIET_MS,
   );
   let done = 0;
   let failed = 0;

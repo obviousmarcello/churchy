@@ -42,7 +42,10 @@ export async function GET(request: Request, ctx: { params: Promise<{ file: strin
       labels: { calendarName: t("calendarName", { church: tenant?.name ?? "" }), busy: t("busy") },
     });
   } catch (error) {
-    console.error("[ical] Failed to build a calendar feed:", error instanceof Error ? error.name : "error");
+    console.error(
+      "[ical] Failed to build a calendar feed:",
+      error instanceof Error ? error.name : "error",
+    );
     // The calendar app tries again later and keeps the events it has.
     return new Response(null, { status: 503 });
   }

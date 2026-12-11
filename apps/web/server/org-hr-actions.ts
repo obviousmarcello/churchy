@@ -35,7 +35,11 @@ async function tell(
 ): Promise<void> {
   try {
     await notifyHrTicketChanged(
-      { repos: await getRequestRepositories(), tenantId: ticket.tenantId, now: await getRequestNow() },
+      {
+        repos: await getRequestRepositories(),
+        tenantId: ticket.tenantId,
+        now: await getRequestNow(),
+      },
       ticket.id,
       options,
     );

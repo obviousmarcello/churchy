@@ -269,7 +269,10 @@ export interface EventRepo {
    * at once) and returns the new plaintext token exactly once. `hideDetails` is kept when omitted
    * (default false for a new feed). VALIDATION for an actor without a person record.
    */
-  rotateFeed(ctx: Ctx, options?: { hideDetails?: boolean }): Promise<{ feed: EventFeed; token: string }>;
+  rotateFeed(
+    ctx: Ctx,
+    options?: { hideDetails?: boolean },
+  ): Promise<{ feed: EventFeed; token: string }>;
   /** Tenant ctx: changes the options of the actor's feed without touching the token. NOT_FOUND without a feed. */
   updateFeed(ctx: Ctx, options: { hideDetails: boolean }): Promise<EventFeed>;
   /** Tenant ctx: turns the actor's feed off (the link stops working). */

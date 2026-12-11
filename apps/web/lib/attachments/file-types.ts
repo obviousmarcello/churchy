@@ -76,13 +76,19 @@ function contentMatches(ext: AttachmentExtension, bytes: Uint8Array): boolean {
     case "gif":
       return startsWith(bytes, 0x47, 0x49, 0x46, 0x38);
     case "webp":
-      return startsWith(bytes, 0x52, 0x49, 0x46, 0x46) && startsWith(bytes.subarray(8), 0x57, 0x45, 0x42, 0x50);
+      return (
+        startsWith(bytes, 0x52, 0x49, 0x46, 0x46) &&
+        startsWith(bytes.subarray(8), 0x57, 0x45, 0x42, 0x50)
+      );
     case "ogg":
       return startsWith(bytes, 0x4f, 0x67, 0x67, 0x53);
     case "wav":
       return startsWith(bytes, 0x52, 0x49, 0x46, 0x46);
     case "mp3":
-      return startsWith(bytes, 0x49, 0x44, 0x33) || (bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0);
+      return (
+        startsWith(bytes, 0x49, 0x44, 0x33) ||
+        (bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0)
+      );
     case "m4a":
       return startsWith(bytes.subarray(4), 0x66, 0x74, 0x79, 0x70);
     case "mxl":

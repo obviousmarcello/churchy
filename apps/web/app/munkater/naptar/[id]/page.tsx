@@ -154,7 +154,10 @@ async function loadGuestList(
     repos.events.listReminders(ctx, eventId),
   ]);
   const nameOf = new Map(
-    people.map((p) => [p.id, formatPersonName({ familyName: p.familyName, givenName: p.givenName })]),
+    people.map((p) => [
+      p.id,
+      formatPersonName({ familyName: p.familyName, givenName: p.givenName }),
+    ]),
   );
   const teamName = new Map(teams.map((tm) => [tm.id, tm.name]));
   const invitees: InviteeRow[] = invitations.map((i) => ({

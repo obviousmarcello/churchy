@@ -82,7 +82,9 @@ export default async function HymnBoardPage({
               ) : (
                 <span className="text-muted">{t("noNumber")}</span>
               )}
-              {e.verses ? <span className="text-fs-5">{t("verses", { verses: e.verses })}</span> : null}
+              {e.verses ? (
+                <span className="text-fs-5">{t("verses", { verses: e.verses })}</span>
+              ) : null}
             </li>
           ))}
         </ol>

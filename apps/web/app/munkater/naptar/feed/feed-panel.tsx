@@ -29,10 +29,7 @@ export function FeedPanel({
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
 
-  const run = (
-    action: () => Promise<{ ok: boolean; value?: FeedOutcome }>,
-    keepLink = false,
-  ) =>
+  const run = (action: () => Promise<{ ok: boolean; value?: FeedOutcome }>, keepLink = false) =>
     start(async () => {
       setFailed(false);
       const result = await action();

@@ -128,9 +128,7 @@ export default async function PlanSheetPage({ params }: { params: Promise<{ id: 
             ))}
           </tbody>
         </table>
-        <p className="m-0 font-semibold">
-          {t("total", { minutes: minutes(sheet.totalSeconds) })}
-        </p>
+        <p className="m-0 font-semibold">{t("total", { minutes: minutes(sheet.totalSeconds) })}</p>
       </section>
 
       {sheet.team.length > 0 ? (

@@ -48,7 +48,9 @@ export const deleteAttachmentVersion = withPolicy(
           ? attachment.ownerId === planId
           : plan.items.some((i) => i.id === attachment.ownerId);
       if (!belongs) return "notFound";
-      const media = attachment.mediaId ? await repos.media.get(scope.ctx, attachment.mediaId) : null;
+      const media = attachment.mediaId
+        ? await repos.media.get(scope.ctx, attachment.mediaId)
+        : null;
       await repos.attachments.delete(scope.ctx, attachmentId);
       if (media !== null) {
         await repos.media.delete(scope.ctx, media.id);

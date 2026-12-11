@@ -51,7 +51,10 @@ export function OfflinePlanBanner({ planId, dataPath }: { planId: string; dataPa
 
   const check = useCallback(async () => {
     try {
-      const [saved, savedMeta] = await Promise.all([getSavedPlanData(planId), getOfflinePlan(planId)]);
+      const [saved, savedMeta] = await Promise.all([
+        getSavedPlanData(planId),
+        getOfflinePlan(planId),
+      ]);
       setMeta(savedMeta);
       const response = await fetch(dataPath, { cache: "no-store", credentials: "same-origin" });
       if (!response.ok || saved === null) return;
@@ -139,7 +142,12 @@ export function OfflinePlanBanner({ planId, dataPath }: { planId: string; dataPa
                     ))}
                   </ul>
                 ) : null}
-                <Button type="button" onClick={refresh} disabled={refreshing} className="self-start">
+                <Button
+                  type="button"
+                  onClick={refresh}
+                  disabled={refreshing}
+                  className="self-start"
+                >
                   {t("refresh")}
                 </Button>
               </>

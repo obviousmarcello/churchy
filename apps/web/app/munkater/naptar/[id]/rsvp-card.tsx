@@ -10,13 +10,7 @@ import { respondToInvitation } from "@/server/event-invitation-actions";
 const ANSWERS = ["yes", "maybe", "no"] as const;
 
 /** The invited person's answer buttons (D-59 AC1): the email's link opens this page. */
-export function RsvpCard({
-  eventId,
-  response,
-}: {
-  eventId: string;
-  response: InvitationResponse;
-}) {
+export function RsvpCard({ eventId, response }: { eventId: string; response: InvitationResponse }) {
   const t = useT("munkater.eventInvites.rsvp");
   const answers = useT("munkater.eventInvites.panel.responses");
   const router = useRouter();
@@ -63,7 +57,11 @@ export function RsvpCard({
       <p className="m-0 text-fs-3" role="status">
         {current === "pending" ? t("pending") : t("current", { answer: answers(current) })}
       </p>
-      {failed ? <Alert tone="danger" role="alert">{t("failed")}</Alert> : null}
+      {failed ? (
+        <Alert tone="danger" role="alert">
+          {t("failed")}
+        </Alert>
+      ) : null}
     </section>
   );
 }

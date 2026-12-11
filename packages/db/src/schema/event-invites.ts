@@ -56,10 +56,7 @@ export const eventReminders = pgTable(
   (t) => [
     primaryKey({ columns: [t.tenantId, t.eventId, t.offsetMinutes] }),
     index("event_reminders_tenant_id_idx").on(t.tenantId),
-    check(
-      "event_reminders_offset_minutes_check",
-      sql`${t.offsetMinutes} between 5 and 43200`,
-    ),
+    check("event_reminders_offset_minutes_check", sql`${t.offsetMinutes} between 5 and 43200`),
     sameTenantFk("event_reminders_event_id_fkey", t.tenantId, t.eventId, events, "cascade"),
   ],
 ).enableRLS();

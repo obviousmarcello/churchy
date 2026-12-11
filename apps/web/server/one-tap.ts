@@ -36,7 +36,8 @@ export type OneTapPreview = {
 };
 
 export type OneTapInspection = OneTapPreview | { status: OneTapProblem };
-export type OneTapAnswer = { status: "done"; action: OneTapAction } | { status: OneTapProblem | "failed" };
+export type OneTapAnswer =
+  { status: "done"; action: OneTapAction } | { status: OneTapProblem | "failed" };
 
 /** Tenant context acting as the assigned person (a person without a login acts as the system user). */
 async function personCtx(

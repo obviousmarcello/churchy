@@ -139,9 +139,7 @@ function GroupBlock({
           );
         })}
       </ul>
-      {mayUpload ? (
-        <UploadForm planId={planId} itemId={group.itemId} knownLabels={labels} />
-      ) : null}
+      {mayUpload ? <UploadForm planId={planId} itemId={group.itemId} knownLabels={labels} /> : null}
     </section>
   );
 }
@@ -182,7 +180,11 @@ function VersionRow({
     });
 
   return (
-    <div className="flex flex-col gap-2" data-testid="attachment-version" data-version={row.version}>
+    <div
+      className="flex flex-col gap-2"
+      data-testid="attachment-version"
+      data-version={row.version}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{row.label}</span>
         {row.part ? <Badge>{row.part}</Badge> : null}
@@ -220,7 +222,12 @@ function VersionRow({
             </a>
           </>
         ) : (
-          <a className="underline" href={row.url ?? undefined} target="_blank" rel="noopener noreferrer nofollow">
+          <a
+            className="underline"
+            href={row.url ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
             {t("openLink")}
           </a>
         )}
@@ -267,7 +274,11 @@ function VersionRow({
           </Button>
         </div>
       ) : null}
-      {failed ? <Alert tone="danger" title={t("failedTitle")}><p>{t("failedBody")}</p></Alert> : null}
+      {failed ? (
+        <Alert tone="danger" title={t("failedTitle")}>
+          <p>{t("failedBody")}</p>
+        </Alert>
+      ) : null}
       {showPreview && preview !== null ? (
         <Preview kind={preview} url={fileUrl(planId, row.id)} label={row.label} />
       ) : null}
@@ -310,7 +321,13 @@ function Preview({
   if (kind === "audio") {
     // the browser seeks with range requests against the signed URL
     return (
-      <audio controls preload="none" src={url} className="w-full" data-testid="attachment-preview-audio">
+      <audio
+        controls
+        preload="none"
+        src={url}
+        className="w-full"
+        data-testid="attachment-preview-audio"
+      >
         {t("audioFallback")}
       </audio>
     );
@@ -387,8 +404,20 @@ function UploadForm({
         setDone(true);
         router.refresh();
       } else {
-        const known = ["rights", "type", "tooLarge", "blocked", "locked", "notFound", "unavailable"];
-        setError(t(`errors.${known.includes(body?.status ?? "") ? body?.status : "invalid"}` as "errors.invalid"));
+        const known = [
+          "rights",
+          "type",
+          "tooLarge",
+          "blocked",
+          "locked",
+          "notFound",
+          "unavailable",
+        ];
+        setError(
+          t(
+            `errors.${known.includes(body?.status ?? "") ? body?.status : "invalid"}` as "errors.invalid",
+          ),
+        );
       }
     } catch {
       setError(t("errors.invalid"));
@@ -419,8 +448,21 @@ function UploadForm({
         ))}
       </datalist>
       <Input label={t("part")} name="part" maxLength={60} optionalLabel={t("optional")} />
-      <Input label={t("file")} help={t("fileHelp")} name="file" type="file" accept={ATTACHMENT_ACCEPT} optionalLabel={t("optional")} />
-      <Input label={t("url")} help={t("urlHelp")} name="url" type="url" optionalLabel={t("optional")} />
+      <Input
+        label={t("file")}
+        help={t("fileHelp")}
+        name="file"
+        type="file"
+        accept={ATTACHMENT_ACCEPT}
+        optionalLabel={t("optional")}
+      />
+      <Input
+        label={t("url")}
+        help={t("urlHelp")}
+        name="url"
+        type="url"
+        optionalLabel={t("optional")}
+      />
       <Checkbox
         name="rights"
         label={t("rights")}

@@ -58,9 +58,7 @@ export async function buildEventFeed(input: {
     const seriesId = e.parentEventId ?? e.id;
     if (declined.has(seriesId)) return false;
     if (e.isPrivate && e.createdBy !== member.userId) return false;
-    return (
-      eventVisibleTo(member.actor, e, calendarById.get(e.calendarId)) || invited.has(seriesId)
-    );
+    return eventVisibleTo(member.actor, e, calendarById.get(e.calendarId)) || invited.has(seriesId);
   });
 
   const locationById = new Map(locations.map((l) => [l.id, l]));

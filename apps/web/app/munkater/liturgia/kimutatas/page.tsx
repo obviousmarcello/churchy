@@ -68,7 +68,9 @@ export default async function SongUsageReportPage({
         {t("back")}
       </ButtonLink>
       <header>
-        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{t("heading")}</h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+          {t("heading")}
+        </h1>
         <p className="mt-1 text-fs-4 text-muted">{t("lead")}</p>
       </header>
 
@@ -130,18 +132,32 @@ export default async function SongUsageReportPage({
               <table className="w-full border-collapse text-fs-3" aria-label={t("summaryLabel")}>
                 <thead>
                   <tr className="border-b border-border-strong">
-                    <th scope="col" className={cell}>{t("title")}</th>
-                    <th scope="col" className={cell}>{t("hymnalRefs")}</th>
-                    <th scope="col" className={cell}>{t("authors")}</th>
-                    <th scope="col" className={cell}>{t("rightsStatus")}</th>
-                    <th scope="col" className={cell}>{t("count")}</th>
-                    <th scope="col" className={cell}>{t("lastUsed")}</th>
+                    <th scope="col" className={cell}>
+                      {t("title")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("hymnalRefs")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("authors")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("rightsStatus")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("count")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("lastUsed")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody data-testid="song-usage-rows">
                   {rows.map((r) => (
                     <tr key={r.songId} className="border-b border-hairline">
-                      <th scope="row" className={`${cell} font-semibold`}>{r.title}</th>
+                      <th scope="row" className={`${cell} font-semibold`}>
+                        {r.title}
+                      </th>
                       <td className={cell}>{r.hymnalRefs}</td>
                       <td className={cell}>{r.authors ?? ""}</td>
                       <td className={cell}>{r.rightsStatus}</td>
@@ -154,8 +170,13 @@ export default async function SongUsageReportPage({
                 </tbody>
                 <tfoot>
                   <tr>
-                    <th scope="row" colSpan={4} className={cell}>{t("total")}</th>
-                    <td className={`${cell} font-semibold tabular-nums`} data-testid="song-usage-total">
+                    <th scope="row" colSpan={4} className={cell}>
+                      {t("total")}
+                    </th>
+                    <td
+                      className={`${cell} font-semibold tabular-nums`}
+                      data-testid="song-usage-total"
+                    >
                       {totalUsages(rows)}
                     </td>
                     <td />
@@ -173,10 +194,18 @@ export default async function SongUsageReportPage({
               <table className="w-full border-collapse text-fs-3" aria-label={t("detailLabel")}>
                 <thead>
                   <tr className="border-b border-border-strong">
-                    <th scope="col" className={cell}>{t("date")}</th>
-                    <th scope="col" className={cell}>{t("title")}</th>
-                    <th scope="col" className={cell}>{t("plan")}</th>
-                    <th scope="col" className={cell}>{t("location")}</th>
+                    <th scope="col" className={cell}>
+                      {t("date")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("title")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("plan")}
+                    </th>
+                    <th scope="col" className={cell}>
+                      {t("location")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

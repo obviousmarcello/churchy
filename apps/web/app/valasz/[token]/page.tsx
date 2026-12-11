@@ -67,7 +67,10 @@ export default async function OneTapPage({ params }: { params: Promise<{ token: 
                   {ready.action === "accept" ? t("leadAccept") : t("leadDecline")}
                 </p>
               </header>
-              <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2" data-testid="one-tap-facts">
+              <dl
+                className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2"
+                data-testid="one-tap-facts"
+              >
                 <dt className="text-muted">{t("when")}</dt>
                 <dd className="m-0 font-semibold">
                   <FormattedDate value={ready.startsAt} />, <FormattedTime value={ready.startsAt} />

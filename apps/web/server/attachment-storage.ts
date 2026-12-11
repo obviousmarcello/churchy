@@ -79,7 +79,10 @@ function checkedKey(tenantId: string, key: string): string {
 }
 
 function seconds(options: SignedUrlOptions | undefined): number {
-  return Math.min(Math.max(1, options?.expiresIn ?? ATTACHMENT_URL_SECONDS), ATTACHMENT_URL_SECONDS);
+  return Math.min(
+    Math.max(1, options?.expiresIn ?? ATTACHMENT_URL_SECONDS),
+    ATTACHMENT_URL_SECONDS,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -106,8 +109,11 @@ export class SupabaseAttachmentStorage implements AttachmentStorage {
   ) {}
 
   private bucket(tenantId: string) {
-    const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key, SUPABASE_JWT_SECRET: secret } =
-      this.env;
+    const {
+      SUPABASE_URL: url,
+      SUPABASE_PUBLISHABLE_KEY: key,
+      SUPABASE_JWT_SECRET: secret,
+    } = this.env;
     if (!url || !key || !secret) throw new StorageNotConfiguredError();
     // A fresh short-lived token for every call; RLS of storage.objects (0043) scopes it to the tenant.
     const token = mintTenantToken({

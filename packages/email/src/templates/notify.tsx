@@ -9,13 +9,11 @@ import { numberOf, textOf } from "../params";
 export const NotifyDigest = defineTemplate("notify.digest", {
   values: (params) => ({ count: String(numberOf(params, "count") ?? 0) }),
   facts: (params, t) =>
-    (textOf(params, "kinds") ?? "")
-      .split(",")
-      .flatMap((part) => {
-        const [kind, n] = part.split(":");
-        const count = Number(n);
-        return kind && /^[A-Za-z]+$/.test(kind) && Number.isFinite(count)
-          ? [{ label: t(`notify.kinds.${kind}`), value: String(count) }]
-          : [];
-      }),
+    (textOf(params, "kinds") ?? "").split(",").flatMap((part) => {
+      const [kind, n] = part.split(":");
+      const count = Number(n);
+      return kind && /^[A-Za-z]+$/.test(kind) && Number.isFinite(count)
+        ? [{ label: t(`notify.kinds.${kind}`), value: String(count) }]
+        : [];
+    }),
 });

@@ -237,7 +237,11 @@ export function mockAttachments({ store }: RepoDeps): AttachmentRepo {
     async disableByHash(ctx, contentHash, reason = null) {
       const tenantId = writeTenant(ctx);
       if (contentHash.trim() === "") throw conflict("A content hash is required");
-      if (!d().attachmentTakedowns.some((x) => x.tenantId === tenantId && x.contentHash === contentHash)) {
+      if (
+        !d().attachmentTakedowns.some(
+          (x) => x.tenantId === tenantId && x.contentHash === contentHash,
+        )
+      ) {
         d().attachmentTakedowns.push({
           tenantId,
           contentHash,
@@ -484,7 +488,9 @@ export function mockServicePlans({ store }: RepoDeps): ServicePlanRepo {
             u.occurrenceDate <= to &&
             (filter.songId === undefined || u.songId === filter.songId),
         )
-        .sort((a, b) => a.occurrenceDate.localeCompare(b.occurrenceDate) || a.id.localeCompare(b.id));
+        .sort(
+          (a, b) => a.occurrenceDate.localeCompare(b.occurrenceDate) || a.id.localeCompare(b.id),
+        );
     },
     async listTemplates(ctx, serviceType) {
       const tenantId = staffTenant(ctx);

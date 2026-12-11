@@ -54,7 +54,8 @@ export function dbOutbox(base: DbAdapterBase): OutboxRepo {
     },
     list(ctx, options = {}) {
       return staffRead(base, ctx, [], async (tx, tenantId) => {
-        const limit = options.limit === undefined ? undefined : Math.max(0, Math.floor(options.limit));
+        const limit =
+          options.limit === undefined ? undefined : Math.max(0, Math.floor(options.limit));
         if (limit === 0) return [];
         const query = tx
           .select()

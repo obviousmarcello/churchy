@@ -277,7 +277,9 @@ export function DemoControls({ variant, persona, context, labels }: DemoControls
                 {labels.runJobsDone}
               </span>
             )}
-            {jobs.status === "failed" && <span className="text-danger">{labels.runJobsFailed}</span>}
+            {jobs.status === "failed" && (
+              <span className="text-danger">{labels.runJobsFailed}</span>
+            )}
           </p>
         </form>
       </div>

@@ -33,7 +33,10 @@ export function usageRows(bookings: readonly Booking[], query: UsageQuery): Usag
   const from = Date.parse(localToInstant(query.from, "00:00"));
   const to = Date.parse(localToInstant(query.to, "23:59")) + 60_000;
   const rooms = query.roomIds === undefined ? null : new Set(query.roomIds);
-  const groups = new Map<string, { row: Omit<UsageRow, "bookings" | "hours">; n: number; ms: number }>();
+  const groups = new Map<
+    string,
+    { row: Omit<UsageRow, "bookings" | "hours">; n: number; ms: number }
+  >();
   for (const b of bookings) {
     if (b.status !== "approved") continue;
     if (b.source === "service" && query.includeService !== true) continue;
@@ -108,7 +111,13 @@ export function usageCsvRows(
       String(r.bookings),
       formatDecimal(r.hours, { fractionDigits: 2 }),
     ]),
-    [labels.total, "", "", String(totals.bookings), formatDecimal(totals.hours, { fractionDigits: 2 })],
+    [
+      labels.total,
+      "",
+      "",
+      String(totals.bookings),
+      formatDecimal(totals.hours, { fractionDigits: 2 }),
+    ],
   ];
 }
 

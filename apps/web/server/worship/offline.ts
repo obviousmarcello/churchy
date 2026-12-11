@@ -94,7 +94,9 @@ export async function buildOfflinePlanData(
       durationS: i.durationS,
       notes: i.notes,
       responsiblePersonId: i.responsiblePersonId,
-      attachmentIds: attachments.filter((a) => a.itemIds.includes(i.id)).map((a) => a.attachment.id),
+      attachmentIds: attachments
+        .filter((a) => a.itemIds.includes(i.id))
+        .map((a) => a.attachment.id),
     })),
   };
 }

@@ -27,9 +27,7 @@ export default async function EventFeedPage() {
         <ButtonLink href="/munkater/naptar" variant="outline" size="sm" className="self-start">
           {t("back")}
         </ButtonLink>
-        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">
-          {t("title")}
-        </h1>
+        <h1 className="m-0 text-[2rem] leading-tight font-bold tracking-[-0.02em]">{t("title")}</h1>
         <p className="m-0 text-muted">{t("lead")}</p>
       </header>
       <FeedPanel initiallyOn={feed !== null} initialHideDetails={feed?.hideDetails ?? false} />

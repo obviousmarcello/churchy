@@ -6,20 +6,9 @@ import {
   type SongInput,
 } from "@churchy/contracts";
 import { huZodErrorMap } from "@churchy/i18n";
-import {
-  COLUMN_HEADERS,
-  columnForHeader,
-  rightsStatusFromCell,
-  type SongColumn,
-} from "./columns";
+import { COLUMN_HEADERS, columnForHeader, rightsStatusFromCell, type SongColumn } from "./columns";
 import { decodeCsv, detectDelimiter, parseCsv, type CsvRecord } from "./csv";
-import {
-  findDuplicate,
-  indexExisting,
-  refKey,
-  sameSong,
-  type Comparable,
-} from "./duplicates";
+import { findDuplicate, indexExisting, refKey, sameSong, type Comparable } from "./duplicates";
 import { parseKeyCell } from "./key";
 import {
   MAX_IMPORT_ROWS,
@@ -203,7 +192,10 @@ function parseRow(record: CsvRecord, cx: RowContext): ParsedRow {
       ...(message ? { message } : {}),
     });
 
-  if (record.cells.length > cx.headerWidth && record.cells.slice(cx.headerWidth).some((c) => c.trim())) {
+  if (
+    record.cells.length > cx.headerWidth &&
+    record.cells.slice(cx.headerWidth).some((c) => c.trim())
+  ) {
     add("warning", null, "extraCells", { count: record.cells.length - cx.headerWidth });
   }
 

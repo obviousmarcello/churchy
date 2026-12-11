@@ -119,7 +119,9 @@ async function load(deps: HrNotifyDeps, ticketId: string) {
   const ctx = systemCtx(deps.tenantId);
   const ticket = await deps.repos.hr.getTicket(ctx, ticketId);
   if (ticket === null) return null;
-  const category = (await deps.repos.hr.listCategories(ctx)).find((c) => c.id === ticket.categoryId);
+  const category = (await deps.repos.hr.listCategories(ctx)).find(
+    (c) => c.id === ticket.categoryId,
+  );
   return category === undefined ? null : { ctx, ticket, category };
 }
 
@@ -181,8 +183,7 @@ export async function notifyHrTicketChanged(
 
   const toRequester =
     ticket.requesterPersonId !== null &&
-    (reply === undefined ||
-      (!reply.internal && reply.authorPersonId !== ticket.requesterPersonId));
+    (reply === undefined || (!reply.internal && reply.authorPersonId !== ticket.requesterPersonId));
   if (toRequester && ticket.requesterPersonId !== null) {
     await notify(job, {
       kind: "hrTicketUpdate",

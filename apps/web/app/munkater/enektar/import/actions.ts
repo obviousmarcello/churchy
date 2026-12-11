@@ -2,15 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
-import { MAX_IMPORT_BYTES, type Decision, type SongImportPreview } from "@/lib/worship/song-import/types";
+import {
+  MAX_IMPORT_BYTES,
+  type Decision,
+  type SongImportPreview,
+} from "@/lib/worship/song-import/types";
 import { musicTenant } from "@/server/music/policy";
 import { withPolicy } from "@/server/policy";
 import { getRequestRepositories } from "@/server/repositories";
-import {
-  previewSongImport,
-  runSongImport,
-  type SongImportSummary,
-} from "@/server/song-import";
+import { previewSongImport, runSongImport, type SongImportSummary } from "@/server/song-import";
 
 /**
  * Song CSV import (D-64 AC3). Both steps run `music.song.manage` through `withPolicy`: the
@@ -19,8 +19,7 @@ import {
  */
 
 export type PreviewState =
-  | { status: "ok"; preview: SongImportPreview }
-  | { status: "error"; error: "noFile" | "tooBig" };
+  { status: "ok"; preview: SongImportPreview } | { status: "error"; error: "noFile" | "tooBig" };
 
 export type ConfirmState =
   | { status: "ok"; summary: SongImportSummary }

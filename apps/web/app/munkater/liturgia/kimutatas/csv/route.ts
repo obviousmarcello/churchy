@@ -26,7 +26,10 @@ export async function GET(request: Request) {
   );
   if (range === null) return new Response(null, { status: 400 });
 
-  const [t, rightsLabel] = await Promise.all([getT("munkater.planReports.usage"), getRightsLabel()]);
+  const [t, rightsLabel] = await Promise.all([
+    getT("munkater.planReports.usage"),
+    getRightsLabel(),
+  ]);
   const data = await loadUsageData(env, range, rightsLabel);
   const facts = filterUsages(data.facts, {
     ...(params.get("enek") ? { songId: params.get("enek")! } : {}),

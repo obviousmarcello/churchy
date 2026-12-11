@@ -58,12 +58,7 @@ const revalidate = (eventId: string) => revalidatePath(`/munkater/naptar/${event
 export const inviteToEvent = withPolicy(
   "calendarEvent.create",
   manageResource,
-  async (
-    scope,
-    eventId: string,
-    personIds: string[],
-    teamIds: string[],
-  ): Promise<Outcome> => {
+  async (scope, eventId: string, personIds: string[], teamIds: string[]): Promise<Outcome> => {
     const repos = await getRequestRepositories();
     let created;
     try {
@@ -159,8 +154,7 @@ export const respondToInvitation = withPolicy(
 // ---------------------------------------------------------------------------------------------
 
 export type FeedOutcome =
-  | { status: "ok"; on: boolean; hideDetails: boolean; link: string | null }
-  | { status: "invalid" };
+  { status: "ok"; on: boolean; hideDetails: boolean; link: string | null } | { status: "invalid" };
 
 async function origin(): Promise<string> {
   const h = await headers();

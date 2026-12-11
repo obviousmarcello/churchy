@@ -30,7 +30,8 @@ export async function GET(
   const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
   if (range !== null && (range[1] !== "" || range[2] !== "")) {
     const start = range[1] === "" ? Math.max(0, size - Number(range[2])) : Number(range[1]);
-    const end = range[1] === "" || range[2] === "" ? size - 1 : Math.min(Number(range[2]), size - 1);
+    const end =
+      range[1] === "" || range[2] === "" ? size - 1 : Math.min(Number(range[2]), size - 1);
     if (start > end || start >= size) {
       return new Response(null, {
         status: 416,

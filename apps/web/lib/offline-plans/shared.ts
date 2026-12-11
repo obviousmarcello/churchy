@@ -73,7 +73,8 @@ export interface OfflinePlanMeta {
 
 export function formatBytes(bytes: number): string {
   const mb = bytes / (1024 * 1024);
-  if (mb >= 1) return `${new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 }).format(mb)} MB`;
+  if (mb >= 1)
+    return `${new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 }).format(mb)} MB`;
   const kb = Math.max(1, Math.round(bytes / 1024));
   return `${new Intl.NumberFormat("hu-HU").format(kb)} KB`;
 }

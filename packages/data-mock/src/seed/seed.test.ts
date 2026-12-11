@@ -69,7 +69,6 @@ const SCHEMAS: Record<Exclude<keyof MockDataset, EmptyByDesign>, AnySchema> = {
   songs: C.SongSchema,
   arrangements: C.ArrangementSchema,
   attachments: C.AttachmentSchema,
-  attachmentTakedowns: C.AttachmentTakedownSchema,
   planTemplates: C.PlanTemplateSchema,
   servicePlans: C.ServicePlanSchema,
   songUsages: C.SongUsageSchema,
@@ -90,7 +89,6 @@ const SCHEMAS: Record<Exclude<keyof MockDataset, EmptyByDesign>, AnySchema> = {
   notificationPrefs: C.NotificationPrefSchema,
   boardPosts: C.BoardPostSchema,
   boardReceipts: C.BoardReceiptSchema,
-  songUsages: C.SongUsageSchema,
   eventInvitations: C.EventInvitationSchema,
   eventReminders: C.EventReminderRowSchema,
 };

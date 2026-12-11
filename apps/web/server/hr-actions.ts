@@ -42,7 +42,11 @@ const CONCEAL = { conceal: true } as const;
  */
 async function tell(
   scope: PolicyScope,
-  run: (deps: { repos: Awaited<ReturnType<typeof getRequestRepositories>>; tenantId: string; now: Date }) => Promise<void>,
+  run: (deps: {
+    repos: Awaited<ReturnType<typeof getRequestRepositories>>;
+    tenantId: string;
+    now: Date;
+  }) => Promise<void>,
 ): Promise<void> {
   const tenantId = scope.ctx.tenantId;
   if (tenantId === undefined) return;

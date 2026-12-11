@@ -57,8 +57,10 @@ export function mockEventInvites({ store }: RepoDeps): EventInviteMethods {
     }
     return personId;
   };
-  const publicFeed = ({ tokenHash: _hash, ...feed }: EventFeed & { tokenHash: string }): EventFeed =>
-    feed;
+  const publicFeed = ({
+    tokenHash: _hash,
+    ...feed
+  }: EventFeed & { tokenHash: string }): EventFeed => feed;
 
   return {
     async invite(ctx, eventId, input) {
@@ -113,7 +115,11 @@ export function mockEventInvites({ store }: RepoDeps): EventInviteMethods {
     },
     async listInvitations(ctx, filter) {
       const tenantId = staffTenant(ctx);
-      if (filter.eventId === undefined && filter.eventIds === undefined && filter.personId === undefined) {
+      if (
+        filter.eventId === undefined &&
+        filter.eventIds === undefined &&
+        filter.personId === undefined
+      ) {
         throw new ContractError("VALIDATION", "Filter the invitations by event or person");
       }
       if (tenantId === null) return [];
@@ -214,4 +220,3 @@ export function mockEventInvites({ store }: RepoDeps): EventInviteMethods {
     },
   };
 }
-

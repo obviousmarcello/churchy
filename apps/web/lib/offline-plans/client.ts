@@ -34,7 +34,10 @@ async function worker(): Promise<ServiceWorker> {
   return active;
 }
 
-type Reply = { type: "progress"; done: number; total: number } | { type: "done"; meta?: OfflinePlanMeta } | { type: "error" };
+type Reply =
+  | { type: "progress"; done: number; total: number }
+  | { type: "done"; meta?: OfflinePlanMeta }
+  | { type: "error" };
 
 /** Sends a job to the service worker and resolves with its final `done` reply. */
 async function send(
@@ -117,9 +120,13 @@ export async function removeOfflinePlan(planId: string): Promise<void> {
 export function clearOfflinePlans(): void {
   if (!offlineSupported()) return;
   navigator.serviceWorker.controller?.postMessage({ type: "offline-plan:clear" });
-  void caches.keys().then((names) =>
-    Promise.all(names.filter((n) => n.startsWith(PLAN_CACHE_PREFIX)).map((n) => caches.delete(n))),
-  );
+  void caches
+    .keys()
+    .then((names) =>
+      Promise.all(
+        names.filter((n) => n.startsWith(PLAN_CACHE_PREFIX)).map((n) => caches.delete(n)),
+      ),
+    );
 }
 
 export interface StorageStatus {

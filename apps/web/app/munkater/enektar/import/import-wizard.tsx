@@ -9,7 +9,12 @@ import { Card } from "@/components/music/ui/card";
 import { Input } from "@/components/music/ui/input";
 import { NativeSelect } from "@/components/music/ui/native-select";
 import { useT } from "@/i18n/client";
-import type { Decision, ImportIssue, PreviewRow, SongImportPreview } from "@/lib/worship/song-import/types";
+import type {
+  Decision,
+  ImportIssue,
+  PreviewRow,
+  SongImportPreview,
+} from "@/lib/worship/song-import/types";
 import type { SongImportSummary } from "@/server/song-import";
 import { confirmImportAction, previewImportAction } from "./actions";
 
@@ -211,13 +216,27 @@ function Preview({
             <caption className="sr-only">{t("preview.heading")}</caption>
             <thead>
               <tr className="border-b border-border-strong">
-                <th scope="col" className="py-1 pr-3 font-medium">{t("columns.line")}</th>
-                <th scope="col" className="py-1 pr-3 font-medium">{t("columns.title")}</th>
-                <th scope="col" className="py-1 pr-3 font-medium">{t("columns.hymnal")}</th>
-                <th scope="col" className="py-1 pr-3 font-medium">{t("columns.key")}</th>
-                <th scope="col" className="py-1 pr-3 font-medium">{t("columns.status")}</th>
-                <th scope="col" className="py-1 pr-3 font-medium">{t("columns.decision")}</th>
-                <th scope="col" className="py-1 font-medium">{t("columns.problems")}</th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t("columns.line")}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t("columns.title")}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t("columns.hymnal")}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t("columns.key")}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t("columns.status")}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t("columns.decision")}
+                </th>
+                <th scope="col" className="py-1 font-medium">
+                  {t("columns.problems")}
+                </th>
               </tr>
             </thead>
             <tbody>

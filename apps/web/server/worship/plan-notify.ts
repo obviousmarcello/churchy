@@ -5,13 +5,7 @@
  * anything itself. Messages carry the plan reference (id and link) and counts only: never item
  * titles or comment text (D-54 AC4).
  */
-import type {
-  Ctx,
-  OutboxRecipient,
-  PlanItem,
-  Repositories,
-  ServicePlan,
-} from "@churchy/contracts";
+import type { Ctx, OutboxRecipient, PlanItem, Repositories, ServicePlan } from "@churchy/contracts";
 import { diffPlan, type PlanDiff } from "@/lib/worship/plan-flow";
 import { notify, type NotifyResult } from "@/server/notify";
 import { planAssignments } from "@/server/worship";

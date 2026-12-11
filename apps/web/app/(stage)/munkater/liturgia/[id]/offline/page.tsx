@@ -39,7 +39,10 @@ export default async function OfflinePlanPage({ params }: { params: Promise<{ id
     buildOfflinePlanData(repos, ctx, plan, items),
   ]);
   const nameOf = new Map(
-    people.map((p) => [p.id, formatPersonName({ familyName: p.familyName, givenName: p.givenName })]),
+    people.map((p) => [
+      p.id,
+      formatPersonName({ familyName: p.familyName, givenName: p.givenName }),
+    ]),
   );
   const fileOf = new Map(attachments.map((a) => [a.attachment.id, a.attachment]));
   const planFiles = attachments.filter((a) => a.itemIds.length === 0);

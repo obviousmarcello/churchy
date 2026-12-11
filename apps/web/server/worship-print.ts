@@ -83,7 +83,10 @@ export async function loadPlanSheet(env: WorkspaceEnv, id: string): Promise<Plan
   ]);
   const songById = new Map(songs.map((s) => [s.id, s]));
   const name = new Map(
-    people.map((p) => [p.id, formatPersonName({ familyName: p.familyName, givenName: p.givenName })]),
+    people.map((p) => [
+      p.id,
+      formatPersonName({ familyName: p.familyName, givenName: p.givenName }),
+    ]),
   );
   const personName = (pid: string | null) => (pid ? (name.get(pid) ?? "") : "");
 

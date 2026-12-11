@@ -16,12 +16,7 @@
  * What is due is decided by the pure `planServiceBlocks` / `conflictsToResolve` in
  * `@churchy/booking`.
  */
-import {
-  ContractError,
-  type Booking,
-  type Room,
-  type ServiceOccurrence,
-} from "@churchy/contracts";
+import { ContractError, type Booking, type Room, type ServiceOccurrence } from "@churchy/contracts";
 import {
   conflictsToResolve,
   localToInstant,
@@ -123,7 +118,8 @@ async function runServiceBlocks(job: JobContext): Promise<JobResult> {
   };
 
   // Stale blocks go first, so a moved service never clashes with its own old block.
-  for (const id of plan.cancel) await attempt(async () => void (await repos.bookings.cancel(ctx, id)));
+  for (const id of plan.cancel)
+    await attempt(async () => void (await repos.bookings.cancel(ctx, id)));
   for (const { bookingId, block } of plan.update) {
     await attempt(
       async () =>
@@ -210,4 +206,3 @@ export const roomServiceBlocksJob: WorkspaceJob = {
   cron: "*/5 * * * *",
   run: runServiceBlocks,
 };
-

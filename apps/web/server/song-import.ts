@@ -10,11 +10,7 @@ import {
   type SongInput,
 } from "@churchy/contracts";
 import { parseSongImport, type ImportReference } from "@/lib/worship/song-import/parse";
-import type {
-  Decision,
-  ParsedRow,
-  SongImportPreview,
-} from "@/lib/worship/song-import/types";
+import type { Decision, ParsedRow, SongImportPreview } from "@/lib/worship/song-import/types";
 
 /**
  * Song CSV import (D-64 AC3). Target stack: the contracts `SongRepo` — the only place that
@@ -51,10 +47,7 @@ export type SongImportSummary = {
   details: SongImportRowResult[];
 };
 
-export async function loadImportReference(
-  repos: Repositories,
-  ctx: Ctx,
-): Promise<ImportReference> {
+export async function loadImportReference(repos: Repositories, ctx: Ctx): Promise<ImportReference> {
   const [hymnals, songs] = await Promise.all([
     repos.songs.listHymnals(ctx),
     repos.songs.search(ctx),
@@ -185,8 +178,7 @@ export async function runSongImport(
           input.hymnalRefs!.push({ hymnalId: id, number: row.pendingRef.number, versesNote: null });
         }
         const decision = chosen(row);
-        const target =
-          decision === "update" ? byId.get(row.preview.duplicate!.songId) : undefined;
+        const target = decision === "update" ? byId.get(row.preview.duplicate!.songId) : undefined;
         if (decision === "update" && target === undefined) {
           summary.failed += 1;
           summary.details.push({ line: row.line, title, outcome: "failed", reason: "notFound" });

@@ -28,10 +28,7 @@ export default async function SongImportPage() {
   await requireWorkspaceModule("ws.music.songs");
   return (
     <div className="flex flex-1 flex-col">
-      <PageHeader
-        title={t("title")}
-        back={{ href: "/munkater/enektar", label: t("back") }}
-      />
+      <PageHeader title={t("title")} back={{ href: "/munkater/enektar", label: t("back") }} />
       {user.canEditSongs ? (
         <ImportWizard />
       ) : (

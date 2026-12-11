@@ -529,7 +529,8 @@ export function dbServicePlans(base: DbAdapterBase): ServicePlanRepo {
           );
         const target = occurrenceRows.find((o) => o.id === targetId);
         const from = occurrenceRows.find((o) => o.id === plan.occurrenceId);
-        if (target === undefined) throw new ContractError("NOT_FOUND", "ServiceOccurrence not found");
+        if (target === undefined)
+          throw new ContractError("NOT_FOUND", "ServiceOccurrence not found");
         if (from === undefined) throw new ContractError("NOT_FOUND", "ServiceOccurrence not found");
         const taken = await tx
           .select({ id: servicePlans.id })
@@ -542,7 +543,8 @@ export function dbServicePlans(base: DbAdapterBase): ServicePlanRepo {
             ),
           );
         if (taken.length > 0) throw conflict("The target service already has a plan");
-        const shift = Date.parse(isoInstant(target.startsAt)) - Date.parse(isoInstant(from.startsAt));
+        const shift =
+          Date.parse(isoInstant(target.startsAt)) - Date.parse(isoInstant(from.startsAt));
         const rows = await tx
           .select()
           .from(assignments)

@@ -4,7 +4,8 @@ import type { Occupancy } from "./conflicts";
 /** What a stored booking looks like to the sync (a `Booking` fits). */
 export type StoredBlock = Occupancy & { readonly serviceOccurrenceId?: string | null };
 
-const blocking = (o: { status: string }): boolean => o.status === "pending" || o.status === "approved";
+const blocking = (o: { status: string }): boolean =>
+  o.status === "pending" || o.status === "approved";
 const key = (o: { roomId: string; startsAt: string }): string =>
   `${o.roomId}|${Date.parse(o.startsAt)}`;
 

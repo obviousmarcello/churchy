@@ -146,16 +146,26 @@ export function InvitationsPanel(props: InvitationsPanelProps) {
         <table className="w-full border-collapse text-left text-fs-3" aria-label={t("listLabel")}>
           <thead>
             <tr>
-              <th scope="col" className="py-2 pr-3">{t("columnPerson")}</th>
-              <th scope="col" className="py-2 pr-3">{t("columnVia")}</th>
-              <th scope="col" className="py-2 pr-3">{t("columnResponse")}</th>
-              <th scope="col" className="py-2"><span className="sr-only">{t("remove")}</span></th>
+              <th scope="col" className="py-2 pr-3">
+                {t("columnPerson")}
+              </th>
+              <th scope="col" className="py-2 pr-3">
+                {t("columnVia")}
+              </th>
+              <th scope="col" className="py-2 pr-3">
+                {t("columnResponse")}
+              </th>
+              <th scope="col" className="py-2">
+                <span className="sr-only">{t("remove")}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {invitees.map((row) => (
               <tr key={row.personId} className="border-t border-border">
-                <th scope="row" className="py-2 pr-3 font-normal">{row.name}</th>
+                <th scope="row" className="py-2 pr-3 font-normal">
+                  {row.name}
+                </th>
                 <td className="py-2 pr-3">
                   {row.teamName === null ? t("viaPerson") : `${t("viaTeam")}: ${row.teamName}`}
                 </td>
@@ -168,9 +178,7 @@ export function InvitationsPanel(props: InvitationsPanelProps) {
                     size="sm"
                     disabled={pending}
                     aria-label={`${t("removeLabel")}: ${row.name}`}
-                    onClick={() =>
-                      run(() => removeInvitation(eventId, row.personId), "removed")
-                    }
+                    onClick={() => run(() => removeInvitation(eventId, row.personId), "removed")}
                   >
                     {t("remove")}
                   </Button>
