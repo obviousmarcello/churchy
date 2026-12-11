@@ -2028,5 +2028,94 @@ export const MIGRATION_SQL: readonly { tag: string; statements: readonly string[
    "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"board_receipts\" TO churchy_app;",
    "CREATE POLICY \"tenant_isolation\" ON \"board_receipts\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
   ]
+ },
+ {
+  "tag": "0039_job_markers",
+  "statements": [
+   "-- Idempotency markers of background jobs (SDD §26): `job_markers`, unique per (tenant, key).\n-- Tenant table: RLS forced, canonical `tenant_isolation` policy, DML grant for churchy_app (the\n-- worker claims markers through the same adapter as the app, with a tenant ctx).\n-- down: migrations/down/0039_job_markers.sql.\nCREATE TABLE \"job_markers\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"key\" text NOT NULL,\n\t\"claimed_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\tCONSTRAINT \"job_markers_tenant_id_key_pk\" PRIMARY KEY(\"tenant_id\",\"key\")\n);",
+   "ALTER TABLE \"job_markers\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"job_markers\" ADD CONSTRAINT \"job_markers_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"job_markers_tenant_id_claimed_at_idx\" ON \"job_markers\" USING btree (\"tenant_id\",\"claimed_at\");",
+   "ALTER TABLE \"job_markers\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"job_markers\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"job_markers\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
+  ]
+ },
+ {
+  "tag": "0040_outbox",
+  "statements": [
+   "-- Stored outgoing messages (D-54, SDD §4.4, §26): table `outbox`. The notify service appends an\n-- email or push per recipient; `not_before` holds a message back until quiet hours end (07:00\n-- Europe/Budapest). The table, constraints and indexes are `drizzle-kit generate`; hand-written\n-- after them (SDD §4.2): tenant table, RLS forced, canonical `tenant_isolation` policy and DML\n-- grant for churchy_app. Params are short scalars only (no HR/pastoral content, D-54 AC4).\n-- down: migrations/down/0040_outbox.sql.\nCREATE TABLE \"outbox\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"tenant_id\" uuid NOT NULL,\n\t\"at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"channel\" text NOT NULL,\n\t\"template\" text NOT NULL,\n\t\"recipient\" jsonb NOT NULL,\n\t\"params\" jsonb DEFAULT '{}' NOT NULL,\n\t\"not_before\" timestamp with time zone,\n\tCONSTRAINT \"outbox_tenant_id_id_key\" UNIQUE(\"tenant_id\",\"id\"),\n\tCONSTRAINT \"outbox_channel_check\" CHECK (\"outbox\".\"channel\" in ('email', 'push'))\n);",
+   "ALTER TABLE \"outbox\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"outbox\" ADD CONSTRAINT \"outbox_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"outbox_tenant_id_idx\" ON \"outbox\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"outbox_tenant_id_at_idx\" ON \"outbox\" USING btree (\"tenant_id\",\"at\");",
+   "ALTER TABLE \"outbox\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"outbox\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"outbox\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
+  ]
+ },
+ {
+  "tag": "0041_song_usages",
+  "statements": [
+   "-- Song usages (D-68 AC4, SDD §24.2): table `song_usages`, written when a plan is locked (one row per\n-- distinct song of the plan, dated by the service) and read by the usage reports (D-70). The table,\n-- constraints and indexes are `drizzle-kit generate`; hand-written after them (SDD §4.2): tenant\n-- table, RLS forced, canonical `tenant_isolation` policy and DML grant for churchy_app.\n-- down: migrations/down/0041_song_usages.sql.\nCREATE TABLE \"song_usages\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"tenant_id\" uuid NOT NULL,\n\t\"song_id\" uuid NOT NULL,\n\t\"plan_id\" uuid NOT NULL,\n\t\"occurrence_date\" date NOT NULL,\n\t\"arrangement_id\" uuid,\n\tCONSTRAINT \"song_usages_tenant_id_id_key\" UNIQUE(\"tenant_id\",\"id\"),\n\tCONSTRAINT \"song_usages_tenant_id_plan_id_song_id_key\" UNIQUE(\"tenant_id\",\"plan_id\",\"song_id\")\n);",
+   "ALTER TABLE \"song_usages\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"song_usages\" ADD CONSTRAINT \"song_usages_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"song_usages\" ADD CONSTRAINT \"song_usages_plan_id_fkey\" FOREIGN KEY (\"tenant_id\",\"plan_id\") REFERENCES \"public\".\"service_plans\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"song_usages\" ADD CONSTRAINT \"song_usages_song_id_fkey\" FOREIGN KEY (\"tenant_id\",\"song_id\") REFERENCES \"public\".\"songs\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"song_usages\" ADD CONSTRAINT \"song_usages_arrangement_id_fkey\" FOREIGN KEY (\"tenant_id\",\"arrangement_id\") REFERENCES \"public\".\"arrangements\"(\"tenant_id\",\"id\") ON DELETE no action ON UPDATE no action;",
+   "CREATE INDEX \"song_usages_tenant_id_idx\" ON \"song_usages\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"song_usages_tenant_id_occurrence_date_idx\" ON \"song_usages\" USING btree (\"tenant_id\",\"occurrence_date\");",
+   "CREATE INDEX \"song_usages_song_id_idx\" ON \"song_usages\" USING btree (\"song_id\");",
+   "ALTER TABLE \"song_usages\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"song_usages\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"song_usages\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
+  ]
+ },
+ {
+  "tag": "0042_event_invites",
+  "statements": [
+   "-- Invitations, RSVP, reminder offsets and personal iCal feeds of unified events (D-59, SDD §22.2):\n-- tables `event_invitations`, `event_reminders` and `event_feeds`. The tables, constraints and\n-- indexes are `drizzle-kit generate` output; hand-written after them (SDD §4.2): tenant tables,\n-- RLS forced, the canonical `tenant_isolation` policy and DML grants for churchy_app.\n-- Feed tokens are stored as SHA-256 only (`event_feeds.token_hash`); the link is shown once.\n-- down: migrations/down/0042_event_invites.sql.\nCREATE TABLE \"event_invitations\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"event_id\" uuid NOT NULL,\n\t\"person_id\" uuid NOT NULL,\n\t\"team_id\" uuid,\n\t\"response\" text DEFAULT 'pending' NOT NULL,\n\t\"responded_at\" timestamp with time zone,\n\t\"invited_by_person_id\" uuid,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\tCONSTRAINT \"event_invitations_tenant_id_event_id_person_id_pk\" PRIMARY KEY(\"tenant_id\",\"event_id\",\"person_id\"),\n\tCONSTRAINT \"event_invitations_response_check\" CHECK (\"event_invitations\".\"response\" in ('pending', 'yes', 'no', 'maybe'))\n);",
+   "ALTER TABLE \"event_invitations\" ENABLE ROW LEVEL SECURITY;",
+   "CREATE TABLE \"event_reminders\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"event_id\" uuid NOT NULL,\n\t\"offset_minutes\" integer NOT NULL,\n\tCONSTRAINT \"event_reminders_tenant_id_event_id_offset_minutes_pk\" PRIMARY KEY(\"tenant_id\",\"event_id\",\"offset_minutes\"),\n\tCONSTRAINT \"event_reminders_offset_minutes_check\" CHECK (\"event_reminders\".\"offset_minutes\" between 5 and 43200)\n);",
+   "ALTER TABLE \"event_reminders\" ENABLE ROW LEVEL SECURITY;",
+   "CREATE TABLE \"event_feeds\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"person_id\" uuid NOT NULL,\n\t\"token_hash\" text NOT NULL,\n\t\"hide_details\" boolean DEFAULT false NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"rotated_at\" timestamp with time zone,\n\tCONSTRAINT \"event_feeds_tenant_id_person_id_pk\" PRIMARY KEY(\"tenant_id\",\"person_id\"),\n\tCONSTRAINT \"event_feeds_token_hash_key\" UNIQUE(\"token_hash\"),\n\tCONSTRAINT \"event_feeds_token_hash_check\" CHECK (\"event_feeds\".\"token_hash\" ~ '^[0-9a-f]{64}$')\n);",
+   "ALTER TABLE \"event_feeds\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"event_invitations\" ADD CONSTRAINT \"event_invitations_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"event_invitations\" ADD CONSTRAINT \"event_invitations_event_id_fkey\" FOREIGN KEY (\"tenant_id\",\"event_id\") REFERENCES \"public\".\"events\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"event_invitations\" ADD CONSTRAINT \"event_invitations_person_id_fkey\" FOREIGN KEY (\"tenant_id\",\"person_id\") REFERENCES \"public\".\"people\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"event_reminders\" ADD CONSTRAINT \"event_reminders_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"event_reminders\" ADD CONSTRAINT \"event_reminders_event_id_fkey\" FOREIGN KEY (\"tenant_id\",\"event_id\") REFERENCES \"public\".\"events\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"event_feeds\" ADD CONSTRAINT \"event_feeds_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "ALTER TABLE \"event_feeds\" ADD CONSTRAINT \"event_feeds_person_id_fkey\" FOREIGN KEY (\"tenant_id\",\"person_id\") REFERENCES \"public\".\"people\"(\"tenant_id\",\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"event_invitations_tenant_id_idx\" ON \"event_invitations\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"event_invitations_person_id_idx\" ON \"event_invitations\" USING btree (\"tenant_id\",\"person_id\");",
+   "CREATE INDEX \"event_reminders_tenant_id_idx\" ON \"event_reminders\" USING btree (\"tenant_id\");",
+   "CREATE INDEX \"event_feeds_tenant_id_idx\" ON \"event_feeds\" USING btree (\"tenant_id\");",
+   "ALTER TABLE \"event_invitations\" FORCE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"event_reminders\" FORCE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"event_feeds\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"event_invitations\" TO churchy_app;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"event_reminders\" TO churchy_app;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"event_feeds\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"event_invitations\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));",
+   "CREATE POLICY \"tenant_isolation\" ON \"event_reminders\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));",
+   "CREATE POLICY \"tenant_isolation\" ON \"event_feeds\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));"
+  ]
+ },
+ {
+  "tag": "0043_attachments",
+  "statements": [
+   "-- Workspace attachments storage and takedown (D-65, SDD §24.5): table `attachment_takedowns` (a\n-- content hash that was taken down; `attachments.create` refuses it) and the private Storage bucket\n-- `ws-attachments` for the files, reached with a server-minted tenant JWT whose role claim is\n-- `churchy_attachments` (like 0028_site_media). Table SQL is `drizzle-kit generate` output, the RLS\n-- and storage parts are hand-written (SDD §4.2). Down: migrations/down/0043_attachments.sql.\n--   * churchy_attachments: NOLOGIN, NOINHERIT, no SUPERUSER/BYPASSRLS, NO grant on any public table.\n--   * storage.objects: SELECT/INSERT/DELETE (no UPDATE: an object is never overwritten) only for\n--     bucket `ws-attachments`, key `t/<claim tenant>/ws/attachments/<uuid>`. The storage part runs\n--     only where the `storage` schema exists (Supabase); plain Postgres gets the role and nothing else.\nCREATE TABLE \"attachment_takedowns\" (\n\t\"tenant_id\" uuid NOT NULL,\n\t\"content_hash\" text NOT NULL,\n\t\"reason\" text,\n\t\"created_by\" uuid,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\tCONSTRAINT \"attachment_takedowns_tenant_id_content_hash_pk\" PRIMARY KEY(\"tenant_id\",\"content_hash\")\n);",
+   "ALTER TABLE \"attachment_takedowns\" ENABLE ROW LEVEL SECURITY;",
+   "ALTER TABLE \"attachment_takedowns\" ADD CONSTRAINT \"attachment_takedowns_tenant_id_tenants_id_fk\" FOREIGN KEY (\"tenant_id\") REFERENCES \"public\".\"tenants\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+   "CREATE INDEX \"attachment_takedowns_tenant_id_idx\" ON \"attachment_takedowns\" USING btree (\"tenant_id\");",
+   "ALTER TABLE \"attachment_takedowns\" FORCE ROW LEVEL SECURITY;",
+   "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE \"attachment_takedowns\" TO churchy_app;",
+   "CREATE POLICY \"tenant_isolation\" ON \"attachment_takedowns\" AS PERMISSIVE FOR ALL TO churchy_app\n  USING (tenant_id = (SELECT app.current_tenant_id()))\n  WITH CHECK (tenant_id = (SELECT app.current_tenant_id()));",
+   "DO $$\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'churchy_attachments') THEN\n    CREATE ROLE churchy_attachments NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;\n  ELSE\n    ALTER ROLE churchy_attachments NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;\n  END IF;\n  IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'authenticator') THEN\n    GRANT churchy_attachments TO authenticator;\n  END IF;\nEND\n$$;",
+   "GRANT USAGE ON SCHEMA app TO churchy_attachments;",
+   "GRANT EXECUTE ON FUNCTION app.current_tenant_id() TO churchy_attachments;",
+   "DO $$\nBEGIN\n  IF pg_catalog.to_regclass('storage.objects') IS NOT NULL AND pg_catalog.to_regclass('storage.buckets') IS NOT NULL THEN\n    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\n      VALUES ('ws-attachments', 'ws-attachments', false, 26214400, NULL)\n      ON CONFLICT (id) DO NOTHING;\n    GRANT USAGE ON SCHEMA storage TO churchy_attachments;\n    GRANT SELECT, INSERT, DELETE ON storage.objects TO churchy_attachments;\n    GRANT SELECT ON storage.buckets TO churchy_attachments;\n    CREATE POLICY ws_attachments_select ON storage.objects AS PERMISSIVE FOR SELECT TO churchy_attachments\n      USING (bucket_id = 'ws-attachments'\n        AND (storage.foldername(name))[1] = 't'\n        AND (storage.foldername(name))[2] = (SELECT app.current_tenant_id())::text\n        AND (storage.foldername(name))[3] = 'ws'\n        AND (storage.foldername(name))[4] = 'attachments'\n        AND name ~ '^t/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/ws/attachments/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');\n    CREATE POLICY ws_attachments_insert ON storage.objects AS PERMISSIVE FOR INSERT TO churchy_attachments\n      WITH CHECK (bucket_id = 'ws-attachments'\n        AND (storage.foldername(name))[1] = 't'\n        AND (storage.foldername(name))[2] = (SELECT app.current_tenant_id())::text\n        AND (storage.foldername(name))[3] = 'ws'\n        AND (storage.foldername(name))[4] = 'attachments'\n        AND name ~ '^t/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/ws/attachments/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');\n    CREATE POLICY ws_attachments_delete ON storage.objects AS PERMISSIVE FOR DELETE TO churchy_attachments\n      USING (bucket_id = 'ws-attachments'\n        AND (storage.foldername(name))[1] = 't'\n        AND (storage.foldername(name))[2] = (SELECT app.current_tenant_id())::text\n        AND (storage.foldername(name))[3] = 'ws'\n        AND (storage.foldername(name))[4] = 'attachments'\n        AND name ~ '^t/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/ws/attachments/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');\n    CREATE POLICY ws_attachments_buckets_read ON storage.buckets AS PERMISSIVE FOR SELECT TO churchy_attachments\n      USING (id = 'ws-attachments');\n  END IF;\nEND\n$$;"
+  ]
  }
 ];
