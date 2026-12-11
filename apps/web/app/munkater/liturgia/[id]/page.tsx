@@ -4,6 +4,7 @@ import { can } from "@churchy/policy";
 import { Alert, Badge, ButtonLink, FormattedDate, FormattedTime } from "@churchy/ui";
 import { PlanActions } from "@/components/worship/plan-actions";
 import { PlanMove } from "@/components/worship/plan-move";
+import { OfflinePlanControl } from "@/components/worship/offline-plan-control";
 import { PlanComments } from "@/components/worship/plan-comments";
 import { PlanEditor, type EditorItem } from "@/components/worship/plan-editor";
 import { AssignPicker, SwapButton } from "@/components/worship/assignment-tools";
@@ -247,6 +248,12 @@ export default async function PlanPage({
           available={available}
         />
       </header>
+
+      <OfflinePlanControl
+        planId={id}
+        planUpdatedAt={plan.updatedAt}
+        ownerPersonId={me?.personId ?? ""}
+      />
 
       {moveTargets !== null && occurrence !== null ? (
         <Alert
