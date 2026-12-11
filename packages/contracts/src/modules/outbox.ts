@@ -41,6 +41,9 @@ export type OutboxTemplate =
   | "assignment.swapAccepted"
   | "booking.requested"
   | "booking.decided"
+  | "booking.holdExpired"
+  | "booking.conflict"
+  | "booking.dailyList"
   | "plan.reviewRequested"
   | "plan.approved"
   | "plan.mention"
@@ -91,6 +94,8 @@ const MAX_LONG_PARAM_LENGTH = 3000;
  */
 export const LONG_TEXT_PARAMS: Partial<Record<OutboxTemplate, readonly string[]>> = {
   "contact.message": ["message"],
+  /** The facility daily list: one line per booking, with setup notes (SDD §23.5). */
+  "booking.dailyList": ["list"],
 };
 
 /**

@@ -1,6 +1,7 @@
 /** Mock repositories: rooms, bookings. */
 import type {
   Booking,
+  BookingConflict,
   BookingRepo,
   BookingSeries,
   Room,
@@ -364,6 +365,58 @@ export function mockBookings({ store }: RepoDeps): BookingRepo {
     async listServiceConflicts(ctx) {
       const tenantId = staffTenant(ctx);
       return d().bookingConflicts.filter((c) => c.tenantId === tenantId && c.resolvedAt === null);
+    },
+    async listExpiredHolds(ctx, now) {
+      const tenantId = staffTenant(ctx);
+      const limit = instant(now);
+      return d()
+        .bookings.filter(
+          (b) =>
+            b.tenantId === tenantId &&
+            b.status === "pending" &&
+            b.holdExpiresAt !== null &&
+            Date.parse(b.holdExpiresAt) < limit,
+        )
+        .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+    },
+    async recordServiceConflict(ctx, input) {
+      const tenantId = writeTenant(ctx);
+      own(d().serviceOccurrences, tenantId, input.serviceOccurrenceId, "ServiceOccurrence");
+      own(d().bookings, tenantId, input.bookingId, "Booking");
+      const index = d().bookingConflicts.findIndex(
+        (c) =>
+          c.tenantId === tenantId &&
+          c.serviceOccurrenceId === input.serviceOccurrenceId &&
+          c.bookingId === input.bookingId,
+      );
+      const existing = index < 0 ? undefined : d().bookingConflicts[index];
+      if (existing !== undefined && existing.resolvedAt === null) {
+        return { conflict: existing, created: false };
+      }
+      const conflictRow: BookingConflict = {
+        tenantId,
+        serviceOccurrenceId: input.serviceOccurrenceId,
+        bookingId: input.bookingId,
+        detectedAt: store.nowIso(),
+        resolvedAt: null,
+      };
+      if (index < 0) d().bookingConflicts.push(conflictRow);
+      else d().bookingConflicts[index] = conflictRow;
+      return { conflict: conflictRow, created: true };
+    },
+    async resolveServiceConflict(ctx, input) {
+      const tenantId = writeTenant(ctx);
+      const index = d().bookingConflicts.findIndex(
+        (c) =>
+          c.tenantId === tenantId &&
+          c.serviceOccurrenceId === input.serviceOccurrenceId &&
+          c.bookingId === input.bookingId &&
+          c.resolvedAt === null,
+      );
+      const existing = index < 0 ? undefined : d().bookingConflicts[index];
+      if (existing === undefined) return false;
+      d().bookingConflicts[index] = { ...existing, resolvedAt: store.nowIso() };
+      return true;
     },
   };
 }
