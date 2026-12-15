@@ -40,6 +40,8 @@ import {
   registerMockAdapter,
 } from "@churchy/data-mock";
 import { createEnvDataEncryption, registerDbAdapter } from "@churchy/db/register";
+
+type UserProvisioner = (input: { email: string; name: string }) => Promise<{ userId: string }>;
 import type * as LocalMusic from "@churchy/db/local";
 import type { Catalog } from "@churchy/db/local";
 import { demoUuid } from "@churchy/db/seed";
@@ -92,7 +94,32 @@ registerMockAdapter(() => resolvingStore.getStore() ?? defaultStore());
 // D-30: `contact` and `requests` store their data as ciphertext under per-tenant data keys, wrapped
 // by the master key `CHURCHY_MASTER_KEY` (`openssl rand -base64 32`). Selecting either as `db`
 // without the key stops the app here; with it unset nothing else is affected.
-registerDbAdapter(undefined, undefined, process.env, undefined, createEnvDataEncryption());
+/**
+ * The Supabase Auth admin provisioner, loaded on the first invitation of an unknown address (it
+ * needs request-scoped modules, which start-up and tests must not import). `undefined` without
+ * the project URL and the secret key, in demo mode too (the demo start-up check refuses the key).
+ */
+function lazyUserProvisioner(env: NodeJS.ProcessEnv = process.env): UserProvisioner | undefined {
+  if ((env["SUPABASE_URL"] ?? "").trim() === "" || (env["SUPABASE_SECRET_KEY"] ?? "").trim() === "")
+    return undefined;
+  let provisioner: Promise<UserProvisioner | undefined> | undefined;
+  return async (input) => {
+    provisioner ??= import("@/server/user-provisioner").then((m) => m.createUserProvisioner(env));
+    const provision = await provisioner;
+    if (provision === undefined) throw new Error("User provisioning is not configured");
+    return provision(input);
+  };
+}
+
+// `members.invite` for an e-mail without an account creates it through Supabase Auth's admin API
+// (`SUPABASE_SECRET_KEY`); without the key such an invitation fails with a configuration error.
+registerDbAdapter(
+  undefined,
+  undefined,
+  process.env,
+  lazyUserProvisioner(),
+  createEnvDataEncryption(),
+);
 adapterRegistry.assertAvailable();
 
 /**
