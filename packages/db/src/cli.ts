@@ -8,6 +8,10 @@
  *   status           list applied and pending migrations
  *   auth-stub        create a minimal `auth.users` on a plain Postgres (tests/CI; never Supabase)
  *   seed-plans       upsert the 5 plans (PLACEHOLDER prices; catalog data, owner role)
+ *   provision-church  one real church on the Munkatér-only plan (plan `munkater`, no public site):
+ *                    --slug golgota --name "Golgota Budapest" --denomination <rk|gk|ref|ev|bapt|unit|general>
+ *                    --owner-email <invited auth user> --owner-name "Családnév Keresztnév"
+ *                    [--ws-tier s50|m150|l300] [--external-site https://…] [--dry-run]
  *   seed             load the D-91 demo fixtures (refused when APP_ENV=production); with
  *                    CHURCHY_MASTER_KEY set the encrypted collections (requests, HR) are seeded too
  *   keys status      per tenant: data key versions and the master key each is wrapped with
@@ -28,6 +32,7 @@ import {
 } from "./crypto";
 import { appliedMigrations, migrateDown, migrateReset, migrateUp, readJournal } from "./migrate";
 import { seedDemo } from "./seed/demo";
+import { provisionChurch } from "./provision-church";
 import { seedPlans } from "./seed/plans";
 
 const AUTH_STUB = fileURLToPath(new URL("../sql/supabase-auth-stub.sql", import.meta.url));
@@ -35,6 +40,19 @@ const AUTH_STUB = fileURLToPath(new URL("../sql/supabase-auth-stub.sql", import.
 /** The D-30 service over the owner connection (seed and key maintenance; bypasses RLS). */
 function ownerEncryption(db: Db, provider: MasterKeyProvider) {
   return createDataEncryption(createDbAdapterBase(db, { verifyAppRole: false }), provider);
+}
+
+/** `--key value` pairs; a bare `--flag` is "true". */
+function flags(args: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (!a.startsWith("--")) throw new Error(`unexpected argument ${a}`);
+    const next = args[i + 1];
+    if (next === undefined || next.startsWith("--")) out[a.slice(2)] = "true";
+    else out[a.slice(2)] = args[++i]!;
+  }
+  return out;
 }
 
 async function main(argv: string[]): Promise<void> {
@@ -80,6 +98,43 @@ async function main(argv: string[]): Promise<void> {
       case "seed-plans":
         console.log(`plans: ${await seedPlans(createDb(pool))}`);
         break;
+      case "provision-church": {
+        if (["demo", "ci", "local"].includes(process.env.APP_ENV ?? "")) {
+          throw new Error(
+            "provision-church creates a real church: run it against staging/production",
+          );
+        }
+        const f = flags(argv.slice(1));
+        const client = await pool.connect();
+        try {
+          await client.query("begin");
+          const result = await provisionChurch(client, {
+            slug: f.slug ?? "",
+            name: f.name ?? "",
+            denomination: f.denomination ?? "",
+            ownerEmail: f["owner-email"] ?? "",
+            ownerName: f["owner-name"] ?? "",
+            ...(f["ws-tier"] === undefined ? {} : { wsTier: f["ws-tier"] }),
+            ...(f["external-site"] === undefined ? {} : { externalSiteUrl: f["external-site"] }),
+          });
+          if (!result.ok) {
+            await client.query("rollback");
+            throw new Error(
+              `provision-church: ${result.reason}${result.detail ? ` (${result.detail})` : ""}`,
+            );
+          }
+          await client.query(f["dry-run"] === "true" ? "rollback" : "commit");
+          console.log(
+            `${f["dry-run"] === "true" ? "dry run (rolled back): " : ""}church ${result.slug} ${result.tenantId}`,
+          );
+        } catch (error) {
+          await client.query("rollback").catch(() => undefined);
+          throw error;
+        } finally {
+          client.release();
+        }
+        break;
+      }
       case "seed": {
         const provider = hasMasterKey() ? new EnvMasterKeyProvider() : undefined;
         const report = await seedDemo(
@@ -127,7 +182,7 @@ async function main(argv: string[]): Promise<void> {
       }
       default:
         throw new Error(
-          `Unknown command "${command ?? ""}" (up | down | reset | status | auth-stub | seed | seed-plans | keys)`,
+          `Unknown command "${command ?? ""}" (up | down | reset | status | auth-stub | seed | seed-plans | provision-church | keys)`,
         );
     }
   } finally {

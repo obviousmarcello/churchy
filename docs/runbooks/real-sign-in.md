@@ -38,3 +38,24 @@ of D-xx does this once it runs against the DB).
   them. Public church hosts never set or receive them.
 - TOTP is mandatory for platform operators, church owners/admins, leaders and the HR roles: until
   the session is `aal2` the person is an anonymous visitor to every page and action.
+
+## Provisioning a real church on the Munkatér-only plan
+
+For a church that keeps its own website and uses only Munkatér (plan `munkater`, SDD §19.1), e.g.
+Golgota Budapest. Prerequisites: migrations applied, `db seed-plans` run, the owner invited in
+Supabase Auth (Auth, Users, Invite). Run with the schema-owner `DATABASE_URL` and `APP_ENV` set to
+`staging` or `production` (the command refuses `local`/`ci`/`demo`); it is one transaction.
+
+```bash
+APP_ENV=production DATABASE_URL=<owner url> pnpm --filter @churchy/db db provision-church \
+  --slug golgota --name "Golgota Budapest" --denomination ev \
+  --owner-email <invited address> --owner-name "<Családnév Keresztnév>" \
+  --external-site https://golgotabudapest.hu --dry-run
+```
+
+Drop `--dry-run` to commit. It creates the church (`munkater`, tier `s50` unless `--ws-tier`), the
+owner's membership (`owner`, workspace role `leader`), their `people` row and an `audit_log` entry;
+it fails without writing when the slug or the owner is unknown. The church is then reachable at
+`<slug>.churchy.hu/munkater` (the owner signs in with a magic link and TOTP); its public hosts
+redirect to `--external-site`. Later plan and module changes: platform console, *Egyházak*.
+Verify the denomination preset with the owner (`ev` is a placeholder for the right one).
