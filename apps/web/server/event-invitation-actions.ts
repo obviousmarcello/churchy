@@ -57,13 +57,9 @@ const revalidate = (eventId: string) => revalidatePath(`/munkater/naptar/${event
 
 export const inviteToEvent = withPolicy(
   "calendarEvent.create",
-  manageResource,
-  async (
-    scope,
-    eventId: string,
-    personIds: string[],
-    teamIds: string[],
-  ): Promise<Outcome> => {
+  (scope: PolicyScope, eventId: string, _personIds: string[], _teamIds: string[]) =>
+    manageResource(scope, eventId),
+  async (scope, eventId: string, personIds: string[], teamIds: string[]): Promise<Outcome> => {
     const repos = await getRequestRepositories();
     let created;
     try {
@@ -103,7 +99,7 @@ export const inviteToEvent = withPolicy(
 
 export const removeInvitation = withPolicy(
   "calendarEvent.create",
-  manageResource,
+  (scope: PolicyScope, eventId: string, _personId: string) => manageResource(scope, eventId),
   async (scope, eventId: string, personId: string): Promise<Outcome> => {
     const repos = await getRequestRepositories();
     try {
@@ -120,7 +116,8 @@ export const removeInvitation = withPolicy(
 
 export const saveEventReminders = withPolicy(
   "calendarEvent.create",
-  manageResource,
+  (scope: PolicyScope, eventId: string, _offsetsMinutes: number[]) =>
+    manageResource(scope, eventId),
   async (scope, eventId: string, offsetsMinutes: number[]): Promise<Outcome> => {
     if (!EventReminderOffsetsSchema.safeParse(offsetsMinutes).success) return "invalid";
     const repos = await getRequestRepositories();
@@ -138,7 +135,7 @@ export const saveEventReminders = withPolicy(
 
 export const respondToInvitation = withPolicy(
   "directory.open",
-  memberResource,
+  (_scope: PolicyScope, _eventId: string, _response: InvitationResponse) => memberResource(),
   async (scope, eventId: string, response: InvitationResponse): Promise<Outcome> => {
     if (!InvitationResponseSchema.safeParse(response).success) return "invalid";
     const repos = await getRequestRepositories();
@@ -159,8 +156,7 @@ export const respondToInvitation = withPolicy(
 // ---------------------------------------------------------------------------------------------
 
 export type FeedOutcome =
-  | { status: "ok"; on: boolean; hideDetails: boolean; link: string | null }
-  | { status: "invalid" };
+  { status: "ok"; on: boolean; hideDetails: boolean; link: string | null } | { status: "invalid" };
 
 async function origin(): Promise<string> {
   const h = await headers();
@@ -178,7 +174,7 @@ const feedUrl = async (token: string): Promise<string> =>
  */
 export const regenerateEventFeed = withPolicy(
   "directory.open",
-  memberResource,
+  (_scope: PolicyScope, _hideDetails: boolean) => memberResource(),
   async (scope, hideDetails: boolean): Promise<FeedOutcome> => {
     const repos = await getRequestRepositories();
     try {
@@ -199,7 +195,7 @@ export const regenerateEventFeed = withPolicy(
 
 export const updateEventFeed = withPolicy(
   "directory.open",
-  memberResource,
+  (_scope: PolicyScope, _hideDetails: boolean) => memberResource(),
   async (scope, hideDetails: boolean): Promise<FeedOutcome> => {
     const repos = await getRequestRepositories();
     try {
@@ -217,7 +213,7 @@ export const updateEventFeed = withPolicy(
 
 export const disableEventFeed = withPolicy(
   "directory.open",
-  memberResource,
+  () => memberResource(),
   async (scope): Promise<FeedOutcome> => {
     const repos = await getRequestRepositories();
     try {

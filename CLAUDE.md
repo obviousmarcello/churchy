@@ -128,6 +128,7 @@ pnpm e2e              # Playwright against `next start` on :3100 — run `pnpm b
 pnpm --filter @churchy/db db:generate  # Drizzle schema → migrations/NNNN_*.sql (also write migrations/down/<tag>.sql)
 pnpm --filter @churchy/db db up|down [n]|reset|status|seed  # migrations & D-91 demo seed (DATABASE_URL from env)
 pnpm --filter @churchy/db db auth-stub # plain Postgres only: minimal auth.users (Supabase owns it)
+pnpm --filter @churchy/db db provision-church …  # one real Munkatér-only church (owner connection; docs/runbooks/real-sign-in.md)
 pnpm --filter @churchy/db local:sql  # after a migration change: re-bundle the in-process music DB (test fails if stale)
 pnpm --filter @churchy/db local:snapshot <dir>  # DEMO_MODE=1 only: migrated in-process DB as a data-dir snapshot (demo cold start ~3.7 s → ~0.4 s)
 TEST_DATABASE_URL=… pnpm --filter @churchy/db test  # DB integration tests — disposable database only, they reset it

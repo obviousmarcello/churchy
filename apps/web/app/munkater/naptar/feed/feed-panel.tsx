@@ -29,10 +29,7 @@ export function FeedPanel({
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
 
-  const run = (
-    action: () => Promise<{ ok: boolean; value?: FeedOutcome }>,
-    keepLink = false,
-  ) =>
+  const run = (action: () => Promise<{ ok: boolean; value?: FeedOutcome }>, keepLink = false) =>
     start(async () => {
       setFailed(false);
       const result = await action();
@@ -56,10 +53,13 @@ export function FeedPanel({
       ) : null}
       {link ? (
         <div className="flex flex-col gap-1">
-          <label htmlFor="feed-link" className="font-semibold">
-            {t("linkLabel")}
-          </label>
-          <Input id="feed-link" readOnly value={link} onFocus={(e) => e.target.select()} />
+          <Input
+            id="feed-link"
+            label={t("linkLabel")}
+            readOnly
+            value={link}
+            onFocus={(e) => e.target.select()}
+          />
           <p className="m-0 text-fs-3 text-muted">{t("linkHelp")}</p>
         </div>
       ) : on ? (
