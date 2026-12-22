@@ -1426,6 +1426,14 @@
         "event": {
           "invitation": "Esemény: meghívó",
           "reminder": "Esemény: emlékeztető"
+        },
+        "service": {
+          "cancelled": "Alkalom: elmarad",
+          "moved": "Alkalom: áthelyezve",
+          "planChanged": "Alkalom: a terv megváltozott"
+        },
+        "notify": {
+          "digest": "Értesítések: összefoglaló"
         }
       }
     },

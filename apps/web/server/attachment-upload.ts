@@ -63,7 +63,7 @@ export async function storeAttachment(
     const loaded = await repos.servicePlans.get(ctx, input.planId);
     if (loaded === null) return { status: "notFound" };
     if (loaded.plan.status === "locked") return { status: "locked" };
-    const ownerType = input.itemId === null ? "plan" : "plan_item";
+    const ownerType = input.itemId === null ? ("plan" as const) : ("plan_item" as const);
     const ownerId = input.itemId ?? input.planId;
     if (input.itemId !== null && !loaded.items.some((i) => i.id === input.itemId)) {
       return { status: "notFound" };
